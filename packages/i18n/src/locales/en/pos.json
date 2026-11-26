@@ -1,0 +1,95 @@
+{
+  "pos": {
+    "surface": {
+      "admin": "Admin",
+      "pos": "Cashier",
+      "waiter": "Waiter",
+      "kds": "Kitchen & bar",
+      "owner": "Owner"
+    },
+    "switchSurface": "Switch work mode",
+    "offlineBanner": "Offline — orders are kept on this device and will sync automatically",
+    "printHubActive": "Print hub active",
+    "noAccess": "Your account has no access to this mode yet."
+  },
+  "tables": {
+    "status": {
+      "available": "Available",
+      "occupied": "In service",
+      "awaiting_payment": "Awaiting payment",
+      "reserved": "Reserved"
+    },
+    "seats": "{count} seats",
+    "allAreas": "All areas",
+    "empty": "No tables yet. Ask a manager to set up the table map.",
+    "open": "Open table",
+    "transfer": "Move table",
+    "merge": "Merge tables"
+  },
+  "orders": {
+    "newOrder": "New order",
+    "takeaway": "Takeaway",
+    "sendToKitchen": "Send to kitchen",
+    "items": "Items",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "total": "Total",
+    "addNote": "Add note",
+    "voidItem": "Void item",
+    "voidReason": "Void reason",
+    "requiresApproval": "Requires manager approval",
+    "empty": "No items yet. Pick something from the menu.",
+    "status": {
+      "open": "Open",
+      "pending_confirmation": "Waiting for confirmation",
+      "awaiting_payment": "Awaiting payment",
+      "paid": "Paid",
+      "cancelled": "Cancelled"
+    }
+  },
+  "kitchen": {
+    "status": {
+      "pending": "Waiting",
+      "preparing": "Preparing",
+      "ready": "Ready",
+      "served": "Served",
+      "voided": "Voided"
+    },
+    "start": "Start",
+    "markReady": "Mark ready",
+    "markServed": "Served",
+    "ticketAge": "{minutes} min ago",
+    "empty": "No tickets yet."
+  },
+  "shifts": {
+    "open": "Open shift",
+    "close": "Close shift",
+    "openingCash": "Opening cash",
+    "countedCash": "Counted cash",
+    "expectedCash": "Expected cash",
+    "difference": "Difference",
+    "blindCountHint": "Count the drawer first — the expected amount is shown only after you enter it."
+  },
+  "printing": {
+    "title": "Printers",
+    "add": "Add printer",
+    "ipAddress": "IP address",
+    "port": "Port",
+    "station": {
+      "cashier": "Cashier",
+      "kitchen": "Kitchen",
+      "bar": "Bar"
+    },
+    "invalidIp": "Only printers on the local network are allowed (e.g. 192.168.1.200).",
+    "invalidPort": "Only printer port 9100 is allowed.",
+    "testPrint": "Test print",
+    "reprintMark": "REPRINT #{count}"
+  },
+  "deviceSettings": {
+    "title": "Device settings",
+    "appearance": "Appearance",
+    "language": "Language",
+    "about": "About",
+    "version": "Version {version}"
+  }
+}

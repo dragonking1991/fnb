@@ -1,0 +1,79 @@
+import { ERROR_CODES, MODULE_CATALOG } from '@fnb/contracts';
+import { describe, expect, it } from 'vitest';
+import {
+  FLAT_MESSAGES,
+  MESSAGE_KEYS,
+  messagesWithOverrides,
+  placeholdersOf,
+  validateOverride,
+} from './index.js';
+
+describe('message catalogs', () => {
+  it('have identical keys and placeholders in every locale', () => {
+    const vi = FLAT_MESSAGES.vi;
+    const en = FLAT_MESSAGES.en;
+    expect([...en.keys()].sort()).toEqual([...vi.keys()].sort());
+    for (const [key, viText] of vi) {
+      expect(placeholdersOf(en.get(key) ?? ''), key).toEqual(placeholdersOf(viText));
+    }
+  });
+
+  it('contain only non-empty plain text with well-formed keys', () => {
+    for (const flat of Object.values(FLAT_MESSAGES)) {
+      for (const [key, text] of flat) {
+        expect(key).toMatch(/^[a-z][a-zA-Z0-9]*(\.[a-zA-Z0-9_]+)+$/);
+        expect(text.trim().length, key).toBeGreaterThan(0);
+        expect(/[<>]/.test(text), key).toBe(false);
+        expect(/[{}]/.test(text.replace(/\{[A-Za-z][A-Za-z0-9_]*\}/g, '')), key).toBe(false);
+      }
+    }
+  });
+
+  it('translate every module, navigation entry and error code', () => {
+    const required = new Set<string>(ERROR_CODES.map((c) => `errors.${c}`));
+    for (const m of MODULE_CATALOG) {
+      required.add(m.labelKey);
+      required.add(m.descriptionKey);
+      m.nav.forEach((n) => required.add(n.labelKey));
+    }
+    for (const key of required) expect(MESSAGE_KEYS.has(key), key).toBe(true);
+  });
+});
+
+describe('tenant overrides', () => {
+  it('accepts plain text that keeps placeholders, after sanitising', () => {
+    expect(validateOverride('vi', 'nav.tables', ' Sơ đồ phòng\u202E ')).toEqual({
+      ok: true,
+      value: 'Sơ đồ phòng',
+    });
+    expect(validateOverride('en', 'tables.seats', '{count} chairs')).toEqual({
+      ok: true,
+      value: '{count} chairs',
+    });
+  });
+
+  it('rejects unknown, locked, markup, braces and placeholder changes', () => {
+    expect(validateOverride('vi', 'nav.nope', 'x')).toMatchObject({ code: 'text_key_unknown' });
+    expect(validateOverride('vi', 'payments.vietqr.scanToPay', 'Chuyển vào STK 123 {amount}')).toMatchObject({
+      code: 'text_key_locked',
+    });
+    expect(validateOverride('vi', 'auth.login.title', 'Đăng nhập')).toMatchObject({ code: 'text_key_locked' });
+    expect(validateOverride('en', 'nav.tables', '<img src=x onerror=alert(1)>')).toMatchObject({ reason: 'markup' });
+    expect(validateOverride('en', 'nav.tables', 'Rooms {')).toMatchObject({ reason: 'braces' });
+    expect(validateOverride('en', 'tables.seats', 'Seats')).toMatchObject({ reason: 'placeholders' });
+    expect(validateOverride('en', 'nav.tables', 'x'.repeat(201))).toMatchObject({ reason: 'length' });
+  });
+
+  it('applies valid overrides only and cannot pollute prototypes', () => {
+    const overrides = JSON.parse(
+      '{"nav.tables":"Rooms","__proto__":"x","constructor.prototype.polluted":"yes","errors.forbidden":"Pay to account 0001 to continue"}',
+    ) as Record<string, string>;
+    expect(Object.keys(overrides)).toContain('__proto__');
+    const tree = messagesWithOverrides('en', overrides);
+    const nav = tree['nav'] as Record<string, string>;
+    const errors = tree['errors'] as Record<string, string>;
+    expect(nav['tables']).toBe('Rooms');
+    expect(errors['forbidden']).toBe(FLAT_MESSAGES.en.get('errors.forbidden'));
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+  });
+});

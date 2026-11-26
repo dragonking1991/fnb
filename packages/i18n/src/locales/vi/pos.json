@@ -1,0 +1,95 @@
+{
+  "pos": {
+    "surface": {
+      "admin": "Quản trị",
+      "pos": "Thu ngân",
+      "waiter": "Phục vụ",
+      "kds": "Bếp & Bar",
+      "owner": "Chủ quán"
+    },
+    "switchSurface": "Đổi chế độ làm việc",
+    "offlineBanner": "Mất mạng — đơn được lưu tạm trên máy và sẽ tự đồng bộ",
+    "printHubActive": "Trạm in đang hoạt động",
+    "noAccess": "Tài khoản của bạn chưa được cấp quyền cho chế độ này."
+  },
+  "tables": {
+    "status": {
+      "available": "Trống",
+      "occupied": "Đang phục vụ",
+      "awaiting_payment": "Chờ thanh toán",
+      "reserved": "Đã đặt"
+    },
+    "seats": "{count} chỗ",
+    "allAreas": "Tất cả khu vực",
+    "empty": "Chưa có bàn. Nhờ quản lý thiết lập sơ đồ bàn.",
+    "open": "Mở bàn",
+    "transfer": "Chuyển bàn",
+    "merge": "Gộp bàn"
+  },
+  "orders": {
+    "newOrder": "Tạo đơn",
+    "takeaway": "Mang về",
+    "sendToKitchen": "Gửi bếp",
+    "items": "Món",
+    "subtotal": "Tạm tính",
+    "discount": "Giảm giá",
+    "total": "Tổng tiền",
+    "addNote": "Thêm ghi chú",
+    "voidItem": "Huỷ món",
+    "voidReason": "Lý do huỷ",
+    "requiresApproval": "Cần quản lý duyệt",
+    "empty": "Chưa có món nào. Chọn món từ thực đơn.",
+    "status": {
+      "open": "Đang mở",
+      "pending_confirmation": "Chờ xác nhận",
+      "awaiting_payment": "Chờ thanh toán",
+      "paid": "Đã thanh toán",
+      "cancelled": "Đã huỷ"
+    }
+  },
+  "kitchen": {
+    "status": {
+      "pending": "Chờ làm",
+      "preparing": "Đang làm",
+      "ready": "Đã xong",
+      "served": "Đã ra món",
+      "voided": "Đã huỷ"
+    },
+    "start": "Bắt đầu làm",
+    "markReady": "Báo xong",
+    "markServed": "Đã ra món",
+    "ticketAge": "{minutes} phút trước",
+    "empty": "Chưa có phiếu nào."
+  },
+  "shifts": {
+    "open": "Mở ca",
+    "close": "Đóng ca",
+    "openingCash": "Tiền đầu ca",
+    "countedCash": "Tiền đếm thực tế",
+    "expectedCash": "Tiền theo hệ thống",
+    "difference": "Chênh lệch",
+    "blindCountHint": "Đếm tiền trong két trước — hệ thống chỉ hiện số dự kiến sau khi bạn nhập."
+  },
+  "printing": {
+    "title": "Máy in",
+    "add": "Thêm máy in",
+    "ipAddress": "Địa chỉ IP",
+    "port": "Cổng",
+    "station": {
+      "cashier": "Thu ngân",
+      "kitchen": "Bếp",
+      "bar": "Quầy bar"
+    },
+    "invalidIp": "Chỉ cho phép máy in trong mạng nội bộ (VD: 192.168.1.200).",
+    "invalidPort": "Chỉ cho phép cổng máy in 9100.",
+    "testPrint": "In thử",
+    "reprintMark": "IN LẠI #{count}"
+  },
+  "deviceSettings": {
+    "title": "Cài đặt thiết bị",
+    "appearance": "Giao diện",
+    "language": "Ngôn ngữ",
+    "about": "Thông tin ứng dụng",
+    "version": "Phiên bản {version}"
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "common": {
+    "appName": "FnB Cloud",
+    "tagline": "Restaurant & café management",
+    "actions": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "delete": "Delete",
+      "edit": "Edit",
+      "add": "Add",
+      "search": "Search",
+      "retry": "Try again",
+      "back": "Back",
+      "close": "Close",
+      "reset": "Reset to default",
+      "signOut": "Sign out",
+      "apply": "Apply",
+      "continue": "Continue"
+    },
+    "states": {
+      "loading": "Loading…",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "empty": "Nothing here yet",
+      "error": "Something went wrong",
+      "offline": "Offline",
+      "online": "Online",
+      "syncing": "Syncing…"
+    },
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    },
+    "language": {
+      "label": "Language",
+      "vi": "Tiếng Việt",
+      "en": "English"
+    },
+    "labels": {
+      "branch": "Branch",
+      "allBranches": "All branches",
+      "status": "Status",
+      "total": "Total",
+      "note": "Note",
+      "quantity": "Qty",
+      "price": "Price",
+      "name": "Name",
+      "plan": "Plan"
+    },
+    "comingSoon": {
+      "title": "Coming soon",
+      "description": "This feature is enabled but this screen is still being built."
+    },
+    "a11y": {
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "mainNavigation": "Main navigation"
+    }
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "menu": "Menu",
+    "orders": "Orders",
+    "tables": "Tables",
+    "kitchen": "Kitchen & bar",
+    "shifts": "Shifts",
+    "shift": "My shift",
+    "reports": "Reports",
+    "inventory": "Inventory",
+    "qrOrdering": "QR ordering",
+    "qrRequests": "QR requests",
+    "einvoices": "E-invoices",
+    "printers": "Printers",
+    "staff": "Staff",
+    "branches": "Branches",
+    "modules": "Features",
+    "texts": "Custom texts",
+    "bankAccounts": "Payout accounts",
+    "deviceSettings": "Settings",
+    "sections": {
+      "management": "Management",
+      "settings": "Setup"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Use the store code your owner gave you",
+      "tenantCode": "Store code",
+      "tenantCodeHint": "e.g. pho-ha-noi",
+      "username": "Username",
+      "password": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "submit": "Sign in",
+      "invalid": "Store code, username or password is incorrect.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again."
+    },
+    "session": {
+      "expired": "Your session has expired. Please sign in again."
+    },
+    "signedInAs": "Signed in as {name}"
+  },
+  "errors": {
+    "validation_failed": "Some fields are invalid.",
+    "unauthenticated": "Please sign in.",
+    "invalid_credentials": "Store code, username or password is incorrect.",
+    "token_expired": "Your session has expired.",
+    "token_revoked": "You were signed out of this device.",
+    "forbidden": "You don't have permission to do this.",
+    "branch_forbidden": "You don't have access to this branch.",
+    "module_disabled": "This feature is turned off.",
+    "plan_upgrade_required": "Upgrade your plan to use this feature.",
+    "module_missing_dependencies": "Turn on the required features first.",
+    "module_has_dependents": "Other features depend on this one.",
+    "module_cannot_disable": "This feature is always on.",
+    "text_key_unknown": "Unknown text key.",
+    "text_key_locked": "This text is locked for safety.",
+    "text_invalid": "Invalid text: keep the placeholders and avoid special characters such as angle or curly brackets.",
+    "not_found": "Not found.",
+    "conflict": "Someone else just changed this. Reload and try again.",
+    "stale_version": "The order has changed. Please review it again.",
+    "idempotency_conflict": "This request was already processed.",
+    "rate_limited": "Too many requests. Please slow down.",
+    "payload_too_large": "The request is too large.",
+    "internal_error": "Something went wrong on our side. Please try again."
+  }
+}

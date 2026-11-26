@@ -1,0 +1,77 @@
+{
+  "modules": {
+    "core": { "name": "Nền tảng", "description": "Nhân viên, chi nhánh, thiết bị và cài đặt chung" },
+    "menu": { "name": "Thực đơn", "description": "Món, danh mục, tuỳ chọn (size, topping) và giá bán" },
+    "orders": { "name": "Bán hàng", "description": "Gọi món, ghi chú, tách và gộp hoá đơn" },
+    "tables": { "name": "Sơ đồ bàn", "description": "Khu vực, sơ đồ bàn, chuyển và gộp bàn" },
+    "payments": { "name": "Thanh toán", "description": "Tiền mặt và thanh toán nhiều hình thức" },
+    "printing": { "name": "In ấn", "description": "In phiếu bếp và hoá đơn qua máy in LAN" },
+    "kitchen": { "name": "Màn hình bếp", "description": "Phiếu bếp/bar và trạng thái chế biến theo thời gian thực" },
+    "vietqr": { "name": "Thanh toán VietQR", "description": "QR động đúng số tiền, tự xác nhận khi khách chuyển khoản" },
+    "shifts": { "name": "Ca & thu chi", "description": "Mở/đóng ca, kiểm két, phiếu thu chi" },
+    "reports": { "name": "Báo cáo", "description": "Doanh thu, món bán chạy, phương thức thanh toán" },
+    "inventory": { "name": "Kho & định lượng", "description": "Sổ kho, tự trừ nguyên liệu theo công thức món" },
+    "qr_ordering": { "name": "Gọi món QR tại bàn", "description": "Khách tự gọi món bằng điện thoại, nhân viên xác nhận" },
+    "einvoice": { "name": "Hoá đơn điện tử", "description": "Xuất hoá đơn qua Viettel, VNPT, MISA…" },
+    "page": {
+      "title": "Tính năng",
+      "description": "Bật/tắt tính năng theo nhu cầu của quán. Thay đổi áp dụng cho mọi thiết bị trong vòng 1 phút.",
+      "on": "Đang bật",
+      "off": "Đang tắt",
+      "alwaysOn": "Luôn bật",
+      "requiresPlan": "Cần gói {plan}",
+      "dependsOn": "Cần bật: {modules}",
+      "usedBy": "Đang được dùng bởi: {modules}",
+      "rename": "Đổi tên hiển thị",
+      "renameHint": "Tên mới hiển thị trên menu của mọi thiết bị. Để trống để dùng tên mặc định.",
+      "displayName": "Tên hiển thị ({locale})",
+      "enable": "Bật tính năng",
+      "disable": "Tắt tính năng",
+      "missingDependencies": "Hãy bật {modules} trước.",
+      "hasDependents": "Hãy tắt {modules} trước.",
+      "summary": "Đang bật {enabled}/{total} tính năng"
+    },
+    "plans": {
+      "core": "Cơ bản",
+      "standard": "Tiêu chuẩn",
+      "pro": "Chuyên nghiệp"
+    }
+  },
+  "settings": {
+    "texts": {
+      "title": "Tuỳ chỉnh văn bản",
+      "description": "Đổi tên nhãn theo cách gọi của quán (VD: “Bàn” → “Phòng”). Chỉ nhận văn bản thuần; nội dung thanh toán và đăng nhập được khoá để chống giả mạo.",
+      "searchPlaceholder": "Tìm theo khoá hoặc nội dung…",
+      "key": "Khoá",
+      "default": "Mặc định",
+      "custom": "Văn bản tuỳ chỉnh",
+      "locked": "Đã khoá",
+      "placeholdersHint": "Giữ nguyên biến: {placeholders}",
+      "saved": "Đã lưu {count} thay đổi",
+      "onlyCustom": "Chỉ mục đã tuỳ chỉnh",
+      "editingLocale": "Ngôn ngữ đang sửa",
+      "noResults": "Không có văn bản phù hợp",
+      "unsaved": "{count} thay đổi chưa lưu"
+    },
+    "appearance": {
+      "title": "Giao diện & ngôn ngữ",
+      "description": "Tuỳ chọn được lưu trên trình duyệt này."
+    }
+  },
+  "dashboard": {
+    "title": "Tổng quan",
+    "greeting": "Xin chào, {name}",
+    "today": "Hôm nay",
+    "kpi": {
+      "revenue": "Doanh thu",
+      "orders": "Số đơn",
+      "avgTicket": "Giá trị TB/đơn",
+      "openTables": "Bàn đang phục vụ"
+    },
+    "sampleData": "Dữ liệu mẫu — kết nối module Báo cáo để xem số liệu thực.",
+    "quickActions": "Thao tác nhanh",
+    "featuresCard": "Tính năng đang dùng",
+    "manageFeatures": "Quản lý tính năng",
+    "customizeTexts": "Tuỳ chỉnh văn bản"
+  }
+}

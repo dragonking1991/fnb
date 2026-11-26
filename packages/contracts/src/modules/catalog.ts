@@ -1,0 +1,266 @@
+import { z } from 'zod';
+import type { PermissionKey } from '../permissions.js';
+import type { Plan, Surface } from '../surfaces.js';
+import type { ModuleKey } from './keys.js';
+
+/** Semantic icon names; each client maps them to its own icon set. */
+export type IconName =
+  | 'layout-dashboard'
+  | 'layout-grid'
+  | 'utensils'
+  | 'receipt'
+  | 'chef-hat'
+  | 'wallet'
+  | 'landmark'
+  | 'qr-code'
+  | 'clock'
+  | 'bar-chart'
+  | 'package'
+  | 'file-text'
+  | 'printer'
+  | 'settings'
+  | 'users'
+  | 'store'
+  | 'bell'
+  | 'puzzle'
+  | 'languages';
+
+export interface NavEntry {
+  readonly surface: Surface;
+  /** Route path inside the surface (web path or Flutter go_router path). */
+  readonly route: string;
+  readonly labelKey: string;
+  readonly icon: IconName;
+  /** Permission needed to see the entry; omitted = any signed-in user. */
+  readonly requires?: PermissionKey;
+  /** Ascending sort order; tenants may override per module. */
+  readonly order: number;
+}
+
+export interface ModuleDefinition {
+  readonly key: ModuleKey;
+  /** Lowest plan that includes the module. */
+  readonly tier: Plan;
+  /** Core building blocks cannot be switched off. */
+  readonly canDisable: boolean;
+  /** Enabled for new tenants (when entitled). */
+  readonly defaultEnabled: boolean;
+  readonly dependsOn: readonly ModuleKey[];
+  readonly icon: IconName;
+  /** i18n keys: `modules.<key>.name` / `modules.<key>.description`. */
+  readonly labelKey: string;
+  readonly descriptionKey: string;
+  readonly nav: readonly NavEntry[];
+  /** Tenant-configurable settings. Strict: unknown keys are rejected. */
+  readonly settings?: z.ZodType<Record<string, unknown>>;
+}
+
+const def = (
+  d: Omit<ModuleDefinition, 'labelKey' | 'descriptionKey'>,
+): ModuleDefinition => ({
+  ...d,
+  labelKey: `modules.${d.key}.name`,
+  descriptionKey: `modules.${d.key}.description`,
+});
+
+export const MODULE_CATALOG: readonly ModuleDefinition[] = [
+  def({
+    key: 'core',
+    tier: 'core',
+    canDisable: false,
+    defaultEnabled: true,
+    dependsOn: [],
+    icon: 'settings',
+    nav: [
+      { surface: 'admin', route: '/dashboard', labelKey: 'nav.dashboard', icon: 'layout-dashboard', requires: 'dashboard.view', order: 0 },
+      { surface: 'admin', route: '/staff', labelKey: 'nav.staff', icon: 'users', requires: 'staff.manage', order: 800 },
+      { surface: 'admin', route: '/branches', labelKey: 'nav.branches', icon: 'store', requires: 'branch.manage', order: 810 },
+      { surface: 'admin', route: '/settings/modules', labelKey: 'nav.modules', icon: 'puzzle', requires: 'module.configure', order: 900 },
+      { surface: 'admin', route: '/settings/texts', labelKey: 'nav.texts', icon: 'languages', requires: 'text.customize', order: 910 },
+      { surface: 'owner', route: '/dashboard', labelKey: 'nav.dashboard', icon: 'layout-dashboard', requires: 'dashboard.view', order: 0 },
+      { surface: 'pos', route: '/settings', labelKey: 'nav.deviceSettings', icon: 'settings', order: 999 },
+      { surface: 'waiter', route: '/settings', labelKey: 'nav.deviceSettings', icon: 'settings', order: 999 },
+      { surface: 'kds', route: '/settings', labelKey: 'nav.deviceSettings', icon: 'settings', order: 999 },
+      { surface: 'owner', route: '/settings', labelKey: 'nav.deviceSettings', icon: 'settings', order: 999 },
+    ],
+  }),
+  def({
+    key: 'menu',
+    tier: 'core',
+    canDisable: false,
+    defaultEnabled: true,
+    dependsOn: [],
+    icon: 'utensils',
+    nav: [{ surface: 'admin', route: '/menu', labelKey: 'nav.menu', icon: 'utensils', requires: 'menu.manage', order: 100 }],
+  }),
+  def({
+    key: 'orders',
+    tier: 'core',
+    canDisable: false,
+    defaultEnabled: true,
+    dependsOn: ['menu'],
+    icon: 'receipt',
+    nav: [
+      { surface: 'admin', route: '/orders', labelKey: 'nav.orders', icon: 'receipt', requires: 'order.view', order: 200 },
+      { surface: 'pos', route: '/orders', labelKey: 'nav.orders', icon: 'receipt', requires: 'order.view', order: 20 },
+      { surface: 'waiter', route: '/orders', labelKey: 'nav.orders', icon: 'receipt', requires: 'order.view', order: 20 },
+    ],
+    settings: z.strictObject({
+      requireTableForDineIn: z.boolean().default(true),
+      maxDiscountPercentWithoutApproval: z.int().min(0).max(100).default(10),
+    }),
+  }),
+  def({
+    key: 'tables',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['orders'],
+    icon: 'layout-grid',
+    nav: [
+      { surface: 'admin', route: '/tables', labelKey: 'nav.tables', icon: 'layout-grid', requires: 'table.manage', order: 150 },
+      { surface: 'pos', route: '/tables', labelKey: 'nav.tables', icon: 'layout-grid', requires: 'table.view', order: 10 },
+      { surface: 'waiter', route: '/tables', labelKey: 'nav.tables', icon: 'layout-grid', requires: 'table.view', order: 10 },
+    ],
+    settings: z.strictObject({ showSeats: z.boolean().default(true) }),
+  }),
+  def({
+    key: 'payments',
+    tier: 'core',
+    canDisable: false,
+    defaultEnabled: true,
+    dependsOn: ['orders'],
+    icon: 'wallet',
+    nav: [],
+  }),
+  def({
+    key: 'printing',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['orders'],
+    icon: 'printer',
+    nav: [
+      { surface: 'admin', route: '/settings/printers', labelKey: 'nav.printers', icon: 'printer', requires: 'printer.manage', order: 920 },
+      { surface: 'pos', route: '/printers', labelKey: 'nav.printers', icon: 'printer', requires: 'printer.manage', order: 90 },
+    ],
+    settings: z.strictObject({
+      paperWidthMm: z.union([z.literal(58), z.literal(80)]).default(80),
+      printKitchenTicketOnSend: z.boolean().default(true),
+    }),
+  }),
+  def({
+    key: 'kitchen',
+    tier: 'standard',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['orders'],
+    icon: 'chef-hat',
+    nav: [{ surface: 'kds', route: '/kitchen', labelKey: 'nav.kitchen', icon: 'chef-hat', requires: 'kitchen.view', order: 10 }],
+  }),
+  def({
+    key: 'vietqr',
+    tier: 'standard',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['payments'],
+    icon: 'qr-code',
+    nav: [
+      { surface: 'admin', route: '/settings/bank-accounts', labelKey: 'nav.bankAccounts', icon: 'landmark', requires: 'payout_account.manage', order: 930 },
+    ],
+    settings: z.strictObject({ intentTtlMinutes: z.int().min(2).max(30).default(10) }),
+  }),
+  def({
+    key: 'shifts',
+    tier: 'standard',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['payments'],
+    icon: 'clock',
+    nav: [
+      { surface: 'admin', route: '/shifts', labelKey: 'nav.shifts', icon: 'clock', requires: 'shift.view_all', order: 300 },
+      { surface: 'pos', route: '/shift', labelKey: 'nav.shift', icon: 'clock', requires: 'shift.open', order: 80 },
+    ],
+    settings: z.strictObject({
+      blindCashCount: z.boolean().default(true),
+      voucherApprovalThresholdVnd: z.int().min(0).max(100_000_000).default(500_000),
+    }),
+  }),
+  def({
+    key: 'reports',
+    tier: 'standard',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['orders'],
+    icon: 'bar-chart',
+    nav: [
+      { surface: 'admin', route: '/reports', labelKey: 'nav.reports', icon: 'bar-chart', requires: 'report.view', order: 400 },
+      { surface: 'owner', route: '/reports', labelKey: 'nav.reports', icon: 'bar-chart', requires: 'report.view', order: 20 },
+    ],
+  }),
+  def({
+    key: 'inventory',
+    tier: 'pro',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['menu'],
+    icon: 'package',
+    nav: [{ surface: 'admin', route: '/inventory', labelKey: 'nav.inventory', icon: 'package', requires: 'inventory.view', order: 500 }],
+    settings: z.strictObject({
+      lowStockAlert: z.boolean().default(true),
+      adjustmentApprovalThresholdVnd: z.int().min(0).max(100_000_000).default(200_000),
+    }),
+  }),
+  def({
+    key: 'qr_ordering',
+    tier: 'pro',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['tables', 'orders', 'menu'],
+    icon: 'qr-code',
+    nav: [
+      { surface: 'admin', route: '/qr-ordering', labelKey: 'nav.qrOrdering', icon: 'qr-code', requires: 'qr_ordering.manage', order: 600 },
+      { surface: 'pos', route: '/qr-requests', labelKey: 'nav.qrRequests', icon: 'bell', requires: 'qr_ordering.confirm', order: 30 },
+      { surface: 'waiter', route: '/qr-requests', labelKey: 'nav.qrRequests', icon: 'bell', requires: 'qr_ordering.confirm', order: 30 },
+    ],
+    settings: z.strictObject({
+      requireStaffOpenedSession: z.boolean().default(true),
+      autoConfirm: z.boolean().default(false),
+      maxItemsPerOrder: z.int().min(1).max(50).default(20),
+    }),
+  }),
+  def({
+    key: 'einvoice',
+    tier: 'pro',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['payments'],
+    icon: 'file-text',
+    nav: [{ surface: 'admin', route: '/einvoices', labelKey: 'nav.einvoices', icon: 'file-text', requires: 'einvoice.issue', order: 700 }],
+  }),
+];
+
+const BY_KEY = new Map<ModuleKey, ModuleDefinition>(MODULE_CATALOG.map((m) => [m.key, m]));
+
+export function getModule(key: ModuleKey): ModuleDefinition {
+  const found = BY_KEY.get(key);
+  if (!found) throw new Error(`Unknown module: ${key}`);
+  return found;
+}
+
+export type ModuleSettingsResult =
+  | { ok: true; value: Record<string, unknown> }
+  | { ok: false; issues: string[] };
+
+/** Validates tenant settings for a module and fills in defaults. */
+export function parseModuleSettings(key: ModuleKey, input: unknown): ModuleSettingsResult {
+  const schema = getModule(key).settings;
+  if (!schema) {
+    const empty = input === undefined || (typeof input === 'object' && input !== null && Object.keys(input).length === 0);
+    return empty ? { ok: true, value: {} } : { ok: false, issues: ['module has no settings'] };
+  }
+  const parsed = schema.safeParse(input ?? {});
+  return parsed.success
+    ? { ok: true, value: parsed.data }
+    : { ok: false, issues: parsed.error.issues.map((i) => `${i.path.join('.') || '(root)'}: ${i.message}`) };
+}

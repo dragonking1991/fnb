@@ -1,0 +1,33 @@
+packages:
+  - apps/*
+  - packages/*
+  - tools/*
+
+# ---------------------------------------------------------------------------
+# Supply-chain hardening (see docs/SECURITY.md §Supply chain)
+# ---------------------------------------------------------------------------
+# Do not install versions younger than 3 days: most malicious releases are
+# detected and unpublished within hours. Explicitly set => strict mode.
+# Emergency security patch? Add the exact version to minimumReleaseAgeExclude
+# in a reviewed PR, then remove it after it ages out.
+minimumReleaseAge: 4320
+# Fail if a package's publishing trust evidence (trusted publisher/provenance)
+# is weaker than for earlier releases (typical sign of a hijacked maintainer).
+trustPolicy: no-downgrade
+# Reviewed exceptions (exact versions only; re-review on every bump):
+# - eslint-import-resolver-typescript@3.10.1 (via eslint-config-next): same
+#   publisher (jounqin) as every 3.x release; the 3.x line never had
+#   provenance. Flagged only because newer 4.x releases (published earlier by
+#   date) carry SLSA provenance. Reviewed 2026-11-26.
+trustPolicyExclude:
+  - eslint-import-resolver-typescript@3.10.1
+# Transitive deps must come from the registry (no git/tarball URLs).
+blockExoticSubdeps: true
+# Dependency lifecycle scripts are denied unless reviewed and allowed here.
+strictDepBuilds: true
+allowBuilds:
+  '@swc/core': false
+  esbuild: false
+  sharp: false
+  unrs-resolver: false
+engineStrict: true

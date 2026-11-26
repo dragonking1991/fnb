@@ -1,0 +1,84 @@
+import type { ModuleKey } from './modules/keys.js';
+
+export interface PermissionMeta {
+  /** Module that owns the permission; a disabled module disables its permissions. */
+  readonly module: ModuleKey;
+  /**
+   * Sensitive actions (money, stock, security). The UI marks them, the API
+   * audits them and — where configured — requires a second person's approval.
+   */
+  readonly sensitive: boolean;
+}
+
+/**
+ * Permission catalog: `resource.action`. Keys are persisted in tenant roles,
+ * so never rename — deprecate and add new keys instead.
+ */
+export const PERMISSIONS = {
+  'dashboard.view': { module: 'core', sensitive: false },
+  'settings.manage': { module: 'core', sensitive: true },
+  'staff.manage': { module: 'core', sensitive: true },
+  'role.manage': { module: 'core', sensitive: true },
+  'branch.manage': { module: 'core', sensitive: true },
+  'device.manage': { module: 'core', sensitive: true },
+  'module.configure': { module: 'core', sensitive: true },
+  'text.customize': { module: 'core', sensitive: false },
+  'audit.view': { module: 'core', sensitive: false },
+
+  'menu.view': { module: 'menu', sensitive: false },
+  'menu.manage': { module: 'menu', sensitive: false },
+  'menu.toggle_availability': { module: 'menu', sensitive: false },
+
+  'order.view': { module: 'orders', sensitive: false },
+  'order.create': { module: 'orders', sensitive: false },
+  'order.update': { module: 'orders', sensitive: false },
+  'order.split_merge': { module: 'orders', sensitive: false },
+  'order.void_item': { module: 'orders', sensitive: true },
+  'order.discount': { module: 'orders', sensitive: true },
+
+  'table.view': { module: 'tables', sensitive: false },
+  'table.manage': { module: 'tables', sensitive: false },
+  'table.transfer': { module: 'tables', sensitive: false },
+
+  'payment.collect': { module: 'payments', sensitive: false },
+  'payment.refund': { module: 'payments', sensitive: true },
+  'payment.confirm_manual_transfer': { module: 'payments', sensitive: true },
+
+  'printer.manage': { module: 'printing', sensitive: false },
+
+  'kitchen.view': { module: 'kitchen', sensitive: false },
+  'kitchen.update_status': { module: 'kitchen', sensitive: false },
+
+  'payout_account.manage': { module: 'vietqr', sensitive: true },
+
+  'shift.open': { module: 'shifts', sensitive: false },
+  'shift.close': { module: 'shifts', sensitive: false },
+  'shift.view_all': { module: 'shifts', sensitive: false },
+  'cash_voucher.create': { module: 'shifts', sensitive: true },
+  'cash_voucher.approve': { module: 'shifts', sensitive: true },
+
+  'report.view': { module: 'reports', sensitive: false },
+  'report.export': { module: 'reports', sensitive: true },
+
+  'inventory.view': { module: 'inventory', sensitive: false },
+  'inventory.manage': { module: 'inventory', sensitive: false },
+  'inventory.adjust': { module: 'inventory', sensitive: true },
+
+  'qr_ordering.manage': { module: 'qr_ordering', sensitive: false },
+  'qr_ordering.confirm': { module: 'qr_ordering', sensitive: false },
+
+  'einvoice.issue': { module: 'einvoice', sensitive: true },
+  'einvoice.configure': { module: 'einvoice', sensitive: true },
+} as const satisfies Record<string, PermissionMeta>;
+
+export type PermissionKey = keyof typeof PERMISSIONS;
+export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as PermissionKey[];
+
+export function isPermissionKey(value: string): value is PermissionKey {
+  return Object.hasOwn(PERMISSIONS, value);
+}
+
+/** Modules that must be enabled for every given permission to be usable. */
+export function modulesForPermissions(permissions: readonly PermissionKey[]): ModuleKey[] {
+  return [...new Set(permissions.map((p) => PERMISSIONS[p].module))];
+}

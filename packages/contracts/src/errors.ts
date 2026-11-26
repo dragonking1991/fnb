@@ -1,0 +1,41 @@
+/**
+ * Stable machine-readable error codes (RFC 9457 `code` extension member).
+ * Clients translate them via i18n key `errors.<code>`.
+ */
+export const ERROR_CODES = [
+  'validation_failed',
+  'unauthenticated',
+  'invalid_credentials',
+  'token_expired',
+  'token_revoked',
+  'forbidden',
+  'branch_forbidden',
+  'module_disabled',
+  'plan_upgrade_required',
+  'module_missing_dependencies',
+  'module_has_dependents',
+  'module_cannot_disable',
+  'text_key_unknown',
+  'text_key_locked',
+  'text_invalid',
+  'not_found',
+  'conflict',
+  'stale_version',
+  'idempotency_conflict',
+  'rate_limited',
+  'payload_too_large',
+  'internal_error',
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export interface ProblemDetails {
+  readonly type: string;
+  readonly title: string;
+  readonly status: number;
+  readonly code: ErrorCode;
+  readonly detail?: string;
+  readonly instance?: string;
+  readonly requestId?: string;
+  readonly errors?: readonly { readonly path: string; readonly message: string }[];
+  readonly meta?: Record<string, unknown>;
+}

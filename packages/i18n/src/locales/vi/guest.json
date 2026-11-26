@@ -1,0 +1,52 @@
+{
+  "payments": {
+    "method": {
+      "cash": "Tiền mặt",
+      "bank_transfer": "Chuyển khoản",
+      "card": "Thẻ",
+      "other": "Khác"
+    },
+    "vietqr": {
+      "scanToPay": "Quét mã để thanh toán {amount}",
+      "waiting": "Đang chờ ngân hàng xác nhận…",
+      "success": "Đã nhận tiền",
+      "review": "Giao dịch cần kiểm tra thủ công",
+      "expiresIn": "Mã hết hạn sau {minutes} phút",
+      "doNotEdit": "Không sửa nội dung chuyển khoản để hệ thống tự xác nhận."
+    }
+  },
+  "qr": {
+    "title": "Gọi món tại bàn",
+    "table": "Bàn {table}",
+    "menu": "Thực đơn",
+    "add": "Thêm",
+    "soldOut": "Hết món",
+    "increase": "Tăng số lượng",
+    "decrease": "Giảm số lượng",
+    "priceNote": "Giá cuối cùng do quán xác nhận khi nhận đơn.",
+    "cart": {
+      "title": "Món đã chọn",
+      "empty": "Chưa chọn món nào",
+      "total": "Tạm tính",
+      "notePlaceholder": "Ghi chú (VD: ít đường)",
+      "items": "{count} món"
+    },
+    "submit": "Gửi gọi món",
+    "submitting": "Đang gửi…",
+    "submitted": {
+      "title": "Đã gửi gọi món!",
+      "pending": "Nhân viên sẽ xác nhận đơn của bạn trong giây lát.",
+      "code": "Mã đơn: {code}",
+      "orderMore": "Gọi thêm món"
+    },
+    "invalidLink": {
+      "title": "Mã QR không hợp lệ",
+      "description": "Vui lòng nhờ nhân viên hỗ trợ hoặc quét lại mã trên bàn."
+    },
+    "unavailable": {
+      "title": "Tạm ngưng nhận đơn qua QR",
+      "description": "Vui lòng gọi nhân viên để được phục vụ."
+    },
+    "error": "Không gửi được đơn. Vui lòng thử lại hoặc gọi nhân viên."
+  }
+}

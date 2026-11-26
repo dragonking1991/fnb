@@ -1,0 +1,34 @@
+{
+  "name": "fnb-platform",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Multi-tenant FnB SaaS: POS app (Flutter), admin & QR-order web (Next.js), API (NestJS)",
+  "type": "module",
+  "packageManager": "pnpm@12.5.1",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "setup:env": "node tools/scripts/setup-env.ts",
+    "infra:up": "docker compose -f infra/docker/docker-compose.yml --env-file infra/docker/.env up -d --wait",
+    "infra:down": "docker compose -f infra/docker/docker-compose.yml --env-file infra/docker/.env down",
+    "db:migrate": "pnpm --filter @fnb/api run db:migrate",
+    "db:seed": "pnpm --filter @fnb/api run db:seed",
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:int": "turbo run test:int",
+    "codegen": "pnpm --filter @fnb/codegen run generate",
+    "codegen:check": "pnpm --filter @fnb/codegen run check",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "audit:prod": "pnpm audit --prod --audit-level high"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.0",
+    "turbo": "^2.11.0",
+    "typescript": "~6.0.2"
+  }
+}

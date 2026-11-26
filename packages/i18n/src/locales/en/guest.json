@@ -1,0 +1,52 @@
+{
+  "payments": {
+    "method": {
+      "cash": "Cash",
+      "bank_transfer": "Bank transfer",
+      "card": "Card",
+      "other": "Other"
+    },
+    "vietqr": {
+      "scanToPay": "Scan to pay {amount}",
+      "waiting": "Waiting for bank confirmation…",
+      "success": "Payment received",
+      "review": "Payment needs manual review",
+      "expiresIn": "Code expires in {minutes} min",
+      "doNotEdit": "Don't edit the transfer note so the payment is confirmed automatically."
+    }
+  },
+  "qr": {
+    "title": "Order at your table",
+    "table": "Table {table}",
+    "menu": "Menu",
+    "add": "Add",
+    "soldOut": "Sold out",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "priceNote": "Final prices are confirmed by the restaurant.",
+    "cart": {
+      "title": "Your order",
+      "empty": "No items yet",
+      "total": "Subtotal",
+      "notePlaceholder": "Note (e.g. less sugar)",
+      "items": "{count} items"
+    },
+    "submit": "Send order",
+    "submitting": "Sending…",
+    "submitted": {
+      "title": "Order sent!",
+      "pending": "Staff will confirm your order shortly.",
+      "code": "Order code: {code}",
+      "orderMore": "Order more"
+    },
+    "invalidLink": {
+      "title": "This QR code is not valid",
+      "description": "Please ask staff for help or scan the code on your table again."
+    },
+    "unavailable": {
+      "title": "QR ordering is paused",
+      "description": "Please call a member of staff."
+    },
+    "error": "Could not send your order. Please try again or call staff."
+  }
+}

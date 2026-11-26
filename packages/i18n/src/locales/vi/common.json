@@ -1,0 +1,131 @@
+{
+  "common": {
+    "appName": "FnB Cloud",
+    "tagline": "Quản lý nhà hàng & quán cà phê",
+    "actions": {
+      "save": "Lưu",
+      "cancel": "Huỷ",
+      "confirm": "Xác nhận",
+      "delete": "Xoá",
+      "edit": "Sửa",
+      "add": "Thêm",
+      "search": "Tìm kiếm",
+      "retry": "Thử lại",
+      "back": "Quay lại",
+      "close": "Đóng",
+      "reset": "Khôi phục mặc định",
+      "signOut": "Đăng xuất",
+      "apply": "Áp dụng",
+      "continue": "Tiếp tục"
+    },
+    "states": {
+      "loading": "Đang tải…",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu",
+      "empty": "Chưa có dữ liệu",
+      "error": "Đã có lỗi xảy ra",
+      "offline": "Mất kết nối",
+      "online": "Đã kết nối",
+      "syncing": "Đang đồng bộ…"
+    },
+    "theme": {
+      "label": "Giao diện",
+      "light": "Sáng",
+      "dark": "Tối",
+      "system": "Theo hệ thống"
+    },
+    "language": {
+      "label": "Ngôn ngữ",
+      "vi": "Tiếng Việt",
+      "en": "English"
+    },
+    "labels": {
+      "branch": "Chi nhánh",
+      "allBranches": "Tất cả chi nhánh",
+      "status": "Trạng thái",
+      "total": "Tổng cộng",
+      "note": "Ghi chú",
+      "quantity": "SL",
+      "price": "Đơn giá",
+      "name": "Tên",
+      "plan": "Gói dịch vụ"
+    },
+    "comingSoon": {
+      "title": "Sắp ra mắt",
+      "description": "Tính năng đã bật nhưng màn hình này đang được xây dựng."
+    },
+    "a11y": {
+      "openMenu": "Mở menu",
+      "closeMenu": "Đóng menu",
+      "mainNavigation": "Điều hướng chính"
+    }
+  },
+  "nav": {
+    "dashboard": "Tổng quan",
+    "menu": "Thực đơn",
+    "orders": "Đơn hàng",
+    "tables": "Sơ đồ bàn",
+    "kitchen": "Bếp & Bar",
+    "shifts": "Ca làm việc",
+    "shift": "Ca của tôi",
+    "reports": "Báo cáo",
+    "inventory": "Kho",
+    "qrOrdering": "Gọi món QR",
+    "qrRequests": "Yêu cầu từ QR",
+    "einvoices": "Hoá đơn điện tử",
+    "printers": "Máy in",
+    "staff": "Nhân viên",
+    "branches": "Chi nhánh",
+    "modules": "Tính năng",
+    "texts": "Tuỳ chỉnh văn bản",
+    "bankAccounts": "Tài khoản nhận tiền",
+    "deviceSettings": "Cài đặt",
+    "sections": {
+      "management": "Quản lý",
+      "settings": "Thiết lập"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Đăng nhập",
+      "subtitle": "Nhập mã cửa hàng do chủ quán cung cấp",
+      "tenantCode": "Mã cửa hàng",
+      "tenantCodeHint": "VD: pho-ha-noi",
+      "username": "Tên đăng nhập",
+      "password": "Mật khẩu",
+      "showPassword": "Hiện mật khẩu",
+      "hidePassword": "Ẩn mật khẩu",
+      "submit": "Đăng nhập",
+      "invalid": "Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.",
+      "rateLimited": "Bạn thử quá nhiều lần. Vui lòng đợi một lát rồi thử lại."
+    },
+    "session": {
+      "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
+    },
+    "signedInAs": "Đang đăng nhập: {name}"
+  },
+  "errors": {
+    "validation_failed": "Một số trường chưa hợp lệ.",
+    "unauthenticated": "Vui lòng đăng nhập.",
+    "invalid_credentials": "Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.",
+    "token_expired": "Phiên đăng nhập đã hết hạn.",
+    "token_revoked": "Bạn đã bị đăng xuất khỏi thiết bị này.",
+    "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+    "branch_forbidden": "Bạn không có quyền với chi nhánh này.",
+    "module_disabled": "Tính năng này đang tắt.",
+    "plan_upgrade_required": "Nâng cấp gói dịch vụ để dùng tính năng này.",
+    "module_missing_dependencies": "Hãy bật các tính năng bắt buộc trước.",
+    "module_has_dependents": "Có tính năng khác đang phụ thuộc vào tính năng này.",
+    "module_cannot_disable": "Tính năng này luôn bật.",
+    "text_key_unknown": "Khoá văn bản không tồn tại.",
+    "text_key_locked": "Văn bản này đã bị khoá để đảm bảo an toàn.",
+    "text_invalid": "Văn bản không hợp lệ: giữ nguyên biến và không dùng các ký tự đặc biệt như ngoặc nhọn.",
+    "not_found": "Không tìm thấy dữ liệu.",
+    "conflict": "Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.",
+    "stale_version": "Đơn hàng đã thay đổi. Vui lòng kiểm tra lại.",
+    "idempotency_conflict": "Yêu cầu này đã được xử lý.",
+    "rate_limited": "Thao tác quá nhanh. Vui lòng thử lại sau.",
+    "payload_too_large": "Dữ liệu gửi lên quá lớn.",
+    "internal_error": "Hệ thống gặp sự cố. Vui lòng thử lại."
+  }
+}
