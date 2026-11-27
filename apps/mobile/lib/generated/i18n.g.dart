@@ -1,0 +1,853 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND.
+// Source: packages/i18n/src/locales/*/*.json
+// Regenerate with `pnpm codegen` (CI runs `pnpm codegen:check`).
+// coverage:ignore-file
+// ignore_for_file: type=lint
+
+/// Supported locales; Vietnamese is the default and the source of truth.
+const List<String> kSupportedLocales = ['vi', 'en'];
+const String kDefaultLocale = 'vi';
+
+/// Keys tenants may not override (sign-in, errors, payments: anti-phishing).
+const List<String> kLockedKeyPrefixes = ['auth.', 'errors.', 'payments.'];
+const int kMaxOverrideLength = 200;
+
+/// Default messages: locale → key → text with `{placeholder}` variables.
+const Map<String, Map<String, String>> kMessages = {
+  'vi': {
+    'auth.login.hidePassword': 'Ẩn mật khẩu',
+    'auth.login.invalid': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
+    'auth.login.password': 'Mật khẩu',
+    'auth.login.rateLimited': 'Bạn thử quá nhiều lần. Vui lòng đợi một lát rồi thử lại.',
+    'auth.login.showPassword': 'Hiện mật khẩu',
+    'auth.login.submit': 'Đăng nhập',
+    'auth.login.subtitle': 'Nhập mã cửa hàng do chủ quán cung cấp',
+    'auth.login.tenantCode': 'Mã cửa hàng',
+    'auth.login.tenantCodeHint': 'VD: pho-ha-noi',
+    'auth.login.title': 'Đăng nhập',
+    'auth.login.username': 'Tên đăng nhập',
+    'auth.session.expired': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+    'auth.signedInAs': 'Đang đăng nhập: {name}',
+    'common.a11y.closeMenu': 'Đóng menu',
+    'common.a11y.mainNavigation': 'Điều hướng chính',
+    'common.a11y.openMenu': 'Mở menu',
+    'common.actions.add': 'Thêm',
+    'common.actions.apply': 'Áp dụng',
+    'common.actions.back': 'Quay lại',
+    'common.actions.cancel': 'Huỷ',
+    'common.actions.close': 'Đóng',
+    'common.actions.confirm': 'Xác nhận',
+    'common.actions.continue': 'Tiếp tục',
+    'common.actions.delete': 'Xoá',
+    'common.actions.edit': 'Sửa',
+    'common.actions.reset': 'Khôi phục mặc định',
+    'common.actions.retry': 'Thử lại',
+    'common.actions.save': 'Lưu',
+    'common.actions.search': 'Tìm kiếm',
+    'common.actions.signOut': 'Đăng xuất',
+    'common.appName': 'FnB Cloud',
+    'common.comingSoon.description': 'Tính năng đã bật nhưng màn hình này đang được xây dựng.',
+    'common.comingSoon.title': 'Sắp ra mắt',
+    'common.labels.allBranches': 'Tất cả chi nhánh',
+    'common.labels.branch': 'Chi nhánh',
+    'common.labels.name': 'Tên',
+    'common.labels.note': 'Ghi chú',
+    'common.labels.plan': 'Gói dịch vụ',
+    'common.labels.price': 'Đơn giá',
+    'common.labels.quantity': 'SL',
+    'common.labels.status': 'Trạng thái',
+    'common.labels.total': 'Tổng cộng',
+    'common.language.en': 'English',
+    'common.language.label': 'Ngôn ngữ',
+    'common.language.vi': 'Tiếng Việt',
+    'common.states.empty': 'Chưa có dữ liệu',
+    'common.states.error': 'Đã có lỗi xảy ra',
+    'common.states.loading': 'Đang tải…',
+    'common.states.offline': 'Mất kết nối',
+    'common.states.online': 'Đã kết nối',
+    'common.states.saved': 'Đã lưu',
+    'common.states.saving': 'Đang lưu…',
+    'common.states.syncing': 'Đang đồng bộ…',
+    'common.tagline': 'Quản lý nhà hàng & quán cà phê',
+    'common.theme.dark': 'Tối',
+    'common.theme.label': 'Giao diện',
+    'common.theme.light': 'Sáng',
+    'common.theme.system': 'Theo hệ thống',
+    'dashboard.customizeTexts': 'Tuỳ chỉnh văn bản',
+    'dashboard.featuresCard': 'Tính năng đang dùng',
+    'dashboard.greeting': 'Xin chào, {name}',
+    'dashboard.kpi.avgTicket': 'Giá trị TB/đơn',
+    'dashboard.kpi.openTables': 'Bàn đang phục vụ',
+    'dashboard.kpi.orders': 'Số đơn',
+    'dashboard.kpi.revenue': 'Doanh thu',
+    'dashboard.manageFeatures': 'Quản lý tính năng',
+    'dashboard.quickActions': 'Thao tác nhanh',
+    'dashboard.sampleData': 'Dữ liệu mẫu — kết nối module Báo cáo để xem số liệu thực.',
+    'dashboard.title': 'Tổng quan',
+    'dashboard.today': 'Hôm nay',
+    'deviceSettings.about': 'Thông tin ứng dụng',
+    'deviceSettings.appearance': 'Giao diện',
+    'deviceSettings.language': 'Ngôn ngữ',
+    'deviceSettings.title': 'Cài đặt thiết bị',
+    'deviceSettings.version': 'Phiên bản {version}',
+    'errors.branch_forbidden': 'Bạn không có quyền với chi nhánh này.',
+    'errors.conflict': 'Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.',
+    'errors.forbidden': 'Bạn không có quyền thực hiện thao tác này.',
+    'errors.idempotency_conflict': 'Yêu cầu này đã được xử lý.',
+    'errors.internal_error': 'Hệ thống gặp sự cố. Vui lòng thử lại.',
+    'errors.invalid_credentials': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
+    'errors.module_cannot_disable': 'Tính năng này luôn bật.',
+    'errors.module_disabled': 'Tính năng này đang tắt.',
+    'errors.module_has_dependents': 'Có tính năng khác đang phụ thuộc vào tính năng này.',
+    'errors.module_missing_dependencies': 'Hãy bật các tính năng bắt buộc trước.',
+    'errors.not_found': 'Không tìm thấy dữ liệu.',
+    'errors.payload_too_large': 'Dữ liệu gửi lên quá lớn.',
+    'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
+    'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
+    'errors.stale_version': 'Đơn hàng đã thay đổi. Vui lòng kiểm tra lại.',
+    'errors.text_invalid': 'Văn bản không hợp lệ: giữ nguyên biến và không dùng các ký tự đặc biệt như ngoặc nhọn.',
+    'errors.text_key_locked': 'Văn bản này đã bị khoá để đảm bảo an toàn.',
+    'errors.text_key_unknown': 'Khoá văn bản không tồn tại.',
+    'errors.token_expired': 'Phiên đăng nhập đã hết hạn.',
+    'errors.token_revoked': 'Bạn đã bị đăng xuất khỏi thiết bị này.',
+    'errors.unauthenticated': 'Vui lòng đăng nhập.',
+    'errors.validation_failed': 'Một số trường chưa hợp lệ.',
+    'kitchen.empty': 'Chưa có phiếu nào.',
+    'kitchen.markReady': 'Báo xong',
+    'kitchen.markServed': 'Đã ra món',
+    'kitchen.start': 'Bắt đầu làm',
+    'kitchen.status.pending': 'Chờ làm',
+    'kitchen.status.preparing': 'Đang làm',
+    'kitchen.status.ready': 'Đã xong',
+    'kitchen.status.served': 'Đã ra món',
+    'kitchen.status.voided': 'Đã huỷ',
+    'kitchen.ticketAge': '{minutes} phút trước',
+    'modules.core.description': 'Nhân viên, chi nhánh, thiết bị và cài đặt chung',
+    'modules.core.name': 'Nền tảng',
+    'modules.einvoice.description': 'Xuất hoá đơn qua Viettel, VNPT, MISA…',
+    'modules.einvoice.name': 'Hoá đơn điện tử',
+    'modules.inventory.description': 'Sổ kho, tự trừ nguyên liệu theo công thức món',
+    'modules.inventory.name': 'Kho & định lượng',
+    'modules.kitchen.description': 'Phiếu bếp/bar và trạng thái chế biến theo thời gian thực',
+    'modules.kitchen.name': 'Màn hình bếp',
+    'modules.menu.description': 'Món, danh mục, tuỳ chọn (size, topping) và giá bán',
+    'modules.menu.name': 'Thực đơn',
+    'modules.orders.description': 'Gọi món, ghi chú, tách và gộp hoá đơn',
+    'modules.orders.name': 'Bán hàng',
+    'modules.page.alwaysOn': 'Luôn bật',
+    'modules.page.dependsOn': 'Cần bật: {modules}',
+    'modules.page.description': 'Bật/tắt tính năng theo nhu cầu của quán. Thay đổi áp dụng cho mọi thiết bị trong vòng 1 phút.',
+    'modules.page.disable': 'Tắt tính năng',
+    'modules.page.displayName': 'Tên hiển thị ({locale})',
+    'modules.page.enable': 'Bật tính năng',
+    'modules.page.hasDependents': 'Hãy tắt {modules} trước.',
+    'modules.page.missingDependencies': 'Hãy bật {modules} trước.',
+    'modules.page.off': 'Đang tắt',
+    'modules.page.on': 'Đang bật',
+    'modules.page.rename': 'Đổi tên hiển thị',
+    'modules.page.renameHint': 'Tên mới hiển thị trên menu của mọi thiết bị. Để trống để dùng tên mặc định.',
+    'modules.page.requiresPlan': 'Cần gói {plan}',
+    'modules.page.summary': 'Đang bật {enabled}/{total} tính năng',
+    'modules.page.title': 'Tính năng',
+    'modules.page.usedBy': 'Đang được dùng bởi: {modules}',
+    'modules.payments.description': 'Tiền mặt và thanh toán nhiều hình thức',
+    'modules.payments.name': 'Thanh toán',
+    'modules.plans.core': 'Cơ bản',
+    'modules.plans.pro': 'Chuyên nghiệp',
+    'modules.plans.standard': 'Tiêu chuẩn',
+    'modules.printing.description': 'In phiếu bếp và hoá đơn qua máy in LAN',
+    'modules.printing.name': 'In ấn',
+    'modules.qr_ordering.description': 'Khách tự gọi món bằng điện thoại, nhân viên xác nhận',
+    'modules.qr_ordering.name': 'Gọi món QR tại bàn',
+    'modules.reports.description': 'Doanh thu, món bán chạy, phương thức thanh toán',
+    'modules.reports.name': 'Báo cáo',
+    'modules.shifts.description': 'Mở/đóng ca, kiểm két, phiếu thu chi',
+    'modules.shifts.name': 'Ca & thu chi',
+    'modules.tables.description': 'Khu vực, sơ đồ bàn, chuyển và gộp bàn',
+    'modules.tables.name': 'Sơ đồ bàn',
+    'modules.vietqr.description': 'QR động đúng số tiền, tự xác nhận khi khách chuyển khoản',
+    'modules.vietqr.name': 'Thanh toán VietQR',
+    'nav.bankAccounts': 'Tài khoản nhận tiền',
+    'nav.branches': 'Chi nhánh',
+    'nav.dashboard': 'Tổng quan',
+    'nav.deviceSettings': 'Cài đặt',
+    'nav.einvoices': 'Hoá đơn điện tử',
+    'nav.inventory': 'Kho',
+    'nav.kitchen': 'Bếp & Bar',
+    'nav.menu': 'Thực đơn',
+    'nav.modules': 'Tính năng',
+    'nav.orders': 'Đơn hàng',
+    'nav.printers': 'Máy in',
+    'nav.qrOrdering': 'Gọi món QR',
+    'nav.qrRequests': 'Yêu cầu từ QR',
+    'nav.reports': 'Báo cáo',
+    'nav.sections.management': 'Quản lý',
+    'nav.sections.settings': 'Thiết lập',
+    'nav.shift': 'Ca của tôi',
+    'nav.shifts': 'Ca làm việc',
+    'nav.staff': 'Nhân viên',
+    'nav.tables': 'Sơ đồ bàn',
+    'nav.texts': 'Tuỳ chỉnh văn bản',
+    'orders.addNote': 'Thêm ghi chú',
+    'orders.discount': 'Giảm giá',
+    'orders.empty': 'Chưa có món nào. Chọn món từ thực đơn.',
+    'orders.items': 'Món',
+    'orders.newOrder': 'Tạo đơn',
+    'orders.requiresApproval': 'Cần quản lý duyệt',
+    'orders.sendToKitchen': 'Gửi bếp',
+    'orders.status.awaiting_payment': 'Chờ thanh toán',
+    'orders.status.cancelled': 'Đã huỷ',
+    'orders.status.open': 'Đang mở',
+    'orders.status.paid': 'Đã thanh toán',
+    'orders.status.pending_confirmation': 'Chờ xác nhận',
+    'orders.subtotal': 'Tạm tính',
+    'orders.takeaway': 'Mang về',
+    'orders.total': 'Tổng tiền',
+    'orders.voidItem': 'Huỷ món',
+    'orders.voidReason': 'Lý do huỷ',
+    'payments.method.bank_transfer': 'Chuyển khoản',
+    'payments.method.card': 'Thẻ',
+    'payments.method.cash': 'Tiền mặt',
+    'payments.method.other': 'Khác',
+    'payments.vietqr.doNotEdit': 'Không sửa nội dung chuyển khoản để hệ thống tự xác nhận.',
+    'payments.vietqr.expiresIn': 'Mã hết hạn sau {minutes} phút',
+    'payments.vietqr.review': 'Giao dịch cần kiểm tra thủ công',
+    'payments.vietqr.scanToPay': 'Quét mã để thanh toán {amount}',
+    'payments.vietqr.success': 'Đã nhận tiền',
+    'payments.vietqr.waiting': 'Đang chờ ngân hàng xác nhận…',
+    'pos.noAccess': 'Tài khoản của bạn chưa được cấp quyền cho chế độ này.',
+    'pos.offlineBanner': 'Mất mạng — đơn được lưu tạm trên máy và sẽ tự đồng bộ',
+    'pos.printHubActive': 'Trạm in đang hoạt động',
+    'pos.surface.admin': 'Quản trị',
+    'pos.surface.kds': 'Bếp & Bar',
+    'pos.surface.owner': 'Chủ quán',
+    'pos.surface.pos': 'Thu ngân',
+    'pos.surface.waiter': 'Phục vụ',
+    'pos.switchSurface': 'Đổi chế độ làm việc',
+    'printing.add': 'Thêm máy in',
+    'printing.invalidIp': 'Chỉ cho phép máy in trong mạng nội bộ (VD: 192.168.1.200).',
+    'printing.invalidPort': 'Chỉ cho phép cổng máy in 9100.',
+    'printing.ipAddress': 'Địa chỉ IP',
+    'printing.port': 'Cổng',
+    'printing.reprintMark': 'IN LẠI #{count}',
+    'printing.station.bar': 'Quầy bar',
+    'printing.station.cashier': 'Thu ngân',
+    'printing.station.kitchen': 'Bếp',
+    'printing.testPrint': 'In thử',
+    'printing.title': 'Máy in',
+    'qr.add': 'Thêm',
+    'qr.cart.empty': 'Chưa chọn món nào',
+    'qr.cart.items': '{count} món',
+    'qr.cart.notePlaceholder': 'Ghi chú (VD: ít đường)',
+    'qr.cart.title': 'Món đã chọn',
+    'qr.cart.total': 'Tạm tính',
+    'qr.decrease': 'Giảm số lượng',
+    'qr.error': 'Không gửi được đơn. Vui lòng thử lại hoặc gọi nhân viên.',
+    'qr.increase': 'Tăng số lượng',
+    'qr.invalidLink.description': 'Vui lòng nhờ nhân viên hỗ trợ hoặc quét lại mã trên bàn.',
+    'qr.invalidLink.title': 'Mã QR không hợp lệ',
+    'qr.menu': 'Thực đơn',
+    'qr.priceNote': 'Giá cuối cùng do quán xác nhận khi nhận đơn.',
+    'qr.soldOut': 'Hết món',
+    'qr.submit': 'Gửi gọi món',
+    'qr.submitted.code': 'Mã đơn: {code}',
+    'qr.submitted.orderMore': 'Gọi thêm món',
+    'qr.submitted.pending': 'Nhân viên sẽ xác nhận đơn của bạn trong giây lát.',
+    'qr.submitted.title': 'Đã gửi gọi món!',
+    'qr.submitting': 'Đang gửi…',
+    'qr.table': 'Bàn {table}',
+    'qr.title': 'Gọi món tại bàn',
+    'qr.unavailable.description': 'Vui lòng gọi nhân viên để được phục vụ.',
+    'qr.unavailable.title': 'Tạm ngưng nhận đơn qua QR',
+    'settings.appearance.description': 'Tuỳ chọn được lưu trên trình duyệt này.',
+    'settings.appearance.title': 'Giao diện & ngôn ngữ',
+    'settings.texts.custom': 'Văn bản tuỳ chỉnh',
+    'settings.texts.default': 'Mặc định',
+    'settings.texts.description': 'Đổi tên nhãn theo cách gọi của quán (VD: “Bàn” → “Phòng”). Chỉ nhận văn bản thuần; nội dung thanh toán và đăng nhập được khoá để chống giả mạo.',
+    'settings.texts.editingLocale': 'Ngôn ngữ đang sửa',
+    'settings.texts.key': 'Khoá',
+    'settings.texts.locked': 'Đã khoá',
+    'settings.texts.noResults': 'Không có văn bản phù hợp',
+    'settings.texts.onlyCustom': 'Chỉ mục đã tuỳ chỉnh',
+    'settings.texts.placeholdersHint': 'Giữ nguyên biến: {placeholders}',
+    'settings.texts.saved': 'Đã lưu {count} thay đổi',
+    'settings.texts.searchPlaceholder': 'Tìm theo khoá hoặc nội dung…',
+    'settings.texts.title': 'Tuỳ chỉnh văn bản',
+    'settings.texts.unsaved': '{count} thay đổi chưa lưu',
+    'shifts.blindCountHint': 'Đếm tiền trong két trước — hệ thống chỉ hiện số dự kiến sau khi bạn nhập.',
+    'shifts.close': 'Đóng ca',
+    'shifts.countedCash': 'Tiền đếm thực tế',
+    'shifts.difference': 'Chênh lệch',
+    'shifts.expectedCash': 'Tiền theo hệ thống',
+    'shifts.open': 'Mở ca',
+    'shifts.openingCash': 'Tiền đầu ca',
+    'tables.allAreas': 'Tất cả khu vực',
+    'tables.empty': 'Chưa có bàn. Nhờ quản lý thiết lập sơ đồ bàn.',
+    'tables.merge': 'Gộp bàn',
+    'tables.open': 'Mở bàn',
+    'tables.seats': '{count} chỗ',
+    'tables.status.available': 'Trống',
+    'tables.status.awaiting_payment': 'Chờ thanh toán',
+    'tables.status.occupied': 'Đang phục vụ',
+    'tables.status.reserved': 'Đã đặt',
+    'tables.transfer': 'Chuyển bàn',
+  },
+  'en': {
+    'auth.login.hidePassword': 'Hide password',
+    'auth.login.invalid': 'Store code, username or password is incorrect.',
+    'auth.login.password': 'Password',
+    'auth.login.rateLimited': 'Too many attempts. Please wait a moment and try again.',
+    'auth.login.showPassword': 'Show password',
+    'auth.login.submit': 'Sign in',
+    'auth.login.subtitle': 'Use the store code your owner gave you',
+    'auth.login.tenantCode': 'Store code',
+    'auth.login.tenantCodeHint': 'e.g. pho-ha-noi',
+    'auth.login.title': 'Sign in',
+    'auth.login.username': 'Username',
+    'auth.session.expired': 'Your session has expired. Please sign in again.',
+    'auth.signedInAs': 'Signed in as {name}',
+    'common.a11y.closeMenu': 'Close menu',
+    'common.a11y.mainNavigation': 'Main navigation',
+    'common.a11y.openMenu': 'Open menu',
+    'common.actions.add': 'Add',
+    'common.actions.apply': 'Apply',
+    'common.actions.back': 'Back',
+    'common.actions.cancel': 'Cancel',
+    'common.actions.close': 'Close',
+    'common.actions.confirm': 'Confirm',
+    'common.actions.continue': 'Continue',
+    'common.actions.delete': 'Delete',
+    'common.actions.edit': 'Edit',
+    'common.actions.reset': 'Reset to default',
+    'common.actions.retry': 'Try again',
+    'common.actions.save': 'Save',
+    'common.actions.search': 'Search',
+    'common.actions.signOut': 'Sign out',
+    'common.appName': 'FnB Cloud',
+    'common.comingSoon.description': 'This feature is enabled but this screen is still being built.',
+    'common.comingSoon.title': 'Coming soon',
+    'common.labels.allBranches': 'All branches',
+    'common.labels.branch': 'Branch',
+    'common.labels.name': 'Name',
+    'common.labels.note': 'Note',
+    'common.labels.plan': 'Plan',
+    'common.labels.price': 'Price',
+    'common.labels.quantity': 'Qty',
+    'common.labels.status': 'Status',
+    'common.labels.total': 'Total',
+    'common.language.en': 'English',
+    'common.language.label': 'Language',
+    'common.language.vi': 'Tiếng Việt',
+    'common.states.empty': 'Nothing here yet',
+    'common.states.error': 'Something went wrong',
+    'common.states.loading': 'Loading…',
+    'common.states.offline': 'Offline',
+    'common.states.online': 'Online',
+    'common.states.saved': 'Saved',
+    'common.states.saving': 'Saving…',
+    'common.states.syncing': 'Syncing…',
+    'common.tagline': 'Restaurant & café management',
+    'common.theme.dark': 'Dark',
+    'common.theme.label': 'Theme',
+    'common.theme.light': 'Light',
+    'common.theme.system': 'System',
+    'dashboard.customizeTexts': 'Customise texts',
+    'dashboard.featuresCard': 'Features in use',
+    'dashboard.greeting': 'Hello, {name}',
+    'dashboard.kpi.avgTicket': 'Average ticket',
+    'dashboard.kpi.openTables': 'Tables in service',
+    'dashboard.kpi.orders': 'Orders',
+    'dashboard.kpi.revenue': 'Revenue',
+    'dashboard.manageFeatures': 'Manage features',
+    'dashboard.quickActions': 'Quick actions',
+    'dashboard.sampleData': 'Sample data — connect the Reports module to see live numbers.',
+    'dashboard.title': 'Dashboard',
+    'dashboard.today': 'Today',
+    'deviceSettings.about': 'About',
+    'deviceSettings.appearance': 'Appearance',
+    'deviceSettings.language': 'Language',
+    'deviceSettings.title': 'Device settings',
+    'deviceSettings.version': 'Version {version}',
+    'errors.branch_forbidden': 'You don\'t have access to this branch.',
+    'errors.conflict': 'Someone else just changed this. Reload and try again.',
+    'errors.forbidden': 'You don\'t have permission to do this.',
+    'errors.idempotency_conflict': 'This request was already processed.',
+    'errors.internal_error': 'Something went wrong on our side. Please try again.',
+    'errors.invalid_credentials': 'Store code, username or password is incorrect.',
+    'errors.module_cannot_disable': 'This feature is always on.',
+    'errors.module_disabled': 'This feature is turned off.',
+    'errors.module_has_dependents': 'Other features depend on this one.',
+    'errors.module_missing_dependencies': 'Turn on the required features first.',
+    'errors.not_found': 'Not found.',
+    'errors.payload_too_large': 'The request is too large.',
+    'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
+    'errors.rate_limited': 'Too many requests. Please slow down.',
+    'errors.stale_version': 'The order has changed. Please review it again.',
+    'errors.text_invalid': 'Invalid text: keep the placeholders and avoid special characters such as angle or curly brackets.',
+    'errors.text_key_locked': 'This text is locked for safety.',
+    'errors.text_key_unknown': 'Unknown text key.',
+    'errors.token_expired': 'Your session has expired.',
+    'errors.token_revoked': 'You were signed out of this device.',
+    'errors.unauthenticated': 'Please sign in.',
+    'errors.validation_failed': 'Some fields are invalid.',
+    'kitchen.empty': 'No tickets yet.',
+    'kitchen.markReady': 'Mark ready',
+    'kitchen.markServed': 'Served',
+    'kitchen.start': 'Start',
+    'kitchen.status.pending': 'Waiting',
+    'kitchen.status.preparing': 'Preparing',
+    'kitchen.status.ready': 'Ready',
+    'kitchen.status.served': 'Served',
+    'kitchen.status.voided': 'Voided',
+    'kitchen.ticketAge': '{minutes} min ago',
+    'modules.core.description': 'Staff, branches, devices and general settings',
+    'modules.core.name': 'Core',
+    'modules.einvoice.description': 'Issue invoices via Viettel, VNPT, MISA…',
+    'modules.einvoice.name': 'E-invoices',
+    'modules.inventory.description': 'Stock ledger with automatic recipe deduction',
+    'modules.inventory.name': 'Inventory & recipes',
+    'modules.kitchen.description': 'Kitchen/bar tickets and live preparation status',
+    'modules.kitchen.name': 'Kitchen display',
+    'modules.menu.description': 'Products, categories, options (size, toppings) and prices',
+    'modules.menu.name': 'Menu',
+    'modules.orders.description': 'Take orders, add notes, split and merge bills',
+    'modules.orders.name': 'Ordering',
+    'modules.page.alwaysOn': 'Always on',
+    'modules.page.dependsOn': 'Requires: {modules}',
+    'modules.page.description': 'Turn features on or off to fit your business. Changes reach every device within a minute.',
+    'modules.page.disable': 'Turn off',
+    'modules.page.displayName': 'Display name ({locale})',
+    'modules.page.enable': 'Turn on',
+    'modules.page.hasDependents': 'Turn off {modules} first.',
+    'modules.page.missingDependencies': 'Turn on {modules} first.',
+    'modules.page.off': 'Off',
+    'modules.page.on': 'On',
+    'modules.page.rename': 'Rename',
+    'modules.page.renameHint': 'The new name is shown in menus on every device. Leave empty to use the default.',
+    'modules.page.requiresPlan': 'Requires the {plan} plan',
+    'modules.page.summary': '{enabled} of {total} features on',
+    'modules.page.title': 'Features',
+    'modules.page.usedBy': 'Used by: {modules}',
+    'modules.payments.description': 'Cash and split payments',
+    'modules.payments.name': 'Payments',
+    'modules.plans.core': 'Basic',
+    'modules.plans.pro': 'Pro',
+    'modules.plans.standard': 'Standard',
+    'modules.printing.description': 'Kitchen tickets and receipts on LAN printers',
+    'modules.printing.name': 'Printing',
+    'modules.qr_ordering.description': 'Guests order from their phone, staff confirm',
+    'modules.qr_ordering.name': 'QR table ordering',
+    'modules.reports.description': 'Revenue, best sellers, payment methods',
+    'modules.reports.name': 'Reports',
+    'modules.shifts.description': 'Open/close shifts, cash count, cash vouchers',
+    'modules.shifts.name': 'Shifts & cash',
+    'modules.tables.description': 'Areas, table map, transfer and merge tables',
+    'modules.tables.name': 'Tables',
+    'modules.vietqr.description': 'Dynamic QR with the exact amount, auto-confirmed on transfer',
+    'modules.vietqr.name': 'VietQR payments',
+    'nav.bankAccounts': 'Payout accounts',
+    'nav.branches': 'Branches',
+    'nav.dashboard': 'Dashboard',
+    'nav.deviceSettings': 'Settings',
+    'nav.einvoices': 'E-invoices',
+    'nav.inventory': 'Inventory',
+    'nav.kitchen': 'Kitchen & bar',
+    'nav.menu': 'Menu',
+    'nav.modules': 'Features',
+    'nav.orders': 'Orders',
+    'nav.printers': 'Printers',
+    'nav.qrOrdering': 'QR ordering',
+    'nav.qrRequests': 'QR requests',
+    'nav.reports': 'Reports',
+    'nav.sections.management': 'Management',
+    'nav.sections.settings': 'Setup',
+    'nav.shift': 'My shift',
+    'nav.shifts': 'Shifts',
+    'nav.staff': 'Staff',
+    'nav.tables': 'Tables',
+    'nav.texts': 'Custom texts',
+    'orders.addNote': 'Add note',
+    'orders.discount': 'Discount',
+    'orders.empty': 'No items yet. Pick something from the menu.',
+    'orders.items': 'Items',
+    'orders.newOrder': 'New order',
+    'orders.requiresApproval': 'Requires manager approval',
+    'orders.sendToKitchen': 'Send to kitchen',
+    'orders.status.awaiting_payment': 'Awaiting payment',
+    'orders.status.cancelled': 'Cancelled',
+    'orders.status.open': 'Open',
+    'orders.status.paid': 'Paid',
+    'orders.status.pending_confirmation': 'Waiting for confirmation',
+    'orders.subtotal': 'Subtotal',
+    'orders.takeaway': 'Takeaway',
+    'orders.total': 'Total',
+    'orders.voidItem': 'Void item',
+    'orders.voidReason': 'Void reason',
+    'payments.method.bank_transfer': 'Bank transfer',
+    'payments.method.card': 'Card',
+    'payments.method.cash': 'Cash',
+    'payments.method.other': 'Other',
+    'payments.vietqr.doNotEdit': 'Don\'t edit the transfer note so the payment is confirmed automatically.',
+    'payments.vietqr.expiresIn': 'Code expires in {minutes} min',
+    'payments.vietqr.review': 'Payment needs manual review',
+    'payments.vietqr.scanToPay': 'Scan to pay {amount}',
+    'payments.vietqr.success': 'Payment received',
+    'payments.vietqr.waiting': 'Waiting for bank confirmation…',
+    'pos.noAccess': 'Your account has no access to this mode yet.',
+    'pos.offlineBanner': 'Offline — orders are kept on this device and will sync automatically',
+    'pos.printHubActive': 'Print hub active',
+    'pos.surface.admin': 'Admin',
+    'pos.surface.kds': 'Kitchen & bar',
+    'pos.surface.owner': 'Owner',
+    'pos.surface.pos': 'Cashier',
+    'pos.surface.waiter': 'Waiter',
+    'pos.switchSurface': 'Switch work mode',
+    'printing.add': 'Add printer',
+    'printing.invalidIp': 'Only printers on the local network are allowed (e.g. 192.168.1.200).',
+    'printing.invalidPort': 'Only printer port 9100 is allowed.',
+    'printing.ipAddress': 'IP address',
+    'printing.port': 'Port',
+    'printing.reprintMark': 'REPRINT #{count}',
+    'printing.station.bar': 'Bar',
+    'printing.station.cashier': 'Cashier',
+    'printing.station.kitchen': 'Kitchen',
+    'printing.testPrint': 'Test print',
+    'printing.title': 'Printers',
+    'qr.add': 'Add',
+    'qr.cart.empty': 'No items yet',
+    'qr.cart.items': '{count} items',
+    'qr.cart.notePlaceholder': 'Note (e.g. less sugar)',
+    'qr.cart.title': 'Your order',
+    'qr.cart.total': 'Subtotal',
+    'qr.decrease': 'Decrease quantity',
+    'qr.error': 'Could not send your order. Please try again or call staff.',
+    'qr.increase': 'Increase quantity',
+    'qr.invalidLink.description': 'Please ask staff for help or scan the code on your table again.',
+    'qr.invalidLink.title': 'This QR code is not valid',
+    'qr.menu': 'Menu',
+    'qr.priceNote': 'Final prices are confirmed by the restaurant.',
+    'qr.soldOut': 'Sold out',
+    'qr.submit': 'Send order',
+    'qr.submitted.code': 'Order code: {code}',
+    'qr.submitted.orderMore': 'Order more',
+    'qr.submitted.pending': 'Staff will confirm your order shortly.',
+    'qr.submitted.title': 'Order sent!',
+    'qr.submitting': 'Sending…',
+    'qr.table': 'Table {table}',
+    'qr.title': 'Order at your table',
+    'qr.unavailable.description': 'Please call a member of staff.',
+    'qr.unavailable.title': 'QR ordering is paused',
+    'settings.appearance.description': 'Preferences are saved in this browser.',
+    'settings.appearance.title': 'Appearance & language',
+    'settings.texts.custom': 'Custom text',
+    'settings.texts.default': 'Default',
+    'settings.texts.description': 'Rename labels to match how your team talks (e.g. “Table” → “Room”). Plain text only; payment and sign-in texts are locked to prevent fraud.',
+    'settings.texts.editingLocale': 'Editing language',
+    'settings.texts.key': 'Key',
+    'settings.texts.locked': 'Locked',
+    'settings.texts.noResults': 'No matching texts',
+    'settings.texts.onlyCustom': 'Only customised',
+    'settings.texts.placeholdersHint': 'Keep placeholders: {placeholders}',
+    'settings.texts.saved': 'Saved {count} changes',
+    'settings.texts.searchPlaceholder': 'Search by key or text…',
+    'settings.texts.title': 'Custom texts',
+    'settings.texts.unsaved': '{count} unsaved changes',
+    'shifts.blindCountHint': 'Count the drawer first — the expected amount is shown only after you enter it.',
+    'shifts.close': 'Close shift',
+    'shifts.countedCash': 'Counted cash',
+    'shifts.difference': 'Difference',
+    'shifts.expectedCash': 'Expected cash',
+    'shifts.open': 'Open shift',
+    'shifts.openingCash': 'Opening cash',
+    'tables.allAreas': 'All areas',
+    'tables.empty': 'No tables yet. Ask a manager to set up the table map.',
+    'tables.merge': 'Merge tables',
+    'tables.open': 'Open table',
+    'tables.seats': '{count} seats',
+    'tables.status.available': 'Available',
+    'tables.status.awaiting_payment': 'Awaiting payment',
+    'tables.status.occupied': 'In service',
+    'tables.status.reserved': 'Reserved',
+    'tables.transfer': 'Move table',
+  },
+};
+
+/// Compile-time constants for every message key (typos fail to compile).
+abstract final class T {
+  static const String authLoginHidePassword = 'auth.login.hidePassword';
+  static const String authLoginInvalid = 'auth.login.invalid';
+  static const String authLoginPassword = 'auth.login.password';
+  static const String authLoginRateLimited = 'auth.login.rateLimited';
+  static const String authLoginShowPassword = 'auth.login.showPassword';
+  static const String authLoginSubmit = 'auth.login.submit';
+  static const String authLoginSubtitle = 'auth.login.subtitle';
+  static const String authLoginTenantCode = 'auth.login.tenantCode';
+  static const String authLoginTenantCodeHint = 'auth.login.tenantCodeHint';
+  static const String authLoginTitle = 'auth.login.title';
+  static const String authLoginUsername = 'auth.login.username';
+  static const String authSessionExpired = 'auth.session.expired';
+  static const String authSignedInAs = 'auth.signedInAs';
+  static const String commonA11yCloseMenu = 'common.a11y.closeMenu';
+  static const String commonA11yMainNavigation = 'common.a11y.mainNavigation';
+  static const String commonA11yOpenMenu = 'common.a11y.openMenu';
+  static const String commonActionsAdd = 'common.actions.add';
+  static const String commonActionsApply = 'common.actions.apply';
+  static const String commonActionsBack = 'common.actions.back';
+  static const String commonActionsCancel = 'common.actions.cancel';
+  static const String commonActionsClose = 'common.actions.close';
+  static const String commonActionsConfirm = 'common.actions.confirm';
+  static const String commonActionsContinue = 'common.actions.continue';
+  static const String commonActionsDelete = 'common.actions.delete';
+  static const String commonActionsEdit = 'common.actions.edit';
+  static const String commonActionsReset = 'common.actions.reset';
+  static const String commonActionsRetry = 'common.actions.retry';
+  static const String commonActionsSave = 'common.actions.save';
+  static const String commonActionsSearch = 'common.actions.search';
+  static const String commonActionsSignOut = 'common.actions.signOut';
+  static const String commonAppName = 'common.appName';
+  static const String commonComingSoonDescription = 'common.comingSoon.description';
+  static const String commonComingSoonTitle = 'common.comingSoon.title';
+  static const String commonLabelsAllBranches = 'common.labels.allBranches';
+  static const String commonLabelsBranch = 'common.labels.branch';
+  static const String commonLabelsName = 'common.labels.name';
+  static const String commonLabelsNote = 'common.labels.note';
+  static const String commonLabelsPlan = 'common.labels.plan';
+  static const String commonLabelsPrice = 'common.labels.price';
+  static const String commonLabelsQuantity = 'common.labels.quantity';
+  static const String commonLabelsStatus = 'common.labels.status';
+  static const String commonLabelsTotal = 'common.labels.total';
+  static const String commonLanguageEn = 'common.language.en';
+  static const String commonLanguageLabel = 'common.language.label';
+  static const String commonLanguageVi = 'common.language.vi';
+  static const String commonStatesEmpty = 'common.states.empty';
+  static const String commonStatesError = 'common.states.error';
+  static const String commonStatesLoading = 'common.states.loading';
+  static const String commonStatesOffline = 'common.states.offline';
+  static const String commonStatesOnline = 'common.states.online';
+  static const String commonStatesSaved = 'common.states.saved';
+  static const String commonStatesSaving = 'common.states.saving';
+  static const String commonStatesSyncing = 'common.states.syncing';
+  static const String commonTagline = 'common.tagline';
+  static const String commonThemeDark = 'common.theme.dark';
+  static const String commonThemeLabel = 'common.theme.label';
+  static const String commonThemeLight = 'common.theme.light';
+  static const String commonThemeSystem = 'common.theme.system';
+  static const String dashboardCustomizeTexts = 'dashboard.customizeTexts';
+  static const String dashboardFeaturesCard = 'dashboard.featuresCard';
+  static const String dashboardGreeting = 'dashboard.greeting';
+  static const String dashboardKpiAvgTicket = 'dashboard.kpi.avgTicket';
+  static const String dashboardKpiOpenTables = 'dashboard.kpi.openTables';
+  static const String dashboardKpiOrders = 'dashboard.kpi.orders';
+  static const String dashboardKpiRevenue = 'dashboard.kpi.revenue';
+  static const String dashboardManageFeatures = 'dashboard.manageFeatures';
+  static const String dashboardQuickActions = 'dashboard.quickActions';
+  static const String dashboardSampleData = 'dashboard.sampleData';
+  static const String dashboardTitle = 'dashboard.title';
+  static const String dashboardToday = 'dashboard.today';
+  static const String deviceSettingsAbout = 'deviceSettings.about';
+  static const String deviceSettingsAppearance = 'deviceSettings.appearance';
+  static const String deviceSettingsLanguage = 'deviceSettings.language';
+  static const String deviceSettingsTitle = 'deviceSettings.title';
+  static const String deviceSettingsVersion = 'deviceSettings.version';
+  static const String errorsBranchForbidden = 'errors.branch_forbidden';
+  static const String errorsConflict = 'errors.conflict';
+  static const String errorsForbidden = 'errors.forbidden';
+  static const String errorsIdempotencyConflict = 'errors.idempotency_conflict';
+  static const String errorsInternalError = 'errors.internal_error';
+  static const String errorsInvalidCredentials = 'errors.invalid_credentials';
+  static const String errorsModuleCannotDisable = 'errors.module_cannot_disable';
+  static const String errorsModuleDisabled = 'errors.module_disabled';
+  static const String errorsModuleHasDependents = 'errors.module_has_dependents';
+  static const String errorsModuleMissingDependencies = 'errors.module_missing_dependencies';
+  static const String errorsNotFound = 'errors.not_found';
+  static const String errorsPayloadTooLarge = 'errors.payload_too_large';
+  static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
+  static const String errorsRateLimited = 'errors.rate_limited';
+  static const String errorsStaleVersion = 'errors.stale_version';
+  static const String errorsTextInvalid = 'errors.text_invalid';
+  static const String errorsTextKeyLocked = 'errors.text_key_locked';
+  static const String errorsTextKeyUnknown = 'errors.text_key_unknown';
+  static const String errorsTokenExpired = 'errors.token_expired';
+  static const String errorsTokenRevoked = 'errors.token_revoked';
+  static const String errorsUnauthenticated = 'errors.unauthenticated';
+  static const String errorsValidationFailed = 'errors.validation_failed';
+  static const String kitchenEmpty = 'kitchen.empty';
+  static const String kitchenMarkReady = 'kitchen.markReady';
+  static const String kitchenMarkServed = 'kitchen.markServed';
+  static const String kitchenStart = 'kitchen.start';
+  static const String kitchenStatusPending = 'kitchen.status.pending';
+  static const String kitchenStatusPreparing = 'kitchen.status.preparing';
+  static const String kitchenStatusReady = 'kitchen.status.ready';
+  static const String kitchenStatusServed = 'kitchen.status.served';
+  static const String kitchenStatusVoided = 'kitchen.status.voided';
+  static const String kitchenTicketAge = 'kitchen.ticketAge';
+  static const String modulesCoreDescription = 'modules.core.description';
+  static const String modulesCoreName = 'modules.core.name';
+  static const String modulesEinvoiceDescription = 'modules.einvoice.description';
+  static const String modulesEinvoiceName = 'modules.einvoice.name';
+  static const String modulesInventoryDescription = 'modules.inventory.description';
+  static const String modulesInventoryName = 'modules.inventory.name';
+  static const String modulesKitchenDescription = 'modules.kitchen.description';
+  static const String modulesKitchenName = 'modules.kitchen.name';
+  static const String modulesMenuDescription = 'modules.menu.description';
+  static const String modulesMenuName = 'modules.menu.name';
+  static const String modulesOrdersDescription = 'modules.orders.description';
+  static const String modulesOrdersName = 'modules.orders.name';
+  static const String modulesPageAlwaysOn = 'modules.page.alwaysOn';
+  static const String modulesPageDependsOn = 'modules.page.dependsOn';
+  static const String modulesPageDescription = 'modules.page.description';
+  static const String modulesPageDisable = 'modules.page.disable';
+  static const String modulesPageDisplayName = 'modules.page.displayName';
+  static const String modulesPageEnable = 'modules.page.enable';
+  static const String modulesPageHasDependents = 'modules.page.hasDependents';
+  static const String modulesPageMissingDependencies = 'modules.page.missingDependencies';
+  static const String modulesPageOff = 'modules.page.off';
+  static const String modulesPageOn = 'modules.page.on';
+  static const String modulesPageRename = 'modules.page.rename';
+  static const String modulesPageRenameHint = 'modules.page.renameHint';
+  static const String modulesPageRequiresPlan = 'modules.page.requiresPlan';
+  static const String modulesPageSummary = 'modules.page.summary';
+  static const String modulesPageTitle = 'modules.page.title';
+  static const String modulesPageUsedBy = 'modules.page.usedBy';
+  static const String modulesPaymentsDescription = 'modules.payments.description';
+  static const String modulesPaymentsName = 'modules.payments.name';
+  static const String modulesPlansCore = 'modules.plans.core';
+  static const String modulesPlansPro = 'modules.plans.pro';
+  static const String modulesPlansStandard = 'modules.plans.standard';
+  static const String modulesPrintingDescription = 'modules.printing.description';
+  static const String modulesPrintingName = 'modules.printing.name';
+  static const String modulesQrOrderingDescription = 'modules.qr_ordering.description';
+  static const String modulesQrOrderingName = 'modules.qr_ordering.name';
+  static const String modulesReportsDescription = 'modules.reports.description';
+  static const String modulesReportsName = 'modules.reports.name';
+  static const String modulesShiftsDescription = 'modules.shifts.description';
+  static const String modulesShiftsName = 'modules.shifts.name';
+  static const String modulesTablesDescription = 'modules.tables.description';
+  static const String modulesTablesName = 'modules.tables.name';
+  static const String modulesVietqrDescription = 'modules.vietqr.description';
+  static const String modulesVietqrName = 'modules.vietqr.name';
+  static const String navBankAccounts = 'nav.bankAccounts';
+  static const String navBranches = 'nav.branches';
+  static const String navDashboard = 'nav.dashboard';
+  static const String navDeviceSettings = 'nav.deviceSettings';
+  static const String navEinvoices = 'nav.einvoices';
+  static const String navInventory = 'nav.inventory';
+  static const String navKitchen = 'nav.kitchen';
+  static const String navMenu = 'nav.menu';
+  static const String navModules = 'nav.modules';
+  static const String navOrders = 'nav.orders';
+  static const String navPrinters = 'nav.printers';
+  static const String navQrOrdering = 'nav.qrOrdering';
+  static const String navQrRequests = 'nav.qrRequests';
+  static const String navReports = 'nav.reports';
+  static const String navSectionsManagement = 'nav.sections.management';
+  static const String navSectionsSettings = 'nav.sections.settings';
+  static const String navShift = 'nav.shift';
+  static const String navShifts = 'nav.shifts';
+  static const String navStaff = 'nav.staff';
+  static const String navTables = 'nav.tables';
+  static const String navTexts = 'nav.texts';
+  static const String ordersAddNote = 'orders.addNote';
+  static const String ordersDiscount = 'orders.discount';
+  static const String ordersEmpty = 'orders.empty';
+  static const String ordersItems = 'orders.items';
+  static const String ordersNewOrder = 'orders.newOrder';
+  static const String ordersRequiresApproval = 'orders.requiresApproval';
+  static const String ordersSendToKitchen = 'orders.sendToKitchen';
+  static const String ordersStatusAwaitingPayment = 'orders.status.awaiting_payment';
+  static const String ordersStatusCancelled = 'orders.status.cancelled';
+  static const String ordersStatusOpen = 'orders.status.open';
+  static const String ordersStatusPaid = 'orders.status.paid';
+  static const String ordersStatusPendingConfirmation = 'orders.status.pending_confirmation';
+  static const String ordersSubtotal = 'orders.subtotal';
+  static const String ordersTakeaway = 'orders.takeaway';
+  static const String ordersTotal = 'orders.total';
+  static const String ordersVoidItem = 'orders.voidItem';
+  static const String ordersVoidReason = 'orders.voidReason';
+  static const String paymentsMethodBankTransfer = 'payments.method.bank_transfer';
+  static const String paymentsMethodCard = 'payments.method.card';
+  static const String paymentsMethodCash = 'payments.method.cash';
+  static const String paymentsMethodOther = 'payments.method.other';
+  static const String paymentsVietqrDoNotEdit = 'payments.vietqr.doNotEdit';
+  static const String paymentsVietqrExpiresIn = 'payments.vietqr.expiresIn';
+  static const String paymentsVietqrReview = 'payments.vietqr.review';
+  static const String paymentsVietqrScanToPay = 'payments.vietqr.scanToPay';
+  static const String paymentsVietqrSuccess = 'payments.vietqr.success';
+  static const String paymentsVietqrWaiting = 'payments.vietqr.waiting';
+  static const String posNoAccess = 'pos.noAccess';
+  static const String posOfflineBanner = 'pos.offlineBanner';
+  static const String posPrintHubActive = 'pos.printHubActive';
+  static const String posSurfaceAdmin = 'pos.surface.admin';
+  static const String posSurfaceKds = 'pos.surface.kds';
+  static const String posSurfaceOwner = 'pos.surface.owner';
+  static const String posSurfacePos = 'pos.surface.pos';
+  static const String posSurfaceWaiter = 'pos.surface.waiter';
+  static const String posSwitchSurface = 'pos.switchSurface';
+  static const String printingAdd = 'printing.add';
+  static const String printingInvalidIp = 'printing.invalidIp';
+  static const String printingInvalidPort = 'printing.invalidPort';
+  static const String printingIpAddress = 'printing.ipAddress';
+  static const String printingPort = 'printing.port';
+  static const String printingReprintMark = 'printing.reprintMark';
+  static const String printingStationBar = 'printing.station.bar';
+  static const String printingStationCashier = 'printing.station.cashier';
+  static const String printingStationKitchen = 'printing.station.kitchen';
+  static const String printingTestPrint = 'printing.testPrint';
+  static const String printingTitle = 'printing.title';
+  static const String qrAdd = 'qr.add';
+  static const String qrCartEmpty = 'qr.cart.empty';
+  static const String qrCartItems = 'qr.cart.items';
+  static const String qrCartNotePlaceholder = 'qr.cart.notePlaceholder';
+  static const String qrCartTitle = 'qr.cart.title';
+  static const String qrCartTotal = 'qr.cart.total';
+  static const String qrDecrease = 'qr.decrease';
+  static const String qrError = 'qr.error';
+  static const String qrIncrease = 'qr.increase';
+  static const String qrInvalidLinkDescription = 'qr.invalidLink.description';
+  static const String qrInvalidLinkTitle = 'qr.invalidLink.title';
+  static const String qrMenu = 'qr.menu';
+  static const String qrPriceNote = 'qr.priceNote';
+  static const String qrSoldOut = 'qr.soldOut';
+  static const String qrSubmit = 'qr.submit';
+  static const String qrSubmittedCode = 'qr.submitted.code';
+  static const String qrSubmittedOrderMore = 'qr.submitted.orderMore';
+  static const String qrSubmittedPending = 'qr.submitted.pending';
+  static const String qrSubmittedTitle = 'qr.submitted.title';
+  static const String qrSubmitting = 'qr.submitting';
+  static const String qrTable = 'qr.table';
+  static const String qrTitle = 'qr.title';
+  static const String qrUnavailableDescription = 'qr.unavailable.description';
+  static const String qrUnavailableTitle = 'qr.unavailable.title';
+  static const String settingsAppearanceDescription = 'settings.appearance.description';
+  static const String settingsAppearanceTitle = 'settings.appearance.title';
+  static const String settingsTextsCustom = 'settings.texts.custom';
+  static const String settingsTextsDefault = 'settings.texts.default';
+  static const String settingsTextsDescription = 'settings.texts.description';
+  static const String settingsTextsEditingLocale = 'settings.texts.editingLocale';
+  static const String settingsTextsKey = 'settings.texts.key';
+  static const String settingsTextsLocked = 'settings.texts.locked';
+  static const String settingsTextsNoResults = 'settings.texts.noResults';
+  static const String settingsTextsOnlyCustom = 'settings.texts.onlyCustom';
+  static const String settingsTextsPlaceholdersHint = 'settings.texts.placeholdersHint';
+  static const String settingsTextsSaved = 'settings.texts.saved';
+  static const String settingsTextsSearchPlaceholder = 'settings.texts.searchPlaceholder';
+  static const String settingsTextsTitle = 'settings.texts.title';
+  static const String settingsTextsUnsaved = 'settings.texts.unsaved';
+  static const String shiftsBlindCountHint = 'shifts.blindCountHint';
+  static const String shiftsClose = 'shifts.close';
+  static const String shiftsCountedCash = 'shifts.countedCash';
+  static const String shiftsDifference = 'shifts.difference';
+  static const String shiftsExpectedCash = 'shifts.expectedCash';
+  static const String shiftsOpen = 'shifts.open';
+  static const String shiftsOpeningCash = 'shifts.openingCash';
+  static const String tablesAllAreas = 'tables.allAreas';
+  static const String tablesEmpty = 'tables.empty';
+  static const String tablesMerge = 'tables.merge';
+  static const String tablesOpen = 'tables.open';
+  static const String tablesSeats = 'tables.seats';
+  static const String tablesStatusAvailable = 'tables.status.available';
+  static const String tablesStatusAwaitingPayment = 'tables.status.awaiting_payment';
+  static const String tablesStatusOccupied = 'tables.status.occupied';
+  static const String tablesStatusReserved = 'tables.status.reserved';
+  static const String tablesTransfer = 'tables.transfer';
+}

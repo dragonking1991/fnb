@@ -1,0 +1,45 @@
+import { Injectable } from '@nestjs/common';
+import type { Server } from 'socket.io';
+
+/** Server → client events. Clients can never trigger these (no relay). */
+export type RealtimeEvent =
+  | 'config.changed'
+  | 'session.revoked'
+  | 'order.created'
+  | 'order.updated'
+  | 'kitchen.ticket'
+  | 'print.job'
+  | 'payment.succeeded'
+  | 'payment.review_required'
+  | 'qr.order_requested';
+
+/** Room names are derived from verified claims only — never from client input. */
+export const rooms = {
+  tenant: (tenantId: string) => `t:${tenantId}`,
+  user: (tenantId: string, userId: string) => `t:${tenantId}:u:${userId}`,
+  session: (tenantId: string, sessionId: string) => `t:${tenantId}:s:${sessionId}`,
+  branchStaff: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:staff`,
+  branchKitchen: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:kds`,
+  branchPrintHub: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:hub`,
+  paymentsReview: (tenantId: string) => `t:${tenantId}:payments-review`,
+};
+
+@Injectable()
+export class RealtimeService {
+  private server: Server | undefined;
+
+  attach(server: Server): void {
+    this.server = server;
+  }
+
+  emit(room: string | readonly string[], event: RealtimeEvent, payload: Record<string, unknown>): void {
+    this.server?.to(room as string | string[]).emit(event, payload);
+  }
+
+  /** Kicks every socket of a session (logout, revocation, refresh-token reuse). */
+  disconnectSession(tenantId: string, sessionId: string): void {
+    const room = rooms.session(tenantId, sessionId);
+    this.server?.to(room).emit('session.revoked', {});
+    this.server?.in(room).disconnectSockets(true);
+  }
+}

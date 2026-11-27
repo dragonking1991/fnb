@@ -1,0 +1,23 @@
+{
+  "name": "@fnb/codegen",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "codegen": "node src/generate.ts",
+    "codegen:check": "node src/generate.ts --check",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@fnb/contracts": "workspace:*",
+    "@fnb/design-tokens": "workspace:*",
+    "@fnb/i18n": "workspace:*"
+  },
+  "devDependencies": {
+    "@fnb/eslint-config": "workspace:*",
+    "@types/node": "^24.0.0",
+    "eslint": "^10.0.0",
+    "typescript": "~6.0.2"
+  }
+}

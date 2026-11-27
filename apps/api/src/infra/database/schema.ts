@@ -1,0 +1,344 @@
+import type { ColumnType, Generated } from 'kysely';
+import type { ModuleKey, Plan } from '@fnb/contracts';
+
+/** Kysely table types for the tables the API touches (see db/migrations). */
+type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>;
+type CreatedAt = ColumnType<Date, Date | string | undefined, never>;
+
+export interface TenantsTable {
+  id: Generated<string>;
+  code: string;
+  name: string;
+  plan: Plan;
+  status: 'active' | 'suspended';
+  config_version: Generated<number>;
+  created_at: CreatedAt;
+}
+
+export interface BranchesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  name: string;
+  address: string | null;
+  timezone: Generated<string>;
+  is_active: Generated<boolean>;
+  created_at: CreatedAt;
+}
+
+export interface UsersTable {
+  id: Generated<string>;
+  tenant_id: string;
+  username: string;
+  display_name: string;
+  password_hash: string;
+  all_branches: Generated<boolean>;
+  status: Generated<'active' | 'disabled'>;
+  password_changed_at: Timestamp;
+  created_at: CreatedAt;
+}
+
+export interface RolesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  key: string;
+  name: string;
+  is_system: Generated<boolean>;
+  created_at: CreatedAt;
+}
+
+export interface RolePermissionsTable {
+  tenant_id: string;
+  role_id: string;
+  permission: string;
+}
+
+export interface UserRolesTable {
+  tenant_id: string;
+  user_id: string;
+  role_id: string;
+  granted_by: string | null;
+  granted_at: CreatedAt;
+}
+
+export interface UserBranchesTable {
+  tenant_id: string;
+  user_id: string;
+  branch_id: string;
+}
+
+export interface AuthSessionsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  user_id: string;
+  device_id: string | null;
+  user_agent: string | null;
+  ip: string | null;
+  created_at: CreatedAt;
+  last_seen_at: Timestamp;
+  expires_at: Timestamp;
+  revoked_at: Timestamp | null;
+  revoke_reason: 'logout' | 'reuse_detected' | 'admin' | 'password_changed' | null;
+}
+
+export interface RefreshTokensTable {
+  id: Generated<string>;
+  tenant_id: string;
+  session_id: string;
+  token_hash: Buffer;
+  created_at: CreatedAt;
+  used_at: Timestamp | null;
+}
+
+export interface TenantModulesTable {
+  tenant_id: string;
+  module_key: ModuleKey;
+  enabled: boolean;
+  settings: ColumnType<Record<string, unknown>, string | undefined, string>;
+  sort_order: number | null;
+  updated_at: Timestamp;
+  updated_by: string | null;
+}
+
+export interface TenantTextsTable {
+  tenant_id: string;
+  locale: 'vi' | 'en';
+  key: string;
+  value: string;
+  updated_at: Timestamp;
+  updated_by: string | null;
+}
+
+export interface AuditLogTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string | null;
+  actor_type: 'user' | 'system' | 'webhook' | 'guest' | 'platform';
+  actor_id: string | null;
+  action: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  data: ColumnType<Record<string, unknown>, string, never>;
+  ip: string | null;
+  request_id: string | null;
+  created_at: CreatedAt;
+}
+
+export interface IdempotencyKeysTable {
+  tenant_id: string;
+  scope: string;
+  key: string;
+  request_hash: Buffer;
+  response: ColumnType<unknown, string | null, string>;
+  created_at: CreatedAt;
+}
+
+export interface AreasTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  name: string;
+  sort_order: Generated<number>;
+}
+
+export interface DiningTablesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  area_id: string | null;
+  name: string;
+  seats: Generated<number>;
+  status: Generated<'available' | 'occupied' | 'awaiting_payment' | 'reserved'>;
+  sort_order: Generated<number>;
+  is_active: Generated<boolean>;
+  qr_token_hash: Buffer | null;
+  qr_rotated_at: Timestamp | null;
+}
+
+export interface TableSessionsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  table_id: string;
+  status: Generated<'open' | 'closed'>;
+  opened_by: string;
+  opened_at: CreatedAt;
+  closed_at: Timestamp | null;
+}
+
+export interface MenuCategoriesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  name: string;
+  sort_order: Generated<number>;
+  is_active: Generated<boolean>;
+}
+
+export interface ProductsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  category_id: string;
+  name: string;
+  price_vnd: number;
+  is_available: Generated<boolean>;
+  is_active: Generated<boolean>;
+  sort_order: Generated<number>;
+  created_at: CreatedAt;
+}
+
+export interface OrderCountersTable {
+  tenant_id: string;
+  branch_id: string;
+  day: ColumnType<Date, string, never>;
+  last_value: number;
+}
+
+export type OrderStatusDb = 'open' | 'pending_confirmation' | 'awaiting_payment' | 'paid' | 'cancelled';
+
+export interface OrdersTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  code: string;
+  source: 'pos' | 'waiter' | 'qr';
+  table_id: string | null;
+  table_session_id: string | null;
+  shift_id: string | null;
+  status: Generated<OrderStatusDb>;
+  // Money columns are derived by database triggers (read-only for the API).
+  subtotal_vnd: ColumnType<number, never, never>;
+  discount_vnd: ColumnType<number, never, number>;
+  tax_vnd: ColumnType<number, never, never>;
+  total_vnd: ColumnType<number, never, never>;
+  paid_vnd: ColumnType<number, never, never>;
+  version: ColumnType<number, never, never>;
+  created_by: string | null;
+  created_at: CreatedAt;
+  updated_at: Timestamp;
+  closed_at: ColumnType<Date | null, never, never>;
+}
+
+export interface OrderItemsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  order_id: string;
+  product_id: string;
+  name_snapshot: string;
+  unit_price_vnd: number;
+  quantity: number;
+  note: string | null;
+  kitchen_status: Generated<'pending' | 'preparing' | 'ready' | 'served' | 'voided'>;
+  created_by: string | null;
+  created_at: CreatedAt;
+  voided_at: Timestamp | null;
+  voided_by: string | null;
+  void_reason: string | null;
+  void_approved_by: string | null;
+}
+
+export interface BankAccountsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  bank_bin: string;
+  account_number: string;
+  account_name: string;
+  status: Generated<'pending' | 'active' | 'disabled'>;
+  activates_at: Timestamp;
+  created_by: string | null;
+  created_at: CreatedAt;
+}
+
+export interface PaymentWebhookEndpointsTable {
+  id: string;
+  tenant_id: string;
+  bank_account_id: string;
+  provider: 'sepay' | 'casso';
+  auth_scheme: 'sepay_hmac' | 'sepay_apikey' | 'casso_v2';
+  secret_ciphertext: ColumnType<never, Buffer, never>;
+  secret_hint: string | null;
+  status: Generated<'active' | 'disabled'>;
+  created_by: string | null;
+  created_at: CreatedAt;
+  last_received_at: Timestamp | null;
+}
+
+export interface BankTransactionsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  endpoint_id: string;
+  provider: 'sepay' | 'casso';
+  provider_txn_id: string;
+  account_number: string;
+  direction: 'in' | 'out';
+  amount_vnd: number;
+  content: string;
+  occurred_at: Timestamp | null;
+  received_at: CreatedAt;
+  match_status: Generated<'pending' | 'matched' | 'needs_review' | 'ignored'>;
+  match_reason: string | null;
+  payment_intent_id: string | null;
+  reviewed_by: string | null;
+  reviewed_at: Timestamp | null;
+}
+
+export interface PaymentIntentsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  order_id: string;
+  order_version: number;
+  bank_account_id: string;
+  code: string;
+  amount_vnd: number;
+  status: Generated<'pending' | 'succeeded' | 'expired' | 'cancelled'>;
+  expires_at: Timestamp;
+  created_by: string | null;
+  created_at: CreatedAt;
+  succeeded_at: Timestamp | null;
+  bank_transaction_id: string | null;
+}
+
+export interface PaymentsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  order_id: string;
+  shift_id: string | null;
+  kind: 'payment' | 'refund';
+  method: 'cash' | 'bank_transfer' | 'card' | 'other';
+  amount_vnd: number;
+  bank_transaction_id: string | null;
+  payment_intent_id: string | null;
+  approved_by: string | null;
+  received_by: string | null;
+  created_at: CreatedAt;
+}
+
+export interface DB {
+  tenants: TenantsTable;
+  branches: BranchesTable;
+  users: UsersTable;
+  roles: RolesTable;
+  role_permissions: RolePermissionsTable;
+  user_roles: UserRolesTable;
+  user_branches: UserBranchesTable;
+  auth_sessions: AuthSessionsTable;
+  refresh_tokens: RefreshTokensTable;
+  tenant_modules: TenantModulesTable;
+  tenant_texts: TenantTextsTable;
+  audit_log: AuditLogTable;
+  idempotency_keys: IdempotencyKeysTable;
+  areas: AreasTable;
+  dining_tables: DiningTablesTable;
+  table_sessions: TableSessionsTable;
+  menu_categories: MenuCategoriesTable;
+  products: ProductsTable;
+  order_counters: OrderCountersTable;
+  orders: OrdersTable;
+  order_items: OrderItemsTable;
+  bank_accounts: BankAccountsTable;
+  payment_webhook_endpoints: PaymentWebhookEndpointsTable;
+  bank_transactions: BankTransactionsTable;
+  payment_intents: PaymentIntentsTable;
+  payments: PaymentsTable;
+}

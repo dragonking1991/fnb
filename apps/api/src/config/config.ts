@@ -1,0 +1,68 @@
+import { z } from 'zod';
+
+const csv = z
+  .string()
+  .default('')
+  .transform((s) =>
+    s
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean),
+  );
+
+const secretBytes = (min: number, encoding: 'base64' | 'base64url') =>
+  z.string().refine((v) => Buffer.from(v, encoding).length >= min, `must decode to >= ${min} random bytes`);
+
+export const configSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  HOST: z.string().min(1).default('127.0.0.1'),
+  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+  DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(20),
+  REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+  JWT_ACCESS_SECRET: secretBytes(32, 'base64url'),
+  JWT_ISSUER: z.string().min(1).default('fnb-api'),
+  JWT_AUDIENCE: z.string().min(1).default('fnb-clients'),
+  ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).max(90).default(30),
+  SECRETS_ENCRYPTION_KEY: z
+    .string()
+    .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be exactly 32 bytes (base64)'),
+  CORS_ORIGINS: csv.pipe(z.array(z.url({ protocol: /^https?$/ })).max(20)),
+  TRUST_PROXY: z.string().default('loopback'),
+  WEBHOOK_IP_ALLOWLIST: csv.pipe(z.array(z.union([z.ipv4(), z.ipv6()])).max(50)),
+  SEPAY_SIGNATURE_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(900).default(300),
+  LOGIN_MAX_FAILURES: z.coerce.number().int().min(3).max(20).default(5),
+  LOGIN_LOCKOUT_SECONDS: z.coerce.number().int().min(60).max(86_400).default(900),
+});
+
+export type AppConfig = z.infer<typeof configSchema>;
+
+export const APP_CONFIG = Symbol('APP_CONFIG');
+
+/** Parses the environment and fails fast without echoing secret values. */
+export function loadConfig(env: Record<string, string | undefined> = process.env): AppConfig {
+  const result = configSchema.safeParse(env);
+  if (!result.success) {
+    const problems = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
+    throw new Error(`Invalid configuration:\n${problems}`);
+  }
+  const config = result.data;
+  if (config.NODE_ENV === 'production') {
+    const insecure = config.CORS_ORIGINS.filter((o) => !o.startsWith('https://'));
+    if (insecure.length > 0) throw new Error('Invalid configuration: CORS_ORIGINS must be https in production');
+    if (!config.REDIS_URL.startsWith('rediss://')) {
+      throw new Error('Invalid configuration: REDIS_URL must use TLS (rediss://) in production');
+    }
+  }
+  return config;
+}
+
+/** Fastify `trustProxy`: never a hop count (a number trusts no proxy at all). */
+export function parseTrustProxy(value: string): boolean | string[] {
+  if (value === 'false' || value === '') return false;
+  if (value === 'true') throw new Error('TRUST_PROXY=true trusts every client; list proxy addresses instead');
+  if (/^\d+$/.test(value)) throw new Error('TRUST_PROXY must list proxy addresses/ranges, not a hop count');
+  return value.split(',').map((v) => v.trim());
+}

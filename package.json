@@ -20,8 +20,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:int": "turbo run test:int",
-    "codegen": "pnpm --filter @fnb/codegen run generate",
-    "codegen:check": "pnpm --filter @fnb/codegen run check",
+    "codegen": "turbo run codegen",
+    "codegen:check": "turbo run codegen:check",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "audit:prod": "pnpm audit --prod --audit-level high"

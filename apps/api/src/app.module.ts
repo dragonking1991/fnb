@@ -1,0 +1,113 @@
+import { type DynamicModule, Global, Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { ThrottlerModule } from '@nestjs/throttler';
+import type { Redis } from 'ioredis';
+import { APP_CONFIG, type AppConfig } from './config/config.js';
+import { AccessGuard } from './common/security/access.guard.js';
+import { FnbThrottlerGuard, RedisThrottlerStorage } from './common/throttle/throttle.js';
+import { Database } from './infra/database/database.js';
+import { REDIS, RedisLifecycle, createRedis } from './infra/redis/redis.js';
+import { AppConfigController } from './modules/app-config/app-config.controller.js';
+import { TenantConfigService } from './modules/app-config/tenant-config.service.js';
+import { AuditService } from './modules/audit/audit.service.js';
+import { AuthController } from './modules/auth/auth.controller.js';
+import { AuthService } from './modules/auth/auth.service.js';
+import { LoginLockout } from './modules/auth/lockout.service.js';
+import { PasswordService } from './modules/auth/password.service.js';
+import { PrincipalService } from './modules/auth/principal.service.js';
+import { TokenService } from './modules/auth/token.service.js';
+import { CatalogController } from './modules/catalog/catalog.controller.js';
+import { HealthController } from './modules/health/health.controller.js';
+import { OrdersController } from './modules/orders/orders.controller.js';
+import { OrdersService } from './modules/orders/orders.service.js';
+import { PaymentIntentsController } from './modules/payments/payment-intents.controller.js';
+import { SettlementService } from './modules/payments/settlement.service.js';
+import { WebhooksController } from './modules/payments/webhooks.controller.js';
+import { PublicQrController } from './modules/public-qr/public-qr.controller.js';
+import { PublicQrService } from './modules/public-qr/public-qr.service.js';
+import { RealtimeGateway } from './modules/realtime/realtime.gateway.js';
+import { RealtimeService } from './modules/realtime/realtime.service.js';
+
+/** Infrastructure shared by every feature module. */
+@Global()
+@Module({})
+export class CoreModule {
+  static forRoot(config: AppConfig): DynamicModule {
+    return {
+      module: CoreModule,
+      providers: [
+        { provide: APP_CONFIG, useValue: config },
+        { provide: REDIS, useFactory: () => createRedis(config.REDIS_URL, 'fnb-api') },
+        RedisLifecycle,
+        Database,
+        AuditService,
+        RealtimeService,
+        PasswordService,
+        TokenService,
+        PrincipalService,
+      ],
+      exports: [APP_CONFIG, REDIS, Database, AuditService, RealtimeService, PasswordService, TokenService, PrincipalService],
+    };
+  }
+}
+
+@Module({ controllers: [HealthController] })
+class HealthModule {}
+
+@Module({ controllers: [AuthController], providers: [AuthService, LoginLockout] })
+class AuthModule {}
+
+@Module({ controllers: [AppConfigController], providers: [TenantConfigService] })
+class AppConfigModule {}
+
+@Module({ controllers: [CatalogController] })
+class CatalogModule {}
+
+@Module({ controllers: [OrdersController], providers: [OrdersService], exports: [OrdersService] })
+class OrdersModule {}
+
+@Module({ controllers: [PaymentIntentsController, WebhooksController], providers: [SettlementService] })
+class PaymentsModule {}
+
+@Module({ imports: [OrdersModule], controllers: [PublicQrController], providers: [PublicQrService] })
+class PublicQrModule {}
+
+@Module({ providers: [RealtimeGateway] })
+class RealtimeModule {}
+
+/** Feature modules mirror the product modules in @fnb/contracts MODULE_CATALOG. */
+export const FEATURE_MODULES = [
+  HealthModule,
+  AuthModule,
+  AppConfigModule,
+  CatalogModule,
+  OrdersModule,
+  PaymentsModule,
+  PublicQrModule,
+  RealtimeModule,
+];
+
+@Module({})
+export class AppModule {
+  static forRoot(config: AppConfig): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        CoreModule.forRoot(config),
+        ThrottlerModule.forRootAsync({
+          inject: [REDIS],
+          useFactory: (redis: Redis) => ({
+            throttlers: [{ name: 'default', ttl: 60_000, limit: 600 }],
+            storage: new RedisThrottlerStorage(redis),
+          }),
+        }),
+        ...FEATURE_MODULES,
+      ],
+      // Order matters: throttle first (cheap), then authenticate/authorise.
+      providers: [
+        { provide: APP_GUARD, useClass: FnbThrottlerGuard },
+        { provide: APP_GUARD, useClass: AccessGuard },
+      ],
+    };
+  }
+}
