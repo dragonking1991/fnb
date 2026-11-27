@@ -21,14 +21,14 @@ extension FnbThemeContext on BuildContext {
 
 /// Background/foreground pair for a status tone (always shown with icon + label).
 ({Color background, Color foreground}) toneColors(FnbPalette p, FnbTone tone) => switch (tone) {
-      FnbTone.neutral => (background: p.surfaceMuted, foreground: p.fgMuted),
-      FnbTone.primary => (background: p.primarySoft, foreground: p.onPrimarySoft),
-      FnbTone.success => (background: p.successSoft, foreground: p.onSuccessSoft),
-      FnbTone.warning => (background: p.warningSoft, foreground: p.onWarningSoft),
-      FnbTone.danger => (background: p.dangerSoft, foreground: p.onDangerSoft),
-      FnbTone.info => (background: p.infoSoft, foreground: p.onInfoSoft),
-      FnbTone.reserved => (background: p.reservedSoft, foreground: p.onReservedSoft),
-    };
+  FnbTone.neutral => (background: p.surfaceMuted, foreground: p.fgMuted),
+  FnbTone.primary => (background: p.primarySoft, foreground: p.onPrimarySoft),
+  FnbTone.success => (background: p.successSoft, foreground: p.onSuccessSoft),
+  FnbTone.warning => (background: p.warningSoft, foreground: p.onWarningSoft),
+  FnbTone.danger => (background: p.dangerSoft, foreground: p.onDangerSoft),
+  FnbTone.info => (background: p.infoSoft, foreground: p.onInfoSoft),
+  FnbTone.reserved => (background: p.reservedSoft, foreground: p.onReservedSoft),
+};
 
 /// Material theme generated from the same tokens as the web apps' CSS.
 ThemeData buildTheme(Brightness brightness) {
@@ -86,9 +86,18 @@ ThemeData buildTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: p.surface,
-      border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: p.line)),
-      enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: p.line)),
-      focusedBorder: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide(color: p.ring, width: 2)),
+      border: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: p.line),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: p.line),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: radius,
+        borderSide: BorderSide(color: p.ring, width: 2),
+      ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

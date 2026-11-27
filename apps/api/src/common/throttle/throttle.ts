@@ -1,10 +1,21 @@
-import { Injectable } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
-import type { ThrottlerStorage } from '@nestjs/throttler';
+import { type ExecutionContext, Injectable } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import {
+  DEFAULT_IPV6_SUBNET_PREFIX,
+  InjectThrottlerOptions,
+  InjectThrottlerStorage,
+  ThrottlerGuard,
+  normalizeIp,
+  type ThrottlerModuleOptions,
+  type ThrottlerOptions,
+  type ThrottlerStorage,
+} from '@nestjs/throttler';
+import type { Redis } from 'ioredis';
+import { TokenService } from '../../modules/auth/token.service.js';
+import { ACCESS_RULE, type AccessRule } from '../security/access.js';
+import { sha256 } from '../security/crypto.js';
 
 type ThrottlerStorageRecord = Awaited<ReturnType<ThrottlerStorage['increment']>>;
-import type { Redis } from 'ioredis';
-import { sha256 } from '../security/crypto.js';
 
 // Fixed-window counter + block key, atomically in one round trip.
 const INCREMENT_SCRIPT = `
@@ -59,26 +70,68 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
 }
 
 /**
- * Buckets authenticated traffic per access token (many POS devices share one
- * shop NAT address) and anonymous traffic per client IP. Forged tokens only
- * buy an attacker cheap 401s: signature checks need no database round trip.
- *
- * Guests of different tables often share one address too (venue Wi-Fi,
- * carrier-grade NAT), so public QR traffic is bucketed per table *and* client;
- * `QrProbeLimiter` stops a client from spreading requests over many tokens.
+ * Coarse per-client ceiling across ALL routes (the `default` throttler is per
+ * route). Generous on purpose: a busy shop's devices share one NAT address.
+ */
+export const GLOBAL_IP_THROTTLER: ThrottlerOptions = {
+  name: 'ip',
+  ttl: 60_000,
+  limit: 3_000,
+  getTracker: (req: Record<string, unknown>) =>
+    normalizeIp(String(req.ip), DEFAULT_IPV6_SUBNET_PREFIX),
+  generateKey: (_context: ExecutionContext, tracker: string, name: string) => `${name}:${tracker}`,
+};
+
+/**
+ * Picks the `default` bucket from the route's access rule, never from headers
+ * alone (a made-up `Authorization` header must not buy a fresh bucket):
+ * - authenticated routes: one bucket per session, only once the access token's
+ *   signature has been verified (many POS devices share one shop NAT address);
+ * - public routes and unverifiable tokens: the client IP (IPv6 per /64);
+ * - public QR routes: per table *and* client, because guests of different
+ *   tables often share an address (venue Wi-Fi, carrier-grade NAT);
+ *   `QrProbeLimiter` stops one client from spreading requests over many tokens.
  */
 @Injectable()
 export class FnbThrottlerGuard extends ThrottlerGuard {
-  protected override async getTracker(req: Record<string, unknown>): Promise<string> {
-    const headers = req.headers as Record<string, string | undefined> | undefined;
-    const auth = headers?.authorization;
-    if (auth?.startsWith('Bearer ') && auth.length < 4096) {
-      return `tok:${sha256(auth).subarray(0, 12).toString('hex')}`;
-    }
+  constructor(
+    @InjectThrottlerOptions() options: ThrottlerModuleOptions,
+    @InjectThrottlerStorage() storage: ThrottlerStorage,
+    reflector: Reflector,
+    private readonly tokens: TokenService,
+  ) {
+    super(options, storage, reflector);
+  }
+
+  protected override async getTracker(
+    req: Record<string, unknown>,
+    context?: ExecutionContext,
+  ): Promise<string> {
     const ip = await super.getTracker(req);
-    const qrToken = publicQrToken(req);
+    const rule = context
+      ? this.reflector.getAllAndOverride<AccessRule | undefined>(ACCESS_RULE, [
+          context.getHandler(),
+          context.getClass(),
+        ])
+      : undefined;
+    if (rule && rule.kind !== 'public') {
+      const sessionId = await this.verifiedSessionId(req);
+      if (sessionId) return `sid:${sessionId}`;
+    }
+    const qrToken = rule?.kind === 'public' ? publicQrToken(req) : null;
     if (qrToken) return `qr:${sha256(qrToken).subarray(0, 12).toString('hex')}:${ip}`;
     return `ip:${ip}`;
+  }
+
+  /** Session of a correctly signed, unexpired access token (no database round trip). */
+  private async verifiedSessionId(req: Record<string, unknown>): Promise<string | null> {
+    const auth = (req.headers as Record<string, string | undefined> | undefined)?.authorization;
+    if (!auth?.startsWith('Bearer ') || auth.length > 4096) return null;
+    try {
+      return (await this.tokens.verifyAccess(auth.slice('Bearer '.length))).sessionId;
+    } catch {
+      return null;
+    }
   }
 }
 

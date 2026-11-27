@@ -78,9 +78,15 @@ class _PrintersScreenState extends ConsumerState<PrintersScreen> {
           const SizedBox(height: FnbSpacing.s4),
           TextFormField(
             controller: _host,
-            decoration: InputDecoration(labelText: t(T.printingIpAddress), hintText: '192.168.1.200'),
+            decoration: InputDecoration(
+              labelText: t(T.printingIpAddress),
+              hintText: '192.168.1.200',
+            ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')), LengthLimitingTextInputFormatter(15)],
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              LengthLimitingTextInputFormatter(15),
+            ],
             validator: (value) =>
                 PrinterTarget.tryParse(value ?? '', _port) == null ? t(T.printingInvalidIp) : null,
           ),
@@ -88,13 +94,19 @@ class _PrintersScreenState extends ConsumerState<PrintersScreen> {
           TextFormField(
             initialValue: '$_port',
             enabled: false,
-            decoration: InputDecoration(labelText: t(T.printingPort), helperText: t(T.printingInvalidPort)),
+            decoration: InputDecoration(
+              labelText: t(T.printingPort),
+              helperText: t(T.printingInvalidPort),
+            ),
           ),
           const SizedBox(height: FnbSpacing.s4),
           FilledButton.icon(
             onPressed: _busy ? null : _saveAndTest,
             icon: _busy
-                ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Icon(Icons.print_outlined),
             label: Text(t(T.printingTestPrint)),
           ),

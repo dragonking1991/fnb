@@ -22,6 +22,8 @@
     "test:int": "turbo run test:int",
     "codegen": "turbo run codegen",
     "codegen:check": "turbo run codegen:check",
+    "mobile:analyze": "cd apps/mobile && flutter analyze",
+    "mobile:test": "cd apps/mobile && flutter test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "audit:prod": "pnpm audit --prod --audit-level high"

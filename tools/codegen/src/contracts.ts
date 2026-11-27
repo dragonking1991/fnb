@@ -1,13 +1,23 @@
-import { MODULE_CATALOG, MODULE_KEYS, PERMISSIONS, PERMISSION_KEYS, SURFACES } from '@fnb/contracts';
+import {
+  MODULE_CATALOG,
+  MODULE_KEYS,
+  PERMISSIONS,
+  PERMISSION_KEYS,
+  SURFACES,
+} from '@fnb/contracts';
 import { HEADER, dartString, uniqueIdentifiers } from './dart.ts';
 
 export function generatePermissions(): string {
   const ids = uniqueIdentifiers(PERMISSION_KEYS);
-  const constants = PERMISSION_KEYS.map((p) => `  static const String ${ids.get(p)} = ${dartString(p)};`).join('\n');
+  const constants = PERMISSION_KEYS.map(
+    (p) => `  static const String ${ids.get(p)} = ${dartString(p)};`,
+  ).join('\n');
   const sensitive = PERMISSION_KEYS.filter((p) => PERMISSIONS[p].sensitive)
     .map((p) => `  ${dartString(p)},`)
     .join('\n');
-  const owner = PERMISSION_KEYS.map((p) => `  ${dartString(p)}: ${dartString(PERMISSIONS[p].module)},`).join('\n');
+  const owner = PERMISSION_KEYS.map(
+    (p) => `  ${dartString(p)}: ${dartString(PERMISSIONS[p].module)},`,
+  ).join('\n');
   return `${HEADER('packages/contracts/src/permissions.ts')}
 /// Permission keys (\`resource.action\`). The API is the authority; the app
 /// only uses these to hide what the user cannot do.
@@ -29,7 +39,9 @@ ${owner}
 
 export function generateModules(): string {
   const ids = uniqueIdentifiers(MODULE_KEYS);
-  const keyConstants = MODULE_KEYS.map((k) => `  static const String ${ids.get(k)} = ${dartString(k)};`).join('\n');
+  const keyConstants = MODULE_KEYS.map(
+    (k) => `  static const String ${ids.get(k)} = ${dartString(k)};`,
+  ).join('\n');
   const modules = MODULE_CATALOG.map((m) => {
     const nav = m.nav
       .map(

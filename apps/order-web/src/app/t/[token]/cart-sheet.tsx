@@ -91,7 +91,11 @@ export function CartSheet({
               {formatVnd(locale, accepted.totalVnd)}
             </span>
           </p>
-          <button type="button" onClick={onClose} className={cx(buttonStyles.primary, 'mt-2 w-full')}>
+          <button
+            type="button"
+            onClick={onClose}
+            className={cx(buttonStyles.primary, 'mt-2 w-full')}
+          >
             {t('qr.submitted.orderMore')}
           </button>
         </div>

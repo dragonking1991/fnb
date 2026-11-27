@@ -1,18 +1,57 @@
 {
   "modules": {
-    "core": { "name": "Nền tảng", "description": "Nhân viên, chi nhánh, thiết bị và cài đặt chung" },
-    "menu": { "name": "Thực đơn", "description": "Món, danh mục, tuỳ chọn (size, topping) và giá bán" },
-    "orders": { "name": "Bán hàng", "description": "Gọi món, ghi chú, tách và gộp hoá đơn" },
-    "tables": { "name": "Sơ đồ bàn", "description": "Khu vực, sơ đồ bàn, chuyển và gộp bàn" },
-    "payments": { "name": "Thanh toán", "description": "Tiền mặt và thanh toán nhiều hình thức" },
-    "printing": { "name": "In ấn", "description": "In phiếu bếp và hoá đơn qua máy in LAN" },
-    "kitchen": { "name": "Màn hình bếp", "description": "Phiếu bếp/bar và trạng thái chế biến theo thời gian thực" },
-    "vietqr": { "name": "Thanh toán VietQR", "description": "QR động đúng số tiền, tự xác nhận khi khách chuyển khoản" },
-    "shifts": { "name": "Ca & thu chi", "description": "Mở/đóng ca, kiểm két, phiếu thu chi" },
-    "reports": { "name": "Báo cáo", "description": "Doanh thu, món bán chạy, phương thức thanh toán" },
-    "inventory": { "name": "Kho & định lượng", "description": "Sổ kho, tự trừ nguyên liệu theo công thức món" },
-    "qr_ordering": { "name": "Gọi món QR tại bàn", "description": "Khách tự gọi món bằng điện thoại, nhân viên xác nhận" },
-    "einvoice": { "name": "Hoá đơn điện tử", "description": "Xuất hoá đơn qua Viettel, VNPT, MISA…" },
+    "core": {
+      "name": "Nền tảng",
+      "description": "Nhân viên, chi nhánh, thiết bị và cài đặt chung"
+    },
+    "menu": {
+      "name": "Thực đơn",
+      "description": "Món, danh mục, tuỳ chọn (size, topping) và giá bán"
+    },
+    "orders": {
+      "name": "Bán hàng",
+      "description": "Gọi món, ghi chú, tách và gộp hoá đơn"
+    },
+    "tables": {
+      "name": "Sơ đồ bàn",
+      "description": "Khu vực, sơ đồ bàn, chuyển và gộp bàn"
+    },
+    "payments": {
+      "name": "Thanh toán",
+      "description": "Tiền mặt và thanh toán nhiều hình thức"
+    },
+    "printing": {
+      "name": "In ấn",
+      "description": "In phiếu bếp và hoá đơn qua máy in LAN"
+    },
+    "kitchen": {
+      "name": "Màn hình bếp",
+      "description": "Phiếu bếp/bar và trạng thái chế biến theo thời gian thực"
+    },
+    "vietqr": {
+      "name": "Thanh toán VietQR",
+      "description": "QR động đúng số tiền, tự xác nhận khi khách chuyển khoản"
+    },
+    "shifts": {
+      "name": "Ca & thu chi",
+      "description": "Mở/đóng ca, kiểm két, phiếu thu chi"
+    },
+    "reports": {
+      "name": "Báo cáo",
+      "description": "Doanh thu, món bán chạy, phương thức thanh toán"
+    },
+    "inventory": {
+      "name": "Kho & định lượng",
+      "description": "Sổ kho, tự trừ nguyên liệu theo công thức món"
+    },
+    "qr_ordering": {
+      "name": "Gọi món QR tại bàn",
+      "description": "Khách tự gọi món bằng điện thoại, nhân viên xác nhận"
+    },
+    "einvoice": {
+      "name": "Hoá đơn điện tử",
+      "description": "Xuất hoá đơn qua Viettel, VNPT, MISA…"
+    },
     "page": {
       "title": "Tính năng",
       "description": "Bật/tắt tính năng theo nhu cầu của quán. Thay đổi áp dụng cho mọi thiết bị trong vòng 1 phút.",
@@ -46,6 +85,7 @@
       "default": "Mặc định",
       "custom": "Văn bản tuỳ chỉnh",
       "locked": "Đã khoá",
+      "ownerOnly": "Chỉ chủ quán",
       "placeholdersHint": "Giữ nguyên biến: {placeholders}",
       "saved": "Đã lưu {count} thay đổi",
       "onlyCustom": "Chỉ mục đã tuỳ chỉnh",

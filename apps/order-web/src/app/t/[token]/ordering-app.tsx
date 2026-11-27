@@ -146,7 +146,10 @@ export function OrderingApp({
           <PreferenceBar theme={theme} />
         </div>
         {categories.length > 1 ? (
-          <nav aria-label={t('qr.categories')} className="mx-auto max-w-2xl overflow-x-auto px-4 pb-3">
+          <nav
+            aria-label={t('qr.categories')}
+            className="mx-auto max-w-2xl overflow-x-auto px-4 pb-3"
+          >
             <ul className="flex w-max gap-2">
               {categories.map((category) => (
                 <li key={category.id}>

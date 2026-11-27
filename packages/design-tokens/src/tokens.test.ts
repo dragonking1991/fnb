@@ -3,12 +3,15 @@ import { renderThemeCss } from './css.js';
 import { COLOR_ROLES, CONTRAST_PAIRS, PALETTES, contrastRatio, cssVar } from './tokens.js';
 
 describe('design tokens', () => {
-  it.each(Object.entries(PALETTES))('%s palette meets WCAG AA contrast for every pair', (_, palette) => {
-    for (const [fg, bg, min] of CONTRAST_PAIRS) {
-      const ratio = contrastRatio(palette[fg], palette[bg]);
-      expect(ratio, `${fg} on ${bg} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(min);
-    }
-  });
+  it.each(Object.entries(PALETTES))(
+    '%s palette meets WCAG AA contrast for every pair',
+    (_, palette) => {
+      for (const [fg, bg, min] of CONTRAST_PAIRS) {
+        const ratio = contrastRatio(palette[fg], palette[bg]);
+        expect(ratio, `${fg} on ${bg} = ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(min);
+      }
+    },
+  );
 
   it('computes the reference WCAG ratio', () => {
     expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 5);

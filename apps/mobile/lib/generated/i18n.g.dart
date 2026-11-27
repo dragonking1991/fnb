@@ -12,6 +12,12 @@ const String kDefaultLocale = 'vi';
 const List<String> kLockedKeyPrefixes = ['auth.', 'errors.', 'payments.'];
 const int kMaxOverrideLength = 200;
 
+/// Keys shown to customers on the QR pages; they may not carry payment details.
+const List<String> kGuestTextPrefixes = ['qr.', 'common.'];
+
+/// Account/phone numbers and payment wording (matched on folded lower-case text).
+const String kPaymentDetailsPattern = '\\d(?:[\\s.\\-]?\\d){5,}|\\b(?:stk|so tk|tai khoan|chuyen khoan|ngan hang|bank(?:ing)?|account|transfer|iban|swift|momo|zalo ?pay|vnpay|viettel ?(?:pay|money)|shopee ?pay)\\b';
+
 /// Default messages: locale → key → text with `{placeholder}` variables.
 const Map<String, Map<String, String>> kMessages = {
   'vi': {
@@ -109,6 +115,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.text_invalid': 'Văn bản không hợp lệ: giữ nguyên biến và không dùng các ký tự đặc biệt như ngoặc nhọn.',
     'errors.text_key_locked': 'Văn bản này đã bị khoá để đảm bảo an toàn.',
     'errors.text_key_unknown': 'Khoá văn bản không tồn tại.',
+    'errors.text_payment_details': 'Trang của khách không được chứa số tài khoản, số điện thoại hay hướng dẫn chuyển khoản.',
     'errors.token_expired': 'Phiên đăng nhập đã hết hạn.',
     'errors.token_revoked': 'Bạn đã bị đăng xuất khỏi thiết bị này.',
     'errors.unauthenticated': 'Vui lòng đăng nhập.',
@@ -297,6 +304,7 @@ const Map<String, Map<String, String>> kMessages = {
     'settings.texts.locked': 'Đã khoá',
     'settings.texts.noResults': 'Không có văn bản phù hợp',
     'settings.texts.onlyCustom': 'Chỉ mục đã tuỳ chỉnh',
+    'settings.texts.ownerOnly': 'Chỉ chủ quán',
     'settings.texts.placeholdersHint': 'Giữ nguyên biến: {placeholders}',
     'settings.texts.saved': 'Đã lưu {count} thay đổi',
     'settings.texts.searchPlaceholder': 'Tìm theo khoá hoặc nội dung…',
@@ -416,6 +424,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.text_invalid': 'Invalid text: keep the placeholders and avoid special characters such as angle or curly brackets.',
     'errors.text_key_locked': 'This text is locked for safety.',
     'errors.text_key_unknown': 'Unknown text key.',
+    'errors.text_payment_details': 'Guest pages can\'t show account or phone numbers, or payment instructions.',
     'errors.token_expired': 'Your session has expired.',
     'errors.token_revoked': 'You were signed out of this device.',
     'errors.unauthenticated': 'Please sign in.',
@@ -604,6 +613,7 @@ const Map<String, Map<String, String>> kMessages = {
     'settings.texts.locked': 'Locked',
     'settings.texts.noResults': 'No matching texts',
     'settings.texts.onlyCustom': 'Only customised',
+    'settings.texts.ownerOnly': 'Owner only',
     'settings.texts.placeholdersHint': 'Keep placeholders: {placeholders}',
     'settings.texts.saved': 'Saved {count} changes',
     'settings.texts.searchPlaceholder': 'Search by key or text…',
@@ -726,6 +736,7 @@ abstract final class T {
   static const String errorsTextInvalid = 'errors.text_invalid';
   static const String errorsTextKeyLocked = 'errors.text_key_locked';
   static const String errorsTextKeyUnknown = 'errors.text_key_unknown';
+  static const String errorsTextPaymentDetails = 'errors.text_payment_details';
   static const String errorsTokenExpired = 'errors.token_expired';
   static const String errorsTokenRevoked = 'errors.token_revoked';
   static const String errorsUnauthenticated = 'errors.unauthenticated';
@@ -914,6 +925,7 @@ abstract final class T {
   static const String settingsTextsLocked = 'settings.texts.locked';
   static const String settingsTextsNoResults = 'settings.texts.noResults';
   static const String settingsTextsOnlyCustom = 'settings.texts.onlyCustom';
+  static const String settingsTextsOwnerOnly = 'settings.texts.ownerOnly';
   static const String settingsTextsPlaceholdersHint = 'settings.texts.placeholdersHint';
   static const String settingsTextsSaved = 'settings.texts.saved';
   static const String settingsTextsSearchPlaceholder = 'settings.texts.searchPlaceholder';

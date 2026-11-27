@@ -73,33 +73,6 @@ class EscPosBuilder {
 /// because most thermal printers have no Vietnamese code page; raster
 /// (bitmap) printing is the upgrade path. Anything else becomes '?'.
 List<int> encodePrintable(String value) => [
-      for (final unit in foldVietnamese(sanitizePlainText(value)).codeUnits)
-        unit >= 0x20 && unit < 0x7F ? unit : 0x3F,
-    ];
-
-const Map<String, String> _vietnameseGroups = {
-  'a': 'àáạảãâầấậẩẫăằắặẳẵ',
-  'e': 'èéẹẻẽêềếệểễ',
-  'i': 'ìíịỉĩ',
-  'o': 'òóọỏõôồốộổỗơờớợởỡ',
-  'u': 'ùúụủũưừứựửữ',
-  'y': 'ỳýỵỷỹ',
-  'd': 'đ',
-  'A': 'ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴ',
-  'E': 'ÈÉẸẺẼÊỀẾỆỂỄ',
-  'I': 'ÌÍỊỈĨ',
-  'O': 'ÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠ',
-  'U': 'ÙÚỤỦŨƯỪỨỰỬỮ',
-  'Y': 'ỲÝỴỶỸ',
-  'D': 'Đ',
-};
-
-final Map<int, int> _foldTable = {
-  for (final MapEntry(key: base, value: letters) in _vietnameseGroups.entries)
-    for (final rune in letters.runes) rune: base.codeUnitAt(0),
-};
-final RegExp _combiningMarks = RegExp(r'[\u0300-\u036F]');
-
-String foldVietnamese(String value) => String.fromCharCodes(
-      value.replaceAll(_combiningMarks, '').runes.map((rune) => _foldTable[rune] ?? rune),
-    );
+  for (final unit in foldVietnamese(sanitizePlainText(value)).codeUnits)
+    unit >= 0x20 && unit < 0x7F ? unit : 0x3F,
+];

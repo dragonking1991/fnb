@@ -51,7 +51,8 @@ class PreferencesController extends Notifier<Preferences> {
     final surfaces = {for (final surface in kDeviceSurfaces) surface.name: surface};
     return Preferences(
       themeMode: themes[store.getString(PrefKeys.theme)] ?? ThemeMode.system,
-      locale: _supported(store.getString(PrefKeys.locale)) ??
+      locale:
+          _supported(store.getString(PrefKeys.locale)) ??
           _supported(PlatformDispatcher.instance.locale.languageCode) ??
           kDefaultLocale,
       surface: surfaces[store.getString(PrefKeys.surface)],

@@ -15,7 +15,7 @@ import {
   type UpdateModuleRequest,
   type UpdateTextsRequest,
 } from '@fnb/contracts';
-import { FLAT_MESSAGES, isLockedKey, validateOverride } from '@fnb/i18n';
+import { FLAT_MESSAGES, isGuestFacingKey, isLockedKey, validateOverride } from '@fnb/i18n';
 import { sql } from 'kysely';
 import { ApiError } from '../../common/http/api-error.js';
 import { contextOf, type Principal } from '../../common/security/principal.js';
@@ -174,6 +174,16 @@ export class TenantConfigService {
       });
   }
 
+  /**
+   * Texts customers see (QR pages) are owner-level: a staff member who may
+   * edit texts must not be able to put payment instructions in front of guests.
+   */
+  private lockReason(principal: Principal, key: string): TextEntryView['lockReason'] {
+    if (isLockedKey(key)) return 'safety';
+    if (isGuestFacingKey(key) && !principal.permissions.has('settings.manage')) return 'owner_only';
+    return null;
+  }
+
   listTexts(principal: Principal, locale: Locale, q?: string): Promise<TextEntryView[]> {
     return this.db.withTenant(contextOf(principal), async (trx) => {
       const overrides = (await loadTextOverrides(trx))[locale] ?? {};
@@ -186,7 +196,8 @@ export class TenantConfigService {
           ![key, defaultValue, override ?? ''].some((v) => v.toLowerCase().includes(needle))
         )
           continue;
-        entries.push({ key, defaultValue, override, locked: isLockedKey(key) });
+        const lockReason = this.lockReason(principal, key);
+        entries.push({ key, defaultValue, override, locked: lockReason !== null, lockReason });
       }
       return entries;
     });
@@ -197,6 +208,13 @@ export class TenantConfigService {
     input: UpdateTextsRequest,
     meta: ClientMeta,
   ): Promise<{ updated: number }> {
+    const forbidden = input.entries.flatMap((entry, index) =>
+      this.lockReason(principal, entry.key) === 'owner_only'
+        ? [{ path: `entries.${index}.key`, message: 'text_key_locked' }]
+        : [],
+    );
+    if (forbidden.length > 0) throw new ApiError(403, 'text_key_locked', { errors: forbidden });
+
     const errors: { path: string; message: string }[] = [];
     const writes: { key: string; value: string | null }[] = [];
     input.entries.forEach((entry, index) => {
@@ -214,6 +232,7 @@ export class TenantConfigService {
 
     await this.db.withTenant(contextOf(principal), async (trx) => {
       await lockTenantConfig(trx);
+      const before = (await loadTextOverrides(trx))[input.locale] ?? {};
       for (const w of writes) {
         if (w.value === null) {
           await trx
@@ -232,26 +251,29 @@ export class TenantConfigService {
               updated_by: principal.userId,
             })
             .onConflict((oc) =>
-              oc
-                .columns(['tenant_id', 'locale', 'key'])
-                .doUpdateSet({
-                  value: w.value as string,
-                  updated_at: new Date(),
-                  updated_by: principal.userId,
-                }),
+              oc.columns(['tenant_id', 'locale', 'key']).doUpdateSet({
+                value: w.value as string,
+                updated_at: new Date(),
+                updated_by: principal.userId,
+              }),
             )
             .execute();
         }
       }
       await this.bumpConfigVersion(trx, principal.tenantId);
-      await this.audit.record(trx, principal.tenantId, {
-        action: 'settings.texts_updated',
-        actorType: 'user',
-        actorId: principal.userId,
-        data: { locale: input.locale, keys: writes.map((w) => w.key).slice(0, 50) },
-        ip: meta.ip,
-        requestId: meta.requestId,
-      });
+      // Old and new wording, so a misleading change can be traced and undone. Batches
+      // of 5 keep every record well under audit_log's 16 KB data limit (5 × 2 × 200 chars).
+      const changes = writes.map((w) => ({ key: w.key, from: before[w.key] ?? null, to: w.value }));
+      for (let i = 0; i < changes.length; i += 5) {
+        await this.audit.record(trx, principal.tenantId, {
+          action: 'settings.texts_updated',
+          actorType: 'user',
+          actorId: principal.userId,
+          data: { locale: input.locale, changes: changes.slice(i, i + 5) },
+          ip: meta.ip,
+          requestId: meta.requestId,
+        });
+      }
     });
     this.realtime.emit(rooms.tenant(principal.tenantId), 'config.changed', { reason: 'texts' });
     return { updated: writes.length };

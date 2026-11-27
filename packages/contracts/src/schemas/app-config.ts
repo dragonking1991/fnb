@@ -22,12 +22,24 @@ export type TextOverrides = Partial<Record<Locale, Record<string, string>>>;
 export const GUEST_TEXT_PREFIXES = ['qr.', 'common.'] as const;
 
 export interface AppConfig {
-  readonly tenant: { readonly id: string; readonly code: string; readonly name: string; readonly plan: Plan };
-  readonly user: { readonly id: string; readonly displayName: string; readonly roles: readonly string[] };
+  readonly tenant: {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly plan: Plan;
+  };
+  readonly user: {
+    readonly id: string;
+    readonly displayName: string;
+    readonly roles: readonly string[];
+  };
   readonly surface: Surface;
   readonly permissions: readonly PermissionKey[];
   readonly branches: readonly { readonly id: string; readonly name: string }[];
-  readonly modules: readonly { readonly key: ModuleKey; readonly settings: Record<string, unknown> }[];
+  readonly modules: readonly {
+    readonly key: ModuleKey;
+    readonly settings: Record<string, unknown>;
+  }[];
   readonly nav: readonly NavItemDto[];
   readonly textOverrides: TextOverrides;
   /** Changes whenever modules/texts/permissions change (cache key / ETag). */
@@ -94,4 +106,6 @@ export interface TextEntryView {
   readonly defaultValue: string;
   readonly override: string | null;
   readonly locked: boolean;
+  /** `safety`: never editable (sign-in, errors, payments); `owner_only`: guest-facing texts. */
+  readonly lockReason: 'safety' | 'owner_only' | null;
 }

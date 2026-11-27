@@ -46,11 +46,13 @@ class SessionController extends AsyncNotifier<SessionState> {
     required String password,
   }) async {
     try {
-      final json = await ref.read(apiClientProvider).post(
-        '/v1/auth/login',
-        body: {'tenantCode': tenantCode, 'username': username, 'password': password},
-        authenticated: false,
-      );
+      final json = await ref
+          .read(apiClientProvider)
+          .post(
+            '/v1/auth/login',
+            body: {'tenantCode': tenantCode, 'username': username, 'password': password},
+            authenticated: false,
+          );
       await ref.read(tokenStoreProvider).write(StoredSession.fromJson(json));
       state = const AsyncData(SignedIn());
       return null;

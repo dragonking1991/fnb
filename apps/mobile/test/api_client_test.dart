@@ -9,11 +9,11 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 StoredSession session(String access, String refresh) => StoredSession(
-      accessToken: access,
-      accessTokenExpiresAt: DateTime.now().add(const Duration(minutes: 15)),
-      refreshToken: refresh,
-      refreshTokenExpiresAt: DateTime.now().add(const Duration(days: 30)),
-    );
+  accessToken: access,
+  accessTokenExpiresAt: DateTime.now().add(const Duration(minutes: 15)),
+  refreshToken: refresh,
+  refreshTokenExpiresAt: DateTime.now().add(const Duration(days: 30)),
+);
 
 http.Response json(int status, Object body) =>
     http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
@@ -24,8 +24,18 @@ void main() {
   final base = Uri.parse('http://api.test/');
 
   test('refuses anything but relative API paths', () async {
-    final client = ApiClient(baseUrl: base, tokens: MemoryTokenStore(), httpClient: MockClient((_) async => json(200, {})));
-    for (final path in ['http://evil.test/v1/x', '//evil.test/v1', '/v1/../admin', '/internal', '/v1/a b']) {
+    final client = ApiClient(
+      baseUrl: base,
+      tokens: MemoryTokenStore(),
+      httpClient: MockClient((_) async => json(200, {})),
+    );
+    for (final path in [
+      'http://evil.test/v1/x',
+      '//evil.test/v1',
+      '/v1/../admin',
+      '/internal',
+      '/v1/a b',
+    ]) {
       expect(() => client.get(path), throwsArgumentError, reason: path);
     }
   });
@@ -34,11 +44,20 @@ void main() {
     final client = ApiClient(
       baseUrl: base,
       tokens: MemoryTokenStore(),
-      httpClient: MockClient((_) async => json(429, {'code': 'rate_limited', 'meta': {'retryAfter': 30}})),
+      httpClient: MockClient(
+        (_) async => json(429, {
+          'code': 'rate_limited',
+          'meta': {'retryAfter': 30},
+        }),
+      ),
     );
     await expectLater(
       client.get('/v1/orders'),
-      throwsA(isA<ApiProblem>().having((p) => p.code, 'code', 'rate_limited').having((p) => p.retryAfterSeconds, 'retryAfter', 30)),
+      throwsA(
+        isA<ApiProblem>()
+            .having((p) => p.code, 'code', 'rate_limited')
+            .having((p) => p.retryAfterSeconds, 'retryAfter', 30),
+      ),
     );
   });
 
@@ -60,7 +79,11 @@ void main() {
             : json(401, {'code': 'token_expired'});
       }),
     );
-    final results = await Future.wait([client.get('/v1/a'), client.get('/v1/b'), client.get('/v1/c')]);
+    final results = await Future.wait([
+      client.get('/v1/a'),
+      client.get('/v1/b'),
+      client.get('/v1/c'),
+    ]);
     expect(results, everyElement({'ok': true}));
     expect(refreshes, 1);
     expect((await store.read())!.refreshToken, 'rt-new');
@@ -90,9 +113,15 @@ void main() {
   });
 
   test('release builds require an https API origin', () {
-    expect(parseApiBaseUrl('https://api.example.com', release: true).toString(), 'https://api.example.com/');
+    expect(
+      parseApiBaseUrl('https://api.example.com', release: true).toString(),
+      'https://api.example.com/',
+    );
     expect(() => parseApiBaseUrl('http://api.example.com', release: true), throwsStateError);
-    expect(() => parseApiBaseUrl('https://user:pw@api.example.com', release: true), throwsStateError);
+    expect(
+      () => parseApiBaseUrl('https://user:pw@api.example.com', release: true),
+      throwsStateError,
+    );
     expect(parseApiBaseUrl('http://10.0.2.2:4000', release: false).port, 4000);
   });
 }

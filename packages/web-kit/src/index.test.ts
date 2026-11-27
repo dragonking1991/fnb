@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { buildMessages, createTranslator, negotiateLocale, parseTheme, pluralKey } from './index.js';
+import {
+  buildMessages,
+  createTranslator,
+  negotiateLocale,
+  parseTheme,
+  pluralKey,
+} from './index.js';
 
 describe('negotiateLocale', () => {
   it('honours quality values and falls back to Vietnamese', () => {

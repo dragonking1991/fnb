@@ -6,7 +6,8 @@ import { Database } from '../../infra/database/database.js';
 import { REDIS } from '../../infra/redis/redis.js';
 
 @Controller('health')
-@SkipThrottle()
+// Probes come from the load balancer at a fixed rate.
+@SkipThrottle({ default: true, ip: true })
 export class HealthController {
   constructor(
     private readonly db: Database,

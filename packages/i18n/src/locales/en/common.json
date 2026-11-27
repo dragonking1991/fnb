@@ -121,6 +121,7 @@
     "text_key_unknown": "Unknown text key.",
     "text_key_locked": "This text is locked for safety.",
     "text_invalid": "Invalid text: keep the placeholders and avoid special characters such as angle or curly brackets.",
+    "text_payment_details": "Guest pages can't show account or phone numbers, or payment instructions.",
     "not_found": "Not found.",
     "conflict": "Someone else just changed this. Reload and try again.",
     "stale_version": "The order has changed. Please review it again.",

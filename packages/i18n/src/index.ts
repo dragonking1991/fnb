@@ -1,4 +1,4 @@
-import { LOCALES, sanitizePlainText, type Locale } from '@fnb/contracts';
+import { GUEST_TEXT_PREFIXES, LOCALES, sanitizePlainText, type Locale } from '@fnb/contracts';
 import enAdmin from './locales/en/admin.json' with { type: 'json' };
 import enCommon from './locales/en/common.json' with { type: 'json' };
 import enGuest from './locales/en/guest.json' with { type: 'json' };
@@ -62,7 +62,10 @@ export function placeholdersOf(message: string): string[] {
 }
 
 /** Simple `{name}` interpolation for non-React consumers (print, email). */
-export function formatMessage(template: string, params: Record<string, string | number> = {}): string {
+export function formatMessage(
+  template: string,
+  params: Record<string, string | number> = {},
+): string {
   return template.replace(PLACEHOLDER, (whole, name: string) =>
     Object.hasOwn(params, name) ? String(params[name]) : whole,
   );
@@ -70,9 +73,42 @@ export function formatMessage(template: string, params: Record<string, string | 
 
 export const MAX_OVERRIDE_LENGTH = 200;
 
+/** Keys rendered on the public QR pages, i.e. shown to customers. */
+export function isGuestFacingKey(key: string): boolean {
+  return GUEST_TEXT_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
+/**
+ * Account/phone-number-like digit runs (6+ digits, optionally separated by
+ * spaces, dots or dashes) and payment wording, matched on lower-cased text
+ * without Vietnamese diacritics. Guest-facing texts may not contain them:
+ * whoever can edit texts must not be able to show customers "transfer to
+ * account …" (payout accounts are owner-only). Shared with Dart via codegen.
+ */
+export const PAYMENT_DETAILS_PATTERN =
+  '\\d(?:[\\s.\\-]?\\d){5,}|\\b(?:stk|so tk|tai khoan|chuyen khoan|ngan hang|bank(?:ing)?|account|transfer|iban|swift|momo|zalo ?pay|vnpay|viettel ?(?:pay|money)|shopee ?pay)\\b';
+const PAYMENT_DETAILS = new RegExp(PAYMENT_DETAILS_PATTERN);
+
+/** Lower case without diacritics ("Chuyển Khoản" → "chuyen khoan"). */
+export function foldForMatching(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase();
+}
+
+export function containsPaymentDetails(value: string): boolean {
+  return PAYMENT_DETAILS.test(foldForMatching(value));
+}
+
 export type OverrideValidation =
   | { ok: true; value: string }
-  | { ok: false; code: 'text_key_unknown' | 'text_key_locked' | 'text_invalid'; reason: string };
+  | {
+      ok: false;
+      code: 'text_key_unknown' | 'text_key_locked' | 'text_invalid' | 'text_payment_details';
+      reason: string;
+    };
 
 /**
  * Tenant text overrides are plain text: same placeholders as the default,
@@ -83,7 +119,11 @@ export function validateOverride(locale: Locale, key: string, raw: string): Over
   if (base === undefined) return { ok: false, code: 'text_key_unknown', reason: 'unknown key' };
   if (isLockedKey(key)) return { ok: false, code: 'text_key_locked', reason: 'locked key' };
   const value = sanitizePlainText(raw);
-  const invalid = (reason: string): OverrideValidation => ({ ok: false, code: 'text_invalid', reason });
+  const invalid = (reason: string): OverrideValidation => ({
+    ok: false,
+    code: 'text_invalid',
+    reason,
+  });
   if (value.length === 0 || value.length > MAX_OVERRIDE_LENGTH) return invalid('length');
   if (/[<>]/.test(value)) return invalid('markup');
   if (/[{}]/.test(value.replace(PLACEHOLDER, ''))) return invalid('braces');
@@ -91,6 +131,9 @@ export function validateOverride(locale: Locale, key: string, raw: string): Over
   const actual = placeholdersOf(value);
   if (expected.length !== actual.length || expected.some((p, i) => p !== actual[i])) {
     return invalid('placeholders');
+  }
+  if (isGuestFacingKey(key) && containsPaymentDetails(value)) {
+    return { ok: false, code: 'text_payment_details', reason: 'payment details on a guest page' };
   }
   return { ok: true, value };
 }
@@ -117,7 +160,8 @@ export function messagesWithOverrides(
       node = next as Record<string, unknown>;
     }
     const leaf = parts.at(-1);
-    if (leaf && Object.hasOwn(node, leaf) && typeof node[leaf] === 'string') node[leaf] = check.value;
+    if (leaf && Object.hasOwn(node, leaf) && typeof node[leaf] === 'string')
+      node[leaf] = check.value;
   }
   return tree as MessageTree;
 }

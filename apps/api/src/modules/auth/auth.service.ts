@@ -33,7 +33,7 @@ export class AuthService {
   ) {}
 
   async login(input: LoginRequest, meta: ClientMeta): Promise<AuthTokens> {
-    const retryAfter = await this.lockout.retryAfterSeconds(input.tenantCode, input.username);
+    const retryAfter = await this.lockout.reserveAttempt(input.tenantCode, input.username);
     if (retryAfter > 0) throw new ApiError(429, 'rate_limited', { meta: { retryAfter } });
 
     const tenant = await this.db.lookup(async (db) => {
@@ -44,7 +44,6 @@ export class AuthService {
 
     if (!tenant || tenant.status !== 'active') {
       await this.passwords.verify(null, input.password);
-      await this.lockout.registerFailure(input.tenantCode, input.username);
       throw ApiError.unauthenticated('invalid_credentials');
     }
 
@@ -89,10 +88,7 @@ export class AuthService {
       },
     );
 
-    if (!result) {
-      await this.lockout.registerFailure(input.tenantCode, input.username);
-      throw ApiError.unauthenticated('invalid_credentials');
-    }
+    if (!result) throw ApiError.unauthenticated('invalid_credentials');
     await this.lockout.reset(input.tenantCode, input.username);
     return result;
   }

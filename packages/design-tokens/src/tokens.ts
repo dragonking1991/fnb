@@ -134,7 +134,19 @@ export const KITCHEN_STATUS_TONES = {
 } as const satisfies Record<string, Tone>;
 
 /** 4-pt spacing scale (px / logical pixels). */
-export const SPACING = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48, 16: 64 } as const;
+export const SPACING = {
+  0: 0,
+  1: 4,
+  2: 8,
+  3: 12,
+  4: 16,
+  5: 20,
+  6: 24,
+  8: 32,
+  10: 40,
+  12: 48,
+  16: 64,
+} as const;
 
 export const RADII = { sm: 6, md: 10, lg: 14, xl: 20, full: 9999 } as const;
 
@@ -184,12 +196,17 @@ function channel(v: number): number {
 
 export function relativeLuminance(hex: string): number {
   const n = Number.parseInt(hex.replace('#', ''), 16);
-  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+  return (
+    0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255)
+  );
 }
 
 /** WCAG 2.x contrast ratio between two #RRGGBB colours (1–21). */
 export function contrastRatio(a: string, b: string): number {
-  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x) as [number, number];
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x) as [
+    number,
+    number,
+  ];
   return (hi + 0.05) / (lo + 0.05);
 }
 

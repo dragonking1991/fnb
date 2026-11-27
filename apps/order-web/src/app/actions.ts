@@ -48,15 +48,18 @@ export type PlaceOrderResult =
  * Relays a guest order to the public API. Inputs are re-validated here (they
  * come from the browser) and again by the API, which also prices every line.
  */
-export async function placeOrderAction(token: unknown, request: unknown): Promise<PlaceOrderResult> {
+export async function placeOrderAction(
+  token: unknown,
+  request: unknown,
+): Promise<PlaceOrderResult> {
   const parsedToken = qrTokenSchema.safeParse(token);
   const body = publicOrderRequestSchema.safeParse(request);
   if (!parsedToken.success || !body.success) return { ok: false, reason: 'failed' };
   try {
-    const order = await publicApi<PublicOrderAccepted>(
-      `/v1/public/qr/${parsedToken.data}/orders`,
-      { method: 'POST', body: body.data },
-    );
+    const order = await publicApi<PublicOrderAccepted>(`/v1/public/qr/${parsedToken.data}/orders`, {
+      method: 'POST',
+      body: body.data,
+    });
     return { ok: true, order };
   } catch (err) {
     return err instanceof ApiProblem ? describeFailure(err) : { ok: false, reason: 'failed' };
@@ -77,7 +80,9 @@ function describeFailure(err: ApiProblem): PlaceOrderResult {
       .map((m) => m.slice('product_unavailable:'.length))
       .filter((id) => uuidSchema.safeParse(id).success);
     if (soldOut.length > 0) return { ok: false, reason: 'sold_out', soldOut };
-    const limit = Number(messages.find((m) => m.startsWith('max_items:'))?.slice('max_items:'.length));
+    const limit = Number(
+      messages.find((m) => m.startsWith('max_items:'))?.slice('max_items:'.length),
+    );
     if (Number.isInteger(limit) && limit > 0) {
       return { ok: false, reason: 'too_many_items', maxItems: limit };
     }

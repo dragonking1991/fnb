@@ -15,7 +15,13 @@ describe('callApi', () => {
   it('only accepts relative API paths', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    for (const path of ['http://evil.test/v1/x', '//evil.test/v1', '/v1/../admin', '/internal', '/v1/a b']) {
+    for (const path of [
+      'http://evil.test/v1/x',
+      '//evil.test/v1',
+      '/v1/../admin',
+      '/internal',
+      '/v1/a b',
+    ]) {
       await expect(callApi('http://api', path)).rejects.toThrow('Invalid API path');
     }
     expect(fetchMock).not.toHaveBeenCalled();
@@ -98,7 +104,9 @@ describe('contentSecurityPolicy', () => {
   });
 
   it('rejects values that could inject directives', () => {
-    expect(() => contentSecurityPolicy({ nonce: "x'; script-src *", dev: false, https: true })).toThrow();
+    expect(() =>
+      contentSecurityPolicy({ nonce: "x'; script-src *", dev: false, https: true }),
+    ).toThrow();
     expect(() =>
       contentSecurityPolicy({
         nonce,
@@ -108,7 +116,12 @@ describe('contentSecurityPolicy', () => {
       }),
     ).toThrow();
     expect(
-      contentSecurityPolicy({ nonce, dev: false, https: true, connectSrc: ['wss://rt.example.com'] }),
+      contentSecurityPolicy({
+        nonce,
+        dev: false,
+        https: true,
+        connectSrc: ['wss://rt.example.com'],
+      }),
     ).toContain("connect-src 'self' wss://rt.example.com");
   });
 

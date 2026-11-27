@@ -19,7 +19,11 @@ export interface PaymentIntentView {
   readonly expiresAt: string;
   /** EMVCo/NAPAS VietQR payload, rendered as a QR image by the client. */
   readonly qrPayload: string;
-  readonly bank: { readonly bin: string; readonly accountNumber: string; readonly accountName: string };
+  readonly bank: {
+    readonly bin: string;
+    readonly accountNumber: string;
+    readonly accountName: string;
+  };
 }
 
 /**

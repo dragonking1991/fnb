@@ -35,12 +35,12 @@ class ApiProblem implements Exception {
   final int? retryAfterSeconds;
 
   static String _fallbackCode(int status) => switch (status) {
-        401 => 'unauthenticated',
-        403 => 'forbidden',
-        404 => 'not_found',
-        429 => 'rate_limited',
-        _ => 'internal_error',
-      };
+    401 => 'unauthenticated',
+    403 => 'forbidden',
+    404 => 'not_found',
+    429 => 'rate_limited',
+    _ => 'internal_error',
+  };
 
   @override
   String toString() => 'ApiProblem($status, $code)';

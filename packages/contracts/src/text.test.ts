@@ -36,7 +36,10 @@ describe('createOrderRequestSchema', () => {
 
   it('rejects client-supplied prices, tenant or status (mass assignment)', () => {
     for (const extra of [{ unitPriceVnd: 0 }, { tenantId: productId }, { status: 'paid' }]) {
-      const result = createOrderRequestSchema.safeParse({ items: [{ productId, quantity: 1 }], ...extra });
+      const result = createOrderRequestSchema.safeParse({
+        items: [{ productId, quantity: 1 }],
+        ...extra,
+      });
       expect(result.success).toBe(false);
     }
     const lineExtra = createOrderRequestSchema.safeParse({
@@ -46,8 +49,12 @@ describe('createOrderRequestSchema', () => {
   });
 
   it('bounds quantity and sanitises notes', () => {
-    expect(createOrderRequestSchema.safeParse({ items: [{ productId, quantity: 0 }] }).success).toBe(false);
-    expect(createOrderRequestSchema.safeParse({ items: [{ productId, quantity: -1 }] }).success).toBe(false);
+    expect(
+      createOrderRequestSchema.safeParse({ items: [{ productId, quantity: 0 }] }).success,
+    ).toBe(false);
+    expect(
+      createOrderRequestSchema.safeParse({ items: [{ productId, quantity: -1 }] }).success,
+    ).toBe(false);
     const ok = createOrderRequestSchema.parse({
       items: [{ productId, quantity: 2, note: ' ít\x1B đường ' }],
     });

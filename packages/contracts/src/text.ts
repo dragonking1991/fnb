@@ -31,7 +31,10 @@ export function sanitizePlainText(input: string, options: SanitizeOptions = {}):
       .join('\n')
       .replace(/\n{3,}/g, '\n\n');
   } else {
-    s = s.replace(/[\r\n\t]+/g, ' ').replace(CONTROL_ALL, '').replace(/[ \u00A0]+/g, ' ');
+    s = s
+      .replace(/[\r\n\t]+/g, ' ')
+      .replace(CONTROL_ALL, '')
+      .replace(/[ \u00A0]+/g, ' ');
   }
   return s.trim();
 }

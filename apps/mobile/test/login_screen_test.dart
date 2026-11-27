@@ -21,7 +21,12 @@ class _FixedPreferences extends PreferencesController {
   Preferences build() => _initial;
 }
 
-Widget _app({required String locale, required Brightness brightness, required http.Client client, TokenStore? store}) {
+Widget _app({
+  required String locale,
+  required Brightness brightness,
+  required http.Client client,
+  TokenStore? store,
+}) {
   final tokens = store ?? MemoryTokenStore();
   return ProviderScope(
     overrides: [
@@ -74,7 +79,9 @@ void main() {
     expect(calls, 0);
   });
 
-  testWidgets('shows a generic message for wrong credentials (no account enumeration)', (tester) async {
+  testWidgets('shows a generic message for wrong credentials (no account enumeration)', (
+    tester,
+  ) async {
     final client = MockClient(
       (_) async => http.Response(jsonEncode({'code': 'invalid_credentials', 'status': 401}), 401),
     );
@@ -86,7 +93,11 @@ void main() {
   testWidgets('stores tokens securely after a successful sign-in', (tester) async {
     final store = MemoryTokenStore();
     final client = MockClient((request) async {
-      expect(jsonDecode(request.body), {'tenantCode': 'demo', 'username': 'cashier', 'password': 'secret-pass'});
+      expect(jsonDecode(request.body), {
+        'tenantCode': 'demo',
+        'username': 'cashier',
+        'password': 'secret-pass',
+      });
       return http.Response(
         jsonEncode({
           'tokenType': 'Bearer',
@@ -98,7 +109,9 @@ void main() {
         200,
       );
     });
-    await tester.pumpWidget(_app(locale: 'vi', brightness: Brightness.light, client: client, store: store));
+    await tester.pumpWidget(
+      _app(locale: 'vi', brightness: Brightness.light, client: client, store: store),
+    );
     await _fillAndSubmit(tester);
     expect((await store.read())?.refreshToken, 'rt');
   });

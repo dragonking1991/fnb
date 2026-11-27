@@ -1,18 +1,57 @@
 {
   "modules": {
-    "core": { "name": "Core", "description": "Staff, branches, devices and general settings" },
-    "menu": { "name": "Menu", "description": "Products, categories, options (size, toppings) and prices" },
-    "orders": { "name": "Ordering", "description": "Take orders, add notes, split and merge bills" },
-    "tables": { "name": "Tables", "description": "Areas, table map, transfer and merge tables" },
-    "payments": { "name": "Payments", "description": "Cash and split payments" },
-    "printing": { "name": "Printing", "description": "Kitchen tickets and receipts on LAN printers" },
-    "kitchen": { "name": "Kitchen display", "description": "Kitchen/bar tickets and live preparation status" },
-    "vietqr": { "name": "VietQR payments", "description": "Dynamic QR with the exact amount, auto-confirmed on transfer" },
-    "shifts": { "name": "Shifts & cash", "description": "Open/close shifts, cash count, cash vouchers" },
-    "reports": { "name": "Reports", "description": "Revenue, best sellers, payment methods" },
-    "inventory": { "name": "Inventory & recipes", "description": "Stock ledger with automatic recipe deduction" },
-    "qr_ordering": { "name": "QR table ordering", "description": "Guests order from their phone, staff confirm" },
-    "einvoice": { "name": "E-invoices", "description": "Issue invoices via Viettel, VNPT, MISA…" },
+    "core": {
+      "name": "Core",
+      "description": "Staff, branches, devices and general settings"
+    },
+    "menu": {
+      "name": "Menu",
+      "description": "Products, categories, options (size, toppings) and prices"
+    },
+    "orders": {
+      "name": "Ordering",
+      "description": "Take orders, add notes, split and merge bills"
+    },
+    "tables": {
+      "name": "Tables",
+      "description": "Areas, table map, transfer and merge tables"
+    },
+    "payments": {
+      "name": "Payments",
+      "description": "Cash and split payments"
+    },
+    "printing": {
+      "name": "Printing",
+      "description": "Kitchen tickets and receipts on LAN printers"
+    },
+    "kitchen": {
+      "name": "Kitchen display",
+      "description": "Kitchen/bar tickets and live preparation status"
+    },
+    "vietqr": {
+      "name": "VietQR payments",
+      "description": "Dynamic QR with the exact amount, auto-confirmed on transfer"
+    },
+    "shifts": {
+      "name": "Shifts & cash",
+      "description": "Open/close shifts, cash count, cash vouchers"
+    },
+    "reports": {
+      "name": "Reports",
+      "description": "Revenue, best sellers, payment methods"
+    },
+    "inventory": {
+      "name": "Inventory & recipes",
+      "description": "Stock ledger with automatic recipe deduction"
+    },
+    "qr_ordering": {
+      "name": "QR table ordering",
+      "description": "Guests order from their phone, staff confirm"
+    },
+    "einvoice": {
+      "name": "E-invoices",
+      "description": "Issue invoices via Viettel, VNPT, MISA…"
+    },
     "page": {
       "title": "Features",
       "description": "Turn features on or off to fit your business. Changes reach every device within a minute.",
@@ -46,6 +85,7 @@
       "default": "Default",
       "custom": "Custom text",
       "locked": "Locked",
+      "ownerOnly": "Owner only",
       "placeholdersHint": "Keep placeholders: {placeholders}",
       "saved": "Saved {count} changes",
       "onlyCustom": "Only customised",

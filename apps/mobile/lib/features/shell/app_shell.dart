@@ -95,7 +95,8 @@ class _Shell extends ConsumerWidget {
     }
 
     final current = nav[index];
-    final body = registry.builderFor(current.route)?.call(context) ??
+    final body =
+        registry.builderFor(current.route)?.call(context) ??
         StateMessage(
           icon: navIcon(current.icon),
           title: t(T.commonComingSoonTitle),
@@ -104,7 +105,10 @@ class _Shell extends ConsumerWidget {
     final wide = MediaQuery.sizeOf(context).width >= 720;
     final bar = AppBar(
       title: Text(t(current.labelKey)),
-      actions: const [_ConnectionChip(), SizedBox(width: FnbSpacing.s3)],
+      actions: const [
+        _ConnectionChip(),
+        SizedBox(width: FnbSpacing.s3),
+      ],
     );
 
     if (wide) {
@@ -118,7 +122,10 @@ class _Shell extends ConsumerWidget {
               onDestinationSelected: (i) => context.go(nav[i].route),
               destinations: [
                 for (final item in nav)
-                  NavigationRailDestination(icon: Icon(navIcon(item.icon)), label: Text(t(item.labelKey))),
+                  NavigationRailDestination(
+                    icon: Icon(navIcon(item.icon)),
+                    label: Text(t(item.labelKey)),
+                  ),
               ],
             ),
             const VerticalDivider(width: 1),
@@ -170,9 +177,8 @@ class _ConnectionChipState extends ConsumerState<_ConnectionChip> {
       final table = event.data['tableName'];
       if (!mounted || table is! String) return;
       final t = ref.read(translatorProvider);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(t(T.posQrRequestToast, {'table': table}))),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(t(T.posQrRequestToast, {'table': table}))));
     });
   }
 
@@ -189,7 +195,9 @@ class _ConnectionChipState extends ConsumerState<_ConnectionChip> {
           : StatusBadge(
               tone: status == RealtimeStatus.connecting ? FnbTone.warning : FnbTone.danger,
               icon: Icons.wifi_off,
-              label: t(status == RealtimeStatus.connecting ? T.commonStatesSyncing : T.commonStatesOffline),
+              label: t(
+                status == RealtimeStatus.connecting ? T.commonStatesSyncing : T.commonStatesOffline,
+              ),
             ),
     );
   }

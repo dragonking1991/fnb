@@ -1,0 +1,58 @@
+# FnB Cloud
+
+Nền tảng SaaS quản lý nhà hàng / quán cà phê cho thị trường Việt Nam: **đa chi nhánh, đa
+tenant**, gọi món realtime, in bếp/hoá đơn qua LAN, thanh toán **VietQR tự xác nhận**, gọi
+món QR tại bàn, giao ca — mỗi quán **tự bật/tắt tính năng** và **tự đặt tên gọi** theo nhu
+cầu. Giao diện sáng/tối, Tiếng Việt / English.
+
+| Ứng dụng         | Công nghệ                                                      | Dành cho                                     |
+| ---------------- | -------------------------------------------------------------- | -------------------------------------------- |
+| `apps/api`       | NestJS 12 · Fastify · PostgreSQL 18 (RLS) · Valkey · Socket.io | Mọi client                                   |
+| `apps/admin-web` | Next.js 16 · React 19 · Tailwind v4                            | Chủ quán, quản lý                            |
+| `apps/order-web` | Next.js 16                                                     | Khách gọi món bằng QR tại bàn                |
+| `apps/mobile`    | Flutter 3.50 · Riverpod 3 · go_router                          | Thu ngân (POS), phục vụ, bếp (KDS), chủ quán |
+
+## Chạy nhanh (máy dev)
+
+Yêu cầu: Node 24 (`.nvmrc`), pnpm 12, Docker; Flutter 3.50 cho app.
+
+```sh
+pnpm install
+pnpm setup:env        # sinh secret ngẫu nhiên → infra/docker/.env, apps/*/.env*
+pnpm infra:up         # Postgres 18 + Valkey, chỉ bind 127.0.0.1
+pnpm build            # build packages + apps (CLI migrate/seed của API)
+pnpm db:migrate
+SEED_PASSWORD='mật-khẩu-dev' pnpm db:seed   # tạo quán "demo" (owner, manager, cashier, waiter, kitchen)
+pnpm dev              # API :4000 · admin :3000 · QR :3001
+```
+
+App: `cd apps/mobile && flutter run --dart-define=API_URL=http://10.0.2.2:4000`
+(Android emulator). Đăng nhập: mã cửa hàng `demo`, tài khoản ở trên.
+
+## Lệnh thường dùng
+
+| Lệnh                                         | Việc                                               |
+| -------------------------------------------- | -------------------------------------------------- |
+| `pnpm lint` · `pnpm typecheck` · `pnpm test` | Kiểm tra toàn repo (Turborepo)                     |
+| `pnpm test:int`                              | Test tích hợp API trên DB tạm (cần `infra:up`)     |
+| `pnpm codegen` · `pnpm codegen:check`        | Sinh Dart từ contracts/i18n/tokens · kiểm tra lệch |
+| `pnpm mobile:analyze` · `pnpm mobile:test`   | Flutter analyze / test (headless)                  |
+| `pnpm format` · `pnpm format:check`          | Prettier                                           |
+| `pnpm audit:prod`                            | Audit dependency production (mức high+)            |
+
+## Tài liệu
+
+| Tài liệu                                                | Nội dung                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [docs/ROADMAP.md](docs/ROADMAP.md)                      | **Kế hoạch chi tiết**: giai đoạn, sprint, nghiệm thu, Definition of Done |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)            | Kiến trúc, cấu trúc monorepo, luồng chính, triển khai                    |
+| [docs/ROLES.md](docs/ROLES.md)                          | Vai trò × thiết bị × quyền                                               |
+| [docs/MODULES.md](docs/MODULES.md)                      | Bật/tắt module, cấu hình, thêm module mới, tuỳ chỉnh văn bản             |
+| [docs/SECURITY.md](docs/SECURITY.md)                    | Mô hình mối đe doạ, biện pháp, checklist production                      |
+| [docs/DATABASE.md](docs/DATABASE.md)                    | Vai trò DB, RLS, bất biến tiền, mẫu bảng mới                             |
+| [docs/UX.md](docs/UX.md) · [docs/I18N.md](docs/I18N.md) | Hệ thiết kế, sáng/tối, a11y · đa ngôn ngữ                                |
+| [docs/CONVENTIONS.md](docs/CONVENTIONS.md)              | Quy ước code TS/Dart/SQL, git                                            |
+| [docs/EXTENSIONS.md](docs/EXTENSIONS.md)                | Hướng mở rộng đáng làm, xếp ưu tiên                                      |
+| [docs/adr/](docs/adr)                                   | Các quyết định kiến trúc                                                 |
+
+Ý tưởng ban đầu: [note.md](note.md).

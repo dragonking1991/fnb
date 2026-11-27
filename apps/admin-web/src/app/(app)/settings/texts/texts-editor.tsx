@@ -140,9 +140,18 @@ export function TextsEditor({
                 <p className="text-sm text-fg">{entry.defaultValue}</p>
                 <div>
                   {entry.locked ? (
-                    <Badge tone="neutral" icon={<Lock className="size-3" aria-hidden="true" />}>
-                      {t('settings.texts.locked')}
-                    </Badge>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone="neutral" icon={<Lock className="size-3" aria-hidden="true" />}>
+                        {t(
+                          entry.lockReason === 'owner_only'
+                            ? 'settings.texts.ownerOnly'
+                            : 'settings.texts.locked',
+                        )}
+                      </Badge>
+                      {entry.override ? (
+                        <span className="text-sm text-fg">{entry.override}</span>
+                      ) : null}
+                    </div>
                   ) : (
                     <>
                       <Input

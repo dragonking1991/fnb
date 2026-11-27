@@ -1,5 +1,10 @@
 import 'server-only';
-import { GUEST_TEXT_PREFIXES, type Locale, type PublicMenuView, qrTokenSchema } from '@fnb/contracts';
+import {
+  GUEST_TEXT_PREFIXES,
+  type Locale,
+  type PublicMenuView,
+  qrTokenSchema,
+} from '@fnb/contracts';
 import { isSupportedLocale } from '@fnb/i18n';
 import {
   LOCALE_COOKIE,

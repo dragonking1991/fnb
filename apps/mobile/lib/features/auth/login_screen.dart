@@ -38,7 +38,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       _busy = true;
       _failure = null;
     });
-    final failure = await ref.read(sessionProvider.notifier).login(
+    final failure = await ref
+        .read(sessionProvider.notifier)
+        .login(
           tenantCode: _tenant.text.trim().toLowerCase(),
           username: _username.text.trim().toLowerCase(),
           password: _password.text,
@@ -89,7 +91,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       const SizedBox(height: FnbSpacing.s2),
                       Text(
                         t(T.authLoginTitle),
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: FnbSpacing.s1),
                       Text(t(T.authLoginSubtitle), style: TextStyle(color: palette.fgMuted)),
@@ -108,7 +111,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         autocorrect: false,
                         enableSuggestions: false,
                         maxLength: 40,
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9-]'))],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp('[a-zA-Z0-9-]')),
+                        ],
                         validator: required,
                       ),
                       const SizedBox(height: FnbSpacing.s2),
@@ -128,8 +133,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         decoration: InputDecoration(
                           labelText: t(T.authLoginPassword),
                           suffixIcon: IconButton(
-                            tooltip: t(_obscure ? T.authLoginShowPassword : T.authLoginHidePassword),
-                            icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                            tooltip: t(
+                              _obscure ? T.authLoginShowPassword : T.authLoginHidePassword,
+                            ),
+                            icon: Icon(
+                              _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                            ),
                             onPressed: () => setState(() => _obscure = !_obscure),
                           ),
                         ),
@@ -140,13 +149,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         maxLength: 128,
                         textInputAction: TextInputAction.done,
                         onFieldSubmitted: (_) => _submit(),
-                        validator: (value) => value == null || value.isEmpty ? t(T.errorsValidationFailed) : null,
+                        validator: (value) =>
+                            value == null || value.isEmpty ? t(T.errorsValidationFailed) : null,
                       ),
                       const SizedBox(height: FnbSpacing.s4),
                       FilledButton(
                         onPressed: _busy ? null : _submit,
                         child: _busy
-                            ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                            ? const SizedBox.square(
+                                dimension: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
                             : Text(t(T.authLoginSubmit)),
                       ),
                     ],
@@ -183,7 +196,9 @@ class _ErrorBanner extends StatelessWidget {
             children: [
               Icon(Icons.error_outline, size: 20, color: colors.foreground),
               const SizedBox(width: FnbSpacing.s2),
-              Expanded(child: Text(message, style: TextStyle(color: colors.foreground))),
+              Expanded(
+                child: Text(message, style: TextStyle(color: colors.foreground)),
+              ),
             ],
           ),
         ),

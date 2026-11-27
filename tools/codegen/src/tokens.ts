@@ -16,7 +16,8 @@ const sizeName = (k: string): string => (/^\d/.test(k) ? `xl${k.replace('xl', ''
 export function generateTokens(): string {
   const fields = COLOR_ROLES.map((r) => `  final Color ${r};`).join('\n');
   const ctor = COLOR_ROLES.map((r) => `    required this.${r},`).join('\n');
-  const instance = (p: Palette): string => COLOR_ROLES.map((r) => `    ${r}: ${dartColor(p[r])},`).join('\n');
+  const instance = (p: Palette): string =>
+    COLOR_ROLES.map((r) => `    ${r}: ${dartColor(p[r])},`).join('\n');
   const tones = (m: Record<string, string>): string =>
     Object.entries(m)
       .map(([k, v]) => `  ${dartString(k)}: FnbTone.${v},`)

@@ -1,0 +1,100 @@
+# Vai trò, bề mặt & phân quyền
+
+> Nguồn sự thật: `packages/contracts/src/{permissions,roles}.ts`. Bảng dưới được trích
+> từ code. Khi đổi catalog, cập nhật lại tài liệu này (và chạy `pnpm codegen` cho app).
+
+## 1. Bề mặt (surface) — ai dùng thiết bị nào
+
+| Surface  | Ứng dụng                           | Thiết bị điển hình   | Mục đích                                                               |
+| -------- | ---------------------------------- | -------------------- | ---------------------------------------------------------------------- |
+| `admin`  | Web quản trị (`apps/admin-web`)    | Laptop/PC            | Thiết lập quán, thực đơn, nhân viên, module, văn bản, báo cáo          |
+| `pos`    | App Flutter — chế độ **Thu ngân**  | Tablet tại quầy      | Sơ đồ bàn, gọi món, thanh toán, in, giao ca; **trạm in** của chi nhánh |
+| `waiter` | App Flutter — chế độ **Phục vụ**   | Điện thoại nhân viên | Gọi món tại bàn, nhận yêu cầu QR                                       |
+| `kds`    | App Flutter — chế độ **Bếp & Bar** | Tablet trong bếp     | Phiếu bếp realtime, đổi trạng thái món                                 |
+| `owner`  | App Flutter — chế độ **Chủ quán**  | Điện thoại chủ       | Tổng quan, báo cáo (chỉ đọc)                                           |
+| (khách)  | Web gọi món QR (`apps/order-web`)  | Điện thoại khách     | Xem thực đơn, gửi gọi món (ẩn danh, giới hạn chặt)                     |
+
+Mỗi thiết bị chọn **một** surface khi thiết lập. Server trả điều hướng theo surface
+(`/v1/app-config?surface=…`) và gán phòng realtime theo surface + quyền.
+
+## 2. Vai trò mặc định
+
+| Vai trò              | Surface được dùng       | Tóm tắt                                                                    |
+| -------------------- | ----------------------- | -------------------------------------------------------------------------- |
+| `owner` — Chủ quán   | admin, owner, pos       | Toàn quyền, kể cả cấu hình nhạy cảm (module, tài khoản nhận tiền, vai trò) |
+| `manager` — Quản lý  | admin, pos, waiter, kds | Vận hành hằng ngày, duyệt huỷ món/giảm giá/thu chi, báo cáo                |
+| `cashier` — Thu ngân | pos                     | Gọi món, thu tiền, giao ca, tạo phiếu thu chi (cần duyệt)                  |
+| `waiter` — Phục vụ   | waiter                  | Gọi món, chuyển bàn, xác nhận yêu cầu QR                                   |
+| `kitchen` — Bếp/Bar  | kds                     | Xem & cập nhật trạng thái món, báo hết món                                 |
+
+Vai trò tuỳ chỉnh được tạo bằng cách **sao chép** vai trò mẫu rồi bớt/thêm quyền.
+`text.customize` cho phép sửa văn bản trong ứng dụng của nhân viên; văn bản khách nhìn thấy
+(trang gọi món QR) cần thêm `settings.manage` (chủ quán) để không ai khác chèn được hướng dẫn
+chuyển khoản trước mặt khách.
+Quy tắc an toàn (đã cài ở `canGrantPermissions`): người dùng **không thể cấp quyền mà
+chính mình không có**, và không ai tự nâng quyền của mình.
+
+## 3. Ma trận quyền
+
+⚠ = quyền nhạy cảm: hành động ghi audit; các thao tác tiền/kho cần **người duyệt khác
+người thực hiện** (four-eyes, được ràng buộc ở DB).
+
+| Quyền                             | Module      | ⚠   | owner | manager | cashier | waiter | kitchen |
+| --------------------------------- | ----------- | --- | ----- | ------- | ------- | ------ | ------- |
+| `dashboard.view`                  | core        |     | ✓     | ✓       |         |        |         |
+| `settings.manage`                 | core        | ⚠   | ✓     |         |         |        |         |
+| `staff.manage`                    | core        | ⚠   | ✓     | ✓       |         |        |         |
+| `role.manage`                     | core        | ⚠   | ✓     |         |         |        |         |
+| `branch.manage`                   | core        | ⚠   | ✓     |         |         |        |         |
+| `device.manage`                   | core        | ⚠   | ✓     | ✓       |         |        |         |
+| `module.configure`                | core        | ⚠   | ✓     |         |         |        |         |
+| `text.customize`                  | core        |     | ✓     | ✓       |         |        |         |
+| `audit.view`                      | core        |     | ✓     | ✓       |         |        |         |
+| `menu.view`                       | menu        |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `menu.manage`                     | menu        |     | ✓     | ✓       |         |        |         |
+| `menu.toggle_availability`        | menu        |     | ✓     | ✓       | ✓       |        | ✓       |
+| `order.view`                      | orders      |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `order.create`                    | orders      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `order.update`                    | orders      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `order.split_merge`               | orders      |     | ✓     | ✓       | ✓       |        |         |
+| `order.void_item`                 | orders      | ⚠   | ✓     | ✓       |         |        |         |
+| `order.discount`                  | orders      | ⚠   | ✓     | ✓       |         |        |         |
+| `table.view`                      | tables      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `table.manage`                    | tables      |     | ✓     | ✓       |         |        |         |
+| `table.transfer`                  | tables      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `payment.collect`                 | payments    |     | ✓     | ✓       | ✓       |        |         |
+| `payment.refund`                  | payments    | ⚠   | ✓     | ✓       |         |        |         |
+| `payment.confirm_manual_transfer` | payments    | ⚠   | ✓     | ✓       |         |        |         |
+| `printer.manage`                  | printing    |     | ✓     | ✓       |         |        |         |
+| `kitchen.view`                    | kitchen     |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `kitchen.update_status`           | kitchen     |     | ✓     | ✓       |         |        | ✓       |
+| `payout_account.manage`           | vietqr      | ⚠   | ✓     |         |         |        |         |
+| `shift.open`                      | shifts      |     | ✓     | ✓       | ✓       |        |         |
+| `shift.close`                     | shifts      |     | ✓     | ✓       | ✓       |        |         |
+| `shift.view_all`                  | shifts      |     | ✓     | ✓       |         |        |         |
+| `cash_voucher.create`             | shifts      | ⚠   | ✓     | ✓       | ✓       |        |         |
+| `cash_voucher.approve`            | shifts      | ⚠   | ✓     | ✓       |         |        |         |
+| `report.view`                     | reports     |     | ✓     | ✓       |         |        |         |
+| `report.export`                   | reports     | ⚠   | ✓     | ✓       |         |        |         |
+| `inventory.view`                  | inventory   |     | ✓     | ✓       |         |        |         |
+| `inventory.manage`                | inventory   |     | ✓     | ✓       |         |        |         |
+| `inventory.adjust`                | inventory   | ⚠   | ✓     | ✓       |         |        |         |
+| `qr_ordering.manage`              | qr_ordering |     | ✓     | ✓       |         |        |         |
+| `qr_ordering.confirm`             | qr_ordering |     | ✓     | ✓       | ✓       | ✓      |         |
+| `einvoice.issue`                  | einvoice    | ⚠   | ✓     | ✓       | ✓       |        |         |
+| `einvoice.configure`              | einvoice    | ⚠   | ✓     |         |         |        |         |
+
+## 4. Quyền được tính thế nào (mỗi request)
+
+```
+quyền hiệu lực = (quyền của các vai trò của user) ∩ (quyền thuộc module đang bật của tenant)
+truy cập route  = route có khai báo quy tắc  ∧  module của route đang bật
+                  ∧ đủ quyền  ∧  chi nhánh trong URL thuộc chi nhánh được phép
+```
+
+- Tắt một module ⇒ mọi quyền của module đó mất hiệu lực ngay ở API, không chỉ ẩn menu.
+- Route không khai báo quy tắc truy cập ⇒ **bị từ chối** (fail-closed; có test liệt kê
+  mọi route và danh sách route công khai được phép).
+- Chi nhánh: RLS ở DB lọc thêm một lớp (`app.branch_allowed()`), kể cả khi code API sai.
+- Giao diện (web/app) ẩn mục không có quyền chỉ để **dễ dùng**; quyết định cuối cùng
+  luôn ở API + DB.

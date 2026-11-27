@@ -30,8 +30,10 @@ interface ResolvedTable {
   readonly branchName: string;
 }
 
-/** Open QR orders a single table session may have waiting for staff (kitchen-flood guard). */
-const MAX_PENDING_PER_SESSION = 5;
+/** Unconfirmed QR orders a table session (or a table without one) may have waiting for staff. */
+const MAX_PENDING_QR_ORDERS = 5;
+/** QR orders one table may send per 10 minutes whatever their status (auto-confirm included). */
+const MAX_RECENT_QR_ORDERS = 10;
 
 /**
  * Anonymous guest ordering. The QR token is a rotatable capability (only its
@@ -106,13 +108,26 @@ export class PublicQrService {
         );
         if (claim.replay) return { ...claim.response, replay: true };
 
-        if (session) {
-          const { rows } = await sql<{ n: number }>`
-          SELECT count(*)::int AS n FROM orders
-           WHERE table_session_id = ${session.id}::uuid AND status = 'pending_confirmation'`.execute(
-            trx,
-          );
-          if ((rows[0]?.n ?? 0) >= MAX_PENDING_PER_SESSION) throw new ApiError(429, 'rate_limited');
+        // Kitchen-flood guard. Submissions for one table are serialised (the lock is
+        // held until commit), so parallel requests cannot all pass the counts below.
+        await sql`SELECT pg_advisory_xact_lock(hashtext(${`qr-table:${table.tableId}`}))`.execute(
+          trx,
+        );
+        const { rows } = await sql<{ pending: number; recent: number }>`
+          SELECT count(*) FILTER (
+                   WHERE status = 'pending_confirmation'
+                     AND table_session_id IS NOT DISTINCT FROM ${session?.id ?? null}::uuid
+                 )::int AS pending,
+                 count(*) FILTER (WHERE created_at > now() - interval '10 minutes')::int AS recent
+            FROM orders
+           WHERE table_id = ${table.tableId}::uuid
+             AND source = 'qr'
+             AND (status = 'pending_confirmation' OR created_at > now() - interval '10 minutes')`.execute(
+          trx,
+        );
+        const counts = rows[0] ?? { pending: 0, recent: 0 };
+        if (counts.pending >= MAX_PENDING_QR_ORDERS || counts.recent >= MAX_RECENT_QR_ORDERS) {
+          throw new ApiError(429, 'rate_limited');
         }
 
         const order = await this.orders.create(trx, {

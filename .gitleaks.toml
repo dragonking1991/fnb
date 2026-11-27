@@ -1,0 +1,9 @@
+# gitleaks configuration: default rules plus a narrow allowlist.
+title = "FnB gitleaks config"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Public signature test vectors copied from payment provider documentation"
+paths = ['''apps/api/src/modules/payments/webhook-auth\.spec\.ts''']

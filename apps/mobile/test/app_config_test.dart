@@ -9,26 +9,42 @@ import 'package:material_ui/material_ui.dart' show ThemeMode;
 void main() {
   group('AppConfig.fromJson', () {
     Map<String, Object?> sample() => {
-          'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},
-          'user': {'id': 'u', 'displayName': 'Thu ngân', 'roles': ['cashier']},
-          'surface': 'pos',
-          'permissions': ['order.view', 'table.view'],
-          'branches': [
-            {'id': 'b1', 'name': 'Quận 1'},
-          ],
-          'modules': [
-            {'key': 'tables', 'settings': <String, Object?>{}},
-          ],
-          'nav': [
-            {'moduleKey': 'core', 'route': '/settings', 'labelKey': 'nav.deviceSettings', 'icon': 'settings', 'order': 999},
-            {'moduleKey': 'tables', 'route': '/tables', 'labelKey': 'nav.tables', 'icon': 'layout-grid', 'order': 10},
-          ],
-          'textOverrides': {
-            'vi': {'nav.tables': 'Sơ đồ phòng', 'bad': 42},
-            'en': <String, Object?>{},
-          },
-          'configVersion': '7',
-        };
+      'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},
+      'user': {
+        'id': 'u',
+        'displayName': 'Thu ngân',
+        'roles': ['cashier'],
+      },
+      'surface': 'pos',
+      'permissions': ['order.view', 'table.view'],
+      'branches': [
+        {'id': 'b1', 'name': 'Quận 1'},
+      ],
+      'modules': [
+        {'key': 'tables', 'settings': <String, Object?>{}},
+      ],
+      'nav': [
+        {
+          'moduleKey': 'core',
+          'route': '/settings',
+          'labelKey': 'nav.deviceSettings',
+          'icon': 'settings',
+          'order': 999,
+        },
+        {
+          'moduleKey': 'tables',
+          'route': '/tables',
+          'labelKey': 'nav.tables',
+          'icon': 'layout-grid',
+          'order': 10,
+        },
+      ],
+      'textOverrides': {
+        'vi': {'nav.tables': 'Sơ đồ phòng', 'bad': 42},
+        'en': <String, Object?>{},
+      },
+      'configVersion': '7',
+    };
 
     test('parses the server config and orders navigation', () {
       final config = AppConfig.fromJson(sample());
@@ -44,7 +60,11 @@ void main() {
   });
 
   group('guardRoute', () {
-    const withSurface = Preferences(themeMode: ThemeMode.system, locale: 'vi', surface: AppSurface.pos);
+    const withSurface = Preferences(
+      themeMode: ThemeMode.system,
+      locale: 'vi',
+      surface: AppSurface.pos,
+    );
     const noSurface = Preferences(themeMode: ThemeMode.system, locale: 'vi');
 
     test('splash while restoring, login when signed out, setup without device mode', () {

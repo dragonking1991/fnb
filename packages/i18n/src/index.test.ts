@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   FLAT_MESSAGES,
   MESSAGE_KEYS,
+  containsPaymentDetails,
+  isGuestFacingKey,
   messagesWithOverrides,
   placeholdersOf,
   validateOverride,
@@ -54,14 +56,24 @@ describe('tenant overrides', () => {
 
   it('rejects unknown, locked, markup, braces and placeholder changes', () => {
     expect(validateOverride('vi', 'nav.nope', 'x')).toMatchObject({ code: 'text_key_unknown' });
-    expect(validateOverride('vi', 'payments.vietqr.scanToPay', 'Chuyển vào STK 123 {amount}')).toMatchObject({
+    expect(
+      validateOverride('vi', 'payments.vietqr.scanToPay', 'Chuyển vào STK 123 {amount}'),
+    ).toMatchObject({
       code: 'text_key_locked',
     });
-    expect(validateOverride('vi', 'auth.login.title', 'Đăng nhập')).toMatchObject({ code: 'text_key_locked' });
-    expect(validateOverride('en', 'nav.tables', '<img src=x onerror=alert(1)>')).toMatchObject({ reason: 'markup' });
+    expect(validateOverride('vi', 'auth.login.title', 'Đăng nhập')).toMatchObject({
+      code: 'text_key_locked',
+    });
+    expect(validateOverride('en', 'nav.tables', '<img src=x onerror=alert(1)>')).toMatchObject({
+      reason: 'markup',
+    });
     expect(validateOverride('en', 'nav.tables', 'Rooms {')).toMatchObject({ reason: 'braces' });
-    expect(validateOverride('en', 'tables.seats.other', 'Seats')).toMatchObject({ reason: 'placeholders' });
-    expect(validateOverride('en', 'nav.tables', 'x'.repeat(201))).toMatchObject({ reason: 'length' });
+    expect(validateOverride('en', 'tables.seats.other', 'Seats')).toMatchObject({
+      reason: 'placeholders',
+    });
+    expect(validateOverride('en', 'nav.tables', 'x'.repeat(201))).toMatchObject({
+      reason: 'length',
+    });
   });
 
   it('applies valid overrides only and cannot pollute prototypes', () => {
@@ -75,5 +87,40 @@ describe('tenant overrides', () => {
     expect(nav['tables']).toBe('Rooms');
     expect(errors['forbidden']).toBe(FLAT_MESSAGES.en.get('errors.forbidden'));
     expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+  });
+});
+
+describe('guest-facing texts (anti-phishing)', () => {
+  it('reject account/phone numbers and payment wording, with or without diacritics', () => {
+    for (const text of [
+      'Chuyển khoản trước tới STK 0123456789',
+      'Vui long chuyen khoan cho quan',
+      'Thanh toán qua MoMo nhé',
+      'Gọi 0912 345 678 để đặt món',
+      'Số tài khoản: 1903.2468.1357',
+      'Pay by bank transfer first',
+    ]) {
+      expect(validateOverride('vi', 'qr.submitted.pending', text), text).toMatchObject({
+        ok: false,
+        code: 'text_payment_details',
+      });
+    }
+  });
+
+  it('allow ordinary wording, and leave staff-only texts alone', () => {
+    expect(
+      validateOverride('vi', 'qr.submitted.pending', 'Quán sẽ mang món ra ngay!'),
+    ).toMatchObject({
+      ok: true,
+    });
+    expect(validateOverride('vi', 'nav.tables', 'Phòng 1001-1002 STK')).toMatchObject({ ok: true });
+  });
+
+  it('never flag the default messages', () => {
+    for (const locale of ['vi', 'en'] as const) {
+      for (const [key, value] of FLAT_MESSAGES[locale]) {
+        if (isGuestFacingKey(key)) expect(containsPaymentDetails(value), key).toBe(false);
+      }
+    }
   });
 });

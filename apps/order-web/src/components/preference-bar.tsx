@@ -55,7 +55,9 @@ export function PreferenceBar({ theme }: { theme: ThemePreference }) {
             onClick={() => chooseTheme(value)}
             className={cx(
               segment,
-              theme === value ? 'bg-primary-soft text-on-primary-soft' : 'text-fg-muted hover:text-fg',
+              theme === value
+                ? 'bg-primary-soft text-on-primary-soft'
+                : 'text-fg-muted hover:text-fg',
             )}
           >
             <IconCmp aria-hidden className="size-4" />
@@ -78,7 +80,9 @@ export function PreferenceBar({ theme }: { theme: ThemePreference }) {
             onClick={() => chooseLocale(value)}
             className={cx(
               segment,
-              locale === value ? 'bg-primary-soft text-on-primary-soft' : 'text-fg-muted hover:text-fg',
+              locale === value
+                ? 'bg-primary-soft text-on-primary-soft'
+                : 'text-fg-muted hover:text-fg',
             )}
           >
             {value.toUpperCase()}

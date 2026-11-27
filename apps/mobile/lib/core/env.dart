@@ -16,7 +16,11 @@ abstract final class Env {
 Uri parseApiBaseUrl(String value, {required bool release}) {
   final uri = Uri.parse(value);
   final validScheme = uri.scheme == 'https' || (!release && uri.scheme == 'http');
-  if (!validScheme || uri.host.isEmpty || uri.hasQuery || uri.hasFragment || uri.userInfo.isNotEmpty) {
+  if (!validScheme ||
+      uri.host.isEmpty ||
+      uri.hasQuery ||
+      uri.hasFragment ||
+      uri.userInfo.isNotEmpty) {
     throw StateError('API_URL must be an ${release ? 'https' : 'http(s)'} origin, got "$value"');
   }
   return uri.replace(path: '/');

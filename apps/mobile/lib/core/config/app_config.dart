@@ -53,13 +53,20 @@ class AppConfig {
       tenantName: _string(tenant['name'], 'tenant.name'),
       userDisplayName: _string(user['displayName'], 'user.displayName'),
       roles: _list(user['roles'], 'user.roles').map((r) => _string(r, 'role')).toList(),
-      permissions: _list(root['permissions'], 'permissions').map((p) => _string(p, 'permission')).toSet(),
+      permissions: _list(
+        root['permissions'],
+        'permissions',
+      ).map((p) => _string(p, 'permission')).toSet(),
       branches: [
         for (final b in _list(root['branches'], 'branches'))
-          Branch(id: _string(_map(b, 'branch')['id'], 'branch.id'), name: _string(_map(b, 'branch')['name'], 'branch.name')),
+          Branch(
+            id: _string(_map(b, 'branch')['id'], 'branch.id'),
+            name: _string(_map(b, 'branch')['name'], 'branch.name'),
+          ),
       ],
       modules: {
-        for (final m in _list(root['modules'], 'modules')) _string(_map(m, 'module')['key'], 'module.key'),
+        for (final m in _list(root['modules'], 'modules'))
+          _string(_map(m, 'module')['key'], 'module.key'),
       },
       nav: [
         for (final n in _list(root['nav'], 'nav'))
@@ -74,7 +81,10 @@ class AppConfig {
       textOverrides: {
         for (final locale in kSupportedLocales)
           locale: {
-            for (final entry in _map(overrides[locale] ?? const <String, Object?>{}, 'texts').entries)
+            for (final entry in _map(
+              overrides[locale] ?? const <String, Object?>{},
+              'texts',
+            ).entries)
               if (entry.value is String) entry.key: entry.value! as String,
           },
       },

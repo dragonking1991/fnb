@@ -65,6 +65,34 @@ describe('authentication', () => {
     expect(locked).toMatchObject({ status: 429, body: { code: 'rate_limited' } });
   });
 
+  it('counts parallel guesses before checking them, so a burst cannot outrun the lockout', async () => {
+    const shop = await provisionShop(platform);
+    const burst = await Promise.all(
+      Array.from({ length: 20 }, () => login(app, shop.code, 'waiter', 'wrong-password')),
+    );
+    const statuses = burst.map((r) => r.status);
+    expect(statuses.filter((s) => s === 401)).toHaveLength(5);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(15);
+    expect((await login(app, shop.code, 'waiter')).status).toBe(429);
+  });
+
+  it('cannot escape rate limits on public routes with made-up bearer tokens', async () => {
+    const attacker = randomIp();
+    const statuses: number[] = [];
+    for (let i = 0; i < 22; i += 1) {
+      const res = await app.inject({
+        method: 'POST',
+        url: '/v1/auth/login',
+        remoteAddress: attacker,
+        headers: { authorization: `Bearer forged-${i}` },
+        payload: { tenantCode: 'no-such-shop', username: `guess${i}`, password: 'x' },
+      });
+      statuses.push(res.statusCode);
+    }
+    expect(statuses.slice(0, 20)).toEqual(Array<number>(20).fill(401));
+    expect(statuses.slice(20)).toEqual([429, 429]);
+  });
+
   it('rotates refresh tokens and revokes the session when a rotated token is replayed', async () => {
     const first = await login(app, a.code, 'cashier');
     expect(first.status).toBe(200);
@@ -188,6 +216,46 @@ describe('module & text customisation', () => {
       textOverrides: { vi: Record<string, string> };
     }>();
     expect(config.textOverrides.vi['nav.tables']).toBe('Sơ đồ phòng');
+  });
+
+  it('keeps guest-facing texts owner-only, free of payment details, and audits every change', async () => {
+    const put = async (role: string, key: string, value: string) =>
+      api(app, await tokenFor(app, b.code, role)).send('PUT', '/v1/settings/texts', {
+        locale: 'vi',
+        entries: [{ key, value }],
+      });
+    const phishing = 'Vui lòng chuyển khoản trước 150.000đ tới STK 0123456789 (MB)';
+
+    const byManager = await put('manager', 'qr.submitted.pending', 'Quán sẽ mang món ra ngay');
+    expect(byManager.statusCode).toBe(403);
+    expect(byManager.json()).toMatchObject({ code: 'text_key_locked' });
+    const managerView = await api(app, await tokenFor(app, b.code, 'manager')).get(
+      '/v1/settings/texts?locale=vi&q=qr.submitted.pending',
+    );
+    expect(managerView.json()).toMatchObject([{ locked: true, lockReason: 'owner_only' }]);
+
+    expect((await put('owner', 'qr.submitted.pending', phishing)).json()).toMatchObject({
+      code: 'text_invalid',
+      errors: [{ message: 'text_payment_details' }],
+    });
+    expect((await put('owner', 'qr.priceNote', 'Giá đã gồm VAT')).statusCode).toBe(200);
+
+    expect((await put('manager', 'nav.orders', 'Hoá đơn')).statusCode).toBe(200);
+    expect((await put('manager', 'nav.orders', 'Phiếu gọi món')).statusCode).toBe(200);
+    const client = await platform.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query("SELECT set_config('app.tenant_id', $1, true)", [b.tenantId]);
+      const { rows } = await client.query<{ data: { changes: unknown[] } }>(
+        "SELECT data FROM audit_log WHERE action = 'settings.texts_updated' ORDER BY id DESC LIMIT 1",
+      );
+      expect(rows[0]?.data.changes).toEqual([
+        { key: 'nav.orders', from: 'Hoá đơn', to: 'Phiếu gọi món' },
+      ]);
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
   });
 });
 
@@ -458,5 +526,54 @@ describe('public QR ordering', () => {
     expect((await guest.order([{ productId: b.productIds.Latte, quantity: 1 }])).statusCode).toBe(
       422,
     );
+  });
+
+  const burst = async (shop: Shop, table: string, size: number) =>
+    (
+      await Promise.all(
+        Array.from({ length: size }, () =>
+          qr(shop.qrTokens[table]!).order([{ productId: shop.productIds.Latte, quantity: 1 }]),
+        ),
+      )
+    ).map((r) => r.statusCode);
+
+  it('caps unconfirmed guest orders per table even when they arrive in parallel', async () => {
+    const shop = await provisionShop(platform);
+    const waiter = await tokenFor(app, shop.code, 'waiter');
+    await createOrder(
+      waiter,
+      shop,
+      [{ productId: shop.productIds.Espresso!, quantity: 1 }],
+      shop.tableIds.T1,
+    );
+    const statuses = await burst(shop, 'T1', 12);
+    expect(statuses.filter((s) => s === 202)).toHaveLength(5);
+    expect(statuses.filter((s) => s === 429)).toHaveLength(7);
+  });
+
+  it('caps guest orders per table with auto-confirm or without a staff-opened session', async () => {
+    for (const settings of [{ autoConfirm: true }, { requireStaffOpenedSession: false }]) {
+      const shop = await provisionShop(platform);
+      const owner = await tokenFor(app, shop.code, 'owner');
+      const patched = await api(app, owner).send('PATCH', '/v1/settings/modules/qr_ordering', {
+        settings,
+      });
+      expect(patched.statusCode).toBe(200);
+      if (settings.autoConfirm) {
+        await createOrder(
+          owner,
+          shop,
+          [{ productId: shop.productIds.Espresso!, quantity: 1 }],
+          shop.tableIds.T1,
+        );
+      }
+      const statuses = await burst(shop, 'T1', 12);
+      const cap = settings.autoConfirm ? 10 : 5;
+      expect(
+        statuses.filter((s) => s === 202),
+        JSON.stringify(settings),
+      ).toHaveLength(cap);
+      expect(statuses.filter((s) => s === 429)).toHaveLength(12 - cap);
+    }
   });
 });

@@ -1,5 +1,11 @@
 import 'server-only';
-import { ApiProblem, callApi, forwardedForHeader, trustedProxyHops, type ApiRequest } from '@fnb/web-kit/server';
+import {
+  ApiProblem,
+  callApi,
+  forwardedForHeader,
+  trustedProxyHops,
+  type ApiRequest,
+} from '@fnb/web-kit/server';
 import { cookies, headers } from 'next/headers';
 import { ACCESS_COOKIE } from './session';
 

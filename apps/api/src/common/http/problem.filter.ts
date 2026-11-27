@@ -28,6 +28,7 @@ const PG_CODES: Record<string, Mapped> = {
   '40001': { status: 409, code: 'conflict' }, // serialization_failure
   '40P01': { status: 409, code: 'conflict' }, // deadlock_detected
   '57014': { status: 503, code: 'internal_error' }, // statement timeout
+  '55P03': { status: 503, code: 'internal_error' }, // lock_not_available (lock_timeout)
   FN409: { status: 409, code: 'conflict' }, // business rule (append-only, closed shift…)
   FN422: { status: 422, code: 'validation_failed' },
 };

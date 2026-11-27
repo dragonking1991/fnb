@@ -18,6 +18,7 @@ export const ERROR_CODES = [
   'text_key_unknown',
   'text_key_locked',
   'text_invalid',
+  'text_payment_details',
   'not_found',
   'conflict',
   'stale_version',

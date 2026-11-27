@@ -31,7 +31,11 @@ export interface ApiRequest {
 const API_PATH = /^\/v1\/[\w\-./?=&%~]*$/;
 
 /** Server-side call to the API; errors become `ApiProblem` (RFC 9457 body). */
-export async function callApi<T>(baseUrl: string, path: string, request: ApiRequest = {}): Promise<T> {
+export async function callApi<T>(
+  baseUrl: string,
+  path: string,
+  request: ApiRequest = {},
+): Promise<T> {
   if (!API_PATH.test(path) || path.includes('..') || path.includes('//')) {
     throw new Error(`Invalid API path: ${path}`);
   }
@@ -51,7 +55,9 @@ export async function callApi<T>(baseUrl: string, path: string, request: ApiRequ
   if (res.status === 204) return undefined as T;
   const data: unknown = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const problem = (typeof data === 'object' && data !== null ? data : {}) as Partial<ProblemDetails>;
+    const problem = (
+      typeof data === 'object' && data !== null ? data : {}
+    ) as Partial<ProblemDetails>;
     throw new ApiProblem(res.status, problem.code ?? 'internal_error', problem);
   }
   return data as T;
@@ -82,7 +88,12 @@ export function securityHeaders(options: SecurityHeaderOptions): HeaderEntry[] {
       value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
     },
     ...(options.production
-      ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' }]
+      ? [
+          {
+            key: 'Strict-Transport-Security',
+            value: 'max-age=63072000; includeSubDomains; preload',
+          },
+        ]
       : []),
   ];
 }
@@ -129,7 +140,10 @@ export function contentSecurityPolicy(options: CspOptions): string {
 }
 
 /** Secure cookies whenever the app is served over HTTPS (always in production). */
-export function isSecureOrigin(appOrigin: string | undefined, nodeEnv: string | undefined): boolean {
+export function isSecureOrigin(
+  appOrigin: string | undefined,
+  nodeEnv: string | undefined,
+): boolean {
   return appOrigin ? appOrigin.startsWith('https://') : nodeEnv === 'production';
 }
 

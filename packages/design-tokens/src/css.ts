@@ -14,7 +14,9 @@ export function renderThemeCss(): string {
   const radii = Object.entries(RADII)
     .map(([k, v]) => `  --fnb-radius-${k}: ${v}px;`)
     .join('\n');
-  const tw = COLOR_ROLES.map((role) => `  --color-${kebab(role)}: var(${cssVar(role)});`).join('\n');
+  const tw = COLOR_ROLES.map((role) => `  --color-${kebab(role)}: var(${cssVar(role)});`).join(
+    '\n',
+  );
   const twRadii = Object.keys(RADII)
     .map((k) => `  --radius-${k}: var(--fnb-radius-${k});`)
     .join('\n');

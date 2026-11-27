@@ -4,12 +4,19 @@ import '../text/plain_text.dart';
 final RegExp _placeholder = RegExp(r'\{([A-Za-z][A-Za-z0-9_]*)\}');
 final RegExp _markup = RegExp('[<>]');
 final RegExp _braces = RegExp('[{}]');
+final RegExp _paymentDetails = RegExp(kPaymentDetailsPattern);
 
 List<String> placeholdersOf(String message) =>
-    _placeholder.allMatches(message).map((m) => m.group(1)!).toSet().toList()
-      ..sort();
+    _placeholder.allMatches(message).map((m) => m.group(1)!).toSet().toList()..sort();
 
 bool isLockedKey(String key) => kLockedKeyPrefixes.any(key.startsWith);
+
+/// Texts shown to customers on the QR pages.
+bool isGuestFacingKey(String key) => kGuestTextPrefixes.any(key.startsWith);
+
+/// Account/phone numbers or payment wording (same rule as packages/i18n).
+bool containsPaymentDetails(String value) =>
+    _paymentDetails.hasMatch(foldVietnamese(value).toLowerCase());
 
 /// Dart twin of `validateOverride` (packages/i18n): the cleaned text, or null
 /// when the override must be ignored. The API validates on write and read;
@@ -27,13 +34,14 @@ String? validateOverride(String locale, String key, String raw) {
   for (var i = 0; i < expected.length; i++) {
     if (expected[i] != actual[i]) return null;
   }
+  if (isGuestFacingKey(key) && containsPaymentDetails(value)) return null;
   return value;
 }
 
 /// Default messages for [locale] plus the tenant's validated overrides.
 class Translator {
   Translator(this.locale, {Map<String, String> overrides = const {}})
-      : _messages = {...?kMessages[locale] ?? kMessages[kDefaultLocale]} {
+    : _messages = {...?kMessages[locale] ?? kMessages[kDefaultLocale]} {
     for (final entry in overrides.entries) {
       final value = validateOverride(locale, entry.key, entry.value);
       if (value != null) _messages[entry.key] = value;

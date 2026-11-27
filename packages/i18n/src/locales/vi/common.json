@@ -121,6 +121,7 @@
     "text_key_unknown": "Khoá văn bản không tồn tại.",
     "text_key_locked": "Văn bản này đã bị khoá để đảm bảo an toàn.",
     "text_invalid": "Văn bản không hợp lệ: giữ nguyên biến và không dùng các ký tự đặc biệt như ngoặc nhọn.",
+    "text_payment_details": "Trang của khách không được chứa số tài khoản, số điện thoại hay hướng dẫn chuyển khoản.",
     "not_found": "Không tìm thấy dữ liệu.",
     "conflict": "Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.",
     "stale_version": "Đơn hàng đã thay đổi. Vui lòng kiểm tra lại.",

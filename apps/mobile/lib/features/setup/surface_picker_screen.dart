@@ -38,7 +38,8 @@ class SurfacePickerScreen extends ConsumerWidget {
                 children: [
                   Text(
                     t(T.posChooseSurface),
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: FnbSpacing.s1),
                   Text(t(T.posChooseSurfaceHint), style: TextStyle(color: palette.fgMuted)),

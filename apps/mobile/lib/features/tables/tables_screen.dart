@@ -30,7 +30,13 @@ class TableInfo {
     if (id is! String || name is! String || seats is! int || status is! String) {
       throw const FormatException('table fields');
     }
-    return TableInfo(id: id, name: name, areaName: area is String ? area : null, seats: seats, status: status);
+    return TableInfo(
+      id: id,
+      name: name,
+      areaName: area is String ? area : null,
+      seats: seats,
+      status: status,
+    );
   }
 
   final String id;
@@ -114,7 +120,8 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
             padding: const EdgeInsets.fromLTRB(FnbSpacing.s4, FnbSpacing.s3, FnbSpacing.s4, 0),
             child: SegmentedButton<String>(
               segments: [
-                for (final branch in config.branches) ButtonSegment(value: branch.id, label: Text(branch.name)),
+                for (final branch in config.branches)
+                  ButtonSegment(value: branch.id, label: Text(branch.name)),
               ],
               selected: {branchId},
               onSelectionChanged: (selection) => setState(() {
@@ -168,7 +175,9 @@ class _TableGrid extends ConsumerWidget {
       return StateMessage(icon: Icons.table_restaurant_outlined, title: t(T.tablesEmpty));
     }
     final areas = {for (final table in tables) table.areaName}.whereType<String>().toList();
-    final visible = area == null ? tables : tables.where((table) => table.areaName == area).toList();
+    final visible = area == null
+        ? tables
+        : tables.where((table) => table.areaName == area).toList();
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: CustomScrollView(
@@ -187,7 +196,11 @@ class _TableGrid extends ConsumerWidget {
                     ),
                     for (final name in areas) ...[
                       const SizedBox(width: FnbSpacing.s2),
-                      ChoiceChip(label: Text(name), selected: area == name, onSelected: (_) => onArea(name)),
+                      ChoiceChip(
+                        label: Text(name),
+                        selected: area == name,
+                        onSelected: (_) => onArea(name),
+                      ),
                     ],
                   ],
                 ),
@@ -225,9 +238,9 @@ class _TableCard extends ConsumerWidget {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(t(T.commonComingSoonTitle))),
-        ),
+        onTap: () =>
+            ScaffoldMessenger.of(context)
+                .showSnackBar(SnackBar(content: Text(t(T.commonComingSoonTitle)))),
         child: Padding(
           padding: const EdgeInsets.all(FnbSpacing.s3),
           child: Column(

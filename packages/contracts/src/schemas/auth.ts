@@ -34,7 +34,12 @@ export type BranchScope = '*' | readonly string[];
 
 export interface MeResponse {
   readonly user: { readonly id: string; readonly username: string; readonly displayName: string };
-  readonly tenant: { readonly id: string; readonly code: string; readonly name: string; readonly plan: Plan };
+  readonly tenant: {
+    readonly id: string;
+    readonly code: string;
+    readonly name: string;
+    readonly plan: Plan;
+  };
   readonly roles: readonly string[];
   readonly permissions: readonly PermissionKey[];
   readonly branchScope: BranchScope;

@@ -4,6 +4,22 @@ import { APP_CONFIG, type AppConfig } from '../../config/config.js';
 import { REDIS } from '../../infra/redis/redis.js';
 import { sha256 } from '../../common/security/crypto.js';
 
+// Counts the attempt BEFORE the password is checked, in one atomic step, so a
+// burst of parallel guesses cannot all read "not locked yet" and slip through.
+// Returns 0 when the attempt may proceed, otherwise the seconds until unlock.
+const RESERVE_ATTEMPT = `
+local attempts = redis.call('INCR', KEYS[1])
+local max = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+if attempts == 1 or attempts == max or redis.call('TTL', KEYS[1]) < 0 then
+  redis.call('EXPIRE', KEYS[1], window)
+end
+if attempts > max then
+  return math.max(redis.call('TTL', KEYS[1]), 1)
+end
+return 0
+`;
+
 /**
  * Per-account brute-force protection (complements per-IP throttling, which a
  * botnet or a shop's shared NAT address would defeat on its own).
@@ -20,19 +36,16 @@ export class LoginLockout {
     return `auth:fail:${sha256(`${tenantCode}\u0000${username}`).subarray(0, 16).toString('hex')}`;
   }
 
-  async retryAfterSeconds(tenantCode: string, username: string): Promise<number> {
-    const key = this.key(tenantCode, username);
-    const failures = Number((await this.redis.get(key)) ?? 0);
-    if (failures < this.config.LOGIN_MAX_FAILURES) return 0;
-    return Math.max(1, await this.redis.ttl(key));
-  }
-
-  async registerFailure(tenantCode: string, username: string): Promise<void> {
-    const key = this.key(tenantCode, username);
-    const failures = await this.redis.incr(key);
-    if (failures === 1 || failures === this.config.LOGIN_MAX_FAILURES) {
-      await this.redis.expire(key, this.config.LOGIN_LOCKOUT_SECONDS);
-    }
+  /** Reserves one attempt; a successful sign-in calls {@link reset}. */
+  async reserveAttempt(tenantCode: string, username: string): Promise<number> {
+    const retryAfter = await this.redis.eval(
+      RESERVE_ATTEMPT,
+      1,
+      this.key(tenantCode, username),
+      this.config.LOGIN_MAX_FAILURES,
+      this.config.LOGIN_LOCKOUT_SECONDS,
+    );
+    return Number(retryAfter);
   }
 
   async reset(tenantCode: string, username: string): Promise<void> {

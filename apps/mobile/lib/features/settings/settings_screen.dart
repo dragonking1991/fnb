@@ -37,9 +37,21 @@ class SettingsScreen extends ConsumerWidget {
           title: t(T.deviceSettingsAppearance),
           child: SegmentedButton<ThemeMode>(
             segments: [
-              ButtonSegment(value: ThemeMode.light, icon: const Icon(Icons.light_mode_outlined), label: Text(t(T.commonThemeLight))),
-              ButtonSegment(value: ThemeMode.dark, icon: const Icon(Icons.dark_mode_outlined), label: Text(t(T.commonThemeDark))),
-              ButtonSegment(value: ThemeMode.system, icon: const Icon(Icons.brightness_auto_outlined), label: Text(t(T.commonThemeSystem))),
+              ButtonSegment(
+                value: ThemeMode.light,
+                icon: const Icon(Icons.light_mode_outlined),
+                label: Text(t(T.commonThemeLight)),
+              ),
+              ButtonSegment(
+                value: ThemeMode.dark,
+                icon: const Icon(Icons.dark_mode_outlined),
+                label: Text(t(T.commonThemeDark)),
+              ),
+              ButtonSegment(
+                value: ThemeMode.system,
+                icon: const Icon(Icons.brightness_auto_outlined),
+                label: Text(t(T.commonThemeSystem)),
+              ),
             ],
             selected: {prefs.themeMode},
             onSelectionChanged: (selection) => controller.setThemeMode(selection.first),
@@ -92,25 +104,25 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: FnbSpacing.s4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (title != null)
-              Padding(
-                padding: const EdgeInsets.only(left: FnbSpacing.s1, bottom: FnbSpacing.s2),
-                child: Text(
-                  title!.toUpperCase(),
-                  style: TextStyle(
-                    color: context.palette.fgMuted,
-                    fontSize: FnbTypeScale.xs,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.6,
-                  ),
-                ),
+    padding: const EdgeInsets.only(bottom: FnbSpacing.s4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.only(left: FnbSpacing.s1, bottom: FnbSpacing.s2),
+            child: Text(
+              title!.toUpperCase(),
+              style: TextStyle(
+                color: context.palette.fgMuted,
+                fontSize: FnbTypeScale.xs,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
               ),
-            if (child is ListTile) Card(child: child) else child,
-          ],
-        ),
-      );
+            ),
+          ),
+        if (child is ListTile) Card(child: child) else child,
+      ],
+    ),
+  );
 }

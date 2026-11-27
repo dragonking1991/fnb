@@ -39,11 +39,11 @@ class StoredSession {
       accessTokenExpiresAt.isBefore((now ?? DateTime.now()).add(margin));
 
   Map<String, String> toJson() => {
-        'accessToken': accessToken,
-        'accessTokenExpiresAt': accessTokenExpiresAt.toUtc().toIso8601String(),
-        'refreshToken': refreshToken,
-        'refreshTokenExpiresAt': refreshTokenExpiresAt.toUtc().toIso8601String(),
-      };
+    'accessToken': accessToken,
+    'accessTokenExpiresAt': accessTokenExpiresAt.toUtc().toIso8601String(),
+    'refreshToken': refreshToken,
+    'refreshTokenExpiresAt': refreshTokenExpiresAt.toUtc().toIso8601String(),
+  };
 }
 
 abstract interface class TokenStore {
@@ -55,13 +55,14 @@ abstract interface class TokenStore {
 /// Keychain (iOS) / Keystore-backed AES-GCM (Android). Never SharedPreferences.
 class SecureTokenStore implements TokenStore {
   SecureTokenStore([FlutterSecureStorage? storage])
-      : _storage = storage ??
-            const FlutterSecureStorage(
-              aOptions: AndroidOptions(),
-              // Not restored from backups to another device, readable after first unlock
-              // (POS tablets may run with the screen locked).
-              iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
-            );
+    : _storage =
+          storage ??
+          const FlutterSecureStorage(
+            aOptions: AndroidOptions(),
+            // Not restored from backups to another device, readable after first unlock
+            // (POS tablets may run with the screen locked).
+            iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+          );
 
   static const _key = 'fnb.session';
   final FlutterSecureStorage _storage;

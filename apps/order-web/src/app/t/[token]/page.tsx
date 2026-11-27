@@ -16,7 +16,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [result, { locale }] = await Promise.all([loadMenu(token), getPreferences()]);
   if (result.kind !== 'ok') return { title: guestI18n(locale).t('qr.title') };
   const { t } = guestI18n(locale, result.menu.textOverrides[locale]);
-  return { title: `${t('qr.table', { table: result.menu.tableName })} · ${result.menu.branchName}` };
+  return {
+    title: `${t('qr.table', { table: result.menu.tableName })} · ${result.menu.branchName}`,
+  };
 }
 
 /** Guest ordering page for one table; the token in the URL is the table's QR capability. */
@@ -30,7 +32,13 @@ export default async function TablePage({ params }: Props) {
     const busy = result.kind === 'rate_limited';
     return (
       <StateScreen
-        icon={busy ? <Clock aria-hidden className="size-8" /> : <CirclePause aria-hidden className="size-8" />}
+        icon={
+          busy ? (
+            <Clock aria-hidden className="size-8" />
+          ) : (
+            <CirclePause aria-hidden className="size-8" />
+          )
+        }
         title={busy ? t('qr.title') : t('qr.unavailable.title')}
         description={busy ? t('qr.busy') : t('qr.unavailable.description')}
         footer={<PreferenceBar theme={theme} />}

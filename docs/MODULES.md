@@ -1,0 +1,104 @@
+# Module & tuỳ biến theo quán
+
+Mỗi quán (tenant) bật/tắt tính năng theo nhu cầu và gói cước, đặt cấu hình riêng cho
+từng module và đổi cách gọi tên (VD "Bàn" → "Phòng"). Mọi thứ được **thực thi ở API**,
+giao diện chỉ phản ánh lại.
+
+## 1. Catalog hiện có
+
+| Module        | Gói      | Tắt được    | Phụ thuộc            | Điều hướng (surface:route)                                                                                                  |
+| ------------- | -------- | ----------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `core`        | core     | không (lõi) | —                    | admin:/dashboard, /staff, /branches, /settings/modules, /settings/texts · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `menu`        | core     | không (lõi) | —                    | admin:/menu                                                                                                                 |
+| `orders`      | core     | không (lõi) | menu                 | admin, pos, waiter:/orders                                                                                                  |
+| `tables`      | core     | có          | orders               | admin, pos, waiter:/tables                                                                                                  |
+| `payments`    | core     | không (lõi) | orders               | —                                                                                                                           |
+| `printing`    | core     | có          | orders               | admin:/settings/printers · pos:/printers                                                                                    |
+| `kitchen`     | standard | có          | orders               | kds:/kitchen                                                                                                                |
+| `vietqr`      | standard | có          | payments             | admin:/settings/bank-accounts                                                                                               |
+| `shifts`      | standard | có          | payments             | admin:/shifts · pos:/shift                                                                                                  |
+| `reports`     | standard | có          | orders               | admin, owner:/reports                                                                                                       |
+| `inventory`   | pro      | có          | menu                 | admin:/inventory                                                                                                            |
+| `qr_ordering` | pro      | có          | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                               |
+| `einvoice`    | pro      | có          | payments             | admin:/einvoices                                                                                                            |
+
+Quy tắc bật/tắt (`checkModuleToggle`, có test): không bật được module ngoài gói; không
+bật khi thiếu phụ thuộc; không tắt khi còn module khác phụ thuộc; không tắt module lõi.
+Giao diện giải thích rõ lý do (VD "Hãy tắt Gọi món QR tại bàn trước").
+
+## 2. Module được thực thi ở đâu
+
+| Lớp        | Cơ chế                                                                                        |
+| ---------- | --------------------------------------------------------------------------------------------- |
+| API        | `@RequireModule`/quy tắc truy cập của route; quyền của module tắt bị loại khỏi quyền hiệu lực |
+| Realtime   | Chỉ phòng (KDS, trạm in, duyệt thanh toán) của module đang bật mới được gán                   |
+| App-config | `nav` chỉ gồm mục của module bật + đủ quyền + đúng surface                                    |
+| Web/App    | Dựng menu từ `nav`; route không còn được phép → chuyển về mục đầu tiên                        |
+| Cấu hình   | `settings` của module được kiểm tra bằng zod `strictObject` (khoá lạ bị từ chối)              |
+
+## 3. Thêm một module mới (ví dụ `loyalty`)
+
+1. **Khoá module** — thêm `'loyalty'` vào `MODULE_KEYS`
+   (`packages/contracts/src/modules/keys.ts`). Khoá được lưu trong DB: **không bao giờ đổi
+   tên**, chỉ thêm.
+2. **Quyền** — thêm `loyalty.view`, `loyalty.manage` (đánh dấu `sensitive` nếu đụng tiền)
+   trong `permissions.ts`, gán cho vai trò mẫu trong `roles.ts`.
+3. **Catalog** — khai báo trong `catalog.ts`:
+   ```ts
+   def({
+     key: 'loyalty',
+     tier: 'pro',
+     canDisable: true,
+     defaultEnabled: false,
+     dependsOn: ['orders'],
+     icon: 'gift',
+     nav: [
+       { surface: 'admin', route: '/loyalty', labelKey: 'nav.loyalty', icon: 'gift', requires: 'loyalty.manage', order: 650 },
+       { surface: 'pos', route: '/loyalty', labelKey: 'nav.loyalty', icon: 'gift', requires: 'loyalty.view', order: 40 },
+     ],
+     settings: z.strictObject({ pointsPerVnd: z.int().min(1).max(1_000_000).default(10_000) }),
+   }),
+   ```
+   Icon mới: thêm vào `IconName`, map lucide trong `apps/admin-web/src/components/icons.tsx`
+   và Material icon trong `apps/mobile/lib/core/modules/module_registry.dart`.
+4. **Văn bản** — thêm `modules.loyalty.name`, `modules.loyalty.description`, `nav.loyalty`
+   vào **cả** `vi` và `en` (test bắt buộc hai ngôn ngữ có cùng khoá và cùng biến).
+5. **Sinh mã** — `pnpm codegen` (cập nhật Dart cho app). CI chạy `codegen:check`.
+6. **DB** — migration mới `apps/api/db/migrations/000N_loyalty.sql`: bảng có `tenant_id`,
+   `SELECT app.apply_tenant_rls('…', 'branch_id')`, GRANT tối thiểu cho `fnb_app`,
+   ràng buộc dữ liệu. Không sửa migration đã chạy (có checksum).
+7. **API** — module NestJS trong `apps/api/src/modules/loyalty`: controller gắn
+   `@RequireModule('loyalty')`, mỗi route có `@RequirePermissions(...)` (hoặc `@Public()`
+   nếu thật sự công khai, phải thêm vào allowlist trong `access.spec.ts`); thêm vào
+   `FEATURE_MODULES`. Test integration: tenant khác, thiếu quyền, module tắt ⇒ bị từ chối.
+8. **Giao diện** — trang admin tại `apps/admin-web/src/app/(app)/loyalty/page.tsx`; màn app
+   trong `apps/mobile/lib/features/loyalty/` rồi đăng ký route trong
+   `apps/mobile/lib/app/screens.dart`. Route chưa có màn hình sẽ hiện "Sắp ra mắt", nên bản
+   app cũ không vỡ khi server bật module mới.
+9. **Tài liệu** — cập nhật bảng ở đây, ma trận trong [ROLES.md](ROLES.md).
+
+## 4. Cấu hình riêng của module
+
+`PATCH /v1/settings/modules/:key` với `{ enabled?, settings?, sortOrder? }`:
+
+- `settings` được kiểm tra bằng schema của module, giá trị mặc định điền tự động;
+- thay đổi được ghi audit, tăng `config_version` và đẩy `config.changed` tới mọi thiết bị.
+
+Ví dụ `qr_ordering`: `requireStaffOpenedSession` (mặc định bật), `autoConfirm`,
+`maxItemsPerOrder`.
+
+## 5. Tuỳ chỉnh văn bản
+
+- Màn **Tuỳ chỉnh văn bản** (admin) liệt kê mọi khoá, giá trị mặc định và giá trị của quán
+  cho từng ngôn ngữ; lọc "chỉ mục đã tuỳ chỉnh"; để trống = về mặc định.
+- Chỉ nhận **văn bản thuần**: không thẻ HTML, giữ nguyên biến (`{table}`, `{count}`…),
+  ≤ 200 ký tự, ký tự điều khiển/ẩn bị loại bỏ.
+- Khoá `auth.*`, `errors.*`, `payments.*` **không sửa được** (chống giả mạo hướng dẫn chuyển
+  khoản/đăng nhập).
+- Văn bản khách nhìn thấy (`qr.*`, `common.*`) chỉ **chủ quán** (`settings.manage`) được sửa;
+  quản lý thấy nhãn "Chỉ chủ quán". Các văn bản này không được chứa số tài khoản, số điện
+  thoại (dãy ≥ 6 chữ số) hay từ khoá thanh toán (STK, chuyển khoản, MoMo…): thông tin thanh
+  toán chỉ hiển thị qua mã VietQR do hệ thống tạo.
+- Mọi lần lưu ghi nhật ký kèm **giá trị cũ → mới**.
+- Áp dụng ở mọi nơi: web quản trị, app (sau khi tải app-config), trang QR của khách (chỉ
+  nhận các khoá `qr.*`, `common.*`). Chi tiết: [I18N.md](I18N.md).

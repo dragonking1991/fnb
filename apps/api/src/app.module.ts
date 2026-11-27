@@ -4,7 +4,11 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import type { Redis } from 'ioredis';
 import { APP_CONFIG, type AppConfig } from './config/config.js';
 import { AccessGuard } from './common/security/access.guard.js';
-import { FnbThrottlerGuard, RedisThrottlerStorage } from './common/throttle/throttle.js';
+import {
+  FnbThrottlerGuard,
+  GLOBAL_IP_THROTTLER,
+  RedisThrottlerStorage,
+} from './common/throttle/throttle.js';
 import { Database } from './infra/database/database.js';
 import { REDIS, RedisLifecycle, createRedis } from './infra/redis/redis.js';
 import { AppConfigController } from './modules/app-config/app-config.controller.js';
@@ -114,7 +118,7 @@ export class AppModule {
         ThrottlerModule.forRootAsync({
           inject: [REDIS],
           useFactory: (redis: Redis) => ({
-            throttlers: [{ name: 'default', ttl: 60_000, limit: 600 }],
+            throttlers: [{ name: 'default', ttl: 60_000, limit: 600 }, GLOBAL_IP_THROTTLER],
             storage: new RedisThrottlerStorage(redis),
           }),
         }),

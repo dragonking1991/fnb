@@ -36,23 +36,25 @@ class RealtimeClient {
     required String surface,
     required Future<String?> Function() accessToken,
   }) : _socket = io.io(
-          baseUrl.origin,
-          io.OptionBuilder()
-              .setPath('/realtime')
-              .setTransports(['websocket'])
-              .disableAutoConnect()
-              .enableForceNew()
-              .enableReconnection()
-              .setReconnectionDelay(1000)
-              .setReconnectionDelayMax(15000)
-              // Re-evaluated on every (re)connect, so expired tokens are refreshed first.
-              .setAuthFn((callback) {
-                unawaited(
-                  accessToken().then((token) => callback({'token': token ?? '', 'surface': surface})),
-                );
-              })
-              .build(),
-        ) {
+         baseUrl.origin,
+         io.OptionBuilder()
+             .setPath('/realtime')
+             .setTransports(['websocket'])
+             .disableAutoConnect()
+             .enableForceNew()
+             .enableReconnection()
+             .setReconnectionDelay(1000)
+             .setReconnectionDelayMax(15000)
+             // Re-evaluated on every (re)connect, so expired tokens are refreshed first.
+             .setAuthFn((callback) {
+               unawaited(
+                 accessToken().then(
+                   (token) => callback({'token': token ?? '', 'surface': surface}),
+                 ),
+               );
+             })
+             .build(),
+       ) {
     _socket
       ..onConnect((_) => status.value = RealtimeStatus.online)
       ..onReconnectAttempt((_) => status.value = RealtimeStatus.connecting)

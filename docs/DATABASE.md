@@ -1,0 +1,72 @@
+# Cơ sở dữ liệu
+
+PostgreSQL 18, **một schema dùng chung cho mọi tenant**, cô lập bằng Row-Level Security.
+Migration là file SQL thuần, đánh số, **chỉ thêm** (`apps/api/db/migrations`), chạy bằng
+`pnpm db:migrate` (advisory lock + checksum — sửa file đã chạy sẽ bị từ chối).
+
+## 1. Vai trò (least privilege)
+
+| Role           | Dùng bởi                                 | Quyền                                                                                                                           |
+| -------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `fnb_owner`    | Job migrate                              | Sở hữu schema; không dùng trong request                                                                                         |
+| `fnb_app`      | API runtime                              | `NOBYPASSRLS`, không sở hữu bảng, GRANT theo cột (không UPDATE cột tiền, không đọc `secret_ciphertext`); `statement_timeout 5s` |
+| `fnb_platform` | Tạo tenant, seed, back-office            | Cũng chịu RLS (phải đặt ngữ cảnh)                                                                                               |
+| `fnb_lookup`   | (NOLOGIN) chủ các hàm `SECURITY DEFINER` | Chỉ 3 hàm tra cứu: `resolve_tenant`, `resolve_qr_token`, `resolve_webhook_endpoint` (`search_path=''`)                          |
+
+## 2. Cô lập tenant/chi nhánh
+
+```sql
+-- Mọi bảng tenant:
+SELECT app.apply_tenant_rls('orders', 'branch_id');  -- ENABLE + FORCE RLS,
+-- policy tenant_isolation:  tenant_id = (SELECT app.current_tenant_id())
+-- policy branch_scope (RESTRICTIVE): app.branch_allowed(branch_id)
+```
+
+API đặt ngữ cảnh **trong từng transaction** (`Database.withTenant`):
+`app.tenant_id`, `app.user_id`, `app.all_branches`, `app.branch_ids` bằng
+`set_config(…, true)` — hết transaction là mất, không rò sang request khác qua pool.
+Khoá ngoại kép `(tenant_id, id)` ngăn tham chiếu chéo tenant ngay cả khi code sai.
+
+## 3. Bảng theo migration
+
+| Migration                      | Bảng                                                                                                                                                                            | Append-only                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `0001_foundation`              | tenants, branches, users, roles, role_permissions, user_roles, user_branches, auth_sessions, refresh_tokens, devices, tenant_modules, tenant_texts, audit_log, idempotency_keys | audit_log                                                    |
+| `0002_catalog_orders`          | areas, dining_tables, table_sessions, menu_categories, products, modifiers, product_modifiers, order_counters, orders, order_items, order_item_modifiers                        | —                                                            |
+| `0003_payments_shifts`         | shifts, bank_accounts, payment_webhook_endpoints, bank_transactions, payment_intents, payments, cash_vouchers                                                                   | payments                                                     |
+| `0004_inventory_einvoice_sync` | ingredients, recipes, recipe_lines, inventory_transactions, einvoice_configs, einvoices, device_events                                                                          | recipes, recipe_lines, inventory_transactions, device_events |
+| `0005_qr_order_caps`           | (index `orders_qr_table_recent` cho giới hạn đơn QR theo bàn)                                                                                                                   | —                                                            |
+
+## 4. Tiền & trạng thái do DB giữ
+
+- Tiền là số nguyên **VND** (`bigint`), không có số lẻ.
+- `app.guard_orders` (trigger): đơn mới luôn bắt đầu với tiền = 0; mỗi khi món/thanh toán
+  đổi, tổng được **tính lại** từ dòng món; tự chuyển `paid` khi đã thu đủ; cấm sửa đơn đã
+  thanh toán/huỷ/đã xuất hoá đơn; tăng `version` khi tổng đổi (huỷ intent VietQR cũ).
+- `payments`: CHECK theo phương thức (chuyển khoản phải có giao dịch ngân hàng hoặc người
+  duyệt; tiền mặt phải gắn ca), hoàn tiền âm + người duyệt khác người nhận; thu thừa bị chặn.
+- `app.guard_shifts`: ca đóng bị đóng băng, tiền dự kiến do DB tính, không đóng ca khi
+  còn phiếu chờ duyệt.
+- Mã lỗi tuỳ biến: `FN409` → HTTP 409, `FN422` → HTTP 422.
+
+## 5. Thêm bảng mới — mẫu
+
+```sql
+-- 0005_loyalty.sql
+CREATE TABLE loyalty_cards (
+  id         uuid PRIMARY KEY DEFAULT uuidv7(),
+  tenant_id  uuid NOT NULL,
+  branch_id  uuid NOT NULL,
+  phone_hash bytea NOT NULL CHECK (length(phone_hash) = 32),   -- không lưu SĐT thô
+  points     integer NOT NULL DEFAULT 0 CHECK (points >= 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (tenant_id, branch_id, id),                           -- đích cho FK kép
+  FOREIGN KEY (tenant_id, branch_id) REFERENCES branches (tenant_id, id)
+);
+SELECT app.apply_tenant_rls('loyalty_cards', 'branch_id');
+GRANT SELECT, INSERT, UPDATE (points) ON loyalty_cards TO fnb_app;  -- GRANT theo cột
+GRANT SELECT, INSERT, UPDATE ON loyalty_cards TO fnb_platform;
+```
+
+Sau đó: thêm kiểu vào `apps/api/src/infra/database/schema.ts`, viết test integration chứng
+minh tenant B không đọc/ghi được dữ liệu tenant A.

@@ -25,9 +25,12 @@ export function dartString(value: string): string {
 export function camelIdentifier(path: string): string {
   const parts = path.split(/[._-]+/).filter(Boolean);
   const id = parts
-    .map((p, i) => (i === 0 ? p.charAt(0).toLowerCase() + p.slice(1) : p.charAt(0).toUpperCase() + p.slice(1)))
+    .map((p, i) =>
+      i === 0 ? p.charAt(0).toLowerCase() + p.slice(1) : p.charAt(0).toUpperCase() + p.slice(1),
+    )
     .join('');
-  if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(id)) throw new Error(`Cannot derive Dart identifier from "${path}"`);
+  if (!/^[a-zA-Z][a-zA-Z0-9]*$/.test(id))
+    throw new Error(`Cannot derive Dart identifier from "${path}"`);
   return id;
 }
 

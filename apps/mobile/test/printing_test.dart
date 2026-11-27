@@ -1,11 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fnb_mobile/core/printing/escpos.dart';
 import 'package:fnb_mobile/core/printing/printer_target.dart';
+import 'package:fnb_mobile/core/text/plain_text.dart';
 
 void main() {
   group('PrinterTarget', () {
     test('accepts private IPv4 hosts on the raw printing port', () {
-      for (final host in ['192.168.1.200', '10.0.0.5', '172.16.0.10', '172.31.255.254', ' 192.168.0.9 ']) {
+      for (final host in [
+        '192.168.1.200',
+        '10.0.0.5',
+        '172.16.0.10',
+        '172.31.255.254',
+        ' 192.168.0.9 ',
+      ]) {
         expect(PrinterTarget.tryParse(host, 9100), isNotNull, reason: host);
       }
     });

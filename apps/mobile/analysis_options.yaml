@@ -1,5 +1,8 @@
 include: package:flutter_lints/flutter.yaml
 
+formatter:
+  page_width: 100
+
 analyzer:
   language:
     strict-casts: true
@@ -26,7 +29,6 @@ linter:
     - prefer_const_constructors
     - prefer_final_locals
     - prefer_single_quotes
-    - require_trailing_commas
     - sort_child_properties_last
     - unawaited_futures
     - use_build_context_synchronously
