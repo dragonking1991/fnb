@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import {
+  contentSecurityPolicy,
+  createNonce,
+  forwardedForHeader,
+  trustedProxyHops,
+} from '@fnb/web-kit/server';
+import {
   ACCESS_COOKIE,
   REFRESH_COOKIE,
   accessTokenExpiry,
@@ -10,37 +16,39 @@ import {
 
 const API_URL = process.env.API_URL ?? 'http://127.0.0.1:4000';
 const HTTPS = (process.env.APP_ORIGIN ?? '').startsWith('https://');
+const DEV = process.env.NODE_ENV === 'development';
+const PROXY_HOPS = trustedProxyHops(process.env.TRUSTED_PROXY_HOPS);
 const PUBLIC_PATHS = ['/login'];
 
-function contentSecurityPolicy(nonce: string): string {
-  const dev = process.env.NODE_ENV === 'development';
-  return [
-    "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ''}`,
-    `style-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-inline'" : ''}`,
-    "img-src 'self' blob: data:",
-    "font-src 'self'",
-    "connect-src 'self'",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'self'",
-    "frame-ancestors 'none'",
-    ...(HTTPS ? ['upgrade-insecure-requests'] : []),
-  ].join('; ');
-}
+type RefreshResult =
+  | { readonly kind: 'ok'; readonly tokens: TokenPair }
+  | { readonly kind: 'invalid' }
+  | { readonly kind: 'transient' };
 
-async function refresh(refreshToken: string): Promise<TokenPair | null> {
+async function refresh(refreshToken: string, request: NextRequest): Promise<RefreshResult> {
   try {
     const res = await fetch(`${API_URL}/v1/auth/refresh`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...forwardedForHeader(request.headers.get('x-forwarded-for'), PROXY_HOPS),
+      },
       body: JSON.stringify({ refreshToken }),
       cache: 'no-store',
+      redirect: 'error',
       signal: AbortSignal.timeout(5_000),
     });
-    return res.ok ? ((await res.json()) as TokenPair) : null;
+    if (res.ok) return { kind: 'ok', tokens: (await res.json()) as TokenPair };
+    if (res.status === 401) {
+      // `token_expired` = a parallel request already rotated this token (grace window):
+      // its response carries the new cookies, so this one must not delete them.
+      const problem = (await res.json().catch(() => ({}))) as { code?: string };
+      return problem.code === 'token_expired' ? { kind: 'transient' } : { kind: 'invalid' };
+    }
+    // Only a definitive rejection ends the session; rate limits/outages must not log users out.
+    return res.status === 400 ? { kind: 'invalid' } : { kind: 'transient' };
   } catch {
-    return null;
+    return { kind: 'transient' };
   }
 }
 
@@ -51,8 +59,8 @@ async function refresh(refreshToken: string): Promise<TokenPair | null> {
  *    re-authorised by the API (cf. CVE-2025-29927 middleware bypass).
  */
 export async function proxy(request: NextRequest) {
-  const nonce = btoa(crypto.randomUUID());
-  const csp = contentSecurityPolicy(nonce);
+  const nonce = createNonce();
+  const csp = contentSecurityPolicy({ nonce, dev: DEV, https: HTTPS });
 
   let tokens: TokenPair | null = null;
   let clearSession = false;
@@ -60,8 +68,9 @@ export async function proxy(request: NextRequest) {
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   const expiresAt = accessTokenExpiry(access);
   if (refreshToken && (!expiresAt || expiresAt - Date.now() < 60_000)) {
-    tokens = await refresh(refreshToken);
-    clearSession = tokens === null;
+    const result = await refresh(refreshToken, request);
+    if (result.kind === 'ok') tokens = result.tokens;
+    clearSession = result.kind === 'invalid';
   }
   if (tokens) {
     request.cookies.set(ACCESS_COOKIE, tokens.accessToken);

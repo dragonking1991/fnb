@@ -62,6 +62,10 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
  * Buckets authenticated traffic per access token (many POS devices share one
  * shop NAT address) and anonymous traffic per client IP. Forged tokens only
  * buy an attacker cheap 401s: signature checks need no database round trip.
+ *
+ * Guests of different tables often share one address too (venue Wi-Fi,
+ * carrier-grade NAT), so public QR traffic is bucketed per table *and* client;
+ * `QrProbeLimiter` stops a client from spreading requests over many tokens.
  */
 @Injectable()
 export class FnbThrottlerGuard extends ThrottlerGuard {
@@ -71,6 +75,15 @@ export class FnbThrottlerGuard extends ThrottlerGuard {
     if (auth?.startsWith('Bearer ') && auth.length < 4096) {
       return `tok:${sha256(auth).subarray(0, 12).toString('hex')}`;
     }
-    return `ip:${await super.getTracker(req)}`;
+    const ip = await super.getTracker(req);
+    const qrToken = publicQrToken(req);
+    if (qrToken) return `qr:${sha256(qrToken).subarray(0, 12).toString('hex')}:${ip}`;
+    return `ip:${ip}`;
   }
+}
+
+function publicQrToken(req: Record<string, unknown>): string | null {
+  const route = (req.routeOptions as { url?: string } | undefined)?.url;
+  const token = (req.params as Record<string, unknown> | undefined)?.token;
+  return route?.startsWith('/v1/public/qr/') && typeof token === 'string' ? token : null;
 }

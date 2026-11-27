@@ -1,0 +1,196 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/auth/session.dart';
+import '../../core/config/app_config.dart';
+import '../../core/modules/module_registry.dart';
+import '../../core/preferences/preferences.dart';
+import '../../core/realtime/realtime_client.dart';
+import '../../generated/design_tokens.g.dart';
+import '../../generated/i18n.g.dart';
+import '../common/widgets.dart';
+
+/// Navigation built from the server's app-config: only enabled modules the
+/// user may use on this surface appear. NavigationRail on tablets (POS/KDS),
+/// a bottom NavigationBar on phones.
+class AppShell extends ConsumerWidget {
+  const AppShell({required this.location, required this.registry, super.key});
+
+  final String location;
+  final ScreenRegistry registry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translatorProvider);
+    final config = ref.watch(appConfigProvider);
+    // Keeps the realtime connection open while the shell is shown.
+    ref.watch(realtimeProvider);
+
+    return config.when(
+      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, _) => Scaffold(
+        body: StateMessage(
+          icon: Icons.cloud_off_outlined,
+          title: t(T.commonStatesError),
+          description: t(T.commonStatesOffline),
+          action: Wrap(
+            spacing: FnbSpacing.s3,
+            runSpacing: FnbSpacing.s3,
+            alignment: WrapAlignment.center,
+            children: [
+              FilledButton.icon(
+                onPressed: () => ref.invalidate(appConfigProvider),
+                icon: const Icon(Icons.refresh),
+                label: Text(t(T.commonActionsRetry)),
+              ),
+              OutlinedButton(
+                onPressed: () => ref.read(sessionProvider.notifier).logout(),
+                child: Text(t(T.commonActionsSignOut)),
+              ),
+            ],
+          ),
+        ),
+      ),
+      data: (config) => _Shell(config: config, location: location, registry: registry),
+    );
+  }
+}
+
+class _Shell extends ConsumerWidget {
+  const _Shell({required this.config, required this.location, required this.registry});
+
+  final AppConfig config;
+  final String location;
+  final ScreenRegistry registry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translatorProvider);
+    final nav = config.nav;
+    final index = nav.indexWhere((item) => item.route == location);
+
+    // No module on this surface for this user (e.g. a waiter on the KDS).
+    final onlySettings = nav.every((item) => item.route == '/settings');
+    if (nav.isEmpty || (onlySettings && location != '/settings')) {
+      return Scaffold(
+        body: StateMessage(
+          icon: Icons.lock_outline,
+          title: t(T.posNoAccess),
+          action: FilledButton(
+            onPressed: () => ref.read(preferencesProvider.notifier).setSurface(null),
+            child: Text(t(T.posSwitchSurface)),
+          ),
+        ),
+      );
+    }
+    // Unknown or no-longer-allowed route (module switched off): go to the first one.
+    if (index < 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) context.go(nav.first.route);
+      });
+      return const Scaffold(body: SizedBox.shrink());
+    }
+
+    final current = nav[index];
+    final body = registry.builderFor(current.route)?.call(context) ??
+        StateMessage(
+          icon: navIcon(current.icon),
+          title: t(T.commonComingSoonTitle),
+          description: t(T.commonComingSoonDescription),
+        );
+    final wide = MediaQuery.sizeOf(context).width >= 720;
+    final bar = AppBar(
+      title: Text(t(current.labelKey)),
+      actions: const [_ConnectionChip(), SizedBox(width: FnbSpacing.s3)],
+    );
+
+    if (wide) {
+      return Scaffold(
+        appBar: bar,
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: index,
+              labelType: NavigationRailLabelType.all,
+              onDestinationSelected: (i) => context.go(nav[i].route),
+              destinations: [
+                for (final item in nav)
+                  NavigationRailDestination(icon: Icon(navIcon(item.icon)), label: Text(t(item.labelKey))),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+    return Scaffold(
+      appBar: bar,
+      body: body,
+      bottomNavigationBar: nav.length < 2
+          ? null
+          : NavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: (i) => context.go(nav[i].route),
+              destinations: [
+                for (final item in nav)
+                  NavigationDestination(icon: Icon(navIcon(item.icon)), label: t(item.labelKey)),
+              ],
+            ),
+    );
+  }
+}
+
+/// Live connection state: icon + text, never colour alone.
+class _ConnectionChip extends ConsumerStatefulWidget {
+  const _ConnectionChip();
+
+  @override
+  ConsumerState<_ConnectionChip> createState() => _ConnectionChipState();
+}
+
+class _ConnectionChipState extends ConsumerState<_ConnectionChip> {
+  StreamSubscription<RealtimeEvent>? _subscription;
+  RealtimeClient? _client;
+
+  @override
+  void dispose() {
+    unawaited(_subscription?.cancel());
+    super.dispose();
+  }
+
+  void _listen(RealtimeClient? client) {
+    if (identical(client, _client)) return;
+    _client = client;
+    unawaited(_subscription?.cancel());
+    _subscription = client?.events.where((e) => e.name == 'qr.order_requested').listen((event) {
+      final table = event.data['tableName'];
+      if (!mounted || table is! String) return;
+      final t = ref.read(translatorProvider);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(t(T.posQrRequestToast, {'table': table}))),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ref.watch(translatorProvider);
+    final client = ref.watch(realtimeProvider);
+    _listen(client);
+    if (client == null) return const SizedBox.shrink();
+    return ValueListenableBuilder<RealtimeStatus>(
+      valueListenable: client.status,
+      builder: (context, status, _) => status == RealtimeStatus.online
+          ? StatusBadge(tone: FnbTone.success, icon: Icons.wifi, label: t(T.commonStatesOnline))
+          : StatusBadge(
+              tone: status == RealtimeStatus.connecting ? FnbTone.warning : FnbTone.danger,
+              icon: Icons.wifi_off,
+              label: t(status == RealtimeStatus.connecting ? T.commonStatesSyncing : T.commonStatesOffline),
+            ),
+    );
+  }
+}

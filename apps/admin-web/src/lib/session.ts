@@ -4,15 +4,14 @@
  * JavaScript never sees a token, so XSS cannot exfiltrate sessions.
  * `__Host-` prefix in production: Secure, Path=/, no Domain (no subdomain sharing).
  */
-// Secure cookies whenever the app is served over HTTPS (always in production).
-const origin = process.env.APP_ORIGIN;
-const secure = origin ? origin.startsWith('https://') : process.env.NODE_ENV === 'production';
+import { isSecureOrigin } from '@fnb/web-kit/server';
+
+const secure = isSecureOrigin(process.env.APP_ORIGIN, process.env.NODE_ENV);
 const prefix = secure ? '__Host-' : '';
 
 export const ACCESS_COOKIE = `${prefix}fnb_at`;
 export const REFRESH_COOKIE = `${prefix}fnb_rt`;
-export const THEME_COOKIE = 'fnb_theme';
-export const LOCALE_COOKIE = 'fnb_locale';
+export const SECURE_COOKIES = secure;
 
 export const sessionCookieOptions = (maxAgeSeconds: number) =>
   ({
@@ -22,14 +21,6 @@ export const sessionCookieOptions = (maxAgeSeconds: number) =>
     path: '/',
     maxAge: Math.max(0, Math.floor(maxAgeSeconds)),
   }) as const;
-
-export const preferenceCookieOptions = {
-  httpOnly: false,
-  secure,
-  sameSite: 'lax',
-  path: '/',
-  maxAge: 60 * 60 * 24 * 365,
-} as const;
 
 export interface TokenPair {
   readonly accessToken: string;

@@ -1,0 +1,107 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:socket_io_client/socket_io_client.dart' as io;
+
+import '../auth/session.dart';
+import '../config/app_config.dart';
+import '../preferences/preferences.dart';
+
+enum RealtimeStatus { offline, connecting, online }
+
+class RealtimeEvent {
+  const RealtimeEvent(this.name, this.data);
+
+  final String name;
+  final Map<String, Object?> data;
+}
+
+/// Events the API pushes (see apps/api/src/modules/realtime).
+const List<String> kRealtimeEvents = [
+  'config.changed',
+  'order.created',
+  'qr.order_requested',
+  'kitchen.ticket',
+  'payment.succeeded',
+  'payment.review_required',
+  'print.job',
+];
+
+/// Server-push only. The API assigns rooms from the access token and the
+/// surface, and ignores client events, so this client never emits anything.
+class RealtimeClient {
+  RealtimeClient({
+    required Uri baseUrl,
+    required String surface,
+    required Future<String?> Function() accessToken,
+  }) : _socket = io.io(
+          baseUrl.origin,
+          io.OptionBuilder()
+              .setPath('/realtime')
+              .setTransports(['websocket'])
+              .disableAutoConnect()
+              .enableForceNew()
+              .enableReconnection()
+              .setReconnectionDelay(1000)
+              .setReconnectionDelayMax(15000)
+              // Re-evaluated on every (re)connect, so expired tokens are refreshed first.
+              .setAuthFn((callback) {
+                unawaited(
+                  accessToken().then((token) => callback({'token': token ?? '', 'surface': surface})),
+                );
+              })
+              .build(),
+        ) {
+    _socket
+      ..onConnect((_) => status.value = RealtimeStatus.online)
+      ..onReconnectAttempt((_) => status.value = RealtimeStatus.connecting)
+      ..onDisconnect((_) => status.value = RealtimeStatus.offline)
+      ..onConnectError((_) => status.value = RealtimeStatus.offline);
+    for (final name in kRealtimeEvents) {
+      _socket.on(name, (Object? data) {
+        if (data is Map && !_events.isClosed) {
+          _events.add(RealtimeEvent(name, Map<String, Object?>.from(data)));
+        }
+      });
+    }
+  }
+
+  final io.Socket _socket;
+  final ValueNotifier<RealtimeStatus> status = ValueNotifier(RealtimeStatus.offline);
+  final StreamController<RealtimeEvent> _events = StreamController.broadcast();
+
+  Stream<RealtimeEvent> get events => _events.stream;
+
+  void connect() {
+    status.value = RealtimeStatus.connecting;
+    _socket.connect();
+  }
+
+  void dispose() {
+    _socket.dispose();
+    unawaited(_events.close());
+    status.dispose();
+  }
+}
+
+/// One connection per signed-in session and surface; closed on sign-out.
+final realtimeProvider = Provider<RealtimeClient?>((ref) {
+  final signedIn = ref.watch(sessionProvider).value is SignedIn;
+  final surface = ref.watch(preferencesProvider.select((p) => p.surface));
+  if (!signedIn || surface == null) return null;
+  final api = ref.watch(apiClientProvider);
+  final client = RealtimeClient(
+    baseUrl: api.baseUrl,
+    surface: surface.name,
+    accessToken: api.freshAccessToken,
+  )..connect();
+  final subscription = client.events
+      .where((event) => event.name == 'config.changed')
+      .listen((_) => ref.invalidate(appConfigProvider));
+  ref.onDispose(() {
+    unawaited(subscription.cancel());
+    client.dispose();
+  });
+  return client;
+});

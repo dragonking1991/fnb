@@ -1,10 +1,10 @@
 import { getModule } from '@fnb/contracts';
+import { formatVnd } from '@fnb/web-kit';
 import { ArrowRight, Languages, Puzzle, Receipt, TrendingUp, Users, Wallet } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
 import { Badge, Card, PageHeader } from '@/components/ui';
-import { formatVnd } from '@/lib/i18n';
 import { getAppConfig, getI18n } from '@/lib/server-context';
 
 export const metadata: Metadata = { title: 'Dashboard' };

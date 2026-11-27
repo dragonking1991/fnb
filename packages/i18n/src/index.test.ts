@@ -46,7 +46,7 @@ describe('tenant overrides', () => {
       ok: true,
       value: 'Sơ đồ phòng',
     });
-    expect(validateOverride('en', 'tables.seats', '{count} chairs')).toEqual({
+    expect(validateOverride('en', 'tables.seats.other', '{count} chairs')).toEqual({
       ok: true,
       value: '{count} chairs',
     });
@@ -60,7 +60,7 @@ describe('tenant overrides', () => {
     expect(validateOverride('vi', 'auth.login.title', 'Đăng nhập')).toMatchObject({ code: 'text_key_locked' });
     expect(validateOverride('en', 'nav.tables', '<img src=x onerror=alert(1)>')).toMatchObject({ reason: 'markup' });
     expect(validateOverride('en', 'nav.tables', 'Rooms {')).toMatchObject({ reason: 'braces' });
-    expect(validateOverride('en', 'tables.seats', 'Seats')).toMatchObject({ reason: 'placeholders' });
+    expect(validateOverride('en', 'tables.seats.other', 'Seats')).toMatchObject({ reason: 'placeholders' });
     expect(validateOverride('en', 'nav.tables', 'x'.repeat(201))).toMatchObject({ reason: 'length' });
   });
 

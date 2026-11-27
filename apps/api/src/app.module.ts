@@ -25,6 +25,7 @@ import { SettlementService } from './modules/payments/settlement.service.js';
 import { WebhooksController } from './modules/payments/webhooks.controller.js';
 import { PublicQrController } from './modules/public-qr/public-qr.controller.js';
 import { PublicQrService } from './modules/public-qr/public-qr.service.js';
+import { QrProbeLimiter } from './modules/public-qr/qr-probe-limiter.js';
 import { RealtimeGateway } from './modules/realtime/realtime.gateway.js';
 import { RealtimeService } from './modules/realtime/realtime.service.js';
 
@@ -84,7 +85,7 @@ class PaymentsModule {}
 @Module({
   imports: [OrdersModule],
   controllers: [PublicQrController],
-  providers: [PublicQrService],
+  providers: [PublicQrService, QrProbeLimiter],
 })
 class PublicQrModule {}
 

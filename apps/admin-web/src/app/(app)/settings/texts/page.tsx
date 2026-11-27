@@ -1,10 +1,10 @@
 import { LOCALES, type Locale, type TextEntryView } from '@fnb/contracts';
+import { resolveLocale } from '@fnb/web-kit';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PageHeader, cx } from '@/components/ui';
 import { ApiProblem, apiFetch } from '@/lib/api';
-import { resolveLocale } from '@/lib/i18n';
 import { getI18n } from '@/lib/server-context';
 import { TextsEditor } from './texts-editor';
 

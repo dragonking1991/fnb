@@ -10,7 +10,16 @@
     "switchSurface": "Đổi chế độ làm việc",
     "offlineBanner": "Mất mạng — đơn được lưu tạm trên máy và sẽ tự đồng bộ",
     "printHubActive": "Trạm in đang hoạt động",
-    "noAccess": "Tài khoản của bạn chưa được cấp quyền cho chế độ này."
+    "noAccess": "Tài khoản của bạn chưa được cấp quyền cho chế độ này.",
+    "chooseSurface": "Thiết bị này dùng để làm gì?",
+    "chooseSurfaceHint": "Có thể đổi lại bất cứ lúc nào trong Cài đặt thiết bị.",
+    "surfaceHint": {
+      "pos": "Gọi món, thanh toán và in hoá đơn tại quầy",
+      "waiter": "Gọi món tại bàn và nhận yêu cầu từ mã QR",
+      "kds": "Hiển thị phiếu bếp/bar theo thời gian thực",
+      "owner": "Theo dõi doanh thu và báo cáo mọi lúc"
+    },
+    "qrRequestToast": "Bàn {table} vừa gửi yêu cầu gọi món"
   },
   "tables": {
     "status": {
@@ -19,7 +28,10 @@
       "awaiting_payment": "Chờ thanh toán",
       "reserved": "Đã đặt"
     },
-    "seats": "{count} chỗ",
+    "seats": {
+      "one": "{count} chỗ",
+      "other": "{count} chỗ"
+    },
     "allAreas": "Tất cả khu vực",
     "empty": "Chưa có bàn. Nhờ quản lý thiết lập sơ đồ bàn.",
     "open": "Mở bàn",
@@ -83,7 +95,9 @@
     "invalidIp": "Chỉ cho phép máy in trong mạng nội bộ (VD: 192.168.1.200).",
     "invalidPort": "Chỉ cho phép cổng máy in 9100.",
     "testPrint": "In thử",
-    "reprintMark": "IN LẠI #{count}"
+    "reprintMark": "IN LẠI #{count}",
+    "testSent": "Đã gửi phiếu in thử",
+    "unreachable": "Không kết nối được máy in. Kiểm tra địa chỉ IP và nguồn máy in."
   },
   "deviceSettings": {
     "title": "Cài đặt thiết bị",

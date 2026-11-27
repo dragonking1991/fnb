@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Release: HTTPS only, trusting system CAs only (user-installed CAs cannot
+     intercept API traffic). LAN printers use raw TCP 9100, which this
+     policy does not cover; their addresses are allowlisted in app code. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

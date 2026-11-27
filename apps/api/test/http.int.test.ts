@@ -1,8 +1,9 @@
-import { createHmac } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { inject } from 'vitest';
+import { QR_PROBE_MAX_MISSES } from '../src/modules/public-qr/qr-probe-limiter.js';
 import {
   PASSWORD,
   api,
@@ -175,7 +176,7 @@ describe('module & text customisation', () => {
     expect(
       (await put([{ key: 'payments.vietqr.doNotEdit', value: 'Chuyển khoản vào STK 999' }])).json(),
     ).toMatchObject({ code: 'text_invalid' });
-    expect((await put([{ key: 'tables.seats', value: 'Số ghế' }])).json()).toMatchObject({
+    expect((await put([{ key: 'tables.seats.other', value: 'Số ghế' }])).json()).toMatchObject({
       code: 'text_invalid',
     });
     expect((await put([{ key: '__proto__.polluted', value: 'x' }])).statusCode).toBe(400);
@@ -388,6 +389,49 @@ describe('public QR ordering', () => {
     const res = await qr(a.qrTokens.T2!).menu();
     expect(res.json()).toMatchObject({ tableName: 'T2', branchName: 'Main' });
     expect((await qr('A'.repeat(32)).menu()).statusCode).toBe(404);
+  });
+
+  const menuFrom = (token: string, remoteAddress: string) =>
+    app.inject({ method: 'GET', url: `/v1/public/qr/${token}/menu`, remoteAddress });
+
+  it('gives every table its own rate-limit bucket behind a shared address', async () => {
+    const venueWifi = randomIp();
+    for (let i = 0; i < 120; i++) await menuFrom(a.qrTokens.T1!, venueWifi);
+    expect((await menuFrom(a.qrTokens.T1!, venueWifi)).statusCode).toBe(429);
+    expect((await menuFrom(a.qrTokens.T2!, venueWifi)).statusCode).toBe(200);
+  });
+
+  it('blocks clients that probe for table tokens, and only them', async () => {
+    const prober = randomIp();
+    for (let i = 0; i < QR_PROBE_MAX_MISSES; i++) {
+      const guess = randomBytes(24).toString('base64url');
+      expect((await menuFrom(guess, prober)).statusCode).toBe(404);
+    }
+    expect((await menuFrom(a.qrTokens.T2!, prober)).json()).toMatchObject({
+      status: 429,
+      code: 'rate_limited',
+    });
+    expect((await menuFrom(a.qrTokens.T2!, randomIp())).statusCode).toBe(200);
+  });
+
+  it('exposes only guest-page text overrides on the public menu', async () => {
+    const owner = await tokenFor(app, a.code, 'owner');
+    const put = await api(app, owner).send('PUT', '/v1/settings/texts', {
+      locale: 'vi',
+      entries: [
+        { key: 'qr.submit', value: 'Đặt món ngay' },
+        { key: 'nav.tables', value: 'Sơ đồ phòng' },
+      ],
+    });
+    expect(put.json()).toEqual({ updated: 2 });
+
+    const menu = (await qr(a.qrTokens.T2!).menu()).json<{
+      textOverrides: Record<string, Record<string, string>>;
+    }>();
+    const vi = menu.textOverrides.vi!;
+    expect(vi['qr.submit']).toBe('Đặt món ngay');
+    expect(Object.hasOwn(vi, 'nav.tables')).toBe(false);
+    expect(Object.keys(vi).every((k) => k.startsWith('qr.') || k.startsWith('common.'))).toBe(true);
   });
 
   it('accepts guest orders only on staff-opened tables, as pending and server-priced', async () => {

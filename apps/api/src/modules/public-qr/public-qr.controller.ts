@@ -19,8 +19,11 @@ export class PublicQrController {
   @Get('menu')
   @Public()
   @Throttle({ default: { limit: 120, ttl: 60_000 } })
-  menu(@Param('token', { schema: qrTokenSchema }) token: string): Promise<PublicMenuView> {
-    return this.qr.menu(token);
+  menu(
+    @Param('token', { schema: qrTokenSchema }) token: string,
+    @Client() client: ClientMeta,
+  ): Promise<PublicMenuView> {
+    return this.qr.menu(token, client.ip);
   }
 
   @Post('orders')

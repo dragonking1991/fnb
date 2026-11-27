@@ -15,6 +15,12 @@ export interface NavItemDto {
   readonly order: number;
 }
 
+/** Tenant text overrides per locale, flat `key → text` (plain text only). */
+export type TextOverrides = Partial<Record<Locale, Record<string, string>>>;
+
+/** Keys a public QR page may receive; everything else stays private to staff surfaces. */
+export const GUEST_TEXT_PREFIXES = ['qr.', 'common.'] as const;
+
 export interface AppConfig {
   readonly tenant: { readonly id: string; readonly code: string; readonly name: string; readonly plan: Plan };
   readonly user: { readonly id: string; readonly displayName: string; readonly roles: readonly string[] };
@@ -23,8 +29,7 @@ export interface AppConfig {
   readonly branches: readonly { readonly id: string; readonly name: string }[];
   readonly modules: readonly { readonly key: ModuleKey; readonly settings: Record<string, unknown> }[];
   readonly nav: readonly NavItemDto[];
-  /** Tenant text overrides per locale, flat `key → text` (plain text only). */
-  readonly textOverrides: Partial<Record<Locale, Record<string, string>>>;
+  readonly textOverrides: TextOverrides;
   /** Changes whenever modules/texts/permissions change (cache key / ETag). */
   readonly configVersion: string;
 }

@@ -1,7 +1,6 @@
+import type { ThemePreference, Translate } from '@fnb/web-kit';
 import { LogOut } from 'lucide-react';
 import { logoutAction } from '@/app/actions/session';
-import type { Translate } from '@/lib/i18n';
-import type { ThemePreference } from '@/lib/server-context';
 import { PreferenceControls } from './preference-controls';
 
 export function Topbar({

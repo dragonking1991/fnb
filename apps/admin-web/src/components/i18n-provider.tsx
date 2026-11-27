@@ -2,7 +2,7 @@
 
 import { createContext, use, useMemo, type ReactNode } from 'react';
 import type { Locale } from '@fnb/contracts';
-import { createTranslator, type Messages, type Translate } from '@/lib/i18n';
+import { createTranslator, type Messages, type Translate } from '@fnb/web-kit';
 
 const I18nContext = createContext<{ locale: Locale; t: Translate } | null>(null);
 

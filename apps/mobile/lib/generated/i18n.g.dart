@@ -31,6 +31,7 @@ const Map<String, Map<String, String>> kMessages = {
     'common.a11y.closeMenu': 'Đóng menu',
     'common.a11y.mainNavigation': 'Điều hướng chính',
     'common.a11y.openMenu': 'Mở menu',
+    'common.a11y.skipToContent': 'Bỏ qua tới nội dung chính',
     'common.actions.add': 'Thêm',
     'common.actions.apply': 'Áp dụng',
     'common.actions.back': 'Quay lại',
@@ -215,14 +216,21 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.vietqr.scanToPay': 'Quét mã để thanh toán {amount}',
     'payments.vietqr.success': 'Đã nhận tiền',
     'payments.vietqr.waiting': 'Đang chờ ngân hàng xác nhận…',
+    'pos.chooseSurface': 'Thiết bị này dùng để làm gì?',
+    'pos.chooseSurfaceHint': 'Có thể đổi lại bất cứ lúc nào trong Cài đặt thiết bị.',
     'pos.noAccess': 'Tài khoản của bạn chưa được cấp quyền cho chế độ này.',
     'pos.offlineBanner': 'Mất mạng — đơn được lưu tạm trên máy và sẽ tự đồng bộ',
     'pos.printHubActive': 'Trạm in đang hoạt động',
+    'pos.qrRequestToast': 'Bàn {table} vừa gửi yêu cầu gọi món',
     'pos.surface.admin': 'Quản trị',
     'pos.surface.kds': 'Bếp & Bar',
     'pos.surface.owner': 'Chủ quán',
     'pos.surface.pos': 'Thu ngân',
     'pos.surface.waiter': 'Phục vụ',
+    'pos.surfaceHint.kds': 'Hiển thị phiếu bếp/bar theo thời gian thực',
+    'pos.surfaceHint.owner': 'Theo dõi doanh thu và báo cáo mọi lúc',
+    'pos.surfaceHint.pos': 'Gọi món, thanh toán và in hoá đơn tại quầy',
+    'pos.surfaceHint.waiter': 'Gọi món tại bàn và nhận yêu cầu từ mã QR',
     'pos.switchSurface': 'Đổi chế độ làm việc',
     'printing.add': 'Thêm máy in',
     'printing.invalidIp': 'Chỉ cho phép máy in trong mạng nội bộ (VD: 192.168.1.200).',
@@ -234,23 +242,37 @@ const Map<String, Map<String, String>> kMessages = {
     'printing.station.cashier': 'Thu ngân',
     'printing.station.kitchen': 'Bếp',
     'printing.testPrint': 'In thử',
+    'printing.testSent': 'Đã gửi phiếu in thử',
     'printing.title': 'Máy in',
+    'printing.unreachable': 'Không kết nối được máy in. Kiểm tra địa chỉ IP và nguồn máy in.',
     'qr.add': 'Thêm',
+    'qr.busy': 'Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút.',
     'qr.cart.empty': 'Chưa chọn món nào',
-    'qr.cart.items': '{count} món',
+    'qr.cart.items.one': '{count} món',
+    'qr.cart.items.other': '{count} món',
     'qr.cart.notePlaceholder': 'Ghi chú (VD: ít đường)',
     'qr.cart.title': 'Món đã chọn',
     'qr.cart.total': 'Tạm tính',
+    'qr.categories': 'Danh mục món',
     'qr.decrease': 'Giảm số lượng',
+    'qr.emptyMenu': 'Thực đơn đang được cập nhật.',
     'qr.error': 'Không gửi được đơn. Vui lòng thử lại hoặc gọi nhân viên.',
+    'qr.failure.soldOut': 'Một số món vừa hết và đã được bỏ khỏi danh sách.',
+    'qr.failure.tableNotOpen': 'Bàn chưa được mở. Vui lòng gọi nhân viên để bắt đầu gọi món.',
+    'qr.failure.tooMany': 'Bạn đang có nhiều đơn chờ xác nhận. Vui lòng đợi nhân viên trong giây lát.',
+    'qr.failure.tooManyItems': 'Mỗi lần gọi tối đa {count} món.',
     'qr.increase': 'Tăng số lượng',
     'qr.invalidLink.description': 'Vui lòng nhờ nhân viên hỗ trợ hoặc quét lại mã trên bàn.',
     'qr.invalidLink.title': 'Mã QR không hợp lệ',
+    'qr.landing.description': 'Quét mã QR trên bàn để xem thực đơn và gọi món.',
+    'qr.landing.title': 'Gọi món bằng mã QR',
     'qr.menu': 'Thực đơn',
+    'qr.noteLabel': 'Ghi chú cho {name}',
     'qr.priceNote': 'Giá cuối cùng do quán xác nhận khi nhận đơn.',
     'qr.soldOut': 'Hết món',
     'qr.submit': 'Gửi gọi món',
     'qr.submitted.code': 'Mã đơn: {code}',
+    'qr.submitted.confirmed': 'Quán đã nhận đơn của bạn.',
     'qr.submitted.orderMore': 'Gọi thêm món',
     'qr.submitted.pending': 'Nhân viên sẽ xác nhận đơn của bạn trong giây lát.',
     'qr.submitted.title': 'Đã gửi gọi món!',
@@ -259,6 +281,12 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.title': 'Gọi món tại bàn',
     'qr.unavailable.description': 'Vui lòng gọi nhân viên để được phục vụ.',
     'qr.unavailable.title': 'Tạm ngưng nhận đơn qua QR',
+    'qr.viewCart': 'Xem món đã chọn',
+    'roles.cashier': 'Thu ngân',
+    'roles.kitchen': 'Bếp / Bar',
+    'roles.manager': 'Quản lý',
+    'roles.owner': 'Chủ quán',
+    'roles.waiter': 'Phục vụ',
     'settings.appearance.description': 'Tuỳ chọn được lưu trên trình duyệt này.',
     'settings.appearance.title': 'Giao diện & ngôn ngữ',
     'settings.texts.custom': 'Văn bản tuỳ chỉnh',
@@ -285,7 +313,8 @@ const Map<String, Map<String, String>> kMessages = {
     'tables.empty': 'Chưa có bàn. Nhờ quản lý thiết lập sơ đồ bàn.',
     'tables.merge': 'Gộp bàn',
     'tables.open': 'Mở bàn',
-    'tables.seats': '{count} chỗ',
+    'tables.seats.one': '{count} chỗ',
+    'tables.seats.other': '{count} chỗ',
     'tables.status.available': 'Trống',
     'tables.status.awaiting_payment': 'Chờ thanh toán',
     'tables.status.occupied': 'Đang phục vụ',
@@ -309,6 +338,7 @@ const Map<String, Map<String, String>> kMessages = {
     'common.a11y.closeMenu': 'Close menu',
     'common.a11y.mainNavigation': 'Main navigation',
     'common.a11y.openMenu': 'Open menu',
+    'common.a11y.skipToContent': 'Skip to main content',
     'common.actions.add': 'Add',
     'common.actions.apply': 'Apply',
     'common.actions.back': 'Back',
@@ -493,14 +523,21 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.vietqr.scanToPay': 'Scan to pay {amount}',
     'payments.vietqr.success': 'Payment received',
     'payments.vietqr.waiting': 'Waiting for bank confirmation…',
+    'pos.chooseSurface': 'What will this device be used for?',
+    'pos.chooseSurfaceHint': 'You can change this at any time in Device settings.',
     'pos.noAccess': 'Your account has no access to this mode yet.',
     'pos.offlineBanner': 'Offline — orders are kept on this device and will sync automatically',
     'pos.printHubActive': 'Print hub active',
+    'pos.qrRequestToast': 'Table {table} sent an order request',
     'pos.surface.admin': 'Admin',
     'pos.surface.kds': 'Kitchen & bar',
     'pos.surface.owner': 'Owner',
     'pos.surface.pos': 'Cashier',
     'pos.surface.waiter': 'Waiter',
+    'pos.surfaceHint.kds': 'Live kitchen and bar tickets',
+    'pos.surfaceHint.owner': 'Follow sales and reports anywhere',
+    'pos.surfaceHint.pos': 'Take orders, collect payments and print receipts',
+    'pos.surfaceHint.waiter': 'Take orders at the table and handle QR requests',
     'pos.switchSurface': 'Switch work mode',
     'printing.add': 'Add printer',
     'printing.invalidIp': 'Only printers on the local network are allowed (e.g. 192.168.1.200).',
@@ -512,23 +549,37 @@ const Map<String, Map<String, String>> kMessages = {
     'printing.station.cashier': 'Cashier',
     'printing.station.kitchen': 'Kitchen',
     'printing.testPrint': 'Test print',
+    'printing.testSent': 'Test ticket sent',
     'printing.title': 'Printers',
+    'printing.unreachable': 'Couldn\'t reach the printer. Check its IP address and power.',
     'qr.add': 'Add',
+    'qr.busy': 'We\'re busy right now. Please try again in a minute.',
     'qr.cart.empty': 'No items yet',
-    'qr.cart.items': '{count} items',
+    'qr.cart.items.one': '{count} item',
+    'qr.cart.items.other': '{count} items',
     'qr.cart.notePlaceholder': 'Note (e.g. less sugar)',
     'qr.cart.title': 'Your order',
     'qr.cart.total': 'Subtotal',
+    'qr.categories': 'Menu categories',
     'qr.decrease': 'Decrease quantity',
+    'qr.emptyMenu': 'The menu is being updated.',
     'qr.error': 'Could not send your order. Please try again or call staff.',
+    'qr.failure.soldOut': 'Some items just sold out and were removed from your order.',
+    'qr.failure.tableNotOpen': 'This table isn\'t open yet. Please ask staff to start your order.',
+    'qr.failure.tooMany': 'You have several orders waiting for confirmation. Please wait for staff.',
+    'qr.failure.tooManyItems': 'You can order at most {count} at a time.',
     'qr.increase': 'Increase quantity',
     'qr.invalidLink.description': 'Please ask staff for help or scan the code on your table again.',
     'qr.invalidLink.title': 'This QR code is not valid',
+    'qr.landing.description': 'Scan the QR code on your table to see the menu and order.',
+    'qr.landing.title': 'Order with a QR code',
     'qr.menu': 'Menu',
+    'qr.noteLabel': 'Note for {name}',
     'qr.priceNote': 'Final prices are confirmed by the restaurant.',
     'qr.soldOut': 'Sold out',
     'qr.submit': 'Send order',
     'qr.submitted.code': 'Order code: {code}',
+    'qr.submitted.confirmed': 'The restaurant has received your order.',
     'qr.submitted.orderMore': 'Order more',
     'qr.submitted.pending': 'Staff will confirm your order shortly.',
     'qr.submitted.title': 'Order sent!',
@@ -537,6 +588,12 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.title': 'Order at your table',
     'qr.unavailable.description': 'Please call a member of staff.',
     'qr.unavailable.title': 'QR ordering is paused',
+    'qr.viewCart': 'View order',
+    'roles.cashier': 'Cashier',
+    'roles.kitchen': 'Kitchen / Bar',
+    'roles.manager': 'Manager',
+    'roles.owner': 'Owner',
+    'roles.waiter': 'Waiter',
     'settings.appearance.description': 'Preferences are saved in this browser.',
     'settings.appearance.title': 'Appearance & language',
     'settings.texts.custom': 'Custom text',
@@ -563,7 +620,8 @@ const Map<String, Map<String, String>> kMessages = {
     'tables.empty': 'No tables yet. Ask a manager to set up the table map.',
     'tables.merge': 'Merge tables',
     'tables.open': 'Open table',
-    'tables.seats': '{count} seats',
+    'tables.seats.one': '{count} seat',
+    'tables.seats.other': '{count} seats',
     'tables.status.available': 'Available',
     'tables.status.awaiting_payment': 'Awaiting payment',
     'tables.status.occupied': 'In service',
@@ -590,6 +648,7 @@ abstract final class T {
   static const String commonA11yCloseMenu = 'common.a11y.closeMenu';
   static const String commonA11yMainNavigation = 'common.a11y.mainNavigation';
   static const String commonA11yOpenMenu = 'common.a11y.openMenu';
+  static const String commonA11ySkipToContent = 'common.a11y.skipToContent';
   static const String commonActionsAdd = 'common.actions.add';
   static const String commonActionsApply = 'common.actions.apply';
   static const String commonActionsBack = 'common.actions.back';
@@ -774,14 +833,21 @@ abstract final class T {
   static const String paymentsVietqrScanToPay = 'payments.vietqr.scanToPay';
   static const String paymentsVietqrSuccess = 'payments.vietqr.success';
   static const String paymentsVietqrWaiting = 'payments.vietqr.waiting';
+  static const String posChooseSurface = 'pos.chooseSurface';
+  static const String posChooseSurfaceHint = 'pos.chooseSurfaceHint';
   static const String posNoAccess = 'pos.noAccess';
   static const String posOfflineBanner = 'pos.offlineBanner';
   static const String posPrintHubActive = 'pos.printHubActive';
+  static const String posQrRequestToast = 'pos.qrRequestToast';
   static const String posSurfaceAdmin = 'pos.surface.admin';
   static const String posSurfaceKds = 'pos.surface.kds';
   static const String posSurfaceOwner = 'pos.surface.owner';
   static const String posSurfacePos = 'pos.surface.pos';
   static const String posSurfaceWaiter = 'pos.surface.waiter';
+  static const String posSurfaceHintKds = 'pos.surfaceHint.kds';
+  static const String posSurfaceHintOwner = 'pos.surfaceHint.owner';
+  static const String posSurfaceHintPos = 'pos.surfaceHint.pos';
+  static const String posSurfaceHintWaiter = 'pos.surfaceHint.waiter';
   static const String posSwitchSurface = 'pos.switchSurface';
   static const String printingAdd = 'printing.add';
   static const String printingInvalidIp = 'printing.invalidIp';
@@ -793,23 +859,37 @@ abstract final class T {
   static const String printingStationCashier = 'printing.station.cashier';
   static const String printingStationKitchen = 'printing.station.kitchen';
   static const String printingTestPrint = 'printing.testPrint';
+  static const String printingTestSent = 'printing.testSent';
   static const String printingTitle = 'printing.title';
+  static const String printingUnreachable = 'printing.unreachable';
   static const String qrAdd = 'qr.add';
+  static const String qrBusy = 'qr.busy';
   static const String qrCartEmpty = 'qr.cart.empty';
-  static const String qrCartItems = 'qr.cart.items';
+  static const String qrCartItemsOne = 'qr.cart.items.one';
+  static const String qrCartItemsOther = 'qr.cart.items.other';
   static const String qrCartNotePlaceholder = 'qr.cart.notePlaceholder';
   static const String qrCartTitle = 'qr.cart.title';
   static const String qrCartTotal = 'qr.cart.total';
+  static const String qrCategories = 'qr.categories';
   static const String qrDecrease = 'qr.decrease';
+  static const String qrEmptyMenu = 'qr.emptyMenu';
   static const String qrError = 'qr.error';
+  static const String qrFailureSoldOut = 'qr.failure.soldOut';
+  static const String qrFailureTableNotOpen = 'qr.failure.tableNotOpen';
+  static const String qrFailureTooMany = 'qr.failure.tooMany';
+  static const String qrFailureTooManyItems = 'qr.failure.tooManyItems';
   static const String qrIncrease = 'qr.increase';
   static const String qrInvalidLinkDescription = 'qr.invalidLink.description';
   static const String qrInvalidLinkTitle = 'qr.invalidLink.title';
+  static const String qrLandingDescription = 'qr.landing.description';
+  static const String qrLandingTitle = 'qr.landing.title';
   static const String qrMenu = 'qr.menu';
+  static const String qrNoteLabel = 'qr.noteLabel';
   static const String qrPriceNote = 'qr.priceNote';
   static const String qrSoldOut = 'qr.soldOut';
   static const String qrSubmit = 'qr.submit';
   static const String qrSubmittedCode = 'qr.submitted.code';
+  static const String qrSubmittedConfirmed = 'qr.submitted.confirmed';
   static const String qrSubmittedOrderMore = 'qr.submitted.orderMore';
   static const String qrSubmittedPending = 'qr.submitted.pending';
   static const String qrSubmittedTitle = 'qr.submitted.title';
@@ -818,6 +898,12 @@ abstract final class T {
   static const String qrTitle = 'qr.title';
   static const String qrUnavailableDescription = 'qr.unavailable.description';
   static const String qrUnavailableTitle = 'qr.unavailable.title';
+  static const String qrViewCart = 'qr.viewCart';
+  static const String rolesCashier = 'roles.cashier';
+  static const String rolesKitchen = 'roles.kitchen';
+  static const String rolesManager = 'roles.manager';
+  static const String rolesOwner = 'roles.owner';
+  static const String rolesWaiter = 'roles.waiter';
   static const String settingsAppearanceDescription = 'settings.appearance.description';
   static const String settingsAppearanceTitle = 'settings.appearance.title';
   static const String settingsTextsCustom = 'settings.texts.custom';
@@ -844,7 +930,8 @@ abstract final class T {
   static const String tablesEmpty = 'tables.empty';
   static const String tablesMerge = 'tables.merge';
   static const String tablesOpen = 'tables.open';
-  static const String tablesSeats = 'tables.seats';
+  static const String tablesSeatsOne = 'tables.seats.one';
+  static const String tablesSeatsOther = 'tables.seats.other';
   static const String tablesStatusAvailable = 'tables.status.available';
   static const String tablesStatusAwaitingPayment = 'tables.status.awaiting_payment';
   static const String tablesStatusOccupied = 'tables.status.occupied';

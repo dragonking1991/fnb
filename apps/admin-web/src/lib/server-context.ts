@@ -1,27 +1,27 @@
 import 'server-only';
 import type { AppConfig, Locale } from '@fnb/contracts';
+import {
+  LOCALE_COOKIE,
+  THEME_COOKIE,
+  buildMessages,
+  createTranslator,
+  parseTheme,
+  resolveLocale,
+  type Messages,
+  type ThemePreference,
+  type Translate,
+} from '@fnb/web-kit';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { ApiProblem, apiFetch } from './api';
-import {
-  buildMessages,
-  createTranslator,
-  resolveLocale,
-  type Messages,
-  type Translate,
-} from './i18n';
-import { LOCALE_COOKIE, THEME_COOKIE } from './session';
-
-export type ThemePreference = 'light' | 'dark' | 'system';
 
 export const getPreferences = cache(
   async (): Promise<{ locale: Locale; theme: ThemePreference }> => {
     const store = await cookies();
-    const theme = store.get(THEME_COOKIE)?.value;
     return {
       locale: resolveLocale(store.get(LOCALE_COOKIE)?.value),
-      theme: theme === 'light' || theme === 'dark' ? theme : 'system',
+      theme: parseTheme(store.get(THEME_COOKIE)?.value),
     };
   },
 );

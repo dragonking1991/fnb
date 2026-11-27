@@ -10,7 +10,16 @@
     "switchSurface": "Switch work mode",
     "offlineBanner": "Offline — orders are kept on this device and will sync automatically",
     "printHubActive": "Print hub active",
-    "noAccess": "Your account has no access to this mode yet."
+    "noAccess": "Your account has no access to this mode yet.",
+    "chooseSurface": "What will this device be used for?",
+    "chooseSurfaceHint": "You can change this at any time in Device settings.",
+    "surfaceHint": {
+      "pos": "Take orders, collect payments and print receipts",
+      "waiter": "Take orders at the table and handle QR requests",
+      "kds": "Live kitchen and bar tickets",
+      "owner": "Follow sales and reports anywhere"
+    },
+    "qrRequestToast": "Table {table} sent an order request"
   },
   "tables": {
     "status": {
@@ -19,7 +28,10 @@
       "awaiting_payment": "Awaiting payment",
       "reserved": "Reserved"
     },
-    "seats": "{count} seats",
+    "seats": {
+      "one": "{count} seat",
+      "other": "{count} seats"
+    },
     "allAreas": "All areas",
     "empty": "No tables yet. Ask a manager to set up the table map.",
     "open": "Open table",
@@ -83,7 +95,9 @@
     "invalidIp": "Only printers on the local network are allowed (e.g. 192.168.1.200).",
     "invalidPort": "Only printer port 9100 is allowed.",
     "testPrint": "Test print",
-    "reprintMark": "REPRINT #{count}"
+    "reprintMark": "REPRINT #{count}",
+    "testSent": "Test ticket sent",
+    "unreachable": "Couldn't reach the printer. Check its IP address and power."
   },
   "deviceSettings": {
     "title": "Device settings",

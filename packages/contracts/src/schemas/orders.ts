@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { plainText, uuidSchema } from './common.js';
+import type { TextOverrides } from './app-config.js';
 
 export const branchParamsSchema = z.strictObject({ branchId: uuidSchema });
 
@@ -100,6 +101,8 @@ export type PublicOrderRequest = z.infer<typeof publicOrderRequestSchema>;
 export interface PublicMenuView extends MenuView {
   readonly branchName: string;
   readonly tableName: string;
+  /** Only keys under GUEST_TEXT_PREFIXES. */
+  readonly textOverrides: TextOverrides;
 }
 
 export interface PublicOrderAccepted {

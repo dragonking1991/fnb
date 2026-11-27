@@ -1,0 +1,62 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fnb_mobile/app/router.dart';
+import 'package:fnb_mobile/core/auth/session.dart';
+import 'package:fnb_mobile/core/config/app_config.dart';
+import 'package:fnb_mobile/core/preferences/preferences.dart';
+import 'package:fnb_mobile/generated/modules.g.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
+
+void main() {
+  group('AppConfig.fromJson', () {
+    Map<String, Object?> sample() => {
+          'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},
+          'user': {'id': 'u', 'displayName': 'Thu ngân', 'roles': ['cashier']},
+          'surface': 'pos',
+          'permissions': ['order.view', 'table.view'],
+          'branches': [
+            {'id': 'b1', 'name': 'Quận 1'},
+          ],
+          'modules': [
+            {'key': 'tables', 'settings': <String, Object?>{}},
+          ],
+          'nav': [
+            {'moduleKey': 'core', 'route': '/settings', 'labelKey': 'nav.deviceSettings', 'icon': 'settings', 'order': 999},
+            {'moduleKey': 'tables', 'route': '/tables', 'labelKey': 'nav.tables', 'icon': 'layout-grid', 'order': 10},
+          ],
+          'textOverrides': {
+            'vi': {'nav.tables': 'Sơ đồ phòng', 'bad': 42},
+            'en': <String, Object?>{},
+          },
+          'configVersion': '7',
+        };
+
+    test('parses the server config and orders navigation', () {
+      final config = AppConfig.fromJson(sample());
+      expect(config.nav.map((n) => n.route), ['/tables', '/settings']);
+      expect(config.can('table.view'), isTrue);
+      expect(config.textOverrides['vi'], {'nav.tables': 'Sơ đồ phòng'});
+    });
+
+    test('rejects malformed payloads instead of guessing', () {
+      expect(() => AppConfig.fromJson(sample()..['nav'] = 'oops'), throwsFormatException);
+      expect(() => AppConfig.fromJson(null), throwsFormatException);
+    });
+  });
+
+  group('guardRoute', () {
+    const withSurface = Preferences(themeMode: ThemeMode.system, locale: 'vi', surface: AppSurface.pos);
+    const noSurface = Preferences(themeMode: ThemeMode.system, locale: 'vi');
+
+    test('splash while restoring, login when signed out, setup without device mode', () {
+      expect(guardRoute(null, withSurface, '/tables'), '/splash');
+      expect(guardRoute(const SignedOut(), withSurface, '/tables'), '/login');
+      expect(guardRoute(const SignedOut(), withSurface, '/login'), isNull);
+      expect(guardRoute(const SignedIn(), noSurface, '/tables'), '/setup');
+    });
+
+    test('signed-in users leave public routes for the app', () {
+      expect(guardRoute(const SignedIn(), withSurface, '/login'), '/home');
+      expect(guardRoute(const SignedIn(), withSurface, '/tables'), isNull);
+    });
+  });
+}

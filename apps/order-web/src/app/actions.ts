@@ -1,0 +1,86 @@
+'use server';
+
+import {
+  localeSchema,
+  publicOrderRequestSchema,
+  qrTokenSchema,
+  uuidSchema,
+  type PublicOrderAccepted,
+} from '@fnb/contracts';
+import { LOCALE_COOKIE, THEME_COOKIE, THEME_PREFERENCES } from '@fnb/web-kit';
+import { isSecureOrigin, preferenceCookieOptions } from '@fnb/web-kit/server';
+import { cookies } from 'next/headers';
+import { ApiProblem, publicApi } from '@/lib/api';
+
+const cookieOptions = preferenceCookieOptions(
+  isSecureOrigin(process.env.APP_ORIGIN, process.env.NODE_ENV),
+);
+const THEMES = new Set<string>(THEME_PREFERENCES);
+
+export async function setThemeAction(theme: string): Promise<void> {
+  if (THEMES.has(theme)) (await cookies()).set(THEME_COOKIE, theme, cookieOptions);
+}
+
+export async function setLocaleAction(locale: string): Promise<void> {
+  const parsed = localeSchema.safeParse(locale);
+  if (parsed.success) (await cookies()).set(LOCALE_COOKIE, parsed.data, cookieOptions);
+}
+
+export type PlaceOrderFailure =
+  | 'invalid_link'
+  | 'unavailable'
+  | 'table_not_open'
+  | 'too_many'
+  | 'sold_out'
+  | 'too_many_items'
+  | 'failed';
+
+export type PlaceOrderResult =
+  | { readonly ok: true; readonly order: PublicOrderAccepted }
+  | {
+      readonly ok: false;
+      readonly reason: PlaceOrderFailure;
+      readonly soldOut?: readonly string[];
+      readonly maxItems?: number;
+    };
+
+/**
+ * Relays a guest order to the public API. Inputs are re-validated here (they
+ * come from the browser) and again by the API, which also prices every line.
+ */
+export async function placeOrderAction(token: unknown, request: unknown): Promise<PlaceOrderResult> {
+  const parsedToken = qrTokenSchema.safeParse(token);
+  const body = publicOrderRequestSchema.safeParse(request);
+  if (!parsedToken.success || !body.success) return { ok: false, reason: 'failed' };
+  try {
+    const order = await publicApi<PublicOrderAccepted>(
+      `/v1/public/qr/${parsedToken.data}/orders`,
+      { method: 'POST', body: body.data },
+    );
+    return { ok: true, order };
+  } catch (err) {
+    return err instanceof ApiProblem ? describeFailure(err) : { ok: false, reason: 'failed' };
+  }
+}
+
+function describeFailure(err: ApiProblem): PlaceOrderResult {
+  if (err.status === 404) return { ok: false, reason: 'invalid_link' };
+  if (err.code === 'module_disabled') return { ok: false, reason: 'unavailable' };
+  if (err.status === 409 && err.problem.detail === 'table_not_open') {
+    return { ok: false, reason: 'table_not_open' };
+  }
+  if (err.status === 429) return { ok: false, reason: 'too_many' };
+  if (err.status === 422) {
+    const messages = (err.problem.errors ?? []).map((e) => e.message);
+    const soldOut = messages
+      .filter((m) => m.startsWith('product_unavailable:'))
+      .map((m) => m.slice('product_unavailable:'.length))
+      .filter((id) => uuidSchema.safeParse(id).success);
+    if (soldOut.length > 0) return { ok: false, reason: 'sold_out', soldOut };
+    const limit = Number(messages.find((m) => m.startsWith('max_items:'))?.slice('max_items:'.length));
+    if (Number.isInteger(limit) && limit > 0) {
+      return { ok: false, reason: 'too_many_items', maxItems: limit };
+    }
+  }
+  return { ok: false, reason: 'failed' };
+}

@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
 import {
-  LOCALES,
   MODULE_CATALOG,
   buildNavigation,
   checkModuleToggle,
@@ -25,6 +24,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { loadModuleState, type ModuleState } from './module-state.js';
+import { loadTextOverrides } from './text-overrides.js';
 
 const TOGGLE_ERRORS = {
   not_entitled: 'plan_upgrade_required',
@@ -79,7 +79,7 @@ export class TenantConfigService {
           icon,
           order,
         })),
-        textOverrides: await this.textOverrides(trx),
+        textOverrides: await loadTextOverrides(trx),
         configVersion: String(principal.configVersion),
       };
     });
@@ -176,7 +176,7 @@ export class TenantConfigService {
 
   listTexts(principal: Principal, locale: Locale, q?: string): Promise<TextEntryView[]> {
     return this.db.withTenant(contextOf(principal), async (trx) => {
-      const overrides = (await this.textOverrides(trx))[locale] ?? {};
+      const overrides = (await loadTextOverrides(trx))[locale] ?? {};
       const needle = q?.trim().toLowerCase();
       const entries: TextEntryView[] = [];
       for (const [key, defaultValue] of FLAT_MESSAGES[locale]) {
@@ -259,18 +259,6 @@ export class TenantConfigService {
 
   moduleState(trx: Tx, principal: Pick<Principal, 'plan'>): Promise<ModuleState> {
     return loadModuleState(trx, principal.plan);
-  }
-
-  /** Stored overrides, re-validated on read: bad rows can never reach clients. */
-  private async textOverrides(trx: Tx): Promise<Partial<Record<Locale, Record<string, string>>>> {
-    const rows = await trx.selectFrom('tenant_texts').select(['locale', 'key', 'value']).execute();
-    const out: Partial<Record<Locale, Record<string, string>>> = {};
-    for (const locale of LOCALES) out[locale] = Object.create(null) as Record<string, string>;
-    for (const row of rows) {
-      const check = validateOverride(row.locale, row.key, row.value);
-      if (check.ok) (out[row.locale] as Record<string, string>)[row.key] = check.value;
-    }
-    return out;
   }
 
   private async bumpConfigVersion(trx: Tx, tenantId: string): Promise<void> {

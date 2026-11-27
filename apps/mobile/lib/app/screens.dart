@@ -1,0 +1,13 @@
+import '../core/modules/module_registry.dart';
+import '../features/settings/printers_screen.dart';
+import '../features/settings/settings_screen.dart';
+import '../features/tables/tables_screen.dart';
+
+/// Screens implemented in this build. To ship a new module screen: add the
+/// module + nav entry in packages/contracts (catalog), run `pnpm codegen`,
+/// then register its route here. See docs/MODULES.md.
+final ScreenRegistry kScreenRegistry = ScreenRegistry({
+  '/tables': (_) => const TablesScreen(),
+  '/printers': (_) => const PrintersScreen(),
+  '/settings': (_) => const SettingsScreen(),
+});

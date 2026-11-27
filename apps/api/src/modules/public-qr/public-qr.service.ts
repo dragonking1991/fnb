@@ -1,10 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import type { PublicMenuView, PublicOrderAccepted, PublicOrderRequest } from '@fnb/contracts';
+import {
+  GUEST_TEXT_PREFIXES,
+  type PublicMenuView,
+  type PublicOrderAccepted,
+  type PublicOrderRequest,
+} from '@fnb/contracts';
 import { sql } from 'kysely';
 import { ApiError } from '../../common/http/api-error.js';
 import { sha256 } from '../../common/security/crypto.js';
 import { Database, type Tx } from '../../infra/database/database.js';
 import { loadModuleState, moduleSetting } from '../app-config/module-state.js';
+import { loadTextOverrides } from '../app-config/text-overrides.js';
 import { AuditService } from '../audit/audit.service.js';
 import { readMenu } from '../catalog/catalog.queries.js';
 import {
@@ -14,6 +20,7 @@ import {
 } from '../orders/idempotency.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
+import { QrProbeLimiter } from './qr-probe-limiter.js';
 
 interface ResolvedTable {
   readonly tenantId: string;
@@ -38,16 +45,22 @@ export class PublicQrService {
     private readonly orders: OrdersService,
     private readonly audit: AuditService,
     private readonly realtime: RealtimeService,
+    private readonly probes: QrProbeLimiter,
   ) {}
 
-  async menu(token: string): Promise<PublicMenuView> {
-    const table = await this.resolve(token);
+  async menu(token: string, ip: string): Promise<PublicMenuView> {
+    const table = await this.resolve(token, ip);
     return this.db.withTenant(
       { tenantId: table.tenantId, branches: [table.branchId] },
       async (trx) => {
         await this.assertEnabled(trx, table);
         const menu = await readMenu(trx, { onlyAvailable: false });
-        return { ...menu, branchName: table.branchName, tableName: table.tableName };
+        return {
+          ...menu,
+          branchName: table.branchName,
+          tableName: table.tableName,
+          textOverrides: await loadTextOverrides(trx, GUEST_TEXT_PREFIXES),
+        };
       },
     );
   }
@@ -58,7 +71,7 @@ export class PublicQrService {
     ip: string,
     requestId: string,
   ): Promise<PublicOrderAccepted> {
-    const table = await this.resolve(token);
+    const table = await this.resolve(token, ip);
     const result = await this.db.withTenant(
       { tenantId: table.tenantId, branches: [table.branchId] },
       async (trx) => {
@@ -149,7 +162,8 @@ export class PublicQrService {
     return { orderCode: result.orderCode, status: result.status, totalVnd: result.totalVnd };
   }
 
-  private async resolve(token: string): Promise<ResolvedTable> {
+  private async resolve(token: string, ip: string): Promise<ResolvedTable> {
+    await this.probes.assertAllowed(ip);
     const row = await this.db.lookup(async (db) => {
       const { rows } = await sql<{
         tenant_id: string;
@@ -162,7 +176,10 @@ export class PublicQrService {
       return rows[0];
     });
     // Unknown, rotated and suspended-tenant tokens all look the same.
-    if (!row || row.tenant_status !== 'active') throw ApiError.notFound();
+    if (!row || row.tenant_status !== 'active') {
+      await this.probes.registerMiss(ip);
+      throw ApiError.notFound();
+    }
     return {
       tenantId: row.tenant_id,
       branchId: row.branch_id,

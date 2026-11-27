@@ -29,7 +29,10 @@
       "empty": "No items yet",
       "total": "Subtotal",
       "notePlaceholder": "Note (e.g. less sugar)",
-      "items": "{count} items"
+      "items": {
+        "one": "{count} item",
+        "other": "{count} items"
+      }
     },
     "submit": "Send order",
     "submitting": "Sending…",
@@ -37,7 +40,8 @@
       "title": "Order sent!",
       "pending": "Staff will confirm your order shortly.",
       "code": "Order code: {code}",
-      "orderMore": "Order more"
+      "orderMore": "Order more",
+      "confirmed": "The restaurant has received your order."
     },
     "invalidLink": {
       "title": "This QR code is not valid",
@@ -47,6 +51,21 @@
       "title": "QR ordering is paused",
       "description": "Please call a member of staff."
     },
-    "error": "Could not send your order. Please try again or call staff."
+    "error": "Could not send your order. Please try again or call staff.",
+    "failure": {
+      "tableNotOpen": "This table isn't open yet. Please ask staff to start your order.",
+      "tooMany": "You have several orders waiting for confirmation. Please wait for staff.",
+      "soldOut": "Some items just sold out and were removed from your order.",
+      "tooManyItems": "You can order at most {count} at a time."
+    },
+    "landing": {
+      "title": "Order with a QR code",
+      "description": "Scan the QR code on your table to see the menu and order."
+    },
+    "categories": "Menu categories",
+    "viewCart": "View order",
+    "emptyMenu": "The menu is being updated.",
+    "noteLabel": "Note for {name}",
+    "busy": "We're busy right now. Please try again in a minute."
   }
 }

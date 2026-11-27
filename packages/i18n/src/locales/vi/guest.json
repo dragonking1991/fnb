@@ -29,7 +29,10 @@
       "empty": "Chưa chọn món nào",
       "total": "Tạm tính",
       "notePlaceholder": "Ghi chú (VD: ít đường)",
-      "items": "{count} món"
+      "items": {
+        "one": "{count} món",
+        "other": "{count} món"
+      }
     },
     "submit": "Gửi gọi món",
     "submitting": "Đang gửi…",
@@ -37,7 +40,8 @@
       "title": "Đã gửi gọi món!",
       "pending": "Nhân viên sẽ xác nhận đơn của bạn trong giây lát.",
       "code": "Mã đơn: {code}",
-      "orderMore": "Gọi thêm món"
+      "orderMore": "Gọi thêm món",
+      "confirmed": "Quán đã nhận đơn của bạn."
     },
     "invalidLink": {
       "title": "Mã QR không hợp lệ",
@@ -47,6 +51,21 @@
       "title": "Tạm ngưng nhận đơn qua QR",
       "description": "Vui lòng gọi nhân viên để được phục vụ."
     },
-    "error": "Không gửi được đơn. Vui lòng thử lại hoặc gọi nhân viên."
+    "error": "Không gửi được đơn. Vui lòng thử lại hoặc gọi nhân viên.",
+    "failure": {
+      "tableNotOpen": "Bàn chưa được mở. Vui lòng gọi nhân viên để bắt đầu gọi món.",
+      "tooMany": "Bạn đang có nhiều đơn chờ xác nhận. Vui lòng đợi nhân viên trong giây lát.",
+      "soldOut": "Một số món vừa hết và đã được bỏ khỏi danh sách.",
+      "tooManyItems": "Mỗi lần gọi tối đa {count} món."
+    },
+    "landing": {
+      "title": "Gọi món bằng mã QR",
+      "description": "Quét mã QR trên bàn để xem thực đơn và gọi món."
+    },
+    "categories": "Danh mục món",
+    "viewCart": "Xem món đã chọn",
+    "emptyMenu": "Thực đơn đang được cập nhật.",
+    "noteLabel": "Ghi chú cho {name}",
+    "busy": "Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút."
   }
 }
