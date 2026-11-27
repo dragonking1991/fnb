@@ -57,7 +57,8 @@
     "a11y": {
       "openMenu": "Mở menu",
       "closeMenu": "Đóng menu",
-      "mainNavigation": "Điều hướng chính"
+      "mainNavigation": "Điều hướng chính",
+      "skipToContent": "Bỏ qua tới nội dung chính"
     }
   },
   "nav": {
@@ -127,5 +128,12 @@
     "rate_limited": "Thao tác quá nhanh. Vui lòng thử lại sau.",
     "payload_too_large": "Dữ liệu gửi lên quá lớn.",
     "internal_error": "Hệ thống gặp sự cố. Vui lòng thử lại."
+  },
+  "roles": {
+    "owner": "Chủ quán",
+    "manager": "Quản lý",
+    "cashier": "Thu ngân",
+    "waiter": "Phục vụ",
+    "kitchen": "Bếp / Bar"
   }
 }

@@ -27,7 +27,9 @@ export class AccessGuard implements CanActivate {
     const targets = [context.getHandler(), context.getClass()];
     const rule = this.reflector.getAllAndOverride<AccessRule | undefined>(ACCESS_RULE, targets);
     if (!rule) {
-      this.logger.error(`Route ${context.getClass().name}.${context.getHandler().name} has no access rule`);
+      this.logger.error(
+        `Route ${context.getClass().name}.${context.getHandler().name} has no access rule`,
+      );
       throw ApiError.forbidden();
     }
     if (rule.kind === 'public') return true;
@@ -36,11 +38,17 @@ export class AccessGuard implements CanActivate {
     const principal = await this.principals.authenticate(request.headers.authorization);
     request.principal = principal;
 
-    const requiredModule = this.reflector.getAllAndOverride<ModuleKey | undefined>(REQUIRED_MODULE, targets);
+    const requiredModule = this.reflector.getAllAndOverride<ModuleKey | undefined>(
+      REQUIRED_MODULE,
+      targets,
+    );
     if (requiredModule && !principal.enabledModules.has(requiredModule)) {
       throw new ApiError(403, 'module_disabled', { meta: { module: requiredModule } });
     }
-    if (rule.kind === 'permissions' && !rule.permissions.every((p) => principal.permissions.has(p))) {
+    if (
+      rule.kind === 'permissions' &&
+      !rule.permissions.every((p) => principal.permissions.has(p))
+    ) {
       throw ApiError.forbidden();
     }
 

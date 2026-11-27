@@ -11,7 +11,9 @@ const csv = z
   );
 
 const secretBytes = (min: number, encoding: 'base64' | 'base64url') =>
-  z.string().refine((v) => Buffer.from(v, encoding).length >= min, `must decode to >= ${min} random bytes`);
+  z
+    .string()
+    .refine((v) => Buffer.from(v, encoding).length >= min, `must decode to >= ${min} random bytes`);
 
 export const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -45,13 +47,16 @@ export const APP_CONFIG = Symbol('APP_CONFIG');
 export function loadConfig(env: Record<string, string | undefined> = process.env): AppConfig {
   const result = configSchema.safeParse(env);
   if (!result.success) {
-    const problems = result.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
+    const problems = result.error.issues
+      .map((i) => `  - ${i.path.join('.')}: ${i.message}`)
+      .join('\n');
     throw new Error(`Invalid configuration:\n${problems}`);
   }
   const config = result.data;
   if (config.NODE_ENV === 'production') {
     const insecure = config.CORS_ORIGINS.filter((o) => !o.startsWith('https://'));
-    if (insecure.length > 0) throw new Error('Invalid configuration: CORS_ORIGINS must be https in production');
+    if (insecure.length > 0)
+      throw new Error('Invalid configuration: CORS_ORIGINS must be https in production');
     if (!config.REDIS_URL.startsWith('rediss://')) {
       throw new Error('Invalid configuration: REDIS_URL must use TLS (rediss://) in production');
     }
@@ -62,7 +67,9 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
 /** Fastify `trustProxy`: never a hop count (a number trusts no proxy at all). */
 export function parseTrustProxy(value: string): boolean | string[] {
   if (value === 'false' || value === '') return false;
-  if (value === 'true') throw new Error('TRUST_PROXY=true trusts every client; list proxy addresses instead');
-  if (/^\d+$/.test(value)) throw new Error('TRUST_PROXY must list proxy addresses/ranges, not a hop count');
+  if (value === 'true')
+    throw new Error('TRUST_PROXY=true trusts every client; list proxy addresses instead');
+  if (/^\d+$/.test(value))
+    throw new Error('TRUST_PROXY must list proxy addresses/ranges, not a hop count');
   return value.split(',').map((v) => v.trim());
 }

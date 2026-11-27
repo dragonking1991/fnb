@@ -4,8 +4,8 @@ import { hash } from '@node-rs/argon2';
 import { SecretBox, randomToken } from '../common/security/crypto.js';
 import { createPool } from '../infra/database/database.js';
 import { provisionTenant } from '../infra/database/provision.js';
-import { ARGON2_OPTIONS } from '../modules/auth/password.service.js';
-import { endpointSecretAad } from '../modules/payments/settlement.service.js';
+import { ARGON2_OPTIONS } from '../modules/auth/argon2.js';
+import { endpointSecretAad } from '../modules/payments/secrets.js';
 
 if (process.env.NODE_ENV === 'production') {
   console.error('Refusing to seed demo data with NODE_ENV=production');
@@ -26,7 +26,12 @@ try {
   } else {
     const password = process.env.SEED_PASSWORD ?? randomBytes(9).toString('base64url');
     const webhookSecret = randomToken(32);
-    const staff = (username: string, displayName: string, role: 'owner' | 'manager' | 'cashier' | 'waiter' | 'kitchen', branches?: number[]) => ({
+    const staff = (
+      username: string,
+      displayName: string,
+      role: 'owner' | 'manager' | 'cashier' | 'waiter' | 'kitchen',
+      branches?: number[],
+    ) => ({
       username,
       displayName,
       password,
@@ -53,8 +58,21 @@ try {
           { key: 'einvoice', enabled: false },
         ],
         menu: [
-          { category: 'Cà phê', products: [{ name: 'Cà phê sữa đá', priceVnd: 29_000 }, { name: 'Bạc xỉu', priceVnd: 32_000 }, { name: 'Cà phê đen', priceVnd: 25_000 }] },
-          { category: 'Trà', products: [{ name: 'Trà đào cam sả', priceVnd: 45_000 }, { name: 'Trà sen vàng', priceVnd: 49_000 }] },
+          {
+            category: 'Cà phê',
+            products: [
+              { name: 'Cà phê sữa đá', priceVnd: 29_000 },
+              { name: 'Bạc xỉu', priceVnd: 32_000 },
+              { name: 'Cà phê đen', priceVnd: 25_000 },
+            ],
+          },
+          {
+            category: 'Trà',
+            products: [
+              { name: 'Trà đào cam sả', priceVnd: 45_000 },
+              { name: 'Trà sen vàng', priceVnd: 49_000 },
+            ],
+          },
           { category: 'Bánh', products: [{ name: 'Croissant bơ', priceVnd: 35_000 }] },
         ],
         tables: [
@@ -62,7 +80,11 @@ try {
           { branch: 0, area: 'Sân vườn', names: ['S1', 'S2', 'S3', 'S4'] },
           { branch: 1, area: 'Tầng trệt', names: ['Q3-1', 'Q3-2'] },
         ],
-        bankAccount: { bankBin: '970436', accountNumber: '0123456789', accountName: 'CONG TY CA PHE DEMO' },
+        bankAccount: {
+          bankBin: '970436',
+          accountNumber: '0123456789',
+          accountName: 'CONG TY CA PHE DEMO',
+        },
         webhook: { provider: 'sepay', authScheme: 'sepay_hmac', secret: webhookSecret },
       },
       {

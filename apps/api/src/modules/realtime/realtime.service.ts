@@ -32,7 +32,11 @@ export class RealtimeService {
     this.server = server;
   }
 
-  emit(room: string | readonly string[], event: RealtimeEvent, payload: Record<string, unknown>): void {
+  emit(
+    room: string | readonly string[],
+    event: RealtimeEvent,
+    payload: Record<string, unknown>,
+  ): void {
     this.server?.to(room as string | string[]).emit(event, payload);
   }
 

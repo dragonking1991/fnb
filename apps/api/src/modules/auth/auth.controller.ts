@@ -21,7 +21,10 @@ export class AuthController {
   @Public()
   @HttpCode(200)
   @Throttle({ default: { limit: 20, ttl: 60_000 } })
-  login(@Body({ schema: loginRequestSchema }) body: LoginRequest, @Client() client: ClientMeta): Promise<AuthTokens> {
+  login(
+    @Body({ schema: loginRequestSchema }) body: LoginRequest,
+    @Client() client: ClientMeta,
+  ): Promise<AuthTokens> {
     return this.auth.login(body, client);
   }
 
@@ -29,14 +32,20 @@ export class AuthController {
   @Public()
   @HttpCode(200)
   @Throttle({ default: { limit: 60, ttl: 60_000 } })
-  refresh(@Body({ schema: refreshRequestSchema }) body: RefreshRequest, @Client() client: ClientMeta): Promise<AuthTokens> {
+  refresh(
+    @Body({ schema: refreshRequestSchema }) body: RefreshRequest,
+    @Client() client: ClientMeta,
+  ): Promise<AuthTokens> {
     return this.auth.refresh(body.refreshToken, client);
   }
 
   @Post('logout')
   @Authenticated()
   @HttpCode(204)
-  async logout(@CurrentPrincipal() principal: Principal, @Client() client: ClientMeta): Promise<void> {
+  async logout(
+    @CurrentPrincipal() principal: Principal,
+    @Client() client: ClientMeta,
+  ): Promise<void> {
     await this.auth.logout(principal, client);
   }
 

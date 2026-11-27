@@ -32,7 +32,9 @@ export async function loadModuleState(trx: Tx, plan: Plan): Promise<ModuleState>
   for (const m of MODULE_CATALOG) {
     const parsed = parseModuleSettings(m.key, byKey.get(m.key)?.settings ?? {});
     // Stored settings that no longer validate fall back to safe defaults.
-    const value = parsed.ok ? parsed.value : (parseModuleSettings(m.key, {}) as { ok: true; value: Record<string, unknown> }).value;
+    const value = parsed.ok
+      ? parsed.value
+      : (parseModuleSettings(m.key, {}) as { ok: true; value: Record<string, unknown> }).value;
     settings.set(m.key, value);
   }
   const sortOrders = new Map<ModuleKey, number>();

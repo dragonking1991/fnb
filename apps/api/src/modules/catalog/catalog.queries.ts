@@ -1,7 +1,10 @@
 import type { MenuView, TableView } from '@fnb/contracts';
 import type { Tx } from '../../infra/database/database.js';
 
-export async function readMenu(trx: Tx, { onlyAvailable }: { onlyAvailable: boolean }): Promise<MenuView> {
+export async function readMenu(
+  trx: Tx,
+  { onlyAvailable }: { onlyAvailable: boolean },
+): Promise<MenuView> {
   const categories = await trx
     .selectFrom('menu_categories')
     .select(['id', 'name'])
@@ -22,7 +25,12 @@ export async function readMenu(trx: Tx, { onlyAvailable }: { onlyAvailable: bool
         name: c.name,
         products: products
           .filter((p) => p.category_id === c.id)
-          .map((p) => ({ id: p.id, name: p.name, priceVnd: p.price_vnd, available: p.is_available })),
+          .map((p) => ({
+            id: p.id,
+            name: p.name,
+            priceVnd: p.price_vnd,
+            available: p.is_available,
+          })),
       }))
       .filter((c) => c.products.length > 0),
   };
@@ -32,7 +40,10 @@ export async function readTables(trx: Tx, branchId: string): Promise<TableView[]
   const rows = await trx
     .selectFrom('dining_tables as t')
     .leftJoin('areas as a', (j) =>
-      j.onRef('a.tenant_id', '=', 't.tenant_id').onRef('a.branch_id', '=', 't.branch_id').onRef('a.id', '=', 't.area_id'),
+      j
+        .onRef('a.tenant_id', '=', 't.tenant_id')
+        .onRef('a.branch_id', '=', 't.branch_id')
+        .onRef('a.id', '=', 't.area_id'),
     )
     .select(['t.id', 't.name', 't.area_id', 'a.name as area_name', 't.seats', 't.status'])
     .where('t.branch_id', '=', branchId)

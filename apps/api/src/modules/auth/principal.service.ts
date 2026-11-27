@@ -38,75 +38,89 @@ export class PrincipalService {
   }
 
   private load(claims: AccessClaims): Promise<Principal> {
-    return this.db.withTenant({ tenantId: claims.tenantId, userId: claims.userId, branches: '*' }, async (trx) => {
-      const row = await trx
-        .selectFrom('auth_sessions as s')
-        .innerJoin('users as u', (j) => j.onRef('u.tenant_id', '=', 's.tenant_id').onRef('u.id', '=', 's.user_id'))
-        .innerJoin('tenants as t', 't.id', 's.tenant_id')
-        .select([
-          's.revoked_at',
-          's.expires_at',
-          'u.username',
-          'u.display_name',
-          'u.status as user_status',
-          'u.all_branches',
-          't.code as tenant_code',
-          't.name as tenant_name',
-          't.plan',
-          't.status as tenant_status',
-          't.config_version',
-        ])
-        .where('s.id', '=', claims.sessionId)
-        .where('s.user_id', '=', claims.userId)
-        .executeTakeFirst();
+    return this.db.withTenant(
+      { tenantId: claims.tenantId, userId: claims.userId, branches: '*' },
+      async (trx) => {
+        const row = await trx
+          .selectFrom('auth_sessions as s')
+          .innerJoin('users as u', (j) =>
+            j.onRef('u.tenant_id', '=', 's.tenant_id').onRef('u.id', '=', 's.user_id'),
+          )
+          .innerJoin('tenants as t', 't.id', 's.tenant_id')
+          .select([
+            's.revoked_at',
+            's.expires_at',
+            'u.username',
+            'u.display_name',
+            'u.status as user_status',
+            'u.all_branches',
+            't.code as tenant_code',
+            't.name as tenant_name',
+            't.plan',
+            't.status as tenant_status',
+            't.config_version',
+          ])
+          .where('s.id', '=', claims.sessionId)
+          .where('s.user_id', '=', claims.userId)
+          .executeTakeFirst();
 
-      if (!row || row.revoked_at !== null || row.expires_at.getTime() <= Date.now() || row.user_status !== 'active') {
-        throw ApiError.unauthenticated('token_revoked');
-      }
-      if (row.tenant_status !== 'active') throw ApiError.forbidden();
+        if (
+          !row ||
+          row.revoked_at !== null ||
+          row.expires_at.getTime() <= Date.now() ||
+          row.user_status !== 'active'
+        ) {
+          throw ApiError.unauthenticated('token_revoked');
+        }
+        if (row.tenant_status !== 'active') throw ApiError.forbidden();
 
-      const grants = await trx
-        .selectFrom('user_roles as ur')
-        .innerJoin('roles as r', (j) => j.onRef('r.tenant_id', '=', 'ur.tenant_id').onRef('r.id', '=', 'ur.role_id'))
-        .leftJoin('role_permissions as rp', (j) =>
-          j.onRef('rp.tenant_id', '=', 'r.tenant_id').onRef('rp.role_id', '=', 'r.id'),
-        )
-        .select(['r.key', 'rp.permission'])
-        .where('ur.user_id', '=', claims.userId)
-        .execute();
+        const grants = await trx
+          .selectFrom('user_roles as ur')
+          .innerJoin('roles as r', (j) =>
+            j.onRef('r.tenant_id', '=', 'ur.tenant_id').onRef('r.id', '=', 'ur.role_id'),
+          )
+          .leftJoin('role_permissions as rp', (j) =>
+            j.onRef('rp.tenant_id', '=', 'r.tenant_id').onRef('rp.role_id', '=', 'r.id'),
+          )
+          .select(['r.key', 'rp.permission'])
+          .where('ur.user_id', '=', claims.userId)
+          .execute();
 
-      const branchRows = row.all_branches
-        ? await trx.selectFrom('branches').select('id').where('is_active', '=', true).execute()
-        : await trx
-            .selectFrom('user_branches as ub')
-            .innerJoin('branches as b', (j) => j.onRef('b.tenant_id', '=', 'ub.tenant_id').onRef('b.id', '=', 'ub.branch_id'))
-            .select('b.id')
-            .where('ub.user_id', '=', claims.userId)
-            .where('b.is_active', '=', true)
-            .execute();
+        const branchRows = row.all_branches
+          ? await trx.selectFrom('branches').select('id').where('is_active', '=', true).execute()
+          : await trx
+              .selectFrom('user_branches as ub')
+              .innerJoin('branches as b', (j) =>
+                j.onRef('b.tenant_id', '=', 'ub.tenant_id').onRef('b.id', '=', 'ub.branch_id'),
+              )
+              .select('b.id')
+              .where('ub.user_id', '=', claims.userId)
+              .where('b.is_active', '=', true)
+              .execute();
 
-      const modules = await loadModuleState(trx, row.plan);
-      const branchIds = branchRows.map((b) => b.id);
-      return {
-        tenantId: claims.tenantId,
-        tenantCode: row.tenant_code,
-        tenantName: row.tenant_name,
-        plan: row.plan,
-        configVersion: row.config_version,
-        userId: claims.userId,
-        username: row.username,
-        displayName: row.display_name,
-        sessionId: claims.sessionId,
-        roles: [...new Set(grants.map((g) => g.key))],
-        permissions: effectivePermissions(
-          grants.flatMap((g) => (g.permission ? [g.permission] : [])),
-          modules.enabled,
-        ),
-        enabledModules: modules.enabled,
-        branchScope: row.all_branches ? '*' : branchIds,
-        branchIds,
-        accessTokenExpiresAt: claims.expiresAt,
-      } satisfies Principal;
-    });
+        const modules = await loadModuleState(trx, row.plan);
+        const branchIds = branchRows.map((b) => b.id);
+        return {
+          tenantId: claims.tenantId,
+          tenantCode: row.tenant_code,
+          tenantName: row.tenant_name,
+          plan: row.plan,
+          configVersion: row.config_version,
+          userId: claims.userId,
+          username: row.username,
+          displayName: row.display_name,
+          sessionId: claims.sessionId,
+          roles: [...new Set(grants.map((g) => g.key))],
+          permissions: effectivePermissions(
+            grants.flatMap((g) => (g.permission ? [g.permission] : [])),
+            modules.enabled,
+          ),
+          enabledModules: modules.enabled,
+          branchScope: row.all_branches ? '*' : branchIds,
+          branchIds,
+          accessTokenExpiresAt: claims.expiresAt,
+        } satisfies Principal;
+      },
+    );
   }
 }

@@ -192,7 +192,8 @@ export interface OrderCountersTable {
   last_value: number;
 }
 
-export type OrderStatusDb = 'open' | 'pending_confirmation' | 'awaiting_payment' | 'paid' | 'cancelled';
+export type OrderStatusDb =
+  'open' | 'pending_confirmation' | 'awaiting_payment' | 'paid' | 'cancelled';
 
 export interface OrdersTable {
   id: Generated<string>;

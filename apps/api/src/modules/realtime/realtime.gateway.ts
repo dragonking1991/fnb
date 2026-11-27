@@ -51,13 +51,20 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
   async handleConnection(socket: Socket): Promise<void> {
     const { principal, surface } = socket.data as SocketData;
     const t = principal.tenantId;
-    const joined = [rooms.tenant(t), rooms.user(t, principal.userId), rooms.session(t, principal.sessionId)];
+    const joined = [
+      rooms.tenant(t),
+      rooms.user(t, principal.userId),
+      rooms.session(t, principal.sessionId),
+    ];
     for (const branchId of principal.branchIds) {
       joined.push(rooms.branchStaff(t, branchId));
-      if (surface === 'kds' && principal.permissions.has('kitchen.view')) joined.push(rooms.branchKitchen(t, branchId));
-      if (surface === 'pos' && principal.permissions.has('payment.collect')) joined.push(rooms.branchPrintHub(t, branchId));
+      if (surface === 'kds' && principal.permissions.has('kitchen.view'))
+        joined.push(rooms.branchKitchen(t, branchId));
+      if (surface === 'pos' && principal.permissions.has('payment.collect'))
+        joined.push(rooms.branchPrintHub(t, branchId));
     }
-    if (principal.permissions.has('payment.confirm_manual_transfer')) joined.push(rooms.paymentsReview(t));
+    if (principal.permissions.has('payment.confirm_manual_transfer'))
+      joined.push(rooms.paymentsReview(t));
     await socket.join(joined);
 
     // Re-authentication is forced when the access token expires.
@@ -68,7 +75,10 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
     socket.onAny(() => {
       packets += 1;
       if (packets > CLIENT_PACKET_BUDGET) {
-        this.logger.warn({ tenantId: t, userId: principal.userId }, 'socket exceeded client packet budget');
+        this.logger.warn(
+          { tenantId: t, userId: principal.userId },
+          'socket exceeded client packet budget',
+        );
         socket.disconnect(true);
       }
     });

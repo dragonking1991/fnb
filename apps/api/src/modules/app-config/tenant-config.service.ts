@@ -51,15 +51,34 @@ export class TenantConfigService {
         .where('is_active', '=', true)
         .orderBy('name')
         .execute();
-      const nav = buildNavigation(surface, modules.enabled, principal.permissions, modules.sortOrders);
+      const nav = buildNavigation(
+        surface,
+        modules.enabled,
+        principal.permissions,
+        modules.sortOrders,
+      );
       return {
-        tenant: { id: principal.tenantId, code: principal.tenantCode, name: principal.tenantName, plan: principal.plan },
+        tenant: {
+          id: principal.tenantId,
+          code: principal.tenantCode,
+          name: principal.tenantName,
+          plan: principal.plan,
+        },
         user: { id: principal.userId, displayName: principal.displayName, roles: principal.roles },
         surface,
         permissions: [...principal.permissions].sort(),
         branches,
-        modules: [...modules.enabled].map((key) => ({ key, settings: modules.settings.get(key) ?? {} })),
-        nav: nav.map(({ moduleKey, route, labelKey, icon, order }) => ({ moduleKey, route, labelKey, icon, order })),
+        modules: [...modules.enabled].map((key) => ({
+          key,
+          settings: modules.settings.get(key) ?? {},
+        })),
+        nav: nav.map(({ moduleKey, route, labelKey, icon, order }) => ({
+          moduleKey,
+          route,
+          labelKey,
+          icon,
+          order,
+        })),
         textOverrides: await this.textOverrides(trx),
         configVersion: String(principal.configVersion),
       };
@@ -86,7 +105,12 @@ export class TenantConfigService {
     });
   }
 
-  updateModule(principal: Principal, key: ModuleKey, input: UpdateModuleRequest, meta: ClientMeta): Promise<ModuleAdminView[]> {
+  updateModule(
+    principal: Principal,
+    key: ModuleKey,
+    input: UpdateModuleRequest,
+    meta: ClientMeta,
+  ): Promise<ModuleAdminView[]> {
     return this.db
       .withTenant(contextOf(principal), async (trx) => {
         await lockTenantConfig(trx);
@@ -95,17 +119,21 @@ export class TenantConfigService {
         if (input.enabled !== undefined) {
           const check = checkModuleToggle(principal.plan, state.enabled, key, input.enabled);
           if (!check.ok) {
-            throw new ApiError(409, TOGGLE_ERRORS[check.reason], { meta: { modules: check.modules } });
+            throw new ApiError(409, TOGGLE_ERRORS[check.reason], {
+              meta: { modules: check.modules },
+            });
           }
           enabled = input.enabled;
         }
         let settings = state.settings.get(key) ?? {};
         if (input.settings !== undefined) {
           const parsed = parseModuleSettings(key, { ...settings, ...input.settings });
-          if (!parsed.ok) throw ApiError.validation(parsed.issues.map((m) => ({ path: 'settings', message: m })));
+          if (!parsed.ok)
+            throw ApiError.validation(parsed.issues.map((m) => ({ path: 'settings', message: m })));
           settings = parsed.value;
         }
-        const sortOrder = input.sortOrder === undefined ? (state.sortOrders.get(key) ?? null) : input.sortOrder;
+        const sortOrder =
+          input.sortOrder === undefined ? (state.sortOrders.get(key) ?? null) : input.sortOrder;
         await trx
           .insertInto('tenant_modules')
           .values({
@@ -139,7 +167,9 @@ export class TenantConfigService {
         });
       })
       .then(async () => {
-        this.realtime.emit(rooms.tenant(principal.tenantId), 'config.changed', { reason: 'modules' });
+        this.realtime.emit(rooms.tenant(principal.tenantId), 'config.changed', {
+          reason: 'modules',
+        });
         return this.listModules(principal);
       });
   }
@@ -151,19 +181,28 @@ export class TenantConfigService {
       const entries: TextEntryView[] = [];
       for (const [key, defaultValue] of FLAT_MESSAGES[locale]) {
         const override = overrides[key] ?? null;
-        if (needle && ![key, defaultValue, override ?? ''].some((v) => v.toLowerCase().includes(needle))) continue;
+        if (
+          needle &&
+          ![key, defaultValue, override ?? ''].some((v) => v.toLowerCase().includes(needle))
+        )
+          continue;
         entries.push({ key, defaultValue, override, locked: isLockedKey(key) });
       }
       return entries;
     });
   }
 
-  async updateTexts(principal: Principal, input: UpdateTextsRequest, meta: ClientMeta): Promise<{ updated: number }> {
+  async updateTexts(
+    principal: Principal,
+    input: UpdateTextsRequest,
+    meta: ClientMeta,
+  ): Promise<{ updated: number }> {
     const errors: { path: string; message: string }[] = [];
     const writes: { key: string; value: string | null }[] = [];
     input.entries.forEach((entry, index) => {
       if (entry.value === null || entry.value.trim() === '') {
-        if (!FLAT_MESSAGES[input.locale].has(entry.key)) errors.push({ path: `entries.${index}.key`, message: 'text_key_unknown' });
+        if (!FLAT_MESSAGES[input.locale].has(entry.key))
+          errors.push({ path: `entries.${index}.key`, message: 'text_key_unknown' });
         else writes.push({ key: entry.key, value: null });
         return;
       }
@@ -177,13 +216,29 @@ export class TenantConfigService {
       await lockTenantConfig(trx);
       for (const w of writes) {
         if (w.value === null) {
-          await trx.deleteFrom('tenant_texts').where('locale', '=', input.locale).where('key', '=', w.key).execute();
+          await trx
+            .deleteFrom('tenant_texts')
+            .where('locale', '=', input.locale)
+            .where('key', '=', w.key)
+            .execute();
         } else {
           await trx
             .insertInto('tenant_texts')
-            .values({ tenant_id: principal.tenantId, locale: input.locale, key: w.key, value: w.value, updated_by: principal.userId })
+            .values({
+              tenant_id: principal.tenantId,
+              locale: input.locale,
+              key: w.key,
+              value: w.value,
+              updated_by: principal.userId,
+            })
             .onConflict((oc) =>
-              oc.columns(['tenant_id', 'locale', 'key']).doUpdateSet({ value: w.value as string, updated_at: new Date(), updated_by: principal.userId }),
+              oc
+                .columns(['tenant_id', 'locale', 'key'])
+                .doUpdateSet({
+                  value: w.value as string,
+                  updated_at: new Date(),
+                  updated_by: principal.userId,
+                }),
             )
             .execute();
         }
@@ -229,5 +284,7 @@ export class TenantConfigService {
 
 /** Serialises concurrent configuration edits of one tenant. */
 async function lockTenantConfig(trx: Tx): Promise<void> {
-  await sql`SELECT pg_advisory_xact_lock(hashtext('tenant-config:' || current_setting('app.tenant_id')))`.execute(trx);
+  await sql`SELECT pg_advisory_xact_lock(hashtext('tenant-config:' || current_setting('app.tenant_id')))`.execute(
+    trx,
+  );
 }

@@ -7,7 +7,11 @@ import { Database, type Tx } from '../../infra/database/database.js';
 import { loadModuleState, moduleSetting } from '../app-config/module-state.js';
 import { AuditService } from '../audit/audit.service.js';
 import { readMenu } from '../catalog/catalog.queries.js';
-import { claimIdempotencyKey, requestHash, storeIdempotentResponse } from '../orders/idempotency.js';
+import {
+  claimIdempotencyKey,
+  requestHash,
+  storeIdempotentResponse,
+} from '../orders/idempotency.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 
@@ -38,78 +42,101 @@ export class PublicQrService {
 
   async menu(token: string): Promise<PublicMenuView> {
     const table = await this.resolve(token);
-    return this.db.withTenant({ tenantId: table.tenantId, branches: [table.branchId] }, async (trx) => {
-      await this.assertEnabled(trx, table);
-      const menu = await readMenu(trx, { onlyAvailable: false });
-      return { ...menu, branchName: table.branchName, tableName: table.tableName };
-    });
+    return this.db.withTenant(
+      { tenantId: table.tenantId, branches: [table.branchId] },
+      async (trx) => {
+        await this.assertEnabled(trx, table);
+        const menu = await readMenu(trx, { onlyAvailable: false });
+        return { ...menu, branchName: table.branchName, tableName: table.tableName };
+      },
+    );
   }
 
-  async placeOrder(token: string, input: PublicOrderRequest, ip: string, requestId: string): Promise<PublicOrderAccepted> {
+  async placeOrder(
+    token: string,
+    input: PublicOrderRequest,
+    ip: string,
+    requestId: string,
+  ): Promise<PublicOrderAccepted> {
     const table = await this.resolve(token);
-    const result = await this.db.withTenant({ tenantId: table.tenantId, branches: [table.branchId] }, async (trx) => {
-      const modules = await this.assertEnabled(trx, table);
-      const maxItems = moduleSetting(modules, 'qr_ordering', 'maxItemsPerOrder', 20);
-      const requireSession = moduleSetting(modules, 'qr_ordering', 'requireStaffOpenedSession', true);
-      const autoConfirm = moduleSetting(modules, 'qr_ordering', 'autoConfirm', false);
-      if (input.items.length > maxItems) {
-        throw ApiError.validation([{ path: 'items', message: `max_items:${maxItems}` }]);
-      }
+    const result = await this.db.withTenant(
+      { tenantId: table.tenantId, branches: [table.branchId] },
+      async (trx) => {
+        const modules = await this.assertEnabled(trx, table);
+        const maxItems = moduleSetting(modules, 'qr_ordering', 'maxItemsPerOrder', 20);
+        const requireSession = moduleSetting(
+          modules,
+          'qr_ordering',
+          'requireStaffOpenedSession',
+          true,
+        );
+        const autoConfirm = moduleSetting(modules, 'qr_ordering', 'autoConfirm', false);
+        if (input.items.length > maxItems) {
+          throw ApiError.validation([{ path: 'items', message: `max_items:${maxItems}` }]);
+        }
 
-      const session = await trx
-        .selectFrom('table_sessions')
-        .select('id')
-        .where('table_id', '=', table.tableId)
-        .where('status', '=', 'open')
-        .executeTakeFirst();
-      if (!session && requireSession) throw ApiError.conflict('conflict', 'table_not_open');
+        const session = await trx
+          .selectFrom('table_sessions')
+          .select('id')
+          .where('table_id', '=', table.tableId)
+          .where('status', '=', 'open')
+          .executeTakeFirst();
+        if (!session && requireSession) throw ApiError.conflict('conflict', 'table_not_open');
 
-      const scope = `qr:${session?.id ?? table.tableId}`;
-      const claim = await claimIdempotencyKey<PublicOrderAccepted & { orderId: string }>(
-        trx,
-        table.tenantId,
-        scope,
-        input.clientRequestId.replaceAll('-', ''),
-        requestHash(input),
-      );
-      if (claim.replay) return { ...claim.response, replay: true };
+        const scope = `qr:${session?.id ?? table.tableId}`;
+        const claim = await claimIdempotencyKey<PublicOrderAccepted & { orderId: string }>(
+          trx,
+          table.tenantId,
+          scope,
+          input.clientRequestId.replaceAll('-', ''),
+          requestHash(input),
+        );
+        if (claim.replay) return { ...claim.response, replay: true };
 
-      if (session) {
-        const { rows } = await sql<{ n: number }>`
+        if (session) {
+          const { rows } = await sql<{ n: number }>`
           SELECT count(*)::int AS n FROM orders
-           WHERE table_session_id = ${session.id}::uuid AND status = 'pending_confirmation'`.execute(trx);
-        if ((rows[0]?.n ?? 0) >= MAX_PENDING_PER_SESSION) throw new ApiError(429, 'rate_limited');
-      }
+           WHERE table_session_id = ${session.id}::uuid AND status = 'pending_confirmation'`.execute(
+            trx,
+          );
+          if ((rows[0]?.n ?? 0) >= MAX_PENDING_PER_SESSION) throw new ApiError(429, 'rate_limited');
+        }
 
-      const order = await this.orders.create(trx, {
-        tenantId: table.tenantId,
-        branchId: table.branchId,
-        source: 'qr',
-        status: autoConfirm ? 'open' : 'pending_confirmation',
-        tableId: table.tableId,
-        tableSessionId: session?.id ?? null,
-        createdBy: null,
-        lines: input.items,
-      });
-      const accepted = {
-        orderId: order.id,
-        orderCode: order.code,
-        status: order.status === 'open' ? ('open' as const) : ('pending_confirmation' as const),
-        totalVnd: order.totalVnd,
-      };
-      await storeIdempotentResponse(trx, scope, input.clientRequestId.replaceAll('-', ''), accepted);
-      await this.audit.record(trx, table.tenantId, {
-        action: 'order.qr_submitted',
-        actorType: 'guest',
-        branchId: table.branchId,
-        entityType: 'order',
-        entityId: order.id,
-        data: { tableId: table.tableId, items: order.items.length, totalVnd: order.totalVnd },
-        ip,
-        requestId,
-      });
-      return { ...accepted, replay: false };
-    });
+        const order = await this.orders.create(trx, {
+          tenantId: table.tenantId,
+          branchId: table.branchId,
+          source: 'qr',
+          status: autoConfirm ? 'open' : 'pending_confirmation',
+          tableId: table.tableId,
+          tableSessionId: session?.id ?? null,
+          createdBy: null,
+          lines: input.items,
+        });
+        const accepted = {
+          orderId: order.id,
+          orderCode: order.code,
+          status: order.status === 'open' ? ('open' as const) : ('pending_confirmation' as const),
+          totalVnd: order.totalVnd,
+        };
+        await storeIdempotentResponse(
+          trx,
+          scope,
+          input.clientRequestId.replaceAll('-', ''),
+          accepted,
+        );
+        await this.audit.record(trx, table.tenantId, {
+          action: 'order.qr_submitted',
+          actorType: 'guest',
+          branchId: table.branchId,
+          entityType: 'order',
+          entityId: order.id,
+          data: { tableId: table.tableId, items: order.items.length, totalVnd: order.totalVnd },
+          ip,
+          requestId,
+        });
+        return { ...accepted, replay: false };
+      },
+    );
 
     if (!result.replay) {
       this.realtime.emit(rooms.branchStaff(table.tenantId, table.branchId), 'qr.order_requested', {
@@ -146,10 +173,15 @@ export class PublicQrService {
   }
 
   private async assertEnabled(trx: Tx, table: ResolvedTable) {
-    const plan = await trx.selectFrom('tenants').select('plan').where('id', '=', table.tenantId).executeTakeFirst();
+    const plan = await trx
+      .selectFrom('tenants')
+      .select('plan')
+      .where('id', '=', table.tenantId)
+      .executeTakeFirst();
     if (!plan) throw ApiError.notFound();
     const modules = await loadModuleState(trx, plan.plan);
-    if (!modules.enabled.has('qr_ordering')) throw new ApiError(403, 'module_disabled', { meta: { module: 'qr_ordering' } });
+    if (!modules.enabled.has('qr_ordering'))
+      throw new ApiError(403, 'module_disabled', { meta: { module: 'qr_ordering' } });
     return modules;
   }
 }

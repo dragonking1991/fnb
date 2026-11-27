@@ -40,7 +40,11 @@ export class TokenService {
     return this.config.ACCESS_TOKEN_TTL_SECONDS;
   }
 
-  async signAccess(claims: { userId: string; tenantId: string; sessionId: string }): Promise<{ token: string; expiresAt: Date }> {
+  async signAccess(claims: {
+    userId: string;
+    tenantId: string;
+    sessionId: string;
+  }): Promise<{ token: string; expiresAt: Date }> {
     const expiresAt = new Date(Date.now() + this.config.ACCESS_TOKEN_TTL_SECONDS * 1000);
     const token = await new SignJWT({ tid: claims.tenantId, sid: claims.sessionId, typ: 'access' })
       .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
@@ -65,7 +69,12 @@ export class TokenService {
         requiredClaims: ['sub', 'exp', 'iat', 'jti'],
       });
       const claims = accessClaimsSchema.parse(payload);
-      return { userId: claims.sub, tenantId: claims.tid, sessionId: claims.sid, expiresAt: claims.exp * 1000 };
+      return {
+        userId: claims.sub,
+        tenantId: claims.tid,
+        sessionId: claims.sid,
+        expiresAt: claims.exp * 1000,
+      };
     } catch (err) {
       const expired = err instanceof Error && 'code' in err && err.code === 'ERR_JWT_EXPIRED';
       throw ApiError.unauthenticated(expired ? 'token_expired' : 'unauthenticated');

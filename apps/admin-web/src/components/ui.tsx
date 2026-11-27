@@ -1,0 +1,171 @@
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+
+const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
+
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+const VARIANTS: Record<Variant, string> = {
+  primary: 'bg-primary text-on-primary hover:brightness-110 shadow-sm',
+  secondary: 'bg-surface text-fg border border-line hover:bg-surface-muted',
+  ghost: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+  danger: 'bg-danger text-on-danger hover:brightness-110',
+};
+
+export function Button({
+  variant = 'primary',
+  className,
+  ...props
+}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+  return (
+    <button
+      className={cx(
+        'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+        VARIANTS[variant],
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Card({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <section className={cx('rounded-lg border border-line bg-surface p-5 shadow-sm', className)}>
+      {children}
+    </section>
+  );
+}
+
+export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
+const TONES: Record<Tone, string> = {
+  neutral: 'bg-surface-muted text-fg-muted',
+  primary: 'bg-primary-soft text-on-primary-soft',
+  success: 'bg-success-soft text-on-success-soft',
+  warning: 'bg-warning-soft text-on-warning-soft',
+  danger: 'bg-danger-soft text-on-danger-soft',
+  info: 'bg-info-soft text-on-info-soft',
+};
+
+export function Badge({
+  tone = 'neutral',
+  children,
+  icon,
+}: {
+  tone?: Tone;
+  children: ReactNode;
+  icon?: ReactNode;
+}) {
+  return (
+    <span
+      className={cx(
+        'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold',
+        TONES[tone],
+      )}
+    >
+      {icon}
+      {children}
+    </span>
+  );
+}
+
+export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <input
+      className={cx(
+        'min-h-11 w-full rounded-md border border-line-strong/40 bg-surface px-3 text-sm text-fg',
+        'placeholder:text-fg-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30',
+        'disabled:cursor-not-allowed disabled:bg-surface-muted',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Field({
+  label,
+  htmlFor,
+  hint,
+  error,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  hint?: string;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="block text-sm font-medium text-fg">
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      ) : hint ? (
+        <p className="text-xs text-fg-muted">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Accessible switch (role="switch"); the label is always visible next to it. */
+export function Switch({
+  checked,
+  disabled,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (next: boolean) => void;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cx(
+        'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition',
+        checked ? 'border-primary bg-primary' : 'border-line-strong/60 bg-surface-muted',
+        'disabled:cursor-not-allowed disabled:opacity-50',
+      )}
+    >
+      <span
+        className={cx(
+          'inline-block size-5 rounded-full bg-surface shadow transition-transform',
+          checked ? 'translate-x-6' : 'translate-x-1',
+        )}
+      />
+    </button>
+  );
+}
+
+export function PageHeader({
+  title,
+  description,
+  actions,
+}: {
+  title: string;
+  description?: string;
+  actions?: ReactNode;
+}) {
+  return (
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="text-2xl font-bold tracking-tight text-fg">{title}</h1>
+        {description ? <p className="mt-1 max-w-3xl text-sm text-fg-muted">{description}</p> : null}
+      </div>
+      {actions ? <div className="flex gap-2">{actions}</div> : null}
+    </div>
+  );
+}
+
+export { cx };

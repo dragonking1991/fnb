@@ -15,10 +15,13 @@ export function requestHash(value: unknown): Buffer {
     }
     return v;
   };
-  return createHash('sha256').update(JSON.stringify(canonical(value))).digest();
+  return createHash('sha256')
+    .update(JSON.stringify(canonical(value)))
+    .digest();
 }
 
-export type IdempotencyClaim<T> = { readonly replay: true; readonly response: T } | { readonly replay: false };
+export type IdempotencyClaim<T> =
+  { readonly replay: true; readonly response: T } | { readonly replay: false };
 
 /**
  * Claims an idempotency key inside the business transaction. A retried
@@ -47,11 +50,17 @@ export async function claimIdempotencyKey<T>(
     .forUpdate()
     .executeTakeFirstOrThrow();
   if (!existing.request_hash.equals(hash)) throw ApiError.validation([], 'idempotency_conflict');
-  if (existing.response === null) throw ApiError.conflict('idempotency_conflict', 'request still in progress');
+  if (existing.response === null)
+    throw ApiError.conflict('idempotency_conflict', 'request still in progress');
   return { replay: true, response: existing.response as T };
 }
 
-export async function storeIdempotentResponse(trx: Tx, scope: string, key: string, response: unknown): Promise<void> {
+export async function storeIdempotentResponse(
+  trx: Tx,
+  scope: string,
+  key: string,
+  response: unknown,
+): Promise<void> {
   await trx
     .updateTable('idempotency_keys')
     .set({ response: JSON.stringify(response) })

@@ -15,7 +15,8 @@ export type AccessRule =
  * routes to catch omissions before they ship.
  */
 export const Public = () => SetMetadata(ACCESS_RULE, { kind: 'public' } satisfies AccessRule);
-export const Authenticated = () => SetMetadata(ACCESS_RULE, { kind: 'authenticated' } satisfies AccessRule);
+export const Authenticated = () =>
+  SetMetadata(ACCESS_RULE, { kind: 'authenticated' } satisfies AccessRule);
 export const RequirePermissions = (...permissions: [PermissionKey, ...PermissionKey[]]) =>
   SetMetadata(ACCESS_RULE, { kind: 'permissions', permissions } satisfies AccessRule);
 

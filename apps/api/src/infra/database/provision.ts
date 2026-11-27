@@ -31,10 +31,25 @@ export interface ProvisionInput {
     readonly branches?: readonly number[];
   }[];
   readonly modules?: readonly { readonly key: ModuleKey; readonly enabled: boolean }[];
-  readonly menu?: readonly { readonly category: string; readonly products: readonly { name: string; priceVnd: number }[] }[];
-  readonly tables?: readonly { readonly branch: number; readonly area: string; readonly names: readonly string[] }[];
-  readonly bankAccount?: { readonly bankBin: string; readonly accountNumber: string; readonly accountName: string };
-  readonly webhook?: { readonly provider: 'sepay' | 'casso'; readonly authScheme: 'sepay_hmac' | 'sepay_apikey' | 'casso_v2'; readonly secret: string };
+  readonly menu?: readonly {
+    readonly category: string;
+    readonly products: readonly { name: string; priceVnd: number }[];
+  }[];
+  readonly tables?: readonly {
+    readonly branch: number;
+    readonly area: string;
+    readonly names: readonly string[];
+  }[];
+  readonly bankAccount?: {
+    readonly bankBin: string;
+    readonly accountNumber: string;
+    readonly accountName: string;
+  };
+  readonly webhook?: {
+    readonly provider: 'sepay' | 'casso';
+    readonly authScheme: 'sepay_hmac' | 'sepay_apikey' | 'casso_v2';
+    readonly secret: string;
+  };
 }
 
 export interface ProvisionResult {
@@ -59,17 +74,22 @@ export interface ProvisionDeps {
  * subject to RLS: after inserting the tenant row it must set the tenant
  * context like any other caller.
  */
-export async function provisionTenant(pool: pg.Pool, input: ProvisionInput, deps: ProvisionDeps): Promise<ProvisionResult> {
+export async function provisionTenant(
+  pool: pg.Pool,
+  input: ProvisionInput,
+  deps: ProvisionDeps,
+): Promise<ProvisionResult> {
   const client = await pool.connect();
-  const q = <R extends pg.QueryResultRow = Record<string, unknown>>(text: string, values: unknown[] = []) =>
-    client.query<R>(text, values);
+  const q = <R extends pg.QueryResultRow = Record<string, unknown>>(
+    text: string,
+    values: unknown[] = [],
+  ) => client.query<R>(text, values);
   try {
     await q('BEGIN');
-    const tenant = await q<{ id: string }>('INSERT INTO tenants (code, name, plan) VALUES ($1, $2, $3) RETURNING id', [
-      input.code,
-      input.name,
-      input.plan,
-    ]);
+    const tenant = await q<{ id: string }>(
+      'INSERT INTO tenants (code, name, plan) VALUES ($1, $2, $3) RETURNING id',
+      [input.code, input.name, input.plan],
+    );
     const tenantId = tenant.rows[0]!.id;
     await q(
       `SELECT set_config('app.tenant_id', $1, true), set_config('app.all_branches', 'on', true), set_config('app.user_id', '', true)`,
@@ -78,12 +98,18 @@ export async function provisionTenant(pool: pg.Pool, input: ProvisionInput, deps
 
     const branchIds: string[] = [];
     for (const name of input.branches) {
-      const r = await q<{ id: string }>('INSERT INTO branches (tenant_id, name) VALUES ($1, $2) RETURNING id', [tenantId, name]);
+      const r = await q<{ id: string }>(
+        'INSERT INTO branches (tenant_id, name) VALUES ($1, $2) RETURNING id',
+        [tenantId, name],
+      );
       branchIds.push(r.rows[0]!.id);
     }
 
     const roleIds = new Map<SystemRoleKey, string>();
-    for (const [key, permissions] of Object.entries(DEFAULT_ROLE_PERMISSIONS) as [SystemRoleKey, readonly string[]][]) {
+    for (const [key, permissions] of Object.entries(DEFAULT_ROLE_PERMISSIONS) as [
+      SystemRoleKey,
+      readonly string[],
+    ][]) {
       const r = await q<{ id: string }>(
         'INSERT INTO roles (tenant_id, key, name, is_system) VALUES ($1, $2, $3, true) RETURNING id',
         [tenantId, key, ROLE_NAMES[key]],
@@ -91,7 +117,10 @@ export async function provisionTenant(pool: pg.Pool, input: ProvisionInput, deps
       const roleId = r.rows[0]!.id;
       roleIds.set(key, roleId);
       for (const permission of permissions) {
-        await q('INSERT INTO role_permissions (tenant_id, role_id, permission) VALUES ($1, $2, $3)', [tenantId, roleId, permission]);
+        await q(
+          'INSERT INTO role_permissions (tenant_id, role_id, permission) VALUES ($1, $2, $3)',
+          [tenantId, roleId, permission],
+        );
       }
     }
 
@@ -105,18 +134,34 @@ export async function provisionTenant(pool: pg.Pool, input: ProvisionInput, deps
       );
       const userId = r.rows[0]!.id;
       userIds[u.username] = userId;
-      await q('INSERT INTO user_roles (tenant_id, user_id, role_id) VALUES ($1, $2, $3)', [tenantId, userId, roleIds.get(u.role)]);
+      await q('INSERT INTO user_roles (tenant_id, user_id, role_id) VALUES ($1, $2, $3)', [
+        tenantId,
+        userId,
+        roleIds.get(u.role),
+      ]);
       for (const index of u.branches ?? []) {
-        await q('INSERT INTO user_branches (tenant_id, user_id, branch_id) VALUES ($1, $2, $3)', [tenantId, userId, branchIds[index]]);
+        await q('INSERT INTO user_branches (tenant_id, user_id, branch_id) VALUES ($1, $2, $3)', [
+          tenantId,
+          userId,
+          branchIds[index],
+        ]);
       }
     }
 
     for (const m of input.modules ?? []) {
-      await q('INSERT INTO tenant_modules (tenant_id, module_key, enabled) VALUES ($1, $2, $3)', [tenantId, m.key, m.enabled]);
+      await q('INSERT INTO tenant_modules (tenant_id, module_key, enabled) VALUES ($1, $2, $3)', [
+        tenantId,
+        m.key,
+        m.enabled,
+      ]);
     }
     if (!input.modules) {
       for (const m of MODULE_CATALOG.filter((x) => x.canDisable)) {
-        await q('INSERT INTO tenant_modules (tenant_id, module_key, enabled) VALUES ($1, $2, $3)', [tenantId, m.key, m.defaultEnabled]);
+        await q('INSERT INTO tenant_modules (tenant_id, module_key, enabled) VALUES ($1, $2, $3)', [
+          tenantId,
+          m.key,
+          m.defaultEnabled,
+        ]);
       }
     }
 
@@ -165,7 +210,12 @@ export async function provisionTenant(pool: pg.Pool, input: ProvisionInput, deps
       const r = await q<{ id: string }>(
         `INSERT INTO bank_accounts (tenant_id, bank_bin, account_number, account_name, status, activates_at)
          VALUES ($1, $2, $3, $4, 'active', now()) RETURNING id`,
-        [tenantId, input.bankAccount.bankBin, input.bankAccount.accountNumber, input.bankAccount.accountName],
+        [
+          tenantId,
+          input.bankAccount.bankBin,
+          input.bankAccount.accountNumber,
+          input.bankAccount.accountName,
+        ],
       );
       bankAccountId = r.rows[0]!.id;
       if (input.webhook) {
@@ -179,7 +229,10 @@ export async function provisionTenant(pool: pg.Pool, input: ProvisionInput, deps
             bankAccountId,
             input.webhook.provider,
             input.webhook.authScheme,
-            deps.secretBox.encrypt(input.webhook.secret, deps.secretAad(tenantId, webhookEndpointId)),
+            deps.secretBox.encrypt(
+              input.webhook.secret,
+              deps.secretAad(tenantId, webhookEndpointId),
+            ),
             input.webhook.secret.slice(-4),
           ],
         );
@@ -187,7 +240,16 @@ export async function provisionTenant(pool: pg.Pool, input: ProvisionInput, deps
     }
 
     await q('COMMIT');
-    return { tenantId, branchIds, userIds, productIds, tableIds, qrTokens, bankAccountId, webhookEndpointId };
+    return {
+      tenantId,
+      branchIds,
+      userIds,
+      productIds,
+      tableIds,
+      qrTokens,
+      bankAccountId,
+      webhookEndpointId,
+    };
   } catch (err) {
     await q('ROLLBACK').catch(() => undefined);
     throw err;

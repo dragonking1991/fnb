@@ -9,7 +9,12 @@ import { ApiError } from '../../common/http/api-error.js';
 import { Public } from '../../common/security/access.js';
 import { parseCassoV2, parseSepay } from './providers.js';
 import { SettlementService } from './settlement.service.js';
-import { verifyCassoV2, verifySepayApiKey, verifySepayHmac, type VerifyResult } from './webhook-auth.js';
+import {
+  verifyCassoV2,
+  verifySepayApiKey,
+  verifySepayHmac,
+  type VerifyResult,
+} from './webhook-auth.js';
 
 const paramsSchema = z.strictObject({ provider: z.enum(['sepay', 'casso']), endpointId: z.uuid() });
 
@@ -38,7 +43,10 @@ export class WebhooksController {
     @Req() request: RawBodyRequest<FastifyRequest>,
     @Headers() headers: Record<string, string | string[] | undefined>,
   ): Promise<{ success: true }> {
-    if (this.config.WEBHOOK_IP_ALLOWLIST.length > 0 && !this.config.WEBHOOK_IP_ALLOWLIST.includes(request.ip)) {
+    if (
+      this.config.WEBHOOK_IP_ALLOWLIST.length > 0 &&
+      !this.config.WEBHOOK_IP_ALLOWLIST.includes(request.ip)
+    ) {
       throw ApiError.unauthenticated();
     }
     const raw = request.rawBody;
@@ -56,7 +64,13 @@ export class WebhooksController {
 
     const verdict: VerifyResult =
       endpoint.authScheme === 'sepay_hmac'
-        ? verifySepayHmac(raw, headers, endpoint.secret, Math.floor(Date.now() / 1000), this.config.SEPAY_SIGNATURE_TOLERANCE_SECONDS)
+        ? verifySepayHmac(
+            raw,
+            headers,
+            endpoint.secret,
+            Math.floor(Date.now() / 1000),
+            this.config.SEPAY_SIGNATURE_TOLERANCE_SECONDS,
+          )
         : endpoint.authScheme === 'sepay_apikey'
           ? verifySepayApiKey(headers, endpoint.secret)
           : verifyCassoV2(body, headers, endpoint.secret, Date.now(), CASSO_TOLERANCE_MS);

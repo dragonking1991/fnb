@@ -3,11 +3,11 @@ import { Redis } from 'ioredis';
 
 export const REDIS = Symbol('REDIS');
 
-export function createRedis(url: string, name: string): Redis {
+export function createRedis(url: string, name: string, { autoPipelining = true } = {}): Redis {
   return new Redis(url, {
     connectionName: name,
     maxRetriesPerRequest: 2,
-    enableAutoPipelining: true,
+    enableAutoPipelining: autoPipelining,
   });
 }
 

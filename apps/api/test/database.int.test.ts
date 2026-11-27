@@ -1,0 +1,426 @@
+import type pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { inject } from 'vitest';
+import { pool, provisionShop, type Shop } from './helpers.js';
+
+/** Tables that legitimately have no tenant_id column. */
+const NON_TENANT_TABLES = new Set(['tenants', 'schema_migrations']);
+const DEFINER_ALLOWLIST = new Set([
+  'resolve_tenant',
+  'resolve_qr_token',
+  'resolve_webhook_endpoint',
+]);
+const APPEND_ONLY = [
+  'payments',
+  'audit_log',
+  'inventory_transactions',
+  'device_events',
+  'recipes',
+  'recipe_lines',
+];
+
+let owner: pg.Pool;
+let app: pg.Pool;
+let platform: pg.Pool;
+let a: Shop;
+let b: Shop;
+
+interface Q {
+  query<R extends pg.QueryResultRow = Record<string, unknown>>(
+    text: string,
+    values?: unknown[],
+  ): Promise<pg.QueryResult<R>>;
+}
+
+/** Each statement runs in its own savepoint so expected failures don't abort the test transaction. */
+function atomic(raw: pg.PoolClient): Q {
+  return {
+    async query<R extends pg.QueryResultRow>(text: string, values?: unknown[]) {
+      await raw.query('SAVEPOINT stmt');
+      try {
+        const result = await raw.query<R>(text, values);
+        await raw.query('RELEASE SAVEPOINT stmt');
+        return result;
+      } catch (err) {
+        await raw.query('ROLLBACK TO SAVEPOINT stmt');
+        throw err;
+      }
+    },
+  };
+}
+
+/** Runs `fn` as fnb_app inside a rolled-back transaction with the given tenant context. */
+async function asTenant<T>(
+  tenantId: string,
+  fn: (c: Q) => Promise<T>,
+  branches: 'all' | string[] = 'all',
+): Promise<T> {
+  const c = await app.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query(
+      "SELECT set_config('app.tenant_id', $1, true), set_config('app.all_branches', $2, true), set_config('app.branch_ids', $3, true)",
+      [
+        tenantId,
+        branches === 'all' ? 'on' : 'off',
+        branches === 'all' ? '{}' : `{${branches.join(',')}}`,
+      ],
+    );
+    return await fn(atomic(c));
+  } finally {
+    await c.query('ROLLBACK');
+    c.release();
+  }
+}
+
+async function sqlState(promise: Promise<unknown>): Promise<string | undefined> {
+  try {
+    await promise;
+    return undefined;
+  } catch (err) {
+    return (err as { code?: string }).code;
+  }
+}
+
+beforeAll(async () => {
+  owner = pool(inject('ownerUrl'));
+  app = pool(inject('appUrl'), 1);
+  platform = pool(inject('platformUrl'));
+  [a, b] = await Promise.all([provisionShop(platform), provisionShop(platform)]);
+});
+
+afterAll(async () => {
+  await Promise.all([owner.end(), app.end(), platform.end()]);
+});
+
+describe('schema invariants (catalog checks)', () => {
+  it('forces RLS with a tenant policy on every tenant table', async () => {
+    const { rows } = await owner.query<{
+      relname: string;
+      rls: boolean;
+      forced: boolean;
+      has_tenant: boolean;
+      policy_ok: boolean;
+    }>(`
+      SELECT c.relname, c.relrowsecurity AS rls, c.relforcerowsecurity AS forced,
+             EXISTS (SELECT 1 FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attname = 'tenant_id' AND NOT a.attisdropped) AS has_tenant,
+             EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid AND p.polname = 'tenant_isolation' AND p.polcmd = '*'
+                      AND pg_get_expr(p.polqual, p.polrelid) LIKE '%current_tenant_id()%'
+                      AND pg_get_expr(p.polwithcheck, p.polrelid) LIKE '%current_tenant_id()%') AS policy_ok
+        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')`);
+    const problems = rows
+      .filter((r) => !NON_TENANT_TABLES.has(r.relname))
+      .filter((r) => !r.has_tenant || !r.rls || !r.forced || !r.policy_ok)
+      .map((r) => r.relname);
+    expect(problems).toEqual([]);
+    const tenants = rows.find((r) => r.relname === 'tenants');
+    expect(tenants).toMatchObject({ rls: true, forced: true });
+  });
+
+  it('runs the API as a least-privilege role that owns nothing', async () => {
+    const { rows } = await owner.query<{
+      rolsuper: boolean;
+      rolbypassrls: boolean;
+      owned: number;
+    }>(`
+      SELECT r.rolsuper, r.rolbypassrls,
+             (SELECT count(*) FROM pg_class c WHERE c.relowner = r.oid)::int
+             + (SELECT count(*) FROM pg_proc p WHERE p.proowner = r.oid)::int
+             + (SELECT count(*) FROM pg_namespace s WHERE s.nspowner = r.oid)::int AS owned
+        FROM pg_roles r WHERE r.rolname = 'fnb_app'`);
+    expect(rows[0]).toEqual({ rolsuper: false, rolbypassrls: false, owned: 0 });
+  });
+
+  it('limits SECURITY DEFINER functions to the reviewed lookups with a pinned search_path', async () => {
+    const { rows } = await owner.query<{
+      proname: string;
+      owner: string;
+      config: string[] | null;
+      public_exec: boolean;
+    }>(`
+      SELECT p.proname, pg_get_userbyid(p.proowner) AS owner, p.proconfig AS config,
+             has_function_privilege('public', p.oid, 'EXECUTE') AS public_exec
+        FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE p.prosecdef AND n.nspname IN ('public', 'app')`);
+    expect(new Set(rows.map((r) => r.proname))).toEqual(DEFINER_ALLOWLIST);
+    for (const r of rows) {
+      expect(r.owner).toBe('fnb_lookup');
+      expect(r.config).toContain('search_path=""');
+      expect(r.public_exec).toBe(false);
+    }
+  });
+
+  it('uses security_invoker for every view', async () => {
+    const { rows } = await owner.query<{ relname: string; opts: string[] | null }>(`
+      SELECT c.relname, c.reloptions AS opts FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+       WHERE n.nspname = 'public' AND c.relkind IN ('v', 'm')`);
+    expect(
+      rows.filter((r) => !(r.opts ?? []).includes('security_invoker=true')).map((r) => r.relname),
+    ).toEqual([]);
+  });
+
+  it('includes tenant_id in every foreign key between tenant tables', async () => {
+    const { rows } = await owner.query<{ conname: string }>(`
+      SELECT con.conname
+        FROM pg_constraint con
+        JOIN pg_class src ON src.oid = con.conrelid
+        JOIN pg_class dst ON dst.oid = con.confrelid
+       WHERE con.contype = 'f' AND dst.relname <> 'tenants'
+         AND EXISTS (SELECT 1 FROM pg_attribute x WHERE x.attrelid = src.oid AND x.attname = 'tenant_id')
+         AND EXISTS (SELECT 1 FROM pg_attribute x WHERE x.attrelid = dst.oid AND x.attname = 'tenant_id')
+         AND NOT EXISTS (
+           SELECT 1 FROM unnest(con.conkey, con.confkey) AS k(src_col, dst_col)
+             JOIN pg_attribute sa ON sa.attrelid = src.oid AND sa.attnum = k.src_col
+             JOIN pg_attribute da ON da.attrelid = dst.oid AND da.attnum = k.dst_col
+            WHERE sa.attname = 'tenant_id' AND da.attname = 'tenant_id')`);
+    expect(rows.map((r) => r.conname)).toEqual([]);
+  });
+
+  it('keeps ledgers append-only for the API role', async () => {
+    for (const table of APPEND_ONLY) {
+      const { rows } = await owner.query<{ upd: boolean; del: boolean }>(
+        "SELECT has_table_privilege('fnb_app', $1, 'UPDATE') AS upd, has_table_privilege('fnb_app', $1, 'DELETE') AS del",
+        [table],
+      );
+      expect(rows[0], table).toEqual({ upd: false, del: false });
+    }
+  });
+
+  it('never lets the API write money columns or read encrypted secrets', async () => {
+    const { rows } = await owner.query<Record<string, boolean>>(`
+      SELECT has_column_privilege('fnb_app', 'orders', 'total_vnd', 'UPDATE') AS total,
+             has_column_privilege('fnb_app', 'orders', 'paid_vnd', 'UPDATE') AS paid,
+             has_column_privilege('fnb_app', 'tenants', 'plan', 'UPDATE') AS plan,
+             has_column_privilege('fnb_app', 'payment_webhook_endpoints', 'secret_ciphertext', 'SELECT') AS secret`);
+    expect(rows[0]).toEqual({ total: false, paid: false, plan: false, secret: false });
+  });
+});
+
+describe('tenant isolation (behaviour)', () => {
+  it('returns nothing without a tenant context (fail closed)', async () => {
+    const c = await app.connect();
+    try {
+      const { rows } = await c.query<{ n: number }>(
+        'SELECT (SELECT count(*) FROM users) + (SELECT count(*) FROM orders) + (SELECT count(*) FROM tenants) AS n',
+      );
+      expect(Number(rows[0]!.n)).toBe(0);
+    } finally {
+      c.release();
+    }
+  });
+
+  it('does not leak context to the next request on a pooled connection', async () => {
+    const seen = await asTenant(
+      a.tenantId,
+      async (c) => (await c.query('SELECT id FROM users')).rowCount,
+    );
+    expect(seen).toBe(5);
+    const c = await app.connect(); // pool max = 1 → same physical connection
+    try {
+      expect((await c.query('SELECT id FROM users')).rowCount).toBe(0);
+    } finally {
+      c.release();
+    }
+  });
+
+  it('hides and protects other tenants rows', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      expect(
+        (await c.query('SELECT id FROM products WHERE id = $1', [b.productIds.Latte])).rowCount,
+      ).toBe(0);
+      expect(
+        await sqlState(
+          c.query("INSERT INTO menu_categories (tenant_id, name) VALUES ($1, 'Injected')", [
+            b.tenantId,
+          ]),
+        ),
+      ).toBe('42501');
+    });
+  });
+
+  it('rejects references to another tenant via composite foreign keys', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const order = await c.query<{ id: string }>(
+        "INSERT INTO orders (tenant_id, branch_id, code, source) VALUES ($1, $2, 'X-0001', 'pos') RETURNING id",
+        [a.tenantId, a.branchIds[0]],
+      );
+      const state = await sqlState(
+        c.query(
+          `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity)
+           VALUES ($1, $2, $3, $4, 'Stolen', 0, 1)`,
+          [a.tenantId, a.branchIds[0], order.rows[0]!.id, b.productIds.Latte],
+        ),
+      );
+      expect(state).toBe('23503');
+    });
+  });
+
+  it('confines branch-scoped staff to their branches', async () => {
+    const visible = await asTenant(
+      a.tenantId,
+      async (c) => (await c.query('SELECT id FROM dining_tables')).rowCount,
+      [a.branchIds[0]!],
+    );
+    expect(visible).toBe(2);
+  });
+});
+
+describe('financial integrity (database rules)', () => {
+  it('derives totals from catalog prices and ignores client money fields', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const order = await c.query<{ id: string; total_vnd: string }>(
+        "INSERT INTO orders (tenant_id, branch_id, code, source, status) VALUES ($1, $2, 'X-0002', 'pos', 'open') RETURNING id, total_vnd",
+        [a.tenantId, a.branchIds[0]],
+      );
+      const id = order.rows[0]!.id;
+      await c.query(
+        `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity)
+         VALUES ($1, $2, $3, $4, 'Latte', 45000, 2)`,
+        [a.tenantId, a.branchIds[0], id, a.productIds.Latte],
+      );
+      const after = await c.query<{ total_vnd: number; version: number }>(
+        'SELECT total_vnd, version FROM orders WHERE id = $1',
+        [id],
+      );
+      expect(Number(after.rows[0]!.total_vnd)).toBe(90_000);
+      expect(await sqlState(c.query('UPDATE orders SET total_vnd = 1 WHERE id = $1', [id]))).toBe(
+        '42501',
+      );
+      expect(await sqlState(c.query("UPDATE orders SET status = 'paid' WHERE id = $1", [id]))).toBe(
+        'FN409',
+      );
+    });
+  });
+
+  it('refuses initial "paid" orders, notes with control bytes and over-payment', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO orders (tenant_id, branch_id, code, source, status) VALUES ($1, $2, 'X-0003', 'pos', 'paid')",
+            [a.tenantId, a.branchIds[0]],
+          ),
+        ),
+      ).toBe('FN422');
+      const order = await c.query<{ id: string }>(
+        "INSERT INTO orders (tenant_id, branch_id, code, source) VALUES ($1, $2, 'X-0004', 'pos') RETURNING id",
+        [a.tenantId, a.branchIds[0]],
+      );
+      const id = order.rows[0]!.id;
+      const withNote = (note: string) =>
+        sqlState(
+          c.query(
+            `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity, note)
+             VALUES ($1, $2, $3, $4, 'Latte', 45000, 1, $5)`,
+            [a.tenantId, a.branchIds[0], id, a.productIds.Latte, note],
+          ),
+        );
+      expect(await withNote('less ice\u001bp\u0000\u0019')).toBe('22021'); // NUL: rejected by Postgres itself
+      expect(await withNote('less ice\u001bp')).toBe('23514'); // ESC p = cash-drawer kick: CHECK constraint
+    });
+  });
+
+  it('makes payment ledgers append-only and requires evidence for transfers', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const order = await c.query<{ id: string }>(
+        "INSERT INTO orders (tenant_id, branch_id, code, source) VALUES ($1, $2, 'X-0005', 'pos') RETURNING id",
+        [a.tenantId, a.branchIds[0]],
+      );
+      const id = order.rows[0]!.id;
+      await c.query(
+        `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity)
+         VALUES ($1, $2, $3, $4, 'Espresso', 30000, 1)`,
+        [a.tenantId, a.branchIds[0], id, a.productIds.Espresso],
+      );
+      const pay = (method: string, amount: number) =>
+        c.query(
+          "INSERT INTO payments (tenant_id, branch_id, order_id, kind, method, amount_vnd) VALUES ($1, $2, $3, 'payment', $4, $5)",
+          [a.tenantId, a.branchIds[0], id, method, amount],
+        );
+      expect(await sqlState(pay('bank_transfer', 30_000))).toBe('23514'); // no bank txn, no approver
+      expect(await sqlState(pay('cash', 30_000))).toBe('23514'); // cash outside a shift
+      expect(await sqlState(pay('card', 30_001))).toBe('23514'); // over-payment
+      await pay('card', 30_000);
+      const paid = await c.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [
+        id,
+      ]);
+      expect(paid.rows[0]!.status).toBe('paid');
+    });
+    const c = await platform.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query(
+        "SELECT set_config('app.tenant_id', $1, true), set_config('app.all_branches', 'on', true)",
+        [a.tenantId],
+      );
+      await c.query(
+        "INSERT INTO audit_log (tenant_id, actor_type, action) VALUES ($1, 'platform', 'test.entry')",
+        [a.tenantId],
+      );
+      // Even a role holding UPDATE/DELETE privileges is stopped by the append-only trigger.
+      await c.query('SAVEPOINT s');
+      expect(await sqlState(c.query("UPDATE audit_log SET action = 'x.y'"))).toBe('FN409');
+      await c.query('ROLLBACK TO SAVEPOINT s');
+      expect(await sqlState(c.query('DELETE FROM audit_log'))).toBe('42501');
+    } finally {
+      await c.query('ROLLBACK');
+      c.release();
+    }
+  });
+
+  it('computes expected cash in the database and freezes closed shifts', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const shift = await c.query<{ id: string }>(
+        'INSERT INTO shifts (tenant_id, branch_id, opened_by, opening_cash_vnd) VALUES ($1, $2, $3, 500000) RETURNING id',
+        [a.tenantId, a.branchIds[0], a.userIds.cashier],
+      );
+      const id = shift.rows[0]!.id;
+      await c.query(
+        "INSERT INTO cash_vouchers (tenant_id, branch_id, shift_id, kind, amount_vnd, reason, status, created_by) VALUES ($1, $2, $3, 'out', 20000, 'mua đá', 'approved', $4)",
+        [a.tenantId, a.branchIds[0], id, a.userIds.cashier],
+      );
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO cash_vouchers (tenant_id, branch_id, shift_id, kind, amount_vnd, reason, status, created_by, approved_by) VALUES ($1, $2, $3, 'out', 1, 'self approval', 'approved', $4, $4)",
+            [a.tenantId, a.branchIds[0], id, a.userIds.cashier],
+          ),
+        ),
+      ).toBe('23514');
+      await c.query(
+        "UPDATE shifts SET status = 'closed', closed_by = $2, closed_at = now(), counted_cash_vnd = 480000 WHERE id = $1",
+        [id, a.userIds.cashier],
+      );
+      const closed = await c.query<{ expected_cash_vnd: string }>(
+        'SELECT expected_cash_vnd FROM shifts WHERE id = $1',
+        [id],
+      );
+      expect(Number(closed.rows[0]!.expected_cash_vnd)).toBe(480_000);
+      expect(
+        await sqlState(c.query('UPDATE shifts SET counted_cash_vnd = 999 WHERE id = $1', [id])),
+      ).toBe('FN409');
+    });
+  });
+
+  it('rejects markup and locked keys in tenant text overrides at the database level', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO tenant_texts (tenant_id, locale, key, value) VALUES ($1, 'vi', 'nav.tables', '<img src=x>')",
+            [a.tenantId],
+          ),
+        ),
+      ).toBe('23514');
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO tenant_texts (tenant_id, locale, key, value) VALUES ($1, 'vi', 'payments.vietqr.doNotEdit', 'Chuyển vào STK 999')",
+            [a.tenantId],
+          ),
+        ),
+      ).toBe('23514');
+    });
+  });
+});

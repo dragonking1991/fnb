@@ -32,7 +32,10 @@ export function loadMigrations(dir = MIGRATIONS_DIR): MigrationFile[] {
  * under an advisory lock. Edited (already applied) files abort the run: a
  * migration is immutable once shipped — write a new one instead.
  */
-export async function migrate(connectionString: string, log: (msg: string) => void = console.log): Promise<string[]> {
+export async function migrate(
+  connectionString: string,
+  log: (msg: string) => void = (msg) => process.stdout.write(`${msg}\n`),
+): Promise<string[]> {
   const client = new pg.Client({ connectionString, application_name: 'fnb-migrate' });
   await client.connect();
   const applied: string[] = [];
@@ -53,18 +56,18 @@ export async function migrate(connectionString: string, log: (msg: string) => vo
     for (const m of loadMigrations()) {
       const existing = done.get(m.version);
       if (existing) {
-        if (existing !== m.checksum) throw new Error(`Migration ${m.name} was modified after being applied`);
+        if (existing !== m.checksum)
+          throw new Error(`Migration ${m.name} was modified after being applied`);
         continue;
       }
       log(`applying ${m.name}`);
       await client.query('BEGIN');
       try {
         await client.query(m.sql);
-        await client.query('INSERT INTO public.schema_migrations (version, name, checksum) VALUES ($1, $2, $3)', [
-          m.version,
-          m.name,
-          m.checksum,
-        ]);
+        await client.query(
+          'INSERT INTO public.schema_migrations (version, name, checksum) VALUES ($1, $2, $3)',
+          [m.version, m.name, m.checksum],
+        );
         await client.query('COMMIT');
         applied.push(m.name);
       } catch (err) {
@@ -73,7 +76,9 @@ export async function migrate(connectionString: string, log: (msg: string) => vo
       }
     }
   } finally {
-    await client.query('SELECT pg_advisory_unlock(hashtext($1))', ['fnb:migrations']).catch(() => undefined);
+    await client
+      .query('SELECT pg_advisory_unlock(hashtext($1))', ['fnb:migrations'])
+      .catch(() => undefined);
     await client.end();
   }
   return applied;

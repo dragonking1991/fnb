@@ -46,7 +46,16 @@ export class CoreModule {
         TokenService,
         PrincipalService,
       ],
-      exports: [APP_CONFIG, REDIS, Database, AuditService, RealtimeService, PasswordService, TokenService, PrincipalService],
+      exports: [
+        APP_CONFIG,
+        REDIS,
+        Database,
+        AuditService,
+        RealtimeService,
+        PasswordService,
+        TokenService,
+        PrincipalService,
+      ],
     };
   }
 }
@@ -66,10 +75,17 @@ class CatalogModule {}
 @Module({ controllers: [OrdersController], providers: [OrdersService], exports: [OrdersService] })
 class OrdersModule {}
 
-@Module({ controllers: [PaymentIntentsController, WebhooksController], providers: [SettlementService] })
+@Module({
+  controllers: [PaymentIntentsController, WebhooksController],
+  providers: [SettlementService],
+})
 class PaymentsModule {}
 
-@Module({ imports: [OrdersModule], controllers: [PublicQrController], providers: [PublicQrService] })
+@Module({
+  imports: [OrdersModule],
+  controllers: [PublicQrController],
+  providers: [PublicQrService],
+})
 class PublicQrModule {}
 
 @Module({ providers: [RealtimeGateway] })

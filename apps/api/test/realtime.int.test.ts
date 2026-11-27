@@ -1,0 +1,135 @@
+import type { AddressInfo } from 'node:net';
+import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import type pg from 'pg';
+import { io, type Socket } from 'socket.io-client';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { inject } from 'vitest';
+import {
+  api,
+  idempotencyKey,
+  pool,
+  provisionShop,
+  startApp,
+  tokenFor,
+  type Shop,
+} from './helpers.js';
+
+let app: NestFastifyApplication;
+let platform: pg.Pool;
+let url: string;
+let shop: Shop;
+const sockets: Socket[] = [];
+
+beforeAll(async () => {
+  app = await startApp();
+  await app.listen({ host: '127.0.0.1', port: 0 });
+  const address = app.getHttpServer().address() as AddressInfo;
+  url = `http://127.0.0.1:${address.port}`;
+  platform = pool(inject('platformUrl'));
+  shop = await provisionShop(platform);
+});
+
+afterEach(() => {
+  for (const s of sockets.splice(0)) s.disconnect();
+});
+
+afterAll(async () => {
+  await app.close();
+  await platform.end();
+});
+
+function connect(
+  auth: Record<string, unknown> | undefined,
+  extra: { origin?: string } = {},
+): Socket {
+  const socket = io(url, {
+    path: '/realtime',
+    transports: ['websocket'],
+    auth,
+    reconnection: false,
+    ...(extra.origin ? { extraHeaders: { origin: extra.origin } } : {}),
+  });
+  sockets.push(socket);
+  return socket;
+}
+
+const outcome = (socket: Socket) =>
+  new Promise<string>((resolve) => {
+    socket.once('connect', () => resolve('connected'));
+    socket.once('connect_error', (err) => resolve(err.message));
+  });
+
+const nextEvent = (socket: Socket, event: string, ms = 1_500) =>
+  new Promise<unknown>((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    socket.once(event, (payload: unknown) => {
+      clearTimeout(timer);
+      resolve(payload);
+    });
+  });
+
+const placeOrder = (token: string, branchIndex: number) =>
+  api(app, token).send(
+    'POST',
+    `/v1/branches/${shop.branchIds[branchIndex]}/orders`,
+    { items: [{ productId: shop.productIds.Latte, quantity: 1 }] },
+    { 'idempotency-key': idempotencyKey() },
+  );
+
+describe('realtime gateway', () => {
+  it('rejects handshakes without a valid token or surface', async () => {
+    expect(await outcome(connect(undefined))).toBe('unauthorized');
+    expect(await outcome(connect({ token: 'x'.repeat(40), surface: 'pos' }))).toBe('unauthorized');
+    const token = await tokenFor(app, shop.code, 'cashier');
+    expect(await outcome(connect({ token, surface: 'hacker' }))).toBe('unauthorized');
+  });
+
+  it('refuses browsers from foreign origins', async () => {
+    const token = await tokenFor(app, shop.code, 'cashier');
+    expect(
+      await outcome(connect({ token, surface: 'pos' }, { origin: 'https://evil.example' })),
+    ).not.toBe('connected');
+  });
+
+  it('delivers branch events only to staff of that branch', async () => {
+    const cashier = connect({ token: await tokenFor(app, shop.code, 'cashier'), surface: 'pos' });
+    expect(await outcome(cashier)).toBe('connected');
+    const owner = await tokenFor(app, shop.code, 'owner');
+
+    const ownBranch = nextEvent(cashier, 'order.created');
+    await placeOrder(owner, 0);
+    expect(await ownBranch).toMatchObject({ code: expect.any(String) });
+
+    const otherBranch = nextEvent(cashier, 'order.created', 800);
+    await placeOrder(owner, 1);
+    expect(await otherBranch).toBeNull();
+  });
+
+  it('never relays client-sent events (no forged print jobs or payments)', async () => {
+    const [hubToken, attackerToken] = await Promise.all([
+      tokenFor(app, shop.code, 'cashier'),
+      tokenFor(app, shop.code, 'waiter'),
+    ]);
+    const hub = connect({ token: hubToken, surface: 'pos' });
+    const attacker = connect({ token: attackerToken, surface: 'waiter' });
+    expect(await Promise.all([outcome(hub), outcome(attacker)])).toEqual([
+      'connected',
+      'connected',
+    ]);
+    const forged = nextEvent(hub, 'print.job', 800);
+    attacker.emit('print.job', { kind: 'receipt', orderId: 'x' });
+    attacker.emit('join', `t:${shop.tenantId}:b:${shop.branchIds[1]}:staff`);
+    expect(await forged).toBeNull();
+  });
+
+  it('disconnects sockets of a session on logout', async () => {
+    const token = await tokenFor(app, shop.code, 'manager');
+    const socket = connect({ token, surface: 'admin' });
+    expect(await outcome(socket)).toBe('connected');
+    const disconnected = new Promise<string>((resolve) =>
+      socket.once('disconnect', (reason) => resolve(reason)),
+    );
+    await api(app, token).send('POST', '/v1/auth/logout', {});
+    expect(await disconnected).toBe('io server disconnect');
+  });
+});

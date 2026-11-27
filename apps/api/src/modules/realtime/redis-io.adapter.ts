@@ -1,4 +1,4 @@
-import { Logger, type INestApplicationContext } from '@nestjs/common';
+import type { INestApplicationContext } from '@nestjs/common';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import type { Redis } from 'ioredis';
@@ -12,7 +12,6 @@ import { createRedis } from '../../infra/redis/redis.js';
  * without sticky sessions and removes the polling CSRF surface.
  */
 export class RedisIoAdapter extends IoAdapter {
-  private readonly logger = new Logger(RedisIoAdapter.name);
   private pub: Redis | undefined;
   private sub: Redis | undefined;
 
@@ -24,11 +23,17 @@ export class RedisIoAdapter extends IoAdapter {
   }
 
   async connect(): Promise<void> {
-    this.pub = createRedis(this.config.REDIS_URL, 'fnb-io-pub');
+    // No auto-pipelining: the adapter's fire-and-forget (un)subscribe calls
+    // must reach Redis before QUIT during shutdown.
+    this.pub = createRedis(this.config.REDIS_URL, 'fnb-io-pub', { autoPipelining: false });
     this.sub = this.pub.duplicate({ connectionName: 'fnb-io-sub' });
     await Promise.all([
-      new Promise<void>((resolve) => (this.pub?.status === 'ready' ? resolve() : this.pub?.once('ready', resolve))),
-      new Promise<void>((resolve) => (this.sub?.status === 'ready' ? resolve() : this.sub?.once('ready', resolve))),
+      new Promise<void>((resolve) =>
+        this.pub?.status === 'ready' ? resolve() : this.pub?.once('ready', resolve),
+      ),
+      new Promise<void>((resolve) =>
+        this.sub?.status === 'ready' ? resolve() : this.sub?.once('ready', resolve),
+      ),
     ]);
   }
 
@@ -48,7 +53,7 @@ export class RedisIoAdapter extends IoAdapter {
         const origin = req.headers.origin;
         callback(null, origin === undefined || this.config.CORS_ORIGINS.includes(origin));
       },
-    } as ServerOptions) as Server;
+    } as ServerOptions);
     if (this.pub && this.sub) server.adapter(createAdapter(this.pub, this.sub, { key: 'fnb-io' }));
     else this.logger.warn('Socket.IO running without the Redis adapter (single instance only)');
     return server;

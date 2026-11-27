@@ -30,9 +30,9 @@ export class ApiError extends HttpException {
   constructor(
     status: number,
     readonly code: ErrorCode,
-    readonly options: ApiErrorOptions = {},
+    readonly extras: ApiErrorOptions = {},
   ) {
-    super({ code, ...options }, status);
+    super({ code, ...extras }, status);
   }
 
   static unauthenticated(code: ErrorCode = 'unauthenticated'): ApiError {
@@ -51,7 +51,10 @@ export class ApiError extends HttpException {
     return new ApiError(409, code, detail ? { detail } : {});
   }
 
-  static validation(errors: ApiErrorOptions['errors'], code: ErrorCode = 'validation_failed'): ApiError {
+  static validation(
+    errors: ApiErrorOptions['errors'],
+    code: ErrorCode = 'validation_failed',
+  ): ApiError {
     return new ApiError(422, code, { errors });
   }
 }

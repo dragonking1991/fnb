@@ -2,8 +2,10 @@ import { createHmac } from 'node:crypto';
 import { safeEqual } from '../../common/security/crypto.js';
 
 export type WebhookAuthScheme = 'sepay_hmac' | 'sepay_apikey' | 'casso_v2';
-export type VerifyFailure = 'missing_signature' | 'malformed_signature' | 'stale_timestamp' | 'bad_signature';
-export type VerifyResult = { readonly ok: true } | { readonly ok: false; readonly reason: VerifyFailure };
+export type VerifyFailure =
+  'missing_signature' | 'malformed_signature' | 'stale_timestamp' | 'bad_signature';
+export type VerifyResult =
+  { readonly ok: true } | { readonly ok: false; readonly reason: VerifyFailure };
 
 type Headers = Readonly<Record<string, string | string[] | undefined>>;
 
@@ -29,7 +31,8 @@ export function verifySepayHmac(
   const signature = header(headers, 'x-sepay-signature');
   const timestamp = header(headers, 'x-sepay-timestamp');
   if (!signature || !timestamp) return fail('missing_signature');
-  if (!/^\d{1,12}$/.test(timestamp) || !/^sha256=[0-9a-f]{64}$/.test(signature)) return fail('malformed_signature');
+  if (!/^\d{1,12}$/.test(timestamp) || !/^sha256=[0-9a-f]{64}$/.test(signature))
+    return fail('malformed_signature');
   if (Math.abs(nowSeconds - Number(timestamp)) > toleranceSeconds) return fail('stale_timestamp');
   const expected = `sha256=${createHmac('sha256', secret).update(`${timestamp}.`).update(rawBody).digest('hex')}`;
   return safeEqual(expected, signature) ? ok : fail('bad_signature');

@@ -16,7 +16,9 @@ export class CatalogController {
     @CurrentPrincipal() principal: Principal,
     @Param({ schema: branchParamsSchema }) params: { branchId: string },
   ): Promise<MenuView> {
-    return this.db.withTenant(contextOf(principal, params.branchId), (trx) => readMenu(trx, { onlyAvailable: false }));
+    return this.db.withTenant(contextOf(principal, params.branchId), (trx) =>
+      readMenu(trx, { onlyAvailable: false }),
+    );
   }
 
   @Get('tables')
@@ -26,6 +28,8 @@ export class CatalogController {
     @CurrentPrincipal() principal: Principal,
     @Param({ schema: branchParamsSchema }) params: { branchId: string },
   ): Promise<TableView[]> {
-    return this.db.withTenant(contextOf(principal, params.branchId), (trx) => readTables(trx, params.branchId));
+    return this.db.withTenant(contextOf(principal, params.branchId), (trx) =>
+      readTables(trx, params.branchId),
+    );
   }
 }

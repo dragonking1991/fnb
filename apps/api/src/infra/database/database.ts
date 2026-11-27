@@ -24,7 +24,11 @@ export interface TenantContext {
 
 export type Tx = Transaction<DB>;
 
-export function createPool(connectionString: string, max: number, applicationName: string): pg.Pool {
+export function createPool(
+  connectionString: string,
+  max: number,
+  applicationName: string,
+): pg.Pool {
   return new pg.Pool({
     connectionString,
     max,
@@ -43,7 +47,9 @@ export class Database implements OnModuleDestroy {
 
   constructor(@Inject(APP_CONFIG) config: AppConfig) {
     this.pool = createPool(config.DATABASE_URL, config.DATABASE_POOL_MAX, 'fnb-api');
-    this.pool.on('error', (err) => this.logger.error({ err: err.message }, 'idle database client error'));
+    this.pool.on('error', (err) =>
+      this.logger.error({ err: err.message }, 'idle database client error'),
+    );
     this.db = new Kysely<DB>({ dialect: new PostgresDialect({ pool: this.pool }) });
   }
 

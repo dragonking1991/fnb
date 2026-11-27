@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+@import '@fnb/design-tokens/theme.css';
+
+@layer base {
+  html {
+    font-family: var(--fnb-font-sans);
+    background: var(--fnb-canvas);
+    color: var(--fnb-fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--fnb-ring);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+}

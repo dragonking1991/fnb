@@ -1,4 +1,10 @@
-import { type ArgumentsHost, Catch, type ExceptionFilter, HttpException, Logger } from '@nestjs/common';
+import {
+  type ArgumentsHost,
+  Catch,
+  type ExceptionFilter,
+  HttpException,
+  Logger,
+} from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import type { ErrorCode, ProblemDetails } from '@fnb/contracts';
 import type { FastifyReply, FastifyRequest } from 'fastify';
@@ -40,15 +46,25 @@ function hasStringCode(e: unknown): e is { code: string } {
 
 export function mapException(exception: unknown): Mapped {
   if (exception instanceof ApiError) {
-    return { status: exception.getStatus(), code: exception.code, ...exception.options };
+    return { status: exception.getStatus(), code: exception.code, ...exception.extras };
   }
   if (exception instanceof ThrottlerException) return { status: 429, code: 'rate_limited' };
   if (exception instanceof HttpException) {
     const status = exception.getStatus();
     const code: ErrorCode =
-      status === 401 ? 'unauthenticated' : status === 403 ? 'forbidden' : status === 404 ? 'not_found'
-        : status === 413 ? 'payload_too_large' : status === 429 ? 'rate_limited'
-          : status >= 500 ? 'internal_error' : 'validation_failed';
+      status === 401
+        ? 'unauthenticated'
+        : status === 403
+          ? 'forbidden'
+          : status === 404
+            ? 'not_found'
+            : status === 413
+              ? 'payload_too_large'
+              : status === 429
+                ? 'rate_limited'
+                : status >= 500
+                  ? 'internal_error'
+                  : 'validation_failed';
     return { status, code };
   }
   if (hasStringCode(exception)) {
@@ -91,7 +107,11 @@ export class ProblemDetailsFilter implements ExceptionFilter {
       ...(mapped.errors ? { errors: mapped.errors } : {}),
       ...(mapped.meta ? { meta: mapped.meta } : {}),
     };
-    if (mapped.status === 429 && exception instanceof ApiError && typeof mapped.meta?.retryAfter === 'number') {
+    if (
+      mapped.status === 429 &&
+      exception instanceof ApiError &&
+      typeof mapped.meta?.retryAfter === 'number'
+    ) {
       void reply.header('retry-after', String(mapped.meta.retryAfter));
     }
     void reply.status(mapped.status).header('content-type', 'application/problem+json').send(body);

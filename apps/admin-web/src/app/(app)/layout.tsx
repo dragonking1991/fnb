@@ -1,0 +1,33 @@
+import type { ReactNode } from 'react';
+import { I18nProvider } from '@/components/i18n-provider';
+import { Sidebar } from '@/components/shell/sidebar';
+import { Topbar } from '@/components/shell/topbar';
+import { getAppConfig, getI18n, getPreferences } from '@/lib/server-context';
+
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const config = await getAppConfig();
+  const { theme } = await getPreferences();
+  const { locale, messages, t } = await getI18n();
+  return (
+    <I18nProvider locale={locale} messages={messages}>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-surface focus:p-2"
+      >
+        {t('common.a11y.skipToContent')}
+      </a>
+      <Sidebar nav={config.nav} tenantName={config.tenant.name} />
+      <div className="lg:pl-64">
+        <Topbar
+          t={t}
+          theme={theme}
+          displayName={config.user.displayName}
+          roles={config.user.roles}
+        />
+        <main id="main" className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
+      </div>
+    </I18nProvider>
+  );
+}

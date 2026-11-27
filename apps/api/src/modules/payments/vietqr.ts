@@ -33,7 +33,11 @@ export interface VietQrInput {
 export function buildVietQrPayload(input: VietQrInput): string {
   if (!/^\d{6}$/.test(input.bankBin)) throw new Error('invalid bank BIN');
   if (!/^[0-9A-Za-z]{4,19}$/.test(input.accountNumber)) throw new Error('invalid account number');
-  if (!Number.isSafeInteger(input.amountVnd) || input.amountVnd < 1 || input.amountVnd > 1_000_000_000) {
+  if (
+    !Number.isSafeInteger(input.amountVnd) ||
+    input.amountVnd < 1 ||
+    input.amountVnd > 1_000_000_000
+  ) {
     throw new Error('invalid amount');
   }
   if (!/^[A-Z0-9 ]{1,25}$/.test(input.purpose)) throw new Error('invalid purpose');

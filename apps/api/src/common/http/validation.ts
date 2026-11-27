@@ -1,7 +1,10 @@
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { ApiError } from './api-error.js';
 
-type Issue = { readonly message: string; readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[] };
+type Issue = {
+  readonly message: string;
+  readonly path?: readonly (PropertyKey | { readonly key: PropertyKey })[];
+};
 
 function pathOf(issue: Issue): string {
   return (issue.path ?? [])
@@ -15,7 +18,9 @@ export function createValidationPipe(): StandardSchemaValidationPipe {
     exceptionFactory: (issues: readonly Issue[]) =>
       new ApiError(400, 'validation_failed', {
         // Messages only — submitted values are never echoed back.
-        errors: issues.slice(0, 50).map((issue) => ({ path: pathOf(issue), message: issue.message })),
+        errors: issues
+          .slice(0, 50)
+          .map((issue) => ({ path: pathOf(issue), message: issue.message })),
       }),
   });
 }

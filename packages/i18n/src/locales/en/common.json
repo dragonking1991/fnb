@@ -57,7 +57,8 @@
     "a11y": {
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
-      "mainNavigation": "Main navigation"
+      "mainNavigation": "Main navigation",
+      "skipToContent": "Skip to main content"
     }
   },
   "nav": {
@@ -127,5 +128,12 @@
     "rate_limited": "Too many requests. Please slow down.",
     "payload_too_large": "The request is too large.",
     "internal_error": "Something went wrong on our side. Please try again."
+  },
+  "roles": {
+    "owner": "Owner",
+    "manager": "Manager",
+    "cashier": "Cashier",
+    "waiter": "Waiter",
+    "kitchen": "Kitchen / Bar"
   }
 }

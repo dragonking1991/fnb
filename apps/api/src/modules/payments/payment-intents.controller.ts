@@ -31,7 +31,8 @@ export class PaymentIntentsController {
   create(
     @CurrentPrincipal() principal: Principal,
     @Param({ schema: paramsSchema }) params: z.infer<typeof paramsSchema>,
-    @Body({ schema: createPaymentIntentRequestSchema }) body: z.infer<typeof createPaymentIntentRequestSchema>,
+    @Body({ schema: createPaymentIntentRequestSchema })
+    body: z.infer<typeof createPaymentIntentRequestSchema>,
     @Client() client: ClientMeta,
   ): Promise<PaymentIntentView> {
     return this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
@@ -43,7 +44,8 @@ export class PaymentIntentsController {
         .forUpdate()
         .executeTakeFirst();
       if (!order) throw ApiError.notFound();
-      if (order.status !== 'open' && order.status !== 'awaiting_payment') throw ApiError.conflict('conflict', 'order is not payable');
+      if (order.status !== 'open' && order.status !== 'awaiting_payment')
+        throw ApiError.conflict('conflict', 'order is not payable');
       const balance = order.total_vnd - order.paid_vnd;
       if (balance <= 0) throw ApiError.conflict('conflict', 'nothing to pay');
 
@@ -54,9 +56,15 @@ export class PaymentIntentsController {
         .where('activates_at', '<=', new Date());
       if (body.bankAccountId) accountQuery = accountQuery.where('id', '=', body.bankAccountId);
       const account = await accountQuery.orderBy('created_at').executeTakeFirst();
-      if (!account) throw ApiError.validation([{ path: 'bankAccountId', message: 'no_active_payout_account' }]);
+      if (!account)
+        throw ApiError.validation([{ path: 'bankAccountId', message: 'no_active_payout_account' }]);
 
-      const view = (intent: { id: string; code: string; amount_vnd: number; expires_at: Date }): PaymentIntentView => ({
+      const view = (intent: {
+        id: string;
+        code: string;
+        amount_vnd: number;
+        expires_at: Date;
+      }): PaymentIntentView => ({
         id: intent.id,
         code: intent.code,
         amountVnd: intent.amount_vnd,
@@ -67,7 +75,11 @@ export class PaymentIntentsController {
           amountVnd: intent.amount_vnd,
           purpose: intent.code,
         }),
-        bank: { bin: account.bank_bin, accountNumber: account.account_number, accountName: account.account_name },
+        bank: {
+          bin: account.bank_bin,
+          accountNumber: account.account_number,
+          accountName: account.account_name,
+        },
       });
 
       const existing = await trx
@@ -83,7 +95,11 @@ export class PaymentIntentsController {
           existing.bank_account_id === account.id &&
           existing.expires_at.getTime() > Date.now() + 60_000;
         if (reusable) return view(existing);
-        await trx.updateTable('payment_intents').set({ status: 'cancelled' }).where('id', '=', existing.id).execute();
+        await trx
+          .updateTable('payment_intents')
+          .set({ status: 'cancelled' })
+          .where('id', '=', existing.id)
+          .execute();
       }
 
       const modules = await loadModuleState(trx, principal.plan);
@@ -104,10 +120,18 @@ export class PaymentIntentsController {
         .returning(['id', 'code', 'amount_vnd', 'expires_at'])
         .executeTakeFirstOrThrow();
       if (order.status === 'open') {
-        await trx.updateTable('orders').set({ status: 'awaiting_payment' }).where('id', '=', order.id).execute();
+        await trx
+          .updateTable('orders')
+          .set({ status: 'awaiting_payment' })
+          .where('id', '=', order.id)
+          .execute();
       }
       if (order.table_id) {
-        await trx.updateTable('dining_tables').set({ status: 'awaiting_payment' }).where('id', '=', order.table_id).execute();
+        await trx
+          .updateTable('dining_tables')
+          .set({ status: 'awaiting_payment' })
+          .where('id', '=', order.table_id)
+          .execute();
       }
       await this.audit.record(trx, principal.tenantId, {
         action: 'payment.intent_created',

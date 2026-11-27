@@ -36,12 +36,20 @@ export class OrdersService {
     const byId = new Map(products.map((p) => [p.id, p]));
     const missing = productIds.filter((id) => !byId.has(id));
     if (missing.length > 0) {
-      throw ApiError.validation(missing.map((id) => ({ path: 'items', message: `product_unavailable:${id}` })));
+      throw ApiError.validation(
+        missing.map((id) => ({ path: 'items', message: `product_unavailable:${id}` })),
+      );
     }
 
     let tableSessionId = input.tableSessionId ?? null;
     if (input.tableId && tableSessionId === null && input.createdBy) {
-      tableSessionId = await this.openTableSession(trx, input.tenantId, input.branchId, input.tableId, input.createdBy);
+      tableSessionId = await this.openTableSession(
+        trx,
+        input.tenantId,
+        input.branchId,
+        input.tableId,
+        input.createdBy,
+      );
     }
 
     const code = await this.nextOrderCode(trx, input.tenantId, input.branchId);
@@ -87,13 +95,30 @@ export class OrdersService {
   async read(trx: Tx, orderId: string): Promise<OrderView> {
     const order = await trx
       .selectFrom('orders')
-      .select(['id', 'code', 'status', 'table_id', 'subtotal_vnd', 'discount_vnd', 'total_vnd', 'version'])
+      .select([
+        'id',
+        'code',
+        'status',
+        'table_id',
+        'subtotal_vnd',
+        'discount_vnd',
+        'total_vnd',
+        'version',
+      ])
       .where('id', '=', orderId)
       .executeTakeFirst();
     if (!order) throw ApiError.notFound();
     const items = await trx
       .selectFrom('order_items')
-      .select(['id', 'product_id', 'name_snapshot', 'unit_price_vnd', 'quantity', 'note', 'kitchen_status'])
+      .select([
+        'id',
+        'product_id',
+        'name_snapshot',
+        'unit_price_vnd',
+        'quantity',
+        'note',
+        'kitchen_status',
+      ])
       .where('order_id', '=', orderId)
       .orderBy('created_at')
       .orderBy('id')
@@ -119,7 +144,13 @@ export class OrdersService {
     };
   }
 
-  private async openTableSession(trx: Tx, tenantId: string, branchId: string, tableId: string, userId: string): Promise<string> {
+  private async openTableSession(
+    trx: Tx,
+    tenantId: string,
+    branchId: string,
+    tableId: string,
+    userId: string,
+  ): Promise<string> {
     const table = await trx
       .selectFrom('dining_tables')
       .select('id')
@@ -141,7 +172,11 @@ export class OrdersService {
       .values({ tenant_id: tenantId, branch_id: branchId, table_id: tableId, opened_by: userId })
       .returning('id')
       .executeTakeFirstOrThrow();
-    await trx.updateTable('dining_tables').set({ status: 'occupied' }).where('id', '=', tableId).execute();
+    await trx
+      .updateTable('dining_tables')
+      .set({ status: 'occupied' })
+      .where('id', '=', tableId)
+      .execute();
     return session.id;
   }
 
