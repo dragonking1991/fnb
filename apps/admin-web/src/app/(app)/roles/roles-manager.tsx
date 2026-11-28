@@ -14,14 +14,19 @@ import {
   Lock,
   Minus,
   Plus,
+  Save,
   ShieldCheck,
+  ShieldPlus,
   Trash2,
   TriangleAlert,
+  Undo2,
   Users,
+  X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createRoleAction, deleteRoleAction, updateRoleAction } from '@/app/actions/staff';
 import { Dialog, DialogFooter, Notice } from '@/components/dialog';
+import { Icon } from '@/components/icons';
 import { useI18n } from '@/components/i18n-provider';
 import { useStepUp } from '@/components/step-up';
 import { Badge, Button, Card, Field, Input, PageHeader, cx } from '@/components/ui';
@@ -117,6 +122,7 @@ export function RolesManager({
     <>
       <PageHeader
         title={t('roleEditor.title')}
+        icon={<Icon name="shield" className="size-6" />}
         description={t('roleEditor.description')}
         actions={
           <Button onClick={() => startNew('', [])}>
@@ -134,17 +140,22 @@ export function RolesManager({
       <div className="grid gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <nav aria-label={t('roleEditor.listLabel')} className="space-y-4">
           <Card className="p-3">
-            <h2 className="px-3 pb-1 text-xs font-semibold tracking-wide text-fg-muted uppercase">
+            <h2 className="flex items-center gap-1.5 px-3 pb-1 text-xs font-semibold tracking-wide text-fg-muted uppercase">
+              <Lock className="size-3.5" aria-hidden="true" />
               {t('roleEditor.system')}
             </h2>
             <ul className="space-y-0.5">{system.map(listItem)}</ul>
           </Card>
           <Card className="p-3">
-            <h2 className="px-3 pb-1 text-xs font-semibold tracking-wide text-fg-muted uppercase">
+            <h2 className="flex items-center gap-1.5 px-3 pb-1 text-xs font-semibold tracking-wide text-fg-muted uppercase">
+              <ShieldCheck className="size-3.5" aria-hidden="true" />
               {t('roleEditor.custom')}
             </h2>
             {custom.length === 0 && selection?.kind !== 'new' ? (
-              <p className="px-3 py-2 text-sm text-fg-muted">{t('common.states.empty')}</p>
+              <p className="flex items-center gap-2 px-3 py-2 text-sm text-fg-muted">
+                <ShieldPlus className="size-4" aria-hidden="true" />
+                {t('common.states.empty')}
+              </p>
             ) : null}
             <ul className="space-y-0.5">
               {custom.map(listItem)}
@@ -215,6 +226,8 @@ export function RolesManager({
         open={pendingSelection !== null}
         onClose={() => setPendingSelection(null)}
         size="sm"
+        tone="warning"
+        icon={<TriangleAlert className="size-5" aria-hidden="true" />}
         title={t('roleEditor.discardTitle')}
         description={t('roleEditor.discardDescription')}
       >
@@ -225,6 +238,7 @@ export function RolesManager({
             onClick={() => setPendingSelection(null)}
             data-autofocus
           >
+            <X className="size-4" aria-hidden="true" />
             {t('common.actions.cancel')}
           </Button>
           <Button
@@ -237,6 +251,7 @@ export function RolesManager({
               setPendingSelection(null);
             }}
           >
+            <Undo2 className="size-4" aria-hidden="true" />
             {t('roleEditor.discard')}
           </Button>
         </DialogFooter>
@@ -402,7 +417,13 @@ function RoleEditor({
           {!editable ? (
             <p className="flex items-start gap-2 rounded-md bg-info-soft p-3 text-sm text-on-info-soft">
               <Lock className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-              {t(role?.isSystem ? 'roleEditor.readOnly' : 'roleEditor.notEditable')}
+              {t(
+                role?.isSystem
+                  ? 'roleEditor.readOnly'
+                  : role?.assignable && !role.holdersInReach
+                    ? 'roleEditor.holdersOutOfReach'
+                    : 'roleEditor.notEditable',
+              )}
             </p>
           ) : (
             <Field
@@ -443,6 +464,7 @@ function RoleEditor({
                       id={groupId}
                       className="flex items-center gap-2 text-sm font-semibold text-fg"
                     >
+                      <Icon name={module.icon} className="size-4 text-fg-muted" />
                       {t(module.labelKey)}
                       {enabledModules.includes(module.key) ? null : (
                         <Badge tone="neutral">{t('roleEditor.moduleOff')}</Badge>
@@ -543,8 +565,7 @@ function RoleEditor({
               {role ? (
                 <Button
                   type="button"
-                  variant="ghost"
-                  className="text-danger hover:text-danger"
+                  variant="danger-ghost"
                   disabled={busy || role.memberCount > 0}
                   onClick={() => setConfirmDelete(true)}
                 >
@@ -564,10 +585,20 @@ function RoleEditor({
               ) : null}
               {dirty || creating ? (
                 <Button type="button" variant="secondary" onClick={reset} disabled={busy}>
+                  {creating ? (
+                    <X className="size-4" aria-hidden="true" />
+                  ) : (
+                    <Undo2 className="size-4" aria-hidden="true" />
+                  )}
                   {creating ? t('common.actions.cancel') : t('roleEditor.discard')}
                 </Button>
               ) : null}
               <Button type="submit" disabled={busy || !dirty}>
+                {creating ? (
+                  <Plus className="size-4" aria-hidden="true" />
+                ) : (
+                  <Save className="size-4" aria-hidden="true" />
+                )}
                 {busy
                   ? t('common.states.saving')
                   : creating
@@ -583,6 +614,8 @@ function RoleEditor({
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         size="sm"
+        tone="danger"
+        icon={<Trash2 className="size-5" aria-hidden="true" />}
         title={t('roleEditor.deleteTitle', { name: role?.name ?? '' })}
         description={t('roleEditor.deleteDescription')}
       >
@@ -594,6 +627,7 @@ function RoleEditor({
             disabled={busy}
             data-autofocus
           >
+            <X className="size-4" aria-hidden="true" />
             {t('common.actions.cancel')}
           </Button>
           <Button type="button" variant="danger" onClick={remove} disabled={busy}>

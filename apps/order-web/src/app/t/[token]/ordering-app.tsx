@@ -182,8 +182,9 @@ export function OrderingApp({
             >
               <h2
                 id={`h-${category.id}`}
-                className="px-1 text-xs font-semibold tracking-wide text-fg-muted uppercase"
+                className="flex items-center gap-1.5 px-1 text-xs font-semibold tracking-wide text-fg-muted uppercase"
               >
+                <UtensilsCrossed aria-hidden className="size-3.5" />
                 {category.name}
               </h2>
               <ul className="mt-2 divide-y divide-line rounded-xl border border-line bg-surface px-4 shadow-sm">

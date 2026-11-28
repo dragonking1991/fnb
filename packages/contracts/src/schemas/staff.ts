@@ -117,6 +117,11 @@ export interface RoleView extends RoleSummary {
   readonly memberCount: number;
   /** Every permission of the role is held by the current user, so they may assign it. */
   readonly assignable: boolean;
+  /**
+   * Every other holder is within the current user's authority (rights and
+   * branches); otherwise its permissions cannot be changed by them.
+   */
+  readonly holdersInReach: boolean;
   /** Custom role the current user may edit or delete (system roles are read-only). */
   readonly editable: boolean;
 }

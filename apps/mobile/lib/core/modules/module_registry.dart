@@ -1,19 +1,33 @@
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Lucide icon names used by the shared module catalog → Material icons.
+/// Icon names of the shared module catalog (Lucide names, see
+/// packages/contracts `IconName`) → the same Lucide icons the web apps use.
 const Map<String, IconData> kNavIcons = {
-  'layout-grid': Icons.grid_view_rounded,
-  'layout-dashboard': Icons.dashboard_outlined,
-  'receipt': Icons.receipt_long_outlined,
-  'bell': Icons.notifications_active_outlined,
-  'clock': Icons.schedule_outlined,
-  'printer': Icons.print_outlined,
-  'chef-hat': Icons.soup_kitchen_outlined,
-  'bar-chart': Icons.bar_chart_rounded,
-  'settings': Icons.settings_outlined,
+  'layout-dashboard': LucideIcons.layoutDashboard,
+  'layout-grid': LucideIcons.layoutGrid,
+  'utensils': LucideIcons.utensilsCrossed,
+  'receipt': LucideIcons.receipt,
+  'chef-hat': LucideIcons.chefHat,
+  'wallet': LucideIcons.wallet,
+  'landmark': LucideIcons.landmark,
+  'qr-code': LucideIcons.qrCode,
+  'clock': LucideIcons.clock,
+  'bar-chart': LucideIcons.chartColumn,
+  'package': LucideIcons.package,
+  'file-text': LucideIcons.fileText,
+  'printer': LucideIcons.printer,
+  'settings': LucideIcons.settings,
+  'users': LucideIcons.users,
+  'store': LucideIcons.store,
+  'bell': LucideIcons.bell,
+  'puzzle': LucideIcons.puzzle,
+  'languages': LucideIcons.languages,
+  'shield': LucideIcons.shieldCheck,
+  'scroll-text': LucideIcons.scrollText,
 };
 
-IconData navIcon(String name) => kNavIcons[name] ?? Icons.extension_outlined;
+IconData navIcon(String name) => kNavIcons[name] ?? LucideIcons.puzzle;
 
 /// Screens implemented by this build, keyed by navigation route.
 ///

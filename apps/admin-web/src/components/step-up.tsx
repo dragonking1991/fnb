@@ -1,6 +1,6 @@
 'use client';
 
-import { KeyRound } from 'lucide-react';
+import { KeyRound, ShieldAlert, X } from 'lucide-react';
 import { useCallback, useRef, useState, type ReactNode } from 'react';
 import { Dialog, DialogBody, DialogFooter, Notice } from './dialog';
 import { useI18n } from './i18n-provider';
@@ -64,6 +64,8 @@ export function useStepUp(): {
       title={t('auth.stepUp.title')}
       description={t('auth.stepUp.description')}
       size="sm"
+      tone="warning"
+      icon={<ShieldAlert className="size-5" aria-hidden="true" />}
     >
       <form
         onSubmit={(event) => {
@@ -88,6 +90,7 @@ export function useStepUp(): {
         </DialogBody>
         <DialogFooter>
           <Button type="button" variant="secondary" onClick={() => settle(null)}>
+            <X className="size-4" aria-hidden="true" />
             {t('common.actions.cancel')}
           </Button>
           <Button type="submit" disabled={!password}>

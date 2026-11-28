@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/session.dart';
@@ -136,9 +137,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             tooltip: t(
                               _obscure ? T.authLoginShowPassword : T.authLoginHidePassword,
                             ),
-                            icon: Icon(
-                              _obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
-                            ),
+                            icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),
                             onPressed: () => setState(() => _obscure = !_obscure),
                           ),
                         ),
@@ -194,7 +193,7 @@ class _ErrorBanner extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.error_outline, size: 20, color: colors.foreground),
+              Icon(LucideIcons.circleAlert, size: 20, color: colors.foreground),
               const SizedBox(width: FnbSpacing.s2),
               Expanded(
                 child: Text(message, style: TextStyle(color: colors.foreground)),

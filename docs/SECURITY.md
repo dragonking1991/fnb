@@ -78,6 +78,16 @@ Ghi nhận thêm (không khai thác được):
 - `TRUSTED_PROXY_HOPS` mặc định `1` chỉ đúng khi web chạy sau đúng một proxy ghi
   `X-Forwarded-For` (đã có trong checklist §3).
 
+### Rà soát nhân viên & vai trò (Sprint 1)
+
+Không có lỗi CRITICAL/HIGH; 2 lỗi đã sửa, mỗi lỗi có test tích hợp fail trên code cũ, pass
+trên code mới (`apps/api/test/staff.int.test.ts`, nhóm "authority boundaries").
+
+| #   | Mức | Lỗ hổng                                                                                                                                                             | Cách sửa                                                                                                                                                                                         |
+| --- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | 🟡  | Sửa quyền của vai trò tuỳ chỉnh tác động tới mọi người đang giữ vai trò — kể cả nhân viên chi nhánh khác hoặc người nhiều quyền hơn mà người sửa không được quản lý | Chỉ đổi quyền khi mọi người giữ vai trò (trừ chính mình) nằm trong phạm vi quản lý (quyền ⊆ và trong chi nhánh của người sửa); lỗi `role_holders_out_of_reach`; giao diện khoá vai trò kèm lý do |
+| 2   | 🟡  | Mở rộng chi nhánh (vd. "tất cả chi nhánh") cho tài khoản có quyền ⚠ không cần nhập lại mật khẩu                                                                     | Mở rộng phạm vi được coi là cấp quyền ⇒ cần xác nhận mật khẩu; thu hẹp thì không                                                                                                                 |
+
 ## 5. Còn lại theo lộ trình
 
 Ghép thiết bị (khoá riêng/thiết bị), ký sự kiện offline, xác minh 2 bước khi đổi STK nhận

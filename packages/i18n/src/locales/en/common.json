@@ -142,6 +142,7 @@
     "role_read_only": "System roles are read-only — duplicate one to customise it.",
     "role_in_use": "This role is assigned to staff; unassign it before deleting.",
     "role_name_taken": "A role with this name already exists — choose another to avoid confusion.",
+    "role_holders_out_of_reach": "This role is held by people outside your authority (other branches or more rights).",
     "last_owner": "The business must always keep at least one active owner.",
     "reauth_required": "Enter your password correctly to confirm this sensitive action."
   },

@@ -1,6 +1,6 @@
 'use client';
 
-import { CircleAlert, Store } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, LockKeyhole, LogIn, Store, UserRound } from 'lucide-react';
 import { useActionState, useState } from 'react';
 import { loginAction, type LoginState } from '@/app/actions/session';
 import { useI18n } from '@/components/i18n-provider';
@@ -53,36 +53,54 @@ export function LoginForm() {
         </div>
       </Field>
       <Field label={t('auth.login.username')} htmlFor="username">
-        <Input
-          id="username"
-          name="username"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-          defaultValue={state.username}
-        />
+        <div className="relative">
+          <UserRound
+            className="pointer-events-none absolute top-3 left-3 size-5 text-fg-muted"
+            aria-hidden="true"
+          />
+          <Input
+            id="username"
+            name="username"
+            className="pl-10"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            required
+            defaultValue={state.username}
+          />
+        </div>
       </Field>
       <Field label={t('auth.login.password')} htmlFor="password">
         <div className="relative">
+          <LockKeyhole
+            className="pointer-events-none absolute top-3 left-3 size-5 text-fg-muted"
+            aria-hidden="true"
+          />
           <Input
             id="password"
             name="password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
             required
-            className="pr-24"
+            className="pr-32 pl-10"
           />
           <button
             type="button"
             onClick={() => setShowPassword((v) => !v)}
-            className="absolute top-1.5 right-1.5 min-h-8 rounded px-2 text-xs font-medium text-primary hover:bg-primary-soft"
+            aria-pressed={showPassword}
+            className="absolute top-1.5 right-1.5 inline-flex min-h-8 items-center gap-1 rounded px-2 text-xs font-medium text-primary hover:bg-primary-soft"
           >
+            {showPassword ? (
+              <EyeOff className="size-4" aria-hidden="true" />
+            ) : (
+              <Eye className="size-4" aria-hidden="true" />
+            )}
             {showPassword ? t('auth.login.hidePassword') : t('auth.login.showPassword')}
           </button>
         </div>
       </Field>
       <Button type="submit" className="w-full" disabled={pending}>
+        <LogIn className="size-4" aria-hidden="true" />
         {pending ? t('common.states.loading') : t('auth.login.submit')}
       </Button>
     </form>

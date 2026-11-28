@@ -328,7 +328,8 @@
     "discardTitle": "Discard unsaved changes?",
     "discardDescription": "The changes you made to this role will be lost.",
     "granted": "allowed",
-    "notGranted": "not allowed"
+    "notGranted": "not allowed",
+    "holdersOutOfReach": "This role is held by people outside your authority (other branches or more rights), so you cannot change its permissions."
   },
   "account": {
     "title": "My account",

@@ -6,7 +6,18 @@ import {
   type StaffMemberView,
   type UpdateStaffRequest,
 } from '@fnb/contracts';
-import { Ban, KeyRound, Lock, RotateCcw, TriangleAlert } from 'lucide-react';
+import {
+  Ban,
+  KeyRound,
+  Lock,
+  RotateCcw,
+  Save,
+  ShieldCheck,
+  Store,
+  TriangleAlert,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { createStaffAction, updateStaffAction } from '@/app/actions/staff';
 import { DialogBody, Notice } from '@/components/dialog';
@@ -201,7 +212,10 @@ export function StaffForm({
         )}
 
         <fieldset aria-describedby="staff-roles-hint">
-          <legend className="text-sm font-medium text-fg">{t('staff.form.roles')}</legend>
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-fg">
+            <ShieldCheck className="size-4 text-fg-muted" aria-hidden="true" />
+            {t('staff.form.roles')}
+          </legend>
           <p id="staff-roles-hint" className="mt-0.5 text-xs text-fg-muted">
             {t('staff.form.rolesHint')}
           </p>
@@ -264,7 +278,10 @@ export function StaffForm({
         </fieldset>
 
         <fieldset>
-          <legend className="text-sm font-medium text-fg">{t('staff.form.branches')}</legend>
+          <legend className="flex items-center gap-1.5 text-sm font-medium text-fg">
+            <Store className="size-4 text-fg-muted" aria-hidden="true" />
+            {t('staff.form.branches')}
+          </legend>
           {canGrantAllBranches ? (
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {[true, false].map((all) => (
@@ -345,8 +362,8 @@ export function StaffForm({
             </Button>
             <Button
               type="button"
-              variant="ghost"
-              className={cx('min-h-10 px-3', member.status === 'active' && 'text-danger')}
+              variant={member.status === 'active' ? 'danger-ghost' : 'ghost'}
+              className="min-h-10 px-3"
               disabled={busy}
               onClick={() => onAccountAction(member, 'status')}
             >
@@ -363,9 +380,15 @@ export function StaffForm({
         )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row">
           <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>
+            <X className="size-4" aria-hidden="true" />
             {t('common.actions.cancel')}
           </Button>
           <Button type="submit" disabled={busy}>
+            {editing ? (
+              <Save className="size-4" aria-hidden="true" />
+            ) : (
+              <UserPlus className="size-4" aria-hidden="true" />
+            )}
             {busy
               ? t('common.states.saving')
               : t(editing ? 'staff.form.save' : 'staff.form.create')}

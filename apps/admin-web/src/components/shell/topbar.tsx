@@ -37,6 +37,8 @@ export function Topbar({
       <form action={logoutAction}>
         <button
           type="submit"
+          aria-label={t('common.actions.signOut')}
+          title={t('common.actions.signOut')}
           className="inline-flex min-h-10 items-center gap-2 rounded-md border border-line px-3 text-sm font-medium text-fg-muted hover:bg-surface-muted hover:text-fg"
         >
           <LogOut className="size-4" aria-hidden="true" />

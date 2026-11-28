@@ -41,10 +41,22 @@ export function canSeeStaff(actor: StaffActor, target: StaffTarget): boolean {
   return !target.allBranches && target.branchIds.some((id) => scope.includes(id));
 }
 
-export function canManageStaff(actor: StaffActor, target: StaffTarget): boolean {
+/** The account's rights and branches lie within the actor's own. */
+export function withinAuthority(actor: StaffActor, target: StaffTarget): boolean {
   return (
-    target.id !== actor.userId &&
     holdsAll(actor, target.grantedPermissions) &&
     withinBranchScope(actor, target.allBranches, target.branchIds)
   );
+}
+
+export function canManageStaff(actor: StaffActor, target: StaffTarget): boolean {
+  return target.id !== actor.userId && withinAuthority(actor, target);
+}
+
+/**
+ * Changing a role's permissions changes every holder at once, so it is only
+ * allowed when the actor could manage each of them individually.
+ */
+export function canChangeRoleHolders(actor: StaffActor, holders: readonly StaffTarget[]): boolean {
+  return holders.every((h) => h.id === actor.userId || withinAuthority(actor, h));
 }

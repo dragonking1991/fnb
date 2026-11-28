@@ -1,5 +1,6 @@
 import type { ModuleAdminView } from '@fnb/contracts';
 import type { Metadata } from 'next';
+import { Icon } from '@/components/icons';
 import { notFound } from 'next/navigation';
 import { PageHeader } from '@/components/ui';
 import { ApiProblem, apiFetch } from '@/lib/api';
@@ -22,6 +23,7 @@ export default async function ModulesPage() {
     <>
       <PageHeader
         title={t('modules.page.title')}
+        icon={<Icon name="puzzle" className="size-6" />}
         description={`${t('modules.page.description')} ${t('modules.page.summary', { enabled, total: modules.length })}`}
       />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">

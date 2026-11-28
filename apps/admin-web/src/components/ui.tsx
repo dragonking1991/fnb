@@ -2,12 +2,14 @@ import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'danger-ghost';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-primary text-on-primary hover:brightness-110 shadow-sm',
   secondary: 'bg-surface text-fg border border-line hover:bg-surface-muted',
   ghost: 'text-fg-muted hover:bg-surface-muted hover:text-fg',
   danger: 'bg-danger text-on-danger hover:brightness-110',
+  /** Destructive but secondary actions (disable account, delete role): red text, no fill. */
+  'danger-ghost': 'text-danger hover:bg-danger-soft hover:text-on-danger-soft',
 };
 
 export function Button({
@@ -152,16 +154,31 @@ export function PageHeader({
   title,
   description,
   actions,
+  icon,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
+  /** Same icon as the page's navigation entry, so pages are recognisable at a glance. */
+  icon?: ReactNode;
 }) {
   return (
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-fg">{title}</h1>
-        {description ? <p className="mt-1 max-w-3xl text-sm text-fg-muted">{description}</p> : null}
+      <div className="flex items-start gap-3">
+        {icon ? (
+          <span
+            aria-hidden="true"
+            className="mt-0.5 hidden shrink-0 rounded-lg bg-primary-soft p-2.5 text-on-primary-soft sm:inline-flex"
+          >
+            {icon}
+          </span>
+        ) : null}
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-fg">{title}</h1>
+          {description ? (
+            <p className="mt-1 max-w-3xl text-sm text-fg-muted">{description}</p>
+          ) : null}
+        </div>
       </div>
       {actions ? <div className="flex gap-2">{actions}</div> : null}
     </div>

@@ -2,7 +2,7 @@
 
 import { LOCALES, type Locale } from '@fnb/contracts';
 import type { ThemePreference } from '@fnb/web-kit';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Languages, Monitor, Moon, Sun } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { setLocaleAction, setThemeAction } from '@/app/actions';
@@ -67,8 +67,9 @@ export function PreferenceBar({ theme }: { theme: ThemePreference }) {
       <div
         role="radiogroup"
         aria-label={t('common.language.label')}
-        className="inline-flex rounded-lg border border-line bg-surface p-0.5"
+        className="inline-flex items-center rounded-lg border border-line bg-surface p-0.5"
       >
+        <Languages aria-hidden className="mx-1.5 size-4 text-fg-muted" />
         {LOCALES.map((value) => (
           <button
             key={value}

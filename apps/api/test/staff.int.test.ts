@@ -343,6 +343,77 @@ describe('custom roles', () => {
   });
 });
 
+describe('authority boundaries', () => {
+  it('never lets a role edit reach holders outside the editor’s branches or rights', async () => {
+    const owner = await as('owner');
+    const lead = (
+      await owner.send('POST', '/v1/roles', {
+        name: 'Shift lead',
+        permissions: ['menu.view', 'order.view'],
+      })
+    ).json<RoleView>();
+    const admin = (
+      await owner.send('POST', '/v1/roles', {
+        name: 'Branch admin',
+        permissions: ['staff.manage', 'role.manage', 'menu.view', 'order.view', 'table.view'],
+        currentPassword: PASSWORD,
+      })
+    ).json<RoleView>();
+    const holder = (
+      await owner.send('POST', '/v1/staff', {
+        ...newStaff('p1lead', 'waiter'),
+        roleIds: [lead.id],
+        branchIds: [shop.branchIds[1]],
+      })
+    ).json<StaffMemberView>();
+    await owner.send('POST', '/v1/staff', {
+      ...newStaff('b0admin', 'waiter'),
+      roleIds: [admin.id],
+    });
+
+    const branchAdmin = await as('b0admin');
+    const widen = () =>
+      branchAdmin.send('PATCH', `/v1/roles/${lead.id}`, {
+        permissions: ['menu.view', 'order.view', 'table.view'],
+      });
+    expect((await widen()).json()).toMatchObject({
+      status: 403,
+      code: 'role_holders_out_of_reach',
+    });
+    const seen = (await branchAdmin.get('/v1/roles')).json<RolesOverview>();
+    expect(seen.roles.find((r) => r.id === lead.id)).toMatchObject({
+      holdersInReach: false,
+      editable: false,
+    });
+
+    await owner.send('PATCH', `/v1/staff/${holder.id}`, {
+      allBranches: false,
+      branchIds: [shop.branchIds[0]],
+    });
+    expect((await widen()).statusCode).toBe(200);
+  });
+
+  it('asks for the password again before widening the branches of a sensitive account', async () => {
+    const url = `/v1/staff/${shop.userIds.manager}`;
+    const everywhere = { allBranches: true, branchIds: [] };
+    const owner = await as('owner');
+    expect((await owner.send('PATCH', url, everywhere)).json()).toMatchObject({
+      code: 'reauth_required',
+    });
+    const widened = await owner.send('PATCH', url, { ...everywhere, currentPassword: PASSWORD });
+    expect(widened.json()).toMatchObject({ allBranches: true });
+
+    // Narrowing takes rights away: no password needed.
+    const narrowed = await (
+      await as('owner')
+    ).send('PATCH', url, {
+      allBranches: false,
+      branchIds: [shop.branchIds[0]],
+    });
+    expect(narrowed.json()).toMatchObject({ allBranches: false, branchIds: [shop.branchIds[0]] });
+  });
+});
+
 describe('own account', () => {
   it('changes the own password after checking the current one and ends the other sessions', async () => {
     const owner = await as('owner');

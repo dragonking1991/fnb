@@ -3,6 +3,7 @@ import { resolveLocale } from '@fnb/web-kit';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Icon } from '@/components/icons';
 import { PageHeader, cx } from '@/components/ui';
 import { ApiProblem, apiFetch } from '@/lib/api';
 import { getI18n } from '@/lib/server-context';
@@ -26,7 +27,11 @@ export default async function TextsPage({
   }
   return (
     <>
-      <PageHeader title={t('settings.texts.title')} description={t('settings.texts.description')} />
+      <PageHeader
+        title={t('settings.texts.title')}
+        description={t('settings.texts.description')}
+        icon={<Icon name="languages" className="size-6" />}
+      />
       <nav
         aria-label={t('settings.texts.editingLocale')}
         className="mb-4 inline-flex rounded-md border border-line bg-surface p-1"

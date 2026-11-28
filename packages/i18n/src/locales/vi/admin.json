@@ -328,7 +328,8 @@
     "discardTitle": "Bỏ các thay đổi chưa lưu?",
     "discardDescription": "Những thay đổi bạn vừa làm với vai trò này sẽ bị mất.",
     "granted": "được phép",
-    "notGranted": "không được phép"
+    "notGranted": "không được phép",
+    "holdersOutOfReach": "Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn), nên bạn không sửa được quyền của nó."
   },
   "account": {
     "title": "Tài khoản của tôi",

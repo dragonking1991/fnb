@@ -10,12 +10,18 @@ import {
   Pencil,
   RotateCcw,
   Search,
+  SearchX,
+  Store,
+  UserPen,
   UserPlus,
+  Users,
+  X,
 } from 'lucide-react';
 import { useMemo, useState, type FormEvent } from 'react';
 import { resetStaffPasswordAction, updateStaffAction } from '@/app/actions/staff';
 import { Dialog, DialogBody, DialogFooter, Notice } from '@/components/dialog';
 import { useI18n } from '@/components/i18n-provider';
+import { Icon } from '@/components/icons';
 import { useStepUp } from '@/components/step-up';
 import { Badge, Button, Input, PageHeader, cx } from '@/components/ui';
 import { roleLabel } from '@/lib/roles';
@@ -31,6 +37,7 @@ type Open =
   | null;
 
 const FILTERS: readonly Filter[] = ['all', 'active', 'disabled'];
+const FILTER_ICONS = { all: Users, active: CircleCheck, disabled: Ban } as const;
 const COLUMNS =
   'md:grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1.1fr)_9rem_minmax(10rem,auto)]';
 
@@ -88,6 +95,7 @@ export function StaffManager({
       <PageHeader
         title={t('staff.title')}
         description={t('staff.description')}
+        icon={<Icon name="users" className="size-6" />}
         actions={
           <Button
             onClick={() => {
@@ -127,21 +135,25 @@ export function StaffManager({
           aria-label={t('staff.filter.label')}
           className="inline-flex self-start rounded-md border border-line bg-surface p-1 md:self-auto"
         >
-          {FILTERS.map((f) => (
-            <button
-              key={f}
-              type="button"
-              aria-pressed={filter === f}
-              onClick={() => setFilter(f)}
-              className={cx(
-                'inline-flex min-h-9 items-center gap-1.5 rounded px-3 text-sm font-medium',
-                filter === f ? 'bg-primary text-on-primary' : 'text-fg-muted hover:text-fg',
-              )}
-            >
-              {t(`staff.filter.${f}`)}
-              <span className="text-xs opacity-80">{counts[f]}</span>
-            </button>
-          ))}
+          {FILTERS.map((f) => {
+            const FilterIcon = FILTER_ICONS[f];
+            return (
+              <button
+                key={f}
+                type="button"
+                aria-pressed={filter === f}
+                onClick={() => setFilter(f)}
+                className={cx(
+                  'inline-flex min-h-9 items-center gap-1.5 rounded px-3 text-sm font-medium',
+                  filter === f ? 'bg-primary text-on-primary' : 'text-fg-muted hover:text-fg',
+                )}
+              >
+                <FilterIcon className="size-4" aria-hidden="true" />
+                {t(`staff.filter.${f}`)}
+                <span className="text-xs opacity-80">{counts[f]}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
       <p className="mb-2 text-xs text-fg-muted" aria-live="polite">
@@ -162,7 +174,10 @@ export function StaffManager({
           <span className="text-right">{t('staff.columns.actions')}</span>
         </div>
         {visible.length === 0 ? (
-          <p className="p-8 text-center text-sm text-fg-muted">{t('staff.empty')}</p>
+          <p className="flex flex-col items-center gap-2 p-8 text-center text-sm text-fg-muted">
+            <SearchX className="size-8" aria-hidden="true" />
+            {t('staff.empty')}
+          </p>
         ) : null}
         <ul className="divide-y divide-line">
           {visible.map((m) => {
@@ -200,9 +215,15 @@ export function StaffManager({
                       {t('staff.form.allBranches')}
                     </Badge>
                   ) : (
-                    m.branchIds
-                      .map((id) => branchName.get(id) ?? t('staff.unknownBranch'))
-                      .join(', ')
+                    <span className="inline-flex items-start gap-1.5">
+                      <Store
+                        className="mt-0.5 size-3.5 shrink-0 text-fg-muted"
+                        aria-hidden="true"
+                      />
+                      {m.branchIds
+                        .map((id) => branchName.get(id) ?? t('staff.unknownBranch'))
+                        .join(', ')}
+                    </span>
                   )}
                 </div>
                 <div>
@@ -274,6 +295,13 @@ export function StaffManager({
         open={open?.kind === 'create' || open?.kind === 'edit'}
         onClose={close}
         size="lg"
+        icon={
+          open?.kind === 'edit' ? (
+            <UserPen className="size-5" aria-hidden="true" />
+          ) : (
+            <UserPlus className="size-5" aria-hidden="true" />
+          )
+        }
         title={
           open?.kind === 'edit'
             ? t('staff.form.editTitle', { name: open.member.displayName })
@@ -305,6 +333,7 @@ export function StaffManager({
       <Dialog
         open={open?.kind === 'reset'}
         onClose={close}
+        icon={<KeyRound className="size-5" aria-hidden="true" />}
         title={
           open?.kind === 'reset' ? t('staff.reset.title', { name: open.member.displayName }) : ''
         }
@@ -328,6 +357,14 @@ export function StaffManager({
         open={open?.kind === 'status'}
         onClose={close}
         size="sm"
+        tone={open?.kind === 'status' && open.next === 'disabled' ? 'danger' : 'primary'}
+        icon={
+          open?.kind === 'status' && open.next === 'active' ? (
+            <RotateCcw className="size-5" aria-hidden="true" />
+          ) : (
+            <Ban className="size-5" aria-hidden="true" />
+          )
+        }
         title={
           open?.kind === 'status'
             ? t(open.next === 'disabled' ? 'staff.disable.title' : 'staff.enable.title', {
@@ -412,6 +449,7 @@ function ResetPasswordForm({
       </DialogBody>
       <DialogFooter>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={busy}>
+          <X className="size-4" aria-hidden="true" />
           {t('common.actions.cancel')}
         </Button>
         <Button type="submit" disabled={busy}>
@@ -468,6 +506,7 @@ function StatusForm({
       ) : null}
       <DialogFooter>
         <Button type="button" variant="secondary" onClick={onCancel} disabled={busy} data-autofocus>
+          <X className="size-4" aria-hidden="true" />
           {t('common.actions.cancel')}
         </Button>
         <Button type="submit" variant={disabling ? 'danger' : 'primary'} disabled={busy}>

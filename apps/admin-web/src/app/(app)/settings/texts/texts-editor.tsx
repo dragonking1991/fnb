@@ -2,7 +2,7 @@
 
 import type { Locale, TextEntryView } from '@fnb/contracts';
 import { placeholdersOf } from '@fnb/i18n';
-import { CircleAlert, CircleCheck, Lock, Search } from 'lucide-react';
+import { CircleAlert, CircleCheck, Lock, Save, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState, useTransition } from 'react';
 import { saveTextsAction } from '@/app/actions/settings';
@@ -89,6 +89,7 @@ export function TextsEditor({
           {t('settings.texts.onlyCustom')}
         </label>
         <Button onClick={save} disabled={pending || dirtyKeys.length === 0}>
+          <Save className="size-4" aria-hidden="true" />
           {pending ? t('common.states.saving') : t('common.actions.save')}
           {dirtyKeys.length > 0 ? (
             <span className="rounded bg-on-primary/20 px-1.5 text-xs">{dirtyKeys.length}</span>

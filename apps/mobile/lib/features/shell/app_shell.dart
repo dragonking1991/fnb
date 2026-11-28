@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/session.dart';
@@ -33,7 +34,7 @@ class AppShell extends ConsumerWidget {
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
       error: (_, _) => Scaffold(
         body: StateMessage(
-          icon: Icons.cloud_off_outlined,
+          icon: LucideIcons.cloudOff,
           title: t(T.commonStatesError),
           description: t(T.commonStatesOffline),
           action: Wrap(
@@ -43,7 +44,7 @@ class AppShell extends ConsumerWidget {
             children: [
               FilledButton.icon(
                 onPressed: () => ref.invalidate(appConfigProvider),
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(LucideIcons.refreshCw),
                 label: Text(t(T.commonActionsRetry)),
               ),
               OutlinedButton(
@@ -77,7 +78,7 @@ class _Shell extends ConsumerWidget {
     if (nav.isEmpty || (onlySettings && location != '/settings')) {
       return Scaffold(
         body: StateMessage(
-          icon: Icons.lock_outline,
+          icon: LucideIcons.lock,
           title: t(T.posNoAccess),
           action: FilledButton(
             onPressed: () => ref.read(preferencesProvider.notifier).setSurface(null),
@@ -191,10 +192,14 @@ class _ConnectionChipState extends ConsumerState<_ConnectionChip> {
     return ValueListenableBuilder<RealtimeStatus>(
       valueListenable: client.status,
       builder: (context, status, _) => status == RealtimeStatus.online
-          ? StatusBadge(tone: FnbTone.success, icon: Icons.wifi, label: t(T.commonStatesOnline))
+          ? StatusBadge(
+              tone: FnbTone.success,
+              icon: LucideIcons.wifi,
+              label: t(T.commonStatesOnline),
+            )
           : StatusBadge(
               tone: status == RealtimeStatus.connecting ? FnbTone.warning : FnbTone.danger,
-              icon: Icons.wifi_off,
+              icon: LucideIcons.wifiOff,
               label: t(
                 status == RealtimeStatus.connecting ? T.commonStatesSyncing : T.commonStatesOffline,
               ),

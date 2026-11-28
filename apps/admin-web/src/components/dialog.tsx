@@ -1,6 +1,6 @@
 'use client';
 
-import { X } from 'lucide-react';
+import { CircleAlert, CircleCheck, X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useI18n } from './i18n-provider';
 import { cx } from './ui';
@@ -16,6 +16,8 @@ export function Dialog({
   title,
   description,
   size = 'md',
+  icon,
+  tone = 'primary',
   children,
 }: {
   open: boolean;
@@ -23,6 +25,9 @@ export function Dialog({
   title: string;
   description?: string;
   size?: 'sm' | 'md' | 'lg';
+  /** Lucide icon shown beside the title; `tone` colours it (danger for destructive steps). */
+  icon?: ReactNode;
+  tone?: 'primary' | 'danger' | 'warning';
   children: ReactNode;
 }) {
   const { t } = useI18n();
@@ -58,7 +63,22 @@ export function Dialog({
       {open ? (
         <div className="flex max-h-[90dvh] flex-col">
           <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
-            <div className="min-w-0">
+            {icon ? (
+              <span
+                aria-hidden="true"
+                className={cx(
+                  'inline-flex shrink-0 rounded-lg p-2',
+                  tone === 'danger'
+                    ? 'bg-danger-soft text-on-danger-soft'
+                    : tone === 'warning'
+                      ? 'bg-warning-soft text-on-warning-soft'
+                      : 'bg-primary-soft text-on-primary-soft',
+                )}
+              >
+                {icon}
+              </span>
+            ) : null}
+            <div className="min-w-0 flex-1">
               <h2 id={titleId} className="text-lg font-bold text-fg">
                 {title}
               </h2>
@@ -102,13 +122,18 @@ export function Notice({ tone, children }: { tone: 'success' | 'danger'; childre
     <p
       role={tone === 'danger' ? 'alert' : 'status'}
       className={cx(
-        'rounded-md p-3 text-sm',
+        'flex items-start gap-2 rounded-md p-3 text-sm',
         tone === 'danger'
           ? 'bg-danger-soft text-on-danger-soft'
           : 'bg-success-soft text-on-success-soft',
       )}
     >
-      {children}
+      {tone === 'danger' ? (
+        <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      )}
+      <span>{children}</span>
     </p>
   );
 }

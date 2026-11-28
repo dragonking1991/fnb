@@ -159,11 +159,17 @@ export class StaffService {
         const displayName = input.displayName ?? before.displayName;
         const status = input.status ?? before.status;
 
-        // Re-enabling an account hands all of its permissions back.
+        // Re-enabling an account hands all of its permissions back, and a wider
+        // branch scope extends all of them to new branches: both are grants.
         const reactivated = before.status === 'disabled' && status === 'active';
+        const widened =
+          (allBranches && !before.allBranches) ||
+          (!allBranches &&
+            !before.allBranches &&
+            branchIds.some((id) => !before.branchIds.includes(id)));
         const gained = nextRoles
           .flatMap((r) => r.permissions)
-          .filter((p) => reactivated || !before.grantedPermissions.has(p));
+          .filter((p) => reactivated || widened || !before.grantedPermissions.has(p));
         if (!steppedUp && gained.some(isSensitive)) return NEEDS_STEP_UP;
 
         const rolesChanged = !sameIds(

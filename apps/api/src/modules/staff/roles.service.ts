@@ -18,8 +18,16 @@ import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
 import { NEEDS_STEP_UP, StepUpService } from '../auth/step-up.service.js';
 import { RealtimeService } from '../realtime/realtime.service.js';
-import { holdsAll, type StaffActor } from './staff-policy.js';
-import { actorOf, compareRoles, loadRoles, lockStaff, type RoleRecord } from './staff.queries.js';
+import { canChangeRoleHolders, holdsAll, type StaffActor } from './staff-policy.js';
+import {
+  actorOf,
+  compareRoles,
+  loadRoles,
+  loadStaff,
+  lockStaff,
+  type RoleRecord,
+  type StaffRecord,
+} from './staff.queries.js';
 
 const KEY_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789';
 const isSensitive = (p: PermissionKey) => PERMISSIONS[p].sensitive;
@@ -118,6 +126,11 @@ export class RolesService {
 
         const added = next.filter((p) => !role.permissions.includes(p));
         const removed = role.permissions.filter((p) => !next.includes(p));
+        if (
+          (added.length > 0 || removed.length > 0) &&
+          !canChangeRoleHolders(actor, holdersOf(await loadStaff(trx, roles), roleId))
+        )
+          throw ApiError.forbidden('role_holders_out_of_reach');
         if (!steppedUp && added.some(isSensitive)) return NEEDS_STEP_UP;
         if (name === role.name && added.length === 0 && removed.length === 0) return [];
 
@@ -196,28 +209,30 @@ export class RolesService {
 
   private async views(trx: Tx, principal: Principal): Promise<RoleView[]> {
     const actor = actorOf(principal);
-    const roles = [...(await loadRoles(trx)).values()].sort(compareRoles);
-    const counts = await trx
-      .selectFrom('user_roles')
-      .select((eb) => ['role_id', eb.fn.countAll<number>().as('members')])
-      .groupBy('role_id')
-      .execute();
-    const membersOf = new Map(counts.map((c) => [c.role_id, Number(c.members)]));
+    const roleMap = await loadRoles(trx);
+    const staff = await loadStaff(trx, roleMap);
     const canManageRoles = principal.permissions.has('role.manage');
-    return roles.map((role) => {
+    return [...roleMap.values()].sort(compareRoles).map((role) => {
+      const holders = holdersOf(staff, role.id);
       const withinOwnRights = holdsAll(actor, role.permissions);
+      const holdersInReach = canChangeRoleHolders(actor, holders);
       return {
         id: role.id,
         key: role.key,
         name: role.name,
         isSystem: role.isSystem,
         permissions: role.permissions,
-        memberCount: membersOf.get(role.id) ?? 0,
+        memberCount: holders.length,
         assignable: withinOwnRights,
-        editable: !role.isSystem && canManageRoles && withinOwnRights,
+        holdersInReach,
+        editable: !role.isSystem && canManageRoles && withinOwnRights && holdersInReach,
       };
     });
   }
+}
+
+function holdersOf(staff: readonly StaffRecord[], roleId: string): StaffRecord[] {
+  return staff.filter((s) => s.roles.some((r) => r.id === roleId));
 }
 
 /** A custom role the actor may change: system roles are read-only, stronger roles off-limits. */

@@ -15,6 +15,7 @@ export const ERROR_CODES = [
   'role_read_only',
   'role_in_use',
   'role_name_taken',
+  'role_holders_out_of_reach',
   'last_owner',
   'reauth_required',
   'module_disabled',

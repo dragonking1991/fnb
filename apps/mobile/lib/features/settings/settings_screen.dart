@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/session.dart';
@@ -26,7 +27,7 @@ class SettingsScreen extends ConsumerWidget {
         if (config != null)
           _Section(
             child: ListTile(
-              leading: const Icon(Icons.storefront_outlined),
+              leading: const Icon(LucideIcons.store),
               title: Text(config.tenantName),
               subtitle: Text(
                 [
@@ -42,17 +43,17 @@ class SettingsScreen extends ConsumerWidget {
             segments: [
               ButtonSegment(
                 value: ThemeMode.light,
-                icon: const Icon(Icons.light_mode_outlined),
+                icon: const Icon(LucideIcons.sun),
                 label: Text(t(T.commonThemeLight)),
               ),
               ButtonSegment(
                 value: ThemeMode.dark,
-                icon: const Icon(Icons.dark_mode_outlined),
+                icon: const Icon(LucideIcons.moon),
                 label: Text(t(T.commonThemeDark)),
               ),
               ButtonSegment(
                 value: ThemeMode.system,
-                icon: const Icon(Icons.brightness_auto_outlined),
+                icon: const Icon(LucideIcons.monitor),
                 label: Text(t(T.commonThemeSystem)),
               ),
             ],
@@ -73,17 +74,17 @@ class SettingsScreen extends ConsumerWidget {
         ),
         _Section(
           child: ListTile(
-            leading: const Icon(Icons.swap_horiz),
+            leading: const Icon(LucideIcons.arrowLeftRight),
             title: Text(t(T.posSwitchSurface)),
             subtitle: prefs.surface == null ? null : Text(t('pos.surface.${prefs.surface!.name}')),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: const Icon(LucideIcons.chevronRight),
             onTap: () => controller.setSurface(null),
           ),
         ),
         _Section(
           title: t(T.deviceSettingsAbout),
           child: ListTile(
-            leading: const Icon(Icons.info_outline),
+            leading: const Icon(LucideIcons.info),
             title: Text(t(T.commonAppName)),
             subtitle: Text(t(T.deviceSettingsVersion, {'version': kAppVersion})),
           ),
@@ -91,7 +92,7 @@ class SettingsScreen extends ConsumerWidget {
         const SizedBox(height: FnbSpacing.s2),
         OutlinedButton.icon(
           onPressed: () => ref.read(sessionProvider.notifier).logout(),
-          icon: const Icon(Icons.logout),
+          icon: const Icon(LucideIcons.logOut),
           label: Text(t(T.commonActionsSignOut)),
         ),
       ],

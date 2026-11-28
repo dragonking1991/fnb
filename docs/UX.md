@@ -44,6 +44,13 @@ trong component.
    sheet, nút cố định ở đáy, chừa vùng an toàn).
 9. Chữ do quán đặt (tên món, văn bản tuỳ chỉnh) có thể dài: luôn `truncate`/xuống dòng gọn,
    không vỡ khung.
+10. **Icon SVG Lucide đi kèm chữ** ở mọi nơi người dùng cần nhận ra nhanh: tiêu đề trang (cùng
+    icon với mục menu), nút hành động (Lưu, Huỷ, Thêm, Xoá…), trạng thái, tiêu đề hộp thoại,
+    nhóm lựa chọn, trạng thái rỗng/lỗi. Web dùng `lucide-react` (SVG), app dùng
+    `lucide_icons_flutter`; tên icon trong catalog module dùng chung (`IconName`) và được ánh xạ
+    1-1 ở `apps/admin-web/src/components/icons.tsx` và `apps/mobile/lib/core/modules/module_registry.dart`
+    (có test bảo đảm đủ). Icon chỉ để minh hoạ (`aria-hidden`); nghĩa luôn nằm ở chữ đi kèm.
+    Hành động nguy hiểm dùng icon + màu `danger` (vd. Khoá tài khoản, Xoá vai trò).
 
 ## 4. Tiếp cận (a11y)
 

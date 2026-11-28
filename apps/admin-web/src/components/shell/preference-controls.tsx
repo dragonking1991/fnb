@@ -1,7 +1,7 @@
 'use client';
 
 import { LOCALES, type Locale } from '@fnb/contracts';
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { Languages, Monitor, Moon, Sun } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { setLocaleAction, setThemeAction } from '@/app/actions/preferences';
@@ -74,18 +74,24 @@ export function PreferenceControls({
       <label className="sr-only" htmlFor="locale-select">
         {t('common.language.label')}
       </label>
-      <select
-        id="locale-select"
-        value={locale}
-        onChange={(e) => chooseLocale(e.target.value as Locale)}
-        className="min-h-9 rounded-md border border-line bg-surface px-2 text-xs font-medium text-fg"
-      >
-        {LOCALES.map((l) => (
-          <option key={l} value={l}>
-            {t(`common.language.${l}`)}
-          </option>
-        ))}
-      </select>
+      <span className="relative inline-flex items-center">
+        <Languages
+          className="pointer-events-none absolute left-2 size-4 text-fg-muted"
+          aria-hidden="true"
+        />
+        <select
+          id="locale-select"
+          value={locale}
+          onChange={(e) => chooseLocale(e.target.value as Locale)}
+          className="min-h-9 rounded-md border border-line bg-surface py-0 pr-2 pl-7 text-xs font-medium text-fg"
+        >
+          {LOCALES.map((l) => (
+            <option key={l} value={l}>
+              {t(`common.language.${l}`)}
+            </option>
+          ))}
+        </select>
+      </span>
     </div>
   );
 }

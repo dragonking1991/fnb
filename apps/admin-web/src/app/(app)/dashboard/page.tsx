@@ -37,6 +37,7 @@ export default async function DashboardPage() {
       <PageHeader
         title={t('dashboard.greeting', { name: config.user.displayName })}
         description={config.tenant.name}
+        icon={<Icon name="layout-dashboard" className="size-6" />}
       />
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-fg-muted">{t('dashboard.today')}</h2>

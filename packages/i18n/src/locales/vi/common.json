@@ -142,6 +142,7 @@
     "role_read_only": "Vai trò mẫu của hệ thống không sửa được — hãy sao chép để tuỳ chỉnh.",
     "role_in_use": "Vai trò đang được gán cho nhân viên, hãy gỡ trước khi xoá.",
     "role_name_taken": "Đã có vai trò cùng tên, hãy đặt tên khác để tránh nhầm lẫn.",
+    "role_holders_out_of_reach": "Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn).",
     "last_owner": "Quán phải luôn còn ít nhất một chủ quán đang hoạt động.",
     "reauth_required": "Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này."
   },

@@ -132,6 +132,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
     'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
     'errors.reauth_required': 'Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này.',
+    'errors.role_holders_out_of_reach': 'Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn).',
     'errors.role_in_use': 'Vai trò đang được gán cho nhân viên, hãy gỡ trước khi xoá.',
     'errors.role_name_taken': 'Đã có vai trò cùng tên, hãy đặt tên khác để tránh nhầm lẫn.',
     'errors.role_not_assignable': 'Vai trò này có quyền vượt quá quyền của bạn.',
@@ -374,6 +375,7 @@ const Map<String, Map<String, String>> kMessages = {
     'roleEditor.duplicate': 'Nhân bản',
     'roleEditor.duplicateName': '{name} (bản sao)',
     'roleEditor.granted': 'được phép',
+    'roleEditor.holdersOutOfReach': 'Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn), nên bạn không sửa được quyền của nó.',
     'roleEditor.inUse': 'Đang gán cho {count} nhân viên — hãy đổi vai trò của họ trước khi xoá.',
     'roleEditor.listLabel': 'Danh sách vai trò',
     'roleEditor.members': 'Đang gán: {count}',
@@ -617,6 +619,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
     'errors.rate_limited': 'Too many requests. Please slow down.',
     'errors.reauth_required': 'Enter your password correctly to confirm this sensitive action.',
+    'errors.role_holders_out_of_reach': 'This role is held by people outside your authority (other branches or more rights).',
     'errors.role_in_use': 'This role is assigned to staff; unassign it before deleting.',
     'errors.role_name_taken': 'A role with this name already exists — choose another to avoid confusion.',
     'errors.role_not_assignable': 'This role has permissions beyond your own.',
@@ -859,6 +862,7 @@ const Map<String, Map<String, String>> kMessages = {
     'roleEditor.duplicate': 'Duplicate',
     'roleEditor.duplicateName': '{name} (copy)',
     'roleEditor.granted': 'allowed',
+    'roleEditor.holdersOutOfReach': 'This role is held by people outside your authority (other branches or more rights), so you cannot change its permissions.',
     'roleEditor.inUse': 'Assigned to {count} staff — change their roles before deleting it.',
     'roleEditor.listLabel': 'Roles',
     'roleEditor.members': 'Assigned: {count}',
@@ -1105,6 +1109,7 @@ abstract final class T {
   static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
   static const String errorsRateLimited = 'errors.rate_limited';
   static const String errorsReauthRequired = 'errors.reauth_required';
+  static const String errorsRoleHoldersOutOfReach = 'errors.role_holders_out_of_reach';
   static const String errorsRoleInUse = 'errors.role_in_use';
   static const String errorsRoleNameTaken = 'errors.role_name_taken';
   static const String errorsRoleNotAssignable = 'errors.role_not_assignable';
@@ -1347,6 +1352,7 @@ abstract final class T {
   static const String roleEditorDuplicate = 'roleEditor.duplicate';
   static const String roleEditorDuplicateName = 'roleEditor.duplicateName';
   static const String roleEditorGranted = 'roleEditor.granted';
+  static const String roleEditorHoldersOutOfReach = 'roleEditor.holdersOutOfReach';
   static const String roleEditorInUse = 'roleEditor.inUse';
   static const String roleEditorListLabel = 'roleEditor.listLabel';
   static const String roleEditorMembers = 'roleEditor.members';

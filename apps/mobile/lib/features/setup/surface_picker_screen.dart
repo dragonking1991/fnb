@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/config/app_config.dart';
@@ -9,10 +10,10 @@ import '../../generated/i18n.g.dart';
 import '../../generated/modules.g.dart';
 
 const Map<AppSurface, IconData> _surfaceIcons = {
-  AppSurface.pos: Icons.point_of_sale_outlined,
-  AppSurface.waiter: Icons.room_service_outlined,
-  AppSurface.kds: Icons.soup_kitchen_outlined,
-  AppSurface.owner: Icons.insights_outlined,
+  AppSurface.pos: LucideIcons.calculator,
+  AppSurface.waiter: LucideIcons.conciergeBell,
+  AppSurface.kds: LucideIcons.chefHat,
+  AppSurface.owner: LucideIcons.chartColumn,
 };
 
 /// One-time device setup: what this tablet/phone is used for. Each surface
@@ -56,7 +57,9 @@ class SurfacePickerScreen extends ConsumerWidget {
                         ),
                         subtitle: Text(t('pos.surfaceHint.${surface.name}')),
                         trailing: Icon(
-                          current == surface ? Icons.check_circle : Icons.chevron_right,
+                          current == surface
+                              ? LucideIcons.circleCheckBig
+                              : LucideIcons.chevronRight,
                           color: current == surface ? palette.primary : palette.fgMuted,
                         ),
                         selected: current == surface,

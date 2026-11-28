@@ -2,11 +2,22 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fnb_mobile/app/router.dart';
 import 'package:fnb_mobile/core/auth/session.dart';
 import 'package:fnb_mobile/core/config/app_config.dart';
+import 'package:fnb_mobile/core/modules/module_registry.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
 import 'package:fnb_mobile/generated/modules.g.dart';
 import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 void main() {
+  test('maps every icon of the shared module catalog to the same Lucide icon as the web', () {
+    final names = {
+      for (final module in kModuleCatalog) ...[
+        module.icon,
+        for (final entry in module.nav) entry.icon,
+      ],
+    };
+    expect(names.where((name) => !kNavIcons.containsKey(name)), isEmpty);
+  });
+
   group('AppConfig.fromJson', () {
     Map<String, Object?> sample() => {
       'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},

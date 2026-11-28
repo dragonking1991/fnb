@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/session.dart';
@@ -56,10 +57,10 @@ final tablesProvider = FutureProvider.family<List<TableInfo>, String>((ref, bran
 });
 
 const Map<String, IconData> _statusIcons = {
-  'available': Icons.check_circle_outline,
-  'occupied': Icons.restaurant,
-  'awaiting_payment': Icons.payments_outlined,
-  'reserved': Icons.event_seat_outlined,
+  'available': LucideIcons.circleCheck,
+  'occupied': LucideIcons.utensilsCrossed,
+  'awaiting_payment': LucideIcons.wallet,
+  'reserved': LucideIcons.armchair,
 };
 
 /// Live table map: refreshed by realtime order/payment events.
@@ -104,7 +105,7 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
     final t = ref.watch(translatorProvider);
     final config = ref.watch(appConfigProvider).requireValue;
     if (config.branches.isEmpty) {
-      return StateMessage(icon: Icons.storefront_outlined, title: t(T.posNoAccess));
+      return StateMessage(icon: LucideIcons.store, title: t(T.posNoAccess));
     }
     final branchId = config.branches.any((b) => b.id == _selectedBranch)
         ? _selectedBranch!
@@ -134,11 +135,11 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
           child: tables.when(
             loading: () => const Center(child: CircularProgressIndicator()),
             error: (_, _) => StateMessage(
-              icon: Icons.cloud_off_outlined,
+              icon: LucideIcons.cloudOff,
               title: t(T.commonStatesError),
               action: FilledButton.icon(
                 onPressed: () => ref.invalidate(tablesProvider(branchId)),
-                icon: const Icon(Icons.refresh),
+                icon: const Icon(LucideIcons.refreshCw),
                 label: Text(t(T.commonActionsRetry)),
               ),
             ),
@@ -172,7 +173,7 @@ class _TableGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translatorProvider);
     if (tables.isEmpty) {
-      return StateMessage(icon: Icons.table_restaurant_outlined, title: t(T.tablesEmpty));
+      return StateMessage(icon: LucideIcons.layoutGrid, title: t(T.tablesEmpty));
     }
     final areas = {for (final table in tables) table.areaName}.whereType<String>().toList();
     final visible = area == null
@@ -256,7 +257,7 @@ class _TableCard extends ConsumerWidget {
               const Spacer(),
               StatusBadge(
                 tone: kTableStatusTones[table.status] ?? FnbTone.neutral,
-                icon: _statusIcons[table.status] ?? Icons.help_outline,
+                icon: _statusIcons[table.status] ?? LucideIcons.circleQuestionMark,
                 label: statusLabel,
               ),
             ],

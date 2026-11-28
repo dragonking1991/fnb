@@ -2,7 +2,7 @@
 
 import type { PublicMenuView, PublicOrderAccepted } from '@fnb/contracts';
 import { formatVnd } from '@fnb/web-kit';
-import { Check, CircleAlert, Info, LoaderCircle, X } from 'lucide-react';
+import { Check, CircleAlert, Info, LoaderCircle, Plus, Send, ShoppingBag, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '@/components/i18n-provider';
 import { QuantityStepper } from '@/components/quantity-stepper';
@@ -96,13 +96,15 @@ export function CartSheet({
             onClick={onClose}
             className={cx(buttonStyles.primary, 'mt-2 w-full')}
           >
+            <Plus aria-hidden className="size-5" />
             {t('qr.submitted.orderMore')}
           </button>
         </div>
       ) : (
         <div className="flex max-h-[88dvh] flex-col">
           <div className="flex items-center justify-between border-b border-line py-2 pr-2 pl-5">
-            <h2 id="cart-title" className="text-lg font-bold">
+            <h2 id="cart-title" className="flex items-center gap-2 text-lg font-bold">
+              <ShoppingBag aria-hidden className="size-5 text-primary" />
               {t('qr.cart.title')}
             </h2>
             <button
@@ -183,7 +185,10 @@ export function CartSheet({
                   {t('qr.submitting')}
                 </>
               ) : (
-                t('qr.submit')
+                <>
+                  <Send aria-hidden className="size-5" />
+                  {t('qr.submit')}
+                </>
               )}
             </button>
           </div>
