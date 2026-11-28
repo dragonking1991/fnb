@@ -4,6 +4,7 @@ import type { Server } from 'socket.io';
 /** Server → client events. Clients can never trigger these (no relay). */
 export type RealtimeEvent =
   | 'config.changed'
+  | 'access.changed'
   | 'session.revoked'
   | 'order.created'
   | 'order.updated'
@@ -38,6 +39,25 @@ export class RealtimeService {
     payload: Record<string, unknown>,
   ): void {
     this.server?.to(room as string | string[]).emit(event, payload);
+  }
+
+  /**
+   * Roles, permissions or branches of these users changed. Rooms are chosen
+   * at connect time, so their sockets are closed; clients reload their
+   * configuration and reconnect into the rooms they are now entitled to.
+   */
+  refreshUsers(tenantId: string, userIds: Iterable<string>): void {
+    const userRooms = [...new Set(userIds)].map((id) => rooms.user(tenantId, id));
+    if (userRooms.length === 0) return;
+    this.server?.to(userRooms).emit('access.changed', {});
+    this.server?.in(userRooms).disconnectSockets(true);
+  }
+
+  /** Kicks every socket of a user (account disabled, password reset by a manager). */
+  disconnectUser(tenantId: string, userId: string): void {
+    const room = rooms.user(tenantId, userId);
+    this.server?.to(room).emit('session.revoked', {});
+    this.server?.in(room).disconnectSockets(true);
   }
 
   /** Kicks every socket of a session (logout, revocation, refresh-token reuse). */

@@ -15,6 +15,12 @@ export interface Principal {
   readonly roles: readonly string[];
   /** Effective permissions: granted AND owned by an enabled module. */
   readonly permissions: ReadonlySet<PermissionKey>;
+  /**
+   * Everything the user's roles grant, whatever the module state. Privilege
+   * checks ("may this user hand out that role?") compare against this set,
+   * so switching a module off never blocks assigning the standard roles.
+   */
+  readonly grantedPermissions: ReadonlySet<PermissionKey>;
   readonly enabledModules: ReadonlySet<ModuleKey>;
   readonly branchScope: '*' | readonly string[];
   /** Concrete branch ids the user may access (expanded for '*'). */

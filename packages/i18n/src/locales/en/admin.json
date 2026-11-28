@@ -113,5 +113,218 @@
     "featuresCard": "Features in use",
     "manageFeatures": "Manage features",
     "customizeTexts": "Customise texts"
+  },
+  "permissions": {
+    "dashboard": {
+      "view": "View dashboard"
+    },
+    "settings": {
+      "manage": "Manage business settings"
+    },
+    "staff": {
+      "manage": "Manage staff"
+    },
+    "role": {
+      "manage": "Manage roles & permissions"
+    },
+    "branch": {
+      "manage": "Manage branches"
+    },
+    "device": {
+      "manage": "Manage devices"
+    },
+    "module": {
+      "configure": "Turn features on/off"
+    },
+    "text": {
+      "customize": "Customise texts"
+    },
+    "audit": {
+      "view": "View activity log"
+    },
+    "menu": {
+      "view": "View menu",
+      "manage": "Manage menu",
+      "toggle_availability": "Mark items sold out/available"
+    },
+    "order": {
+      "view": "View orders",
+      "create": "Create orders",
+      "update": "Edit orders",
+      "split_merge": "Split/merge bills",
+      "void_item": "Void sent items",
+      "discount": "Apply discounts"
+    },
+    "table": {
+      "view": "View tables",
+      "manage": "Manage tables",
+      "transfer": "Transfer/merge tables"
+    },
+    "payment": {
+      "collect": "Collect payments",
+      "refund": "Refund payments",
+      "confirm_manual_transfer": "Confirm bank transfers manually"
+    },
+    "printer": {
+      "manage": "Manage printers"
+    },
+    "kitchen": {
+      "view": "View kitchen display",
+      "update_status": "Update item status"
+    },
+    "payout_account": {
+      "manage": "Manage payout accounts"
+    },
+    "shift": {
+      "open": "Open shifts",
+      "close": "Close shifts",
+      "view_all": "View all shifts"
+    },
+    "cash_voucher": {
+      "create": "Create cash vouchers",
+      "approve": "Approve cash vouchers"
+    },
+    "report": {
+      "view": "View reports",
+      "export": "Export reports"
+    },
+    "inventory": {
+      "view": "View inventory",
+      "manage": "Manage inventory",
+      "adjust": "Adjust stock"
+    },
+    "qr_ordering": {
+      "manage": "Manage QR ordering",
+      "confirm": "Confirm QR orders"
+    },
+    "einvoice": {
+      "issue": "Issue e-invoices",
+      "configure": "Configure e-invoices"
+    }
+  },
+  "staff": {
+    "title": "Staff",
+    "description": "Create sign-in accounts and assign roles and branches. Accounts of former staff are disabled rather than deleted, so history stays intact.",
+    "add": "Add staff member",
+    "searchPlaceholder": "Search by name or username",
+    "filter": {
+      "label": "Filter by status",
+      "all": "All",
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "total": "Showing {shown} of {total} staff",
+    "empty": "No matching staff.",
+    "columns": {
+      "member": "Staff member",
+      "roles": "Roles",
+      "branches": "Branches",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "you": "You",
+    "status": {
+      "active": "Active",
+      "disabled": "Disabled"
+    },
+    "locked": {
+      "self": "This is your own account — ask someone with more rights to change it.",
+      "stronger": "This account has more rights than you or works at another branch.",
+      "selfShort": "Your account",
+      "strongerShort": "Beyond your rights"
+    },
+    "unknownBranch": "Closed branch",
+    "actions": {
+      "edit": "Edit",
+      "resetPassword": "Reset password",
+      "disable": "Disable account",
+      "enable": "Enable",
+      "more": "More actions for {name}"
+    },
+    "form": {
+      "createTitle": "Add staff member",
+      "editTitle": "Edit {name}",
+      "displayName": "Display name",
+      "displayNameHint": "Printed on receipts, kitchen tickets and in the activity log.",
+      "username": "Username",
+      "usernameHint": "3–40 characters: lowercase letters, digits, dot, underscore, hyphen. Cannot be changed later.",
+      "usernameInvalid": "Use 3–40 lowercase letters, digits or . _ - only.",
+      "password": "Initial password",
+      "passwordHint": "At least 10 characters. Share it privately and ask them to change it after first sign-in.",
+      "passwordTooShort": "Passwords need at least 10 characters.",
+      "generate": "Generate a random password",
+      "copy": "Copy",
+      "copied": "Copied",
+      "roles": "Roles",
+      "rolesHint": "A staff member gets the combined permissions of the selected roles.",
+      "rolesRequired": "Select at least one role.",
+      "roleLocked": "Beyond your own rights",
+      "sensitiveRole": "Has sensitive permissions",
+      "branches": "Works at",
+      "allBranches": "All branches",
+      "allBranchesHint": "Including branches opened later.",
+      "someBranches": "Selected branches only",
+      "branchesRequired": "Select at least one branch.",
+      "create": "Create account",
+      "save": "Save changes",
+      "created": "Account created for {name}.",
+      "updated": "Changes to {name} saved.",
+      "account": "Account"
+    },
+    "reset": {
+      "title": "Reset password for {name}",
+      "description": "{name} will be signed out of every device straight away. Share the new password privately.",
+      "password": "New password",
+      "confirm": "Reset password",
+      "done": "Password reset. {name} must sign in again with the new password."
+    },
+    "disable": {
+      "title": "Disable {name}?",
+      "description": "{name} will be signed out of every device immediately and can no longer sign in. Their orders and shifts stay on record.",
+      "confirm": "Disable account",
+      "done": "{name} has been disabled."
+    },
+    "enable": {
+      "title": "Enable {name}?",
+      "description": "{name} will be able to sign in again with their current roles.",
+      "confirm": "Enable",
+      "done": "{name} can sign in again."
+    }
+  },
+  "roleEditor": {
+    "title": "Roles & permissions",
+    "description": "Built-in roles are view-only. Duplicate one to create a role tailored to your business.",
+    "create": "Create role",
+    "duplicate": "Duplicate",
+    "duplicateName": "{name} (copy)",
+    "newRole": "New role",
+    "listLabel": "Roles",
+    "system": "Built-in",
+    "custom": "Custom",
+    "members": "Assigned: {count}",
+    "permissionCount": "{count}/{total} permissions",
+    "name": "Role name",
+    "nameHint": "A clear name that differs from other roles, so nobody assigns the wrong one.",
+    "nameRequired": "Enter a role name.",
+    "permissions": "Permissions",
+    "sensitive": "Sensitive",
+    "sensitiveHint": "Sensitive permissions (money, security) require you to confirm your password when granting them.",
+    "notYours": "You do not hold this permission, so you cannot grant it.",
+    "moduleOff": "Feature switched off",
+    "selectGroup": "Select group",
+    "clearGroup": "Clear group",
+    "readOnly": "Built-in roles are view-only. Duplicate it to customise.",
+    "notEditable": "This role has permissions beyond your own, so you cannot edit it.",
+    "delete": "Delete role",
+    "deleteTitle": "Delete the role {name}?",
+    "deleteDescription": "The role is removed permanently. This cannot be undone.",
+    "inUse": "Assigned to {count} staff — change their roles before deleting it.",
+    "saved": "Role {name} saved.",
+    "created": "Role {name} created.",
+    "deleted": "Role {name} deleted.",
+    "unsaved": "Unsaved changes",
+    "discard": "Discard changes",
+    "discardTitle": "Discard unsaved changes?",
+    "discardDescription": "The changes you made to this role will be lost."
   }
 }

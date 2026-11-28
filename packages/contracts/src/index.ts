@@ -11,3 +11,4 @@ export * from './schemas/auth.js';
 export * from './schemas/app-config.js';
 export * from './schemas/orders.js';
 export * from './schemas/payments.js';
+export * from './schemas/staff.js';

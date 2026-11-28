@@ -424,3 +424,52 @@ describe('financial integrity (database rules)', () => {
     });
   });
 });
+
+describe('access control (database rules)', () => {
+  it('keeps system roles platform-managed and assigned roles undeletable', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const system = await c.query<{ id: string }>("SELECT id FROM roles WHERE key = 'owner'");
+      const ownerRole = system.rows[0]!.id;
+      const insertRole = (key: string, isSystem = false) =>
+        c.query(
+          "INSERT INTO roles (tenant_id, key, name, is_system) VALUES ($1, $2, 'X', $3) RETURNING id",
+          [a.tenantId, key, isSystem],
+        );
+      // Only random custom keys; never a new "system" role or a look-alike key.
+      expect(await sqlState(insertRole('owner2'))).toBe('FN422');
+      expect(await sqlState(insertRole('custom_abcdefgh', true))).toBe('FN422');
+      expect(
+        await sqlState(c.query("UPDATE roles SET name = 'Boss' WHERE id = $1", [ownerRole])),
+      ).toBe('FN409');
+      expect(await sqlState(c.query('DELETE FROM roles WHERE id = $1', [ownerRole]))).toBe('FN409');
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO role_permissions (tenant_id, role_id, permission) VALUES ($1, $2, 'future.permission')",
+            [a.tenantId, ownerRole],
+          ),
+        ),
+      ).toBe('FN409');
+      expect(
+        await sqlState(c.query('DELETE FROM role_permissions WHERE role_id = $1', [ownerRole])),
+      ).toBe('FN409');
+
+      const custom = (await insertRole('custom_abcdefgh')).rows[0]!.id;
+      await c.query(
+        "INSERT INTO role_permissions (tenant_id, role_id, permission) VALUES ($1, $2, 'menu.view')",
+        [a.tenantId, custom],
+      );
+      await c.query('INSERT INTO user_roles (tenant_id, user_id, role_id) VALUES ($1, $2, $3)', [
+        a.tenantId,
+        a.userIds.waiter,
+        custom,
+      ]);
+      expect(await sqlState(c.query('DELETE FROM roles WHERE id = $1', [custom]))).toBe('FN409');
+      await c.query('DELETE FROM user_roles WHERE role_id = $1', [custom]);
+      await c.query('DELETE FROM roles WHERE id = $1', [custom]);
+      expect(
+        (await c.query('SELECT 1 FROM role_permissions WHERE role_id = $1', [custom])).rowCount,
+      ).toBe(0);
+    });
+  });
+});

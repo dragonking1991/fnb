@@ -84,7 +84,9 @@
     "sections": {
       "management": "Management",
       "settings": "Setup"
-    }
+    },
+    "roles": "Roles & permissions",
+    "audit": "Activity log"
   },
   "auth": {
     "login": {
@@ -103,7 +105,13 @@
     "session": {
       "expired": "Your session has expired. Please sign in again."
     },
-    "signedInAs": "Signed in as {name}"
+    "signedInAs": "Signed in as {name}",
+    "stepUp": {
+      "title": "Confirm your password",
+      "description": "This grants sensitive permissions or changes someone else’s account. Enter your password to continue — you will not be asked again for 5 minutes.",
+      "password": "Your password",
+      "confirm": "Confirm"
+    }
   },
   "errors": {
     "validation_failed": "Some fields are invalid.",
@@ -128,7 +136,14 @@
     "idempotency_conflict": "This request was already processed.",
     "rate_limited": "Too many requests. Please slow down.",
     "payload_too_large": "The request is too large.",
-    "internal_error": "Something went wrong on our side. Please try again."
+    "internal_error": "Something went wrong on our side. Please try again.",
+    "username_taken": "This username is already in use.",
+    "role_not_assignable": "This role has permissions beyond your own.",
+    "role_read_only": "System roles are read-only — duplicate one to customise it.",
+    "role_in_use": "This role is assigned to staff; unassign it before deleting.",
+    "role_name_taken": "A role with this name already exists — choose another to avoid confusion.",
+    "last_owner": "The business must always keep at least one active owner.",
+    "reauth_required": "Enter your password correctly to confirm this sensitive action."
   },
   "roles": {
     "owner": "Owner",

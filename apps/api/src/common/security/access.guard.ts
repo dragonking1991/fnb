@@ -45,11 +45,11 @@ export class AccessGuard implements CanActivate {
     if (requiredModule && !principal.enabledModules.has(requiredModule)) {
       throw new ApiError(403, 'module_disabled', { meta: { module: requiredModule } });
     }
-    if (
-      rule.kind === 'permissions' &&
-      !rule.permissions.every((p) => principal.permissions.has(p))
-    ) {
-      throw ApiError.forbidden();
+    if (rule.kind === 'permissions') {
+      const has = (p: (typeof rule.permissions)[number]) => principal.permissions.has(p);
+      const allowed =
+        rule.match === 'any' ? rule.permissions.some(has) : rule.permissions.every(has);
+      if (!allowed) throw ApiError.forbidden();
     }
 
     const params = request.params as Record<string, string | undefined> | undefined;

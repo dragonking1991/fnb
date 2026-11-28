@@ -4,34 +4,13 @@ import {
   moduleKeySchema,
   updateModuleRequestSchema,
   updateTextsRequestSchema,
-  type ErrorCode,
   type ModuleAdminView,
-  type ModuleKey,
 } from '@fnb/contracts';
 import { revalidatePath } from 'next/cache';
-import { ApiProblem, apiFetch } from '@/lib/api';
+import { failure, type ActionResult } from '@/lib/action-result';
+import { apiFetch } from '@/lib/api';
 
-export type ActionResult =
-  | { readonly ok: true }
-  | {
-      readonly ok: false;
-      readonly code: ErrorCode;
-      readonly modules?: readonly ModuleKey[];
-      readonly fields?: readonly { path: string; message: string }[];
-    };
-
-function failure(err: unknown): ActionResult {
-  if (err instanceof ApiProblem) {
-    const modules = err.problem.meta?.modules as ModuleKey[] | undefined;
-    return {
-      ok: false,
-      code: err.code,
-      ...(modules ? { modules } : {}),
-      ...(err.problem.errors ? { fields: err.problem.errors } : {}),
-    };
-  }
-  return { ok: false, code: 'internal_error' };
-}
+export type { ActionResult };
 
 export async function toggleModuleAction(key: string, enabled: boolean): Promise<ActionResult> {
   const moduleKey = moduleKeySchema.safeParse(key);

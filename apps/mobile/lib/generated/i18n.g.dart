@@ -103,6 +103,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.idempotency_conflict': 'Yêu cầu này đã được xử lý.',
     'errors.internal_error': 'Hệ thống gặp sự cố. Vui lòng thử lại.',
     'errors.invalid_credentials': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
+    'errors.last_owner': 'Quán phải luôn còn ít nhất một chủ quán đang hoạt động.',
     'errors.module_cannot_disable': 'Tính năng này luôn bật.',
     'errors.module_disabled': 'Tính năng này đang tắt.',
     'errors.module_has_dependents': 'Có tính năng khác đang phụ thuộc vào tính năng này.',
@@ -111,6 +112,11 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.payload_too_large': 'Dữ liệu gửi lên quá lớn.',
     'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
     'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
+    'errors.reauth_required': 'Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này.',
+    'errors.role_in_use': 'Vai trò đang được gán cho nhân viên, hãy gỡ trước khi xoá.',
+    'errors.role_name_taken': 'Đã có vai trò cùng tên, hãy đặt tên khác để tránh nhầm lẫn.',
+    'errors.role_not_assignable': 'Vai trò này có quyền vượt quá quyền của bạn.',
+    'errors.role_read_only': 'Vai trò mẫu của hệ thống không sửa được — hãy sao chép để tuỳ chỉnh.',
     'errors.stale_version': 'Đơn hàng đã thay đổi. Vui lòng kiểm tra lại.',
     'errors.text_invalid': 'Văn bản không hợp lệ: giữ nguyên biến và không dùng các ký tự đặc biệt như ngoặc nhọn.',
     'errors.text_key_locked': 'Văn bản này đã bị khoá để đảm bảo an toàn.',
@@ -119,6 +125,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.token_expired': 'Phiên đăng nhập đã hết hạn.',
     'errors.token_revoked': 'Bạn đã bị đăng xuất khỏi thiết bị này.',
     'errors.unauthenticated': 'Vui lòng đăng nhập.',
+    'errors.username_taken': 'Tên đăng nhập này đã có người dùng.',
     'errors.validation_failed': 'Một số trường chưa hợp lệ.',
     'kitchen.empty': 'Chưa có phiếu nào.',
     'kitchen.markReady': 'Báo xong',
@@ -175,6 +182,7 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.tables.name': 'Sơ đồ bàn',
     'modules.vietqr.description': 'QR động đúng số tiền, tự xác nhận khi khách chuyển khoản',
     'modules.vietqr.name': 'Thanh toán VietQR',
+    'nav.audit': 'Nhật ký hoạt động',
     'nav.bankAccounts': 'Tài khoản nhận tiền',
     'nav.branches': 'Chi nhánh',
     'nav.dashboard': 'Tổng quan',
@@ -189,6 +197,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.qrOrdering': 'Gọi món QR',
     'nav.qrRequests': 'Yêu cầu từ QR',
     'nav.reports': 'Báo cáo',
+    'nav.roles': 'Vai trò & quyền',
     'nav.sections.management': 'Quản lý',
     'nav.sections.settings': 'Thiết lập',
     'nav.shift': 'Ca của tôi',
@@ -223,6 +232,48 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.vietqr.scanToPay': 'Quét mã để thanh toán {amount}',
     'payments.vietqr.success': 'Đã nhận tiền',
     'payments.vietqr.waiting': 'Đang chờ ngân hàng xác nhận…',
+    'permissions.audit.view': 'Xem nhật ký hoạt động',
+    'permissions.branch.manage': 'Quản lý chi nhánh',
+    'permissions.cash_voucher.approve': 'Duyệt phiếu thu/chi',
+    'permissions.cash_voucher.create': 'Lập phiếu thu/chi',
+    'permissions.dashboard.view': 'Xem tổng quan',
+    'permissions.device.manage': 'Quản lý thiết bị',
+    'permissions.einvoice.configure': 'Cấu hình hoá đơn điện tử',
+    'permissions.einvoice.issue': 'Xuất hoá đơn điện tử',
+    'permissions.inventory.adjust': 'Điều chỉnh tồn kho',
+    'permissions.inventory.manage': 'Quản lý kho',
+    'permissions.inventory.view': 'Xem kho',
+    'permissions.kitchen.update_status': 'Cập nhật trạng thái món',
+    'permissions.kitchen.view': 'Xem màn hình bếp',
+    'permissions.menu.manage': 'Quản lý thực đơn',
+    'permissions.menu.toggle_availability': 'Báo hết/còn món',
+    'permissions.menu.view': 'Xem thực đơn',
+    'permissions.module.configure': 'Bật/tắt tính năng',
+    'permissions.order.create': 'Tạo đơn',
+    'permissions.order.discount': 'Giảm giá',
+    'permissions.order.split_merge': 'Tách/gộp hoá đơn',
+    'permissions.order.update': 'Sửa đơn',
+    'permissions.order.view': 'Xem đơn hàng',
+    'permissions.order.void_item': 'Huỷ món đã gửi bếp',
+    'permissions.payment.collect': 'Thu tiền',
+    'permissions.payment.confirm_manual_transfer': 'Xác nhận chuyển khoản thủ công',
+    'permissions.payment.refund': 'Hoàn tiền',
+    'permissions.payout_account.manage': 'Quản lý tài khoản nhận tiền',
+    'permissions.printer.manage': 'Quản lý máy in',
+    'permissions.qr_ordering.confirm': 'Xác nhận đơn QR',
+    'permissions.qr_ordering.manage': 'Quản lý gọi món QR',
+    'permissions.report.export': 'Xuất báo cáo',
+    'permissions.report.view': 'Xem báo cáo',
+    'permissions.role.manage': 'Quản lý vai trò & quyền',
+    'permissions.settings.manage': 'Quản lý cài đặt chung',
+    'permissions.shift.close': 'Đóng ca',
+    'permissions.shift.open': 'Mở ca',
+    'permissions.shift.view_all': 'Xem mọi ca',
+    'permissions.staff.manage': 'Quản lý nhân viên',
+    'permissions.table.manage': 'Quản lý sơ đồ bàn',
+    'permissions.table.transfer': 'Chuyển/gộp bàn',
+    'permissions.table.view': 'Xem sơ đồ bàn',
+    'permissions.text.customize': 'Tuỳ chỉnh văn bản',
     'pos.chooseSurface': 'Thiết bị này dùng để làm gì?',
     'pos.chooseSurfaceHint': 'Có thể đổi lại bất cứ lúc nào trong Cài đặt thiết bị.',
     'pos.noAccess': 'Tài khoản của bạn chưa được cấp quyền cho chế độ này.',
@@ -412,6 +463,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.idempotency_conflict': 'This request was already processed.',
     'errors.internal_error': 'Something went wrong on our side. Please try again.',
     'errors.invalid_credentials': 'Store code, username or password is incorrect.',
+    'errors.last_owner': 'The business must always keep at least one active owner.',
     'errors.module_cannot_disable': 'This feature is always on.',
     'errors.module_disabled': 'This feature is turned off.',
     'errors.module_has_dependents': 'Other features depend on this one.',
@@ -420,6 +472,11 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.payload_too_large': 'The request is too large.',
     'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
     'errors.rate_limited': 'Too many requests. Please slow down.',
+    'errors.reauth_required': 'Enter your password correctly to confirm this sensitive action.',
+    'errors.role_in_use': 'This role is assigned to staff; unassign it before deleting.',
+    'errors.role_name_taken': 'A role with this name already exists — choose another to avoid confusion.',
+    'errors.role_not_assignable': 'This role has permissions beyond your own.',
+    'errors.role_read_only': 'System roles are read-only — duplicate one to customise it.',
     'errors.stale_version': 'The order has changed. Please review it again.',
     'errors.text_invalid': 'Invalid text: keep the placeholders and avoid special characters such as angle or curly brackets.',
     'errors.text_key_locked': 'This text is locked for safety.',
@@ -428,6 +485,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.token_expired': 'Your session has expired.',
     'errors.token_revoked': 'You were signed out of this device.',
     'errors.unauthenticated': 'Please sign in.',
+    'errors.username_taken': 'This username is already in use.',
     'errors.validation_failed': 'Some fields are invalid.',
     'kitchen.empty': 'No tickets yet.',
     'kitchen.markReady': 'Mark ready',
@@ -484,6 +542,7 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.tables.name': 'Tables',
     'modules.vietqr.description': 'Dynamic QR with the exact amount, auto-confirmed on transfer',
     'modules.vietqr.name': 'VietQR payments',
+    'nav.audit': 'Activity log',
     'nav.bankAccounts': 'Payout accounts',
     'nav.branches': 'Branches',
     'nav.dashboard': 'Dashboard',
@@ -498,6 +557,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.qrOrdering': 'QR ordering',
     'nav.qrRequests': 'QR requests',
     'nav.reports': 'Reports',
+    'nav.roles': 'Roles & permissions',
     'nav.sections.management': 'Management',
     'nav.sections.settings': 'Setup',
     'nav.shift': 'My shift',
@@ -532,6 +592,48 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.vietqr.scanToPay': 'Scan to pay {amount}',
     'payments.vietqr.success': 'Payment received',
     'payments.vietqr.waiting': 'Waiting for bank confirmation…',
+    'permissions.audit.view': 'View activity log',
+    'permissions.branch.manage': 'Manage branches',
+    'permissions.cash_voucher.approve': 'Approve cash vouchers',
+    'permissions.cash_voucher.create': 'Create cash vouchers',
+    'permissions.dashboard.view': 'View dashboard',
+    'permissions.device.manage': 'Manage devices',
+    'permissions.einvoice.configure': 'Configure e-invoices',
+    'permissions.einvoice.issue': 'Issue e-invoices',
+    'permissions.inventory.adjust': 'Adjust stock',
+    'permissions.inventory.manage': 'Manage inventory',
+    'permissions.inventory.view': 'View inventory',
+    'permissions.kitchen.update_status': 'Update item status',
+    'permissions.kitchen.view': 'View kitchen display',
+    'permissions.menu.manage': 'Manage menu',
+    'permissions.menu.toggle_availability': 'Mark items sold out/available',
+    'permissions.menu.view': 'View menu',
+    'permissions.module.configure': 'Turn features on/off',
+    'permissions.order.create': 'Create orders',
+    'permissions.order.discount': 'Apply discounts',
+    'permissions.order.split_merge': 'Split/merge bills',
+    'permissions.order.update': 'Edit orders',
+    'permissions.order.view': 'View orders',
+    'permissions.order.void_item': 'Void sent items',
+    'permissions.payment.collect': 'Collect payments',
+    'permissions.payment.confirm_manual_transfer': 'Confirm bank transfers manually',
+    'permissions.payment.refund': 'Refund payments',
+    'permissions.payout_account.manage': 'Manage payout accounts',
+    'permissions.printer.manage': 'Manage printers',
+    'permissions.qr_ordering.confirm': 'Confirm QR orders',
+    'permissions.qr_ordering.manage': 'Manage QR ordering',
+    'permissions.report.export': 'Export reports',
+    'permissions.report.view': 'View reports',
+    'permissions.role.manage': 'Manage roles & permissions',
+    'permissions.settings.manage': 'Manage business settings',
+    'permissions.shift.close': 'Close shifts',
+    'permissions.shift.open': 'Open shifts',
+    'permissions.shift.view_all': 'View all shifts',
+    'permissions.staff.manage': 'Manage staff',
+    'permissions.table.manage': 'Manage tables',
+    'permissions.table.transfer': 'Transfer/merge tables',
+    'permissions.table.view': 'View tables',
+    'permissions.text.customize': 'Customise texts',
     'pos.chooseSurface': 'What will this device be used for?',
     'pos.chooseSurfaceHint': 'You can change this at any time in Device settings.',
     'pos.noAccess': 'Your account has no access to this mode yet.',
@@ -724,6 +826,7 @@ abstract final class T {
   static const String errorsIdempotencyConflict = 'errors.idempotency_conflict';
   static const String errorsInternalError = 'errors.internal_error';
   static const String errorsInvalidCredentials = 'errors.invalid_credentials';
+  static const String errorsLastOwner = 'errors.last_owner';
   static const String errorsModuleCannotDisable = 'errors.module_cannot_disable';
   static const String errorsModuleDisabled = 'errors.module_disabled';
   static const String errorsModuleHasDependents = 'errors.module_has_dependents';
@@ -732,6 +835,11 @@ abstract final class T {
   static const String errorsPayloadTooLarge = 'errors.payload_too_large';
   static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
   static const String errorsRateLimited = 'errors.rate_limited';
+  static const String errorsReauthRequired = 'errors.reauth_required';
+  static const String errorsRoleInUse = 'errors.role_in_use';
+  static const String errorsRoleNameTaken = 'errors.role_name_taken';
+  static const String errorsRoleNotAssignable = 'errors.role_not_assignable';
+  static const String errorsRoleReadOnly = 'errors.role_read_only';
   static const String errorsStaleVersion = 'errors.stale_version';
   static const String errorsTextInvalid = 'errors.text_invalid';
   static const String errorsTextKeyLocked = 'errors.text_key_locked';
@@ -740,6 +848,7 @@ abstract final class T {
   static const String errorsTokenExpired = 'errors.token_expired';
   static const String errorsTokenRevoked = 'errors.token_revoked';
   static const String errorsUnauthenticated = 'errors.unauthenticated';
+  static const String errorsUsernameTaken = 'errors.username_taken';
   static const String errorsValidationFailed = 'errors.validation_failed';
   static const String kitchenEmpty = 'kitchen.empty';
   static const String kitchenMarkReady = 'kitchen.markReady';
@@ -796,6 +905,7 @@ abstract final class T {
   static const String modulesTablesName = 'modules.tables.name';
   static const String modulesVietqrDescription = 'modules.vietqr.description';
   static const String modulesVietqrName = 'modules.vietqr.name';
+  static const String navAudit = 'nav.audit';
   static const String navBankAccounts = 'nav.bankAccounts';
   static const String navBranches = 'nav.branches';
   static const String navDashboard = 'nav.dashboard';
@@ -810,6 +920,7 @@ abstract final class T {
   static const String navQrOrdering = 'nav.qrOrdering';
   static const String navQrRequests = 'nav.qrRequests';
   static const String navReports = 'nav.reports';
+  static const String navRoles = 'nav.roles';
   static const String navSectionsManagement = 'nav.sections.management';
   static const String navSectionsSettings = 'nav.sections.settings';
   static const String navShift = 'nav.shift';
@@ -844,6 +955,48 @@ abstract final class T {
   static const String paymentsVietqrScanToPay = 'payments.vietqr.scanToPay';
   static const String paymentsVietqrSuccess = 'payments.vietqr.success';
   static const String paymentsVietqrWaiting = 'payments.vietqr.waiting';
+  static const String permissionsAuditView = 'permissions.audit.view';
+  static const String permissionsBranchManage = 'permissions.branch.manage';
+  static const String permissionsCashVoucherApprove = 'permissions.cash_voucher.approve';
+  static const String permissionsCashVoucherCreate = 'permissions.cash_voucher.create';
+  static const String permissionsDashboardView = 'permissions.dashboard.view';
+  static const String permissionsDeviceManage = 'permissions.device.manage';
+  static const String permissionsEinvoiceConfigure = 'permissions.einvoice.configure';
+  static const String permissionsEinvoiceIssue = 'permissions.einvoice.issue';
+  static const String permissionsInventoryAdjust = 'permissions.inventory.adjust';
+  static const String permissionsInventoryManage = 'permissions.inventory.manage';
+  static const String permissionsInventoryView = 'permissions.inventory.view';
+  static const String permissionsKitchenUpdateStatus = 'permissions.kitchen.update_status';
+  static const String permissionsKitchenView = 'permissions.kitchen.view';
+  static const String permissionsMenuManage = 'permissions.menu.manage';
+  static const String permissionsMenuToggleAvailability = 'permissions.menu.toggle_availability';
+  static const String permissionsMenuView = 'permissions.menu.view';
+  static const String permissionsModuleConfigure = 'permissions.module.configure';
+  static const String permissionsOrderCreate = 'permissions.order.create';
+  static const String permissionsOrderDiscount = 'permissions.order.discount';
+  static const String permissionsOrderSplitMerge = 'permissions.order.split_merge';
+  static const String permissionsOrderUpdate = 'permissions.order.update';
+  static const String permissionsOrderView = 'permissions.order.view';
+  static const String permissionsOrderVoidItem = 'permissions.order.void_item';
+  static const String permissionsPaymentCollect = 'permissions.payment.collect';
+  static const String permissionsPaymentConfirmManualTransfer = 'permissions.payment.confirm_manual_transfer';
+  static const String permissionsPaymentRefund = 'permissions.payment.refund';
+  static const String permissionsPayoutAccountManage = 'permissions.payout_account.manage';
+  static const String permissionsPrinterManage = 'permissions.printer.manage';
+  static const String permissionsQrOrderingConfirm = 'permissions.qr_ordering.confirm';
+  static const String permissionsQrOrderingManage = 'permissions.qr_ordering.manage';
+  static const String permissionsReportExport = 'permissions.report.export';
+  static const String permissionsReportView = 'permissions.report.view';
+  static const String permissionsRoleManage = 'permissions.role.manage';
+  static const String permissionsSettingsManage = 'permissions.settings.manage';
+  static const String permissionsShiftClose = 'permissions.shift.close';
+  static const String permissionsShiftOpen = 'permissions.shift.open';
+  static const String permissionsShiftViewAll = 'permissions.shift.view_all';
+  static const String permissionsStaffManage = 'permissions.staff.manage';
+  static const String permissionsTableManage = 'permissions.table.manage';
+  static const String permissionsTableTransfer = 'permissions.table.transfer';
+  static const String permissionsTableView = 'permissions.table.view';
+  static const String permissionsTextCustomize = 'permissions.text.customize';
   static const String posChooseSurface = 'pos.chooseSurface';
   static const String posChooseSurfaceHint = 'pos.chooseSurfaceHint';
   static const String posNoAccess = 'pos.noAccess';

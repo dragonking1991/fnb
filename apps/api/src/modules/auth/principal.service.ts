@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { effectivePermissions } from '@fnb/contracts';
+import { effectivePermissions, isPermissionKey, type PermissionKey } from '@fnb/contracts';
 import { ApiError } from '../../common/http/api-error.js';
 import type { Principal } from '../../common/security/principal.js';
 import { Database } from '../../infra/database/database.js';
@@ -100,6 +100,9 @@ export class PrincipalService {
 
         const modules = await loadModuleState(trx, row.plan);
         const branchIds = branchRows.map((b) => b.id);
+        const granted = grants.flatMap((g) =>
+          g.permission && isPermissionKey(g.permission) ? [g.permission] : [],
+        );
         return {
           tenantId: claims.tenantId,
           tenantCode: row.tenant_code,
@@ -111,10 +114,8 @@ export class PrincipalService {
           displayName: row.display_name,
           sessionId: claims.sessionId,
           roles: [...new Set(grants.map((g) => g.key))],
-          permissions: effectivePermissions(
-            grants.flatMap((g) => (g.permission ? [g.permission] : [])),
-            modules.enabled,
-          ),
+          permissions: effectivePermissions(granted, modules.enabled),
+          grantedPermissions: new Set<PermissionKey>(granted),
           enabledModules: modules.enabled,
           branchScope: row.all_branches ? '*' : branchIds,
           branchIds,

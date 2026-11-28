@@ -23,7 +23,9 @@ export type IconName =
   | 'store'
   | 'bell'
   | 'puzzle'
-  | 'languages';
+  | 'languages'
+  | 'shield'
+  | 'scroll-text';
 
 export interface NavEntry {
   readonly surface: Surface;
@@ -88,6 +90,14 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       },
       {
         surface: 'admin',
+        route: '/roles',
+        labelKey: 'nav.roles',
+        icon: 'shield',
+        requires: 'role.manage',
+        order: 805,
+      },
+      {
+        surface: 'admin',
         route: '/branches',
         labelKey: 'nav.branches',
         icon: 'store',
@@ -109,6 +119,14 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
         icon: 'languages',
         requires: 'text.customize',
         order: 910,
+      },
+      {
+        surface: 'admin',
+        route: '/audit',
+        labelKey: 'nav.audit',
+        icon: 'scroll-text',
+        requires: 'audit.view',
+        order: 920,
       },
       {
         surface: 'owner',

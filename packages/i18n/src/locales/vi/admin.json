@@ -113,5 +113,218 @@
     "featuresCard": "Tính năng đang dùng",
     "manageFeatures": "Quản lý tính năng",
     "customizeTexts": "Tuỳ chỉnh văn bản"
+  },
+  "permissions": {
+    "dashboard": {
+      "view": "Xem tổng quan"
+    },
+    "settings": {
+      "manage": "Quản lý cài đặt chung"
+    },
+    "staff": {
+      "manage": "Quản lý nhân viên"
+    },
+    "role": {
+      "manage": "Quản lý vai trò & quyền"
+    },
+    "branch": {
+      "manage": "Quản lý chi nhánh"
+    },
+    "device": {
+      "manage": "Quản lý thiết bị"
+    },
+    "module": {
+      "configure": "Bật/tắt tính năng"
+    },
+    "text": {
+      "customize": "Tuỳ chỉnh văn bản"
+    },
+    "audit": {
+      "view": "Xem nhật ký hoạt động"
+    },
+    "menu": {
+      "view": "Xem thực đơn",
+      "manage": "Quản lý thực đơn",
+      "toggle_availability": "Báo hết/còn món"
+    },
+    "order": {
+      "view": "Xem đơn hàng",
+      "create": "Tạo đơn",
+      "update": "Sửa đơn",
+      "split_merge": "Tách/gộp hoá đơn",
+      "void_item": "Huỷ món đã gửi bếp",
+      "discount": "Giảm giá"
+    },
+    "table": {
+      "view": "Xem sơ đồ bàn",
+      "manage": "Quản lý sơ đồ bàn",
+      "transfer": "Chuyển/gộp bàn"
+    },
+    "payment": {
+      "collect": "Thu tiền",
+      "refund": "Hoàn tiền",
+      "confirm_manual_transfer": "Xác nhận chuyển khoản thủ công"
+    },
+    "printer": {
+      "manage": "Quản lý máy in"
+    },
+    "kitchen": {
+      "view": "Xem màn hình bếp",
+      "update_status": "Cập nhật trạng thái món"
+    },
+    "payout_account": {
+      "manage": "Quản lý tài khoản nhận tiền"
+    },
+    "shift": {
+      "open": "Mở ca",
+      "close": "Đóng ca",
+      "view_all": "Xem mọi ca"
+    },
+    "cash_voucher": {
+      "create": "Lập phiếu thu/chi",
+      "approve": "Duyệt phiếu thu/chi"
+    },
+    "report": {
+      "view": "Xem báo cáo",
+      "export": "Xuất báo cáo"
+    },
+    "inventory": {
+      "view": "Xem kho",
+      "manage": "Quản lý kho",
+      "adjust": "Điều chỉnh tồn kho"
+    },
+    "qr_ordering": {
+      "manage": "Quản lý gọi món QR",
+      "confirm": "Xác nhận đơn QR"
+    },
+    "einvoice": {
+      "issue": "Xuất hoá đơn điện tử",
+      "configure": "Cấu hình hoá đơn điện tử"
+    }
+  },
+  "staff": {
+    "title": "Nhân viên",
+    "description": "Tạo tài khoản đăng nhập, gán vai trò và chi nhánh làm việc. Nhân viên nghỉ việc được khoá tài khoản thay vì xoá, để giữ nguyên lịch sử.",
+    "add": "Thêm nhân viên",
+    "searchPlaceholder": "Tìm theo tên hoặc tên đăng nhập",
+    "filter": {
+      "label": "Lọc theo trạng thái",
+      "all": "Tất cả",
+      "active": "Đang hoạt động",
+      "disabled": "Đã khoá"
+    },
+    "total": "Hiển thị {shown}/{total} nhân viên",
+    "empty": "Không có nhân viên phù hợp.",
+    "columns": {
+      "member": "Nhân viên",
+      "roles": "Vai trò",
+      "branches": "Chi nhánh",
+      "status": "Trạng thái",
+      "actions": "Thao tác"
+    },
+    "you": "Bạn",
+    "status": {
+      "active": "Đang hoạt động",
+      "disabled": "Đã khoá"
+    },
+    "locked": {
+      "self": "Đây là tài khoản của bạn — nhờ người có quyền cao hơn thay đổi.",
+      "stronger": "Tài khoản này có quyền cao hơn bạn hoặc làm ở chi nhánh khác.",
+      "selfShort": "Tài khoản của bạn",
+      "strongerShort": "Ngoài quyền của bạn"
+    },
+    "unknownBranch": "Chi nhánh đã đóng",
+    "actions": {
+      "edit": "Sửa",
+      "resetPassword": "Đặt lại mật khẩu",
+      "disable": "Khoá tài khoản",
+      "enable": "Mở khoá",
+      "more": "Thao tác khác cho {name}"
+    },
+    "form": {
+      "createTitle": "Thêm nhân viên",
+      "editTitle": "Sửa thông tin {name}",
+      "displayName": "Tên hiển thị",
+      "displayNameHint": "Tên in trên hoá đơn, phiếu bếp và nhật ký hoạt động.",
+      "username": "Tên đăng nhập",
+      "usernameHint": "3–40 ký tự: chữ thường không dấu, số, dấu chấm, gạch dưới, gạch ngang. Không đổi được sau khi tạo.",
+      "usernameInvalid": "Tên đăng nhập chỉ gồm chữ thường không dấu, số và . _ - (3–40 ký tự).",
+      "password": "Mật khẩu ban đầu",
+      "passwordHint": "Tối thiểu 10 ký tự. Gửi riêng cho nhân viên và nhắc họ đổi sau lần đăng nhập đầu.",
+      "passwordTooShort": "Mật khẩu cần tối thiểu 10 ký tự.",
+      "generate": "Tạo mật khẩu ngẫu nhiên",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "roles": "Vai trò",
+      "rolesHint": "Quyền của nhân viên là tổng quyền của các vai trò được chọn.",
+      "rolesRequired": "Chọn ít nhất một vai trò.",
+      "roleLocked": "Vượt quá quyền của bạn",
+      "sensitiveRole": "Có quyền nhạy cảm",
+      "branches": "Chi nhánh làm việc",
+      "allBranches": "Tất cả chi nhánh",
+      "allBranchesHint": "Bao gồm cả chi nhánh mở sau này.",
+      "someBranches": "Chỉ chi nhánh được chọn",
+      "branchesRequired": "Chọn ít nhất một chi nhánh.",
+      "create": "Tạo tài khoản",
+      "save": "Lưu thay đổi",
+      "created": "Đã tạo tài khoản cho {name}.",
+      "updated": "Đã lưu thay đổi của {name}.",
+      "account": "Tài khoản"
+    },
+    "reset": {
+      "title": "Đặt lại mật khẩu cho {name}",
+      "description": "{name} sẽ bị đăng xuất khỏi mọi thiết bị ngay. Gửi mật khẩu mới cho họ qua kênh riêng.",
+      "password": "Mật khẩu mới",
+      "confirm": "Đặt lại mật khẩu",
+      "done": "Đã đặt lại mật khẩu. {name} cần đăng nhập lại bằng mật khẩu mới."
+    },
+    "disable": {
+      "title": "Khoá tài khoản {name}?",
+      "description": "{name} sẽ bị đăng xuất khỏi mọi thiết bị ngay lập tức và không thể đăng nhập. Lịch sử đơn hàng và ca làm vẫn được giữ nguyên.",
+      "confirm": "Khoá tài khoản",
+      "done": "Đã khoá tài khoản {name}."
+    },
+    "enable": {
+      "title": "Mở khoá tài khoản {name}?",
+      "description": "{name} sẽ đăng nhập lại được với các vai trò hiện có.",
+      "confirm": "Mở khoá",
+      "done": "Đã mở khoá tài khoản {name}."
+    }
+  },
+  "roleEditor": {
+    "title": "Vai trò & quyền",
+    "description": "Vai trò mẫu của hệ thống chỉ xem được. Nhân bản một vai trò mẫu để tạo vai trò riêng phù hợp với quán.",
+    "create": "Tạo vai trò",
+    "duplicate": "Nhân bản",
+    "duplicateName": "{name} (bản sao)",
+    "newRole": "Vai trò mới",
+    "listLabel": "Danh sách vai trò",
+    "system": "Mẫu hệ thống",
+    "custom": "Tuỳ chỉnh",
+    "members": "Đang gán: {count}",
+    "permissionCount": "{count}/{total} quyền",
+    "name": "Tên vai trò",
+    "nameHint": "Tên dễ hiểu và không trùng với vai trò khác, để tránh gán nhầm.",
+    "nameRequired": "Nhập tên vai trò.",
+    "permissions": "Quyền",
+    "sensitive": "Nhạy cảm",
+    "sensitiveHint": "Quyền nhạy cảm (tiền, bảo mật) cần bạn xác nhận lại mật khẩu khi cấp.",
+    "notYours": "Bạn không có quyền này nên không thể cấp cho người khác.",
+    "moduleOff": "Tính năng đang tắt",
+    "selectGroup": "Chọn cả nhóm",
+    "clearGroup": "Bỏ chọn nhóm",
+    "readOnly": "Vai trò mẫu chỉ để xem. Nhân bản để tạo bản tuỳ chỉnh.",
+    "notEditable": "Vai trò này có quyền vượt quá quyền của bạn nên bạn không sửa được.",
+    "delete": "Xoá vai trò",
+    "deleteTitle": "Xoá vai trò {name}?",
+    "deleteDescription": "Vai trò sẽ bị xoá vĩnh viễn. Thao tác này không thể hoàn tác.",
+    "inUse": "Đang gán cho {count} nhân viên — hãy đổi vai trò của họ trước khi xoá.",
+    "saved": "Đã lưu vai trò {name}.",
+    "created": "Đã tạo vai trò {name}.",
+    "deleted": "Đã xoá vai trò {name}.",
+    "unsaved": "Có thay đổi chưa lưu",
+    "discard": "Bỏ thay đổi",
+    "discardTitle": "Bỏ các thay đổi chưa lưu?",
+    "discardDescription": "Những thay đổi bạn vừa làm với vai trò này sẽ bị mất."
   }
 }

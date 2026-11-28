@@ -15,7 +15,9 @@ import {
   Puzzle,
   QrCode,
   Receipt,
+  ScrollText,
   Settings,
+  ShieldCheck,
   Store,
   Users,
   UtensilsCrossed,
@@ -43,6 +45,8 @@ export const ICONS: Record<IconName, LucideIcon> = {
   bell: Bell,
   puzzle: Puzzle,
   languages: Languages,
+  shield: ShieldCheck,
+  'scroll-text': ScrollText,
 };
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {

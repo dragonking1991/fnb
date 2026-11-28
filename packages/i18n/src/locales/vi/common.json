@@ -84,7 +84,9 @@
     "sections": {
       "management": "Quản lý",
       "settings": "Thiết lập"
-    }
+    },
+    "roles": "Vai trò & quyền",
+    "audit": "Nhật ký hoạt động"
   },
   "auth": {
     "login": {
@@ -103,7 +105,13 @@
     "session": {
       "expired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
     },
-    "signedInAs": "Đang đăng nhập: {name}"
+    "signedInAs": "Đang đăng nhập: {name}",
+    "stepUp": {
+      "title": "Xác nhận mật khẩu của bạn",
+      "description": "Thao tác này cấp quyền nhạy cảm hoặc thay đổi tài khoản của người khác. Nhập mật khẩu của bạn để tiếp tục — trong 5 phút tới bạn không cần nhập lại.",
+      "password": "Mật khẩu của bạn",
+      "confirm": "Xác nhận"
+    }
   },
   "errors": {
     "validation_failed": "Một số trường chưa hợp lệ.",
@@ -128,7 +136,14 @@
     "idempotency_conflict": "Yêu cầu này đã được xử lý.",
     "rate_limited": "Thao tác quá nhanh. Vui lòng thử lại sau.",
     "payload_too_large": "Dữ liệu gửi lên quá lớn.",
-    "internal_error": "Hệ thống gặp sự cố. Vui lòng thử lại."
+    "internal_error": "Hệ thống gặp sự cố. Vui lòng thử lại.",
+    "username_taken": "Tên đăng nhập này đã có người dùng.",
+    "role_not_assignable": "Vai trò này có quyền vượt quá quyền của bạn.",
+    "role_read_only": "Vai trò mẫu của hệ thống không sửa được — hãy sao chép để tuỳ chỉnh.",
+    "role_in_use": "Vai trò đang được gán cho nhân viên, hãy gỡ trước khi xoá.",
+    "role_name_taken": "Đã có vai trò cùng tên, hãy đặt tên khác để tránh nhầm lẫn.",
+    "last_owner": "Quán phải luôn còn ít nhất một chủ quán đang hoạt động.",
+    "reauth_required": "Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này."
   },
   "roles": {
     "owner": "Chủ quán",

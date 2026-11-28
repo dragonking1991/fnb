@@ -19,6 +19,7 @@ import { AuthService } from './modules/auth/auth.service.js';
 import { LoginLockout } from './modules/auth/lockout.service.js';
 import { PasswordService } from './modules/auth/password.service.js';
 import { PrincipalService } from './modules/auth/principal.service.js';
+import { StepUpService } from './modules/auth/step-up.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { CatalogController } from './modules/catalog/catalog.controller.js';
 import { HealthController } from './modules/health/health.controller.js';
@@ -32,6 +33,9 @@ import { PublicQrService } from './modules/public-qr/public-qr.service.js';
 import { QrProbeLimiter } from './modules/public-qr/qr-probe-limiter.js';
 import { RealtimeGateway } from './modules/realtime/realtime.gateway.js';
 import { RealtimeService } from './modules/realtime/realtime.service.js';
+import { RolesService } from './modules/staff/roles.service.js';
+import { RolesController, StaffController } from './modules/staff/staff.controller.js';
+import { StaffService } from './modules/staff/staff.service.js';
 
 /** Infrastructure shared by every feature module. */
 @Global()
@@ -68,8 +72,19 @@ export class CoreModule {
 @Module({ controllers: [HealthController] })
 class HealthModule {}
 
-@Module({ controllers: [AuthController], providers: [AuthService, LoginLockout] })
+@Module({
+  controllers: [AuthController],
+  providers: [AuthService, LoginLockout, StepUpService],
+  exports: [LoginLockout, StepUpService],
+})
 class AuthModule {}
+
+@Module({
+  imports: [AuthModule],
+  controllers: [StaffController, RolesController],
+  providers: [StaffService, RolesService],
+})
+class StaffModule {}
 
 @Module({ controllers: [AppConfigController], providers: [TenantConfigService] })
 class AppConfigModule {}
@@ -101,6 +116,7 @@ export const FEATURE_MODULES = [
   HealthModule,
   AuthModule,
   AppConfigModule,
+  StaffModule,
   CatalogModule,
   OrdersModule,
   PaymentsModule,

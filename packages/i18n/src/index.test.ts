@@ -1,4 +1,4 @@
-import { ERROR_CODES, MODULE_CATALOG } from '@fnb/contracts';
+import { ERROR_CODES, MODULE_CATALOG, PERMISSION_KEYS } from '@fnb/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   FLAT_MESSAGES,
@@ -31,8 +31,9 @@ describe('message catalogs', () => {
     }
   });
 
-  it('translate every module, navigation entry and error code', () => {
+  it('translate every module, navigation entry, permission and error code', () => {
     const required = new Set<string>(ERROR_CODES.map((c) => `errors.${c}`));
+    PERMISSION_KEYS.forEach((p) => required.add(`permissions.${p}`));
     for (const m of MODULE_CATALOG) {
       required.add(m.labelKey);
       required.add(m.descriptionKey);
