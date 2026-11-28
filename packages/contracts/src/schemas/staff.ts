@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { PERMISSION_KEYS, type PermissionKey } from '../permissions.js';
-import { newPasswordSchema, plainText, usernameSchema, uuidSchema } from './common.js';
+import {
+  currentPasswordSchema,
+  newPasswordSchema,
+  plainText,
+  usernameSchema,
+  uuidSchema,
+} from './common.js';
 
 export const permissionKeySchema = z.enum(
   PERMISSION_KEYS as unknown as readonly [PermissionKey, ...PermissionKey[]],
@@ -11,13 +17,6 @@ export type StaffStatus = (typeof STAFF_STATUSES)[number];
 
 const roleIdsSchema = z.array(uuidSchema).min(1).max(10);
 const branchIdsSchema = z.array(uuidSchema).max(200);
-
-/**
- * The signed-in user's own password, re-entered to confirm a sensitive action
- * (granting sensitive permissions, resetting someone's password). Only needed
- * when the API answers `reauth_required`; a success unlocks a short window.
- */
-export const currentPasswordSchema = z.string().min(1).max(128);
 
 /** `allBranches` or at least one explicit branch. */
 const hasBranchScope = (v: { allBranches?: boolean; branchIds?: readonly string[] }) =>

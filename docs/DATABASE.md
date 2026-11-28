@@ -29,13 +29,14 @@ Khoá ngoại kép `(tenant_id, id)` ngăn tham chiếu chéo tenant ngay cả k
 
 ## 3. Bảng theo migration
 
-| Migration                      | Bảng                                                                                                                                                                            | Append-only                                                  |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| `0001_foundation`              | tenants, branches, users, roles, role_permissions, user_roles, user_branches, auth_sessions, refresh_tokens, devices, tenant_modules, tenant_texts, audit_log, idempotency_keys | audit_log                                                    |
-| `0002_catalog_orders`          | areas, dining_tables, table_sessions, menu_categories, products, modifiers, product_modifiers, order_counters, orders, order_items, order_item_modifiers                        | —                                                            |
-| `0003_payments_shifts`         | shifts, bank_accounts, payment_webhook_endpoints, bank_transactions, payment_intents, payments, cash_vouchers                                                                   | payments                                                     |
-| `0004_inventory_einvoice_sync` | ingredients, recipes, recipe_lines, inventory_transactions, einvoice_configs, einvoices, device_events                                                                          | recipes, recipe_lines, inventory_transactions, device_events |
-| `0005_qr_order_caps`           | (index `orders_qr_table_recent` cho giới hạn đơn QR theo bàn)                                                                                                                   | —                                                            |
+| Migration                      | Bảng                                                                                                                                                                                                 | Append-only                                                  |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `0001_foundation`              | tenants, branches, users, roles, role_permissions, user_roles, user_branches, auth_sessions, refresh_tokens, devices, tenant_modules, tenant_texts, audit_log, idempotency_keys                      | audit_log                                                    |
+| `0002_catalog_orders`          | areas, dining_tables, table_sessions, menu_categories, products, modifiers, product_modifiers, order_counters, orders, order_items, order_item_modifiers                                             | —                                                            |
+| `0003_payments_shifts`         | shifts, bank_accounts, payment_webhook_endpoints, bank_transactions, payment_intents, payments, cash_vouchers                                                                                        | payments                                                     |
+| `0004_inventory_einvoice_sync` | ingredients, recipes, recipe_lines, inventory_transactions, einvoice_configs, einvoices, device_events                                                                                               | recipes, recipe_lines, inventory_transactions, device_events |
+| `0005_qr_order_caps`           | (index `orders_qr_table_recent` cho giới hạn đơn QR theo bàn)                                                                                                                                        | —                                                            |
+| `0006_roles_admin`             | (trigger `roles_guard`, `role_permissions_guard`: API chỉ tạo/sửa/xoá vai trò **tuỳ chỉnh** `custom_*`; vai trò mẫu và quyền của nó chỉ migration/provisioning đổi được; không xoá vai trò đang gán) | —                                                            |
 
 ## 4. Tiền & trạng thái do DB giữ
 
@@ -52,7 +53,7 @@ Khoá ngoại kép `(tenant_id, id)` ngăn tham chiếu chéo tenant ngay cả k
 ## 5. Thêm bảng mới — mẫu
 
 ```sql
--- 0005_loyalty.sql
+-- 0007_loyalty.sql
 CREATE TABLE loyalty_cards (
   id         uuid PRIMARY KEY DEFAULT uuidv7(),
   tenant_id  uuid NOT NULL,

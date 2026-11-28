@@ -21,6 +21,21 @@ const String kPaymentDetailsPattern = '\\d(?:[\\s.\\-]?\\d){5,}|\\b(?:stk|so tk|
 /// Default messages: locale → key → text with `{placeholder}` variables.
 const Map<String, Map<String, String>> kMessages = {
   'vi': {
+    'account.description': 'Thông tin đăng nhập và bảo mật của bạn.',
+    'account.open': 'Mở tài khoản của tôi',
+    'account.password.confirm': 'Nhập lại mật khẩu mới',
+    'account.password.current': 'Mật khẩu hiện tại',
+    'account.password.description': 'Sau khi đổi, mọi thiết bị khác đang đăng nhập tài khoản này sẽ bị đăng xuất.',
+    'account.password.done': 'Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.',
+    'account.password.mismatch': 'Hai mật khẩu mới không khớp.',
+    'account.password.new': 'Mật khẩu mới',
+    'account.password.newHint': 'Tối thiểu 10 ký tự. Nên dùng một cụm từ dài, dễ nhớ với bạn nhưng khó đoán với người khác.',
+    'account.password.submit': 'Đổi mật khẩu',
+    'account.password.title': 'Đổi mật khẩu',
+    'account.password.unchanged': 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+    'account.roles': 'Vai trò',
+    'account.title': 'Tài khoản của tôi',
+    'account.username': 'Tên đăng nhập',
     'auth.login.hidePassword': 'Ẩn mật khẩu',
     'auth.login.invalid': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
     'auth.login.password': 'Mật khẩu',
@@ -34,6 +49,10 @@ const Map<String, Map<String, String>> kMessages = {
     'auth.login.username': 'Tên đăng nhập',
     'auth.session.expired': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
     'auth.signedInAs': 'Đang đăng nhập: {name}',
+    'auth.stepUp.confirm': 'Xác nhận',
+    'auth.stepUp.description': 'Thao tác này cấp quyền nhạy cảm hoặc thay đổi tài khoản của người khác. Nhập mật khẩu của bạn để tiếp tục — trong 5 phút tới bạn không cần nhập lại.',
+    'auth.stepUp.password': 'Mật khẩu của bạn',
+    'auth.stepUp.title': 'Xác nhận mật khẩu của bạn',
     'common.a11y.closeMenu': 'Đóng menu',
     'common.a11y.mainNavigation': 'Điều hướng chính',
     'common.a11y.openMenu': 'Mở menu',
@@ -340,6 +359,42 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.unavailable.description': 'Vui lòng gọi nhân viên để được phục vụ.',
     'qr.unavailable.title': 'Tạm ngưng nhận đơn qua QR',
     'qr.viewCart': 'Xem món đã chọn',
+    'roleEditor.clearGroup': 'Bỏ chọn nhóm',
+    'roleEditor.create': 'Tạo vai trò',
+    'roleEditor.created': 'Đã tạo vai trò {name}.',
+    'roleEditor.custom': 'Tuỳ chỉnh',
+    'roleEditor.delete': 'Xoá vai trò',
+    'roleEditor.deleteDescription': 'Vai trò sẽ bị xoá vĩnh viễn. Thao tác này không thể hoàn tác.',
+    'roleEditor.deleteTitle': 'Xoá vai trò {name}?',
+    'roleEditor.deleted': 'Đã xoá vai trò {name}.',
+    'roleEditor.description': 'Vai trò mẫu của hệ thống chỉ xem được. Nhân bản một vai trò mẫu để tạo vai trò riêng phù hợp với quán.',
+    'roleEditor.discard': 'Bỏ thay đổi',
+    'roleEditor.discardDescription': 'Những thay đổi bạn vừa làm với vai trò này sẽ bị mất.',
+    'roleEditor.discardTitle': 'Bỏ các thay đổi chưa lưu?',
+    'roleEditor.duplicate': 'Nhân bản',
+    'roleEditor.duplicateName': '{name} (bản sao)',
+    'roleEditor.granted': 'được phép',
+    'roleEditor.inUse': 'Đang gán cho {count} nhân viên — hãy đổi vai trò của họ trước khi xoá.',
+    'roleEditor.listLabel': 'Danh sách vai trò',
+    'roleEditor.members': 'Đang gán: {count}',
+    'roleEditor.moduleOff': 'Tính năng đang tắt',
+    'roleEditor.name': 'Tên vai trò',
+    'roleEditor.nameHint': 'Tên dễ hiểu và không trùng với vai trò khác, để tránh gán nhầm.',
+    'roleEditor.nameRequired': 'Nhập tên vai trò.',
+    'roleEditor.newRole': 'Vai trò mới',
+    'roleEditor.notEditable': 'Vai trò này có quyền vượt quá quyền của bạn nên bạn không sửa được.',
+    'roleEditor.notGranted': 'không được phép',
+    'roleEditor.notYours': 'Bạn không có quyền này nên không thể cấp cho người khác.',
+    'roleEditor.permissionCount': '{count}/{total} quyền',
+    'roleEditor.permissions': 'Quyền',
+    'roleEditor.readOnly': 'Vai trò mẫu chỉ để xem. Nhân bản để tạo bản tuỳ chỉnh.',
+    'roleEditor.saved': 'Đã lưu vai trò {name}.',
+    'roleEditor.selectGroup': 'Chọn cả nhóm',
+    'roleEditor.sensitive': 'Nhạy cảm',
+    'roleEditor.sensitiveHint': 'Quyền nhạy cảm (tiền, bảo mật) cần bạn xác nhận lại mật khẩu khi cấp.',
+    'roleEditor.system': 'Mẫu hệ thống',
+    'roleEditor.title': 'Vai trò & quyền',
+    'roleEditor.unsaved': 'Có thay đổi chưa lưu',
     'roles.cashier': 'Thu ngân',
     'roles.kitchen': 'Bếp / Bar',
     'roles.manager': 'Quản lý',
@@ -368,6 +423,76 @@ const Map<String, Map<String, String>> kMessages = {
     'shifts.expectedCash': 'Tiền theo hệ thống',
     'shifts.open': 'Mở ca',
     'shifts.openingCash': 'Tiền đầu ca',
+    'staff.actions.disable': 'Khoá tài khoản',
+    'staff.actions.edit': 'Sửa',
+    'staff.actions.enable': 'Mở khoá',
+    'staff.actions.more': 'Thao tác khác cho {name}',
+    'staff.actions.resetPassword': 'Đặt lại mật khẩu',
+    'staff.add': 'Thêm nhân viên',
+    'staff.columns.actions': 'Thao tác',
+    'staff.columns.branches': 'Chi nhánh',
+    'staff.columns.member': 'Nhân viên',
+    'staff.columns.roles': 'Vai trò',
+    'staff.columns.status': 'Trạng thái',
+    'staff.description': 'Tạo tài khoản đăng nhập, gán vai trò và chi nhánh làm việc. Nhân viên nghỉ việc được khoá tài khoản thay vì xoá, để giữ nguyên lịch sử.',
+    'staff.disable.confirm': 'Khoá tài khoản',
+    'staff.disable.description': '{name} sẽ bị đăng xuất khỏi mọi thiết bị ngay lập tức và không thể đăng nhập. Lịch sử đơn hàng và ca làm vẫn được giữ nguyên.',
+    'staff.disable.done': 'Đã khoá tài khoản {name}.',
+    'staff.disable.title': 'Khoá tài khoản {name}?',
+    'staff.empty': 'Không có nhân viên phù hợp.',
+    'staff.enable.confirm': 'Mở khoá',
+    'staff.enable.description': '{name} sẽ đăng nhập lại được với các vai trò hiện có.',
+    'staff.enable.done': 'Đã mở khoá tài khoản {name}.',
+    'staff.enable.title': 'Mở khoá tài khoản {name}?',
+    'staff.filter.active': 'Đang hoạt động',
+    'staff.filter.all': 'Tất cả',
+    'staff.filter.disabled': 'Đã khoá',
+    'staff.filter.label': 'Lọc theo trạng thái',
+    'staff.form.account': 'Tài khoản',
+    'staff.form.allBranches': 'Tất cả chi nhánh',
+    'staff.form.allBranchesHint': 'Bao gồm cả chi nhánh mở sau này.',
+    'staff.form.branches': 'Chi nhánh làm việc',
+    'staff.form.branchesRequired': 'Chọn ít nhất một chi nhánh.',
+    'staff.form.copied': 'Đã sao chép',
+    'staff.form.copy': 'Sao chép',
+    'staff.form.create': 'Tạo tài khoản',
+    'staff.form.createTitle': 'Thêm nhân viên',
+    'staff.form.created': 'Đã tạo tài khoản cho {name}.',
+    'staff.form.displayName': 'Tên hiển thị',
+    'staff.form.displayNameHint': 'Tên in trên hoá đơn, phiếu bếp và nhật ký hoạt động.',
+    'staff.form.displayNameRequired': 'Nhập tên hiển thị.',
+    'staff.form.editTitle': 'Sửa thông tin {name}',
+    'staff.form.generate': 'Tạo mật khẩu ngẫu nhiên',
+    'staff.form.password': 'Mật khẩu ban đầu',
+    'staff.form.passwordHint': 'Tối thiểu 10 ký tự. Gửi riêng cho nhân viên và nhắc họ đổi sau lần đăng nhập đầu.',
+    'staff.form.passwordTooShort': 'Mật khẩu cần tối thiểu 10 ký tự.',
+    'staff.form.roleLocked': 'Vượt quá quyền của bạn',
+    'staff.form.roles': 'Vai trò',
+    'staff.form.rolesHint': 'Quyền của nhân viên là tổng quyền của các vai trò được chọn.',
+    'staff.form.rolesRequired': 'Chọn ít nhất một vai trò.',
+    'staff.form.save': 'Lưu thay đổi',
+    'staff.form.sensitiveRole': 'Có quyền nhạy cảm',
+    'staff.form.someBranches': 'Chỉ chi nhánh được chọn',
+    'staff.form.updated': 'Đã lưu thay đổi của {name}.',
+    'staff.form.username': 'Tên đăng nhập',
+    'staff.form.usernameHint': '3–40 ký tự: chữ thường không dấu, số, dấu chấm, gạch dưới, gạch ngang. Không đổi được sau khi tạo.',
+    'staff.form.usernameInvalid': 'Tên đăng nhập chỉ gồm chữ thường không dấu, số và . _ - (3–40 ký tự).',
+    'staff.locked.self': 'Đây là tài khoản của bạn — nhờ người có quyền cao hơn thay đổi.',
+    'staff.locked.selfShort': 'Tài khoản của bạn',
+    'staff.locked.stronger': 'Tài khoản này có quyền cao hơn bạn hoặc làm ở chi nhánh khác.',
+    'staff.locked.strongerShort': 'Ngoài quyền của bạn',
+    'staff.reset.confirm': 'Đặt lại mật khẩu',
+    'staff.reset.description': '{name} sẽ bị đăng xuất khỏi mọi thiết bị ngay. Gửi mật khẩu mới cho họ qua kênh riêng.',
+    'staff.reset.done': 'Đã đặt lại mật khẩu. {name} cần đăng nhập lại bằng mật khẩu mới.',
+    'staff.reset.password': 'Mật khẩu mới',
+    'staff.reset.title': 'Đặt lại mật khẩu cho {name}',
+    'staff.searchPlaceholder': 'Tìm theo tên hoặc tên đăng nhập',
+    'staff.status.active': 'Đang hoạt động',
+    'staff.status.disabled': 'Đã khoá',
+    'staff.title': 'Nhân viên',
+    'staff.total': 'Hiển thị {shown}/{total} nhân viên',
+    'staff.unknownBranch': 'Chi nhánh đã đóng',
+    'staff.you': 'Bạn',
     'tables.allAreas': 'Tất cả khu vực',
     'tables.empty': 'Chưa có bàn. Nhờ quản lý thiết lập sơ đồ bàn.',
     'tables.merge': 'Gộp bàn',
@@ -381,6 +506,21 @@ const Map<String, Map<String, String>> kMessages = {
     'tables.transfer': 'Chuyển bàn',
   },
   'en': {
+    'account.description': 'Your sign-in details and security.',
+    'account.open': 'Open my account',
+    'account.password.confirm': 'Repeat the new password',
+    'account.password.current': 'Current password',
+    'account.password.description': 'Every other device signed in to this account will be signed out.',
+    'account.password.done': 'Password changed. Other devices have been signed out.',
+    'account.password.mismatch': 'The two new passwords do not match.',
+    'account.password.new': 'New password',
+    'account.password.newHint': 'At least 10 characters. A long phrase that is easy for you to remember but hard to guess works best.',
+    'account.password.submit': 'Change password',
+    'account.password.title': 'Change password',
+    'account.password.unchanged': 'The new password must differ from the current one.',
+    'account.roles': 'Roles',
+    'account.title': 'My account',
+    'account.username': 'Username',
     'auth.login.hidePassword': 'Hide password',
     'auth.login.invalid': 'Store code, username or password is incorrect.',
     'auth.login.password': 'Password',
@@ -394,6 +534,10 @@ const Map<String, Map<String, String>> kMessages = {
     'auth.login.username': 'Username',
     'auth.session.expired': 'Your session has expired. Please sign in again.',
     'auth.signedInAs': 'Signed in as {name}',
+    'auth.stepUp.confirm': 'Confirm',
+    'auth.stepUp.description': 'This grants sensitive permissions or changes someone else’s account. Enter your password to continue — you will not be asked again for 5 minutes.',
+    'auth.stepUp.password': 'Your password',
+    'auth.stepUp.title': 'Confirm your password',
     'common.a11y.closeMenu': 'Close menu',
     'common.a11y.mainNavigation': 'Main navigation',
     'common.a11y.openMenu': 'Open menu',
@@ -700,6 +844,42 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.unavailable.description': 'Please call a member of staff.',
     'qr.unavailable.title': 'QR ordering is paused',
     'qr.viewCart': 'View order',
+    'roleEditor.clearGroup': 'Clear group',
+    'roleEditor.create': 'Create role',
+    'roleEditor.created': 'Role {name} created.',
+    'roleEditor.custom': 'Custom',
+    'roleEditor.delete': 'Delete role',
+    'roleEditor.deleteDescription': 'The role is removed permanently. This cannot be undone.',
+    'roleEditor.deleteTitle': 'Delete the role {name}?',
+    'roleEditor.deleted': 'Role {name} deleted.',
+    'roleEditor.description': 'Built-in roles are view-only. Duplicate one to create a role tailored to your business.',
+    'roleEditor.discard': 'Discard changes',
+    'roleEditor.discardDescription': 'The changes you made to this role will be lost.',
+    'roleEditor.discardTitle': 'Discard unsaved changes?',
+    'roleEditor.duplicate': 'Duplicate',
+    'roleEditor.duplicateName': '{name} (copy)',
+    'roleEditor.granted': 'allowed',
+    'roleEditor.inUse': 'Assigned to {count} staff — change their roles before deleting it.',
+    'roleEditor.listLabel': 'Roles',
+    'roleEditor.members': 'Assigned: {count}',
+    'roleEditor.moduleOff': 'Feature switched off',
+    'roleEditor.name': 'Role name',
+    'roleEditor.nameHint': 'A clear name that differs from other roles, so nobody assigns the wrong one.',
+    'roleEditor.nameRequired': 'Enter a role name.',
+    'roleEditor.newRole': 'New role',
+    'roleEditor.notEditable': 'This role has permissions beyond your own, so you cannot edit it.',
+    'roleEditor.notGranted': 'not allowed',
+    'roleEditor.notYours': 'You do not hold this permission, so you cannot grant it.',
+    'roleEditor.permissionCount': '{count}/{total} permissions',
+    'roleEditor.permissions': 'Permissions',
+    'roleEditor.readOnly': 'Built-in roles are view-only. Duplicate it to customise.',
+    'roleEditor.saved': 'Role {name} saved.',
+    'roleEditor.selectGroup': 'Select group',
+    'roleEditor.sensitive': 'Sensitive',
+    'roleEditor.sensitiveHint': 'Sensitive permissions (money, security) require you to confirm your password when granting them.',
+    'roleEditor.system': 'Built-in',
+    'roleEditor.title': 'Roles & permissions',
+    'roleEditor.unsaved': 'Unsaved changes',
     'roles.cashier': 'Cashier',
     'roles.kitchen': 'Kitchen / Bar',
     'roles.manager': 'Manager',
@@ -728,6 +908,76 @@ const Map<String, Map<String, String>> kMessages = {
     'shifts.expectedCash': 'Expected cash',
     'shifts.open': 'Open shift',
     'shifts.openingCash': 'Opening cash',
+    'staff.actions.disable': 'Disable account',
+    'staff.actions.edit': 'Edit',
+    'staff.actions.enable': 'Enable',
+    'staff.actions.more': 'More actions for {name}',
+    'staff.actions.resetPassword': 'Reset password',
+    'staff.add': 'Add staff member',
+    'staff.columns.actions': 'Actions',
+    'staff.columns.branches': 'Branches',
+    'staff.columns.member': 'Staff member',
+    'staff.columns.roles': 'Roles',
+    'staff.columns.status': 'Status',
+    'staff.description': 'Create sign-in accounts and assign roles and branches. Accounts of former staff are disabled rather than deleted, so history stays intact.',
+    'staff.disable.confirm': 'Disable account',
+    'staff.disable.description': '{name} will be signed out of every device immediately and can no longer sign in. Their orders and shifts stay on record.',
+    'staff.disable.done': '{name} has been disabled.',
+    'staff.disable.title': 'Disable {name}?',
+    'staff.empty': 'No matching staff.',
+    'staff.enable.confirm': 'Enable',
+    'staff.enable.description': '{name} will be able to sign in again with their current roles.',
+    'staff.enable.done': '{name} can sign in again.',
+    'staff.enable.title': 'Enable {name}?',
+    'staff.filter.active': 'Active',
+    'staff.filter.all': 'All',
+    'staff.filter.disabled': 'Disabled',
+    'staff.filter.label': 'Filter by status',
+    'staff.form.account': 'Account',
+    'staff.form.allBranches': 'All branches',
+    'staff.form.allBranchesHint': 'Including branches opened later.',
+    'staff.form.branches': 'Works at',
+    'staff.form.branchesRequired': 'Select at least one branch.',
+    'staff.form.copied': 'Copied',
+    'staff.form.copy': 'Copy',
+    'staff.form.create': 'Create account',
+    'staff.form.createTitle': 'Add staff member',
+    'staff.form.created': 'Account created for {name}.',
+    'staff.form.displayName': 'Display name',
+    'staff.form.displayNameHint': 'Printed on receipts, kitchen tickets and in the activity log.',
+    'staff.form.displayNameRequired': 'Enter a display name.',
+    'staff.form.editTitle': 'Edit {name}',
+    'staff.form.generate': 'Generate a random password',
+    'staff.form.password': 'Initial password',
+    'staff.form.passwordHint': 'At least 10 characters. Share it privately and ask them to change it after first sign-in.',
+    'staff.form.passwordTooShort': 'Passwords need at least 10 characters.',
+    'staff.form.roleLocked': 'Beyond your own rights',
+    'staff.form.roles': 'Roles',
+    'staff.form.rolesHint': 'A staff member gets the combined permissions of the selected roles.',
+    'staff.form.rolesRequired': 'Select at least one role.',
+    'staff.form.save': 'Save changes',
+    'staff.form.sensitiveRole': 'Has sensitive permissions',
+    'staff.form.someBranches': 'Selected branches only',
+    'staff.form.updated': 'Changes to {name} saved.',
+    'staff.form.username': 'Username',
+    'staff.form.usernameHint': '3–40 characters: lowercase letters, digits, dot, underscore, hyphen. Cannot be changed later.',
+    'staff.form.usernameInvalid': 'Use 3–40 lowercase letters, digits or . _ - only.',
+    'staff.locked.self': 'This is your own account — ask someone with more rights to change it.',
+    'staff.locked.selfShort': 'Your account',
+    'staff.locked.stronger': 'This account has more rights than you or works at another branch.',
+    'staff.locked.strongerShort': 'Beyond your rights',
+    'staff.reset.confirm': 'Reset password',
+    'staff.reset.description': '{name} will be signed out of every device straight away. Share the new password privately.',
+    'staff.reset.done': 'Password reset. {name} must sign in again with the new password.',
+    'staff.reset.password': 'New password',
+    'staff.reset.title': 'Reset password for {name}',
+    'staff.searchPlaceholder': 'Search by name or username',
+    'staff.status.active': 'Active',
+    'staff.status.disabled': 'Disabled',
+    'staff.title': 'Staff',
+    'staff.total': 'Showing {shown} of {total} staff',
+    'staff.unknownBranch': 'Closed branch',
+    'staff.you': 'You',
     'tables.allAreas': 'All areas',
     'tables.empty': 'No tables yet. Ask a manager to set up the table map.',
     'tables.merge': 'Merge tables',
@@ -744,6 +994,21 @@ const Map<String, Map<String, String>> kMessages = {
 
 /// Compile-time constants for every message key (typos fail to compile).
 abstract final class T {
+  static const String accountDescription = 'account.description';
+  static const String accountOpen = 'account.open';
+  static const String accountPasswordConfirm = 'account.password.confirm';
+  static const String accountPasswordCurrent = 'account.password.current';
+  static const String accountPasswordDescription = 'account.password.description';
+  static const String accountPasswordDone = 'account.password.done';
+  static const String accountPasswordMismatch = 'account.password.mismatch';
+  static const String accountPasswordNew = 'account.password.new';
+  static const String accountPasswordNewHint = 'account.password.newHint';
+  static const String accountPasswordSubmit = 'account.password.submit';
+  static const String accountPasswordTitle = 'account.password.title';
+  static const String accountPasswordUnchanged = 'account.password.unchanged';
+  static const String accountRoles = 'account.roles';
+  static const String accountTitle = 'account.title';
+  static const String accountUsername = 'account.username';
   static const String authLoginHidePassword = 'auth.login.hidePassword';
   static const String authLoginInvalid = 'auth.login.invalid';
   static const String authLoginPassword = 'auth.login.password';
@@ -757,6 +1022,10 @@ abstract final class T {
   static const String authLoginUsername = 'auth.login.username';
   static const String authSessionExpired = 'auth.session.expired';
   static const String authSignedInAs = 'auth.signedInAs';
+  static const String authStepUpConfirm = 'auth.stepUp.confirm';
+  static const String authStepUpDescription = 'auth.stepUp.description';
+  static const String authStepUpPassword = 'auth.stepUp.password';
+  static const String authStepUpTitle = 'auth.stepUp.title';
   static const String commonA11yCloseMenu = 'common.a11y.closeMenu';
   static const String commonA11yMainNavigation = 'common.a11y.mainNavigation';
   static const String commonA11yOpenMenu = 'common.a11y.openMenu';
@@ -1063,6 +1332,42 @@ abstract final class T {
   static const String qrUnavailableDescription = 'qr.unavailable.description';
   static const String qrUnavailableTitle = 'qr.unavailable.title';
   static const String qrViewCart = 'qr.viewCart';
+  static const String roleEditorClearGroup = 'roleEditor.clearGroup';
+  static const String roleEditorCreate = 'roleEditor.create';
+  static const String roleEditorCreated = 'roleEditor.created';
+  static const String roleEditorCustom = 'roleEditor.custom';
+  static const String roleEditorDelete = 'roleEditor.delete';
+  static const String roleEditorDeleteDescription = 'roleEditor.deleteDescription';
+  static const String roleEditorDeleteTitle = 'roleEditor.deleteTitle';
+  static const String roleEditorDeleted = 'roleEditor.deleted';
+  static const String roleEditorDescription = 'roleEditor.description';
+  static const String roleEditorDiscard = 'roleEditor.discard';
+  static const String roleEditorDiscardDescription = 'roleEditor.discardDescription';
+  static const String roleEditorDiscardTitle = 'roleEditor.discardTitle';
+  static const String roleEditorDuplicate = 'roleEditor.duplicate';
+  static const String roleEditorDuplicateName = 'roleEditor.duplicateName';
+  static const String roleEditorGranted = 'roleEditor.granted';
+  static const String roleEditorInUse = 'roleEditor.inUse';
+  static const String roleEditorListLabel = 'roleEditor.listLabel';
+  static const String roleEditorMembers = 'roleEditor.members';
+  static const String roleEditorModuleOff = 'roleEditor.moduleOff';
+  static const String roleEditorName = 'roleEditor.name';
+  static const String roleEditorNameHint = 'roleEditor.nameHint';
+  static const String roleEditorNameRequired = 'roleEditor.nameRequired';
+  static const String roleEditorNewRole = 'roleEditor.newRole';
+  static const String roleEditorNotEditable = 'roleEditor.notEditable';
+  static const String roleEditorNotGranted = 'roleEditor.notGranted';
+  static const String roleEditorNotYours = 'roleEditor.notYours';
+  static const String roleEditorPermissionCount = 'roleEditor.permissionCount';
+  static const String roleEditorPermissions = 'roleEditor.permissions';
+  static const String roleEditorReadOnly = 'roleEditor.readOnly';
+  static const String roleEditorSaved = 'roleEditor.saved';
+  static const String roleEditorSelectGroup = 'roleEditor.selectGroup';
+  static const String roleEditorSensitive = 'roleEditor.sensitive';
+  static const String roleEditorSensitiveHint = 'roleEditor.sensitiveHint';
+  static const String roleEditorSystem = 'roleEditor.system';
+  static const String roleEditorTitle = 'roleEditor.title';
+  static const String roleEditorUnsaved = 'roleEditor.unsaved';
   static const String rolesCashier = 'roles.cashier';
   static const String rolesKitchen = 'roles.kitchen';
   static const String rolesManager = 'roles.manager';
@@ -1091,6 +1396,76 @@ abstract final class T {
   static const String shiftsExpectedCash = 'shifts.expectedCash';
   static const String shiftsOpen = 'shifts.open';
   static const String shiftsOpeningCash = 'shifts.openingCash';
+  static const String staffActionsDisable = 'staff.actions.disable';
+  static const String staffActionsEdit = 'staff.actions.edit';
+  static const String staffActionsEnable = 'staff.actions.enable';
+  static const String staffActionsMore = 'staff.actions.more';
+  static const String staffActionsResetPassword = 'staff.actions.resetPassword';
+  static const String staffAdd = 'staff.add';
+  static const String staffColumnsActions = 'staff.columns.actions';
+  static const String staffColumnsBranches = 'staff.columns.branches';
+  static const String staffColumnsMember = 'staff.columns.member';
+  static const String staffColumnsRoles = 'staff.columns.roles';
+  static const String staffColumnsStatus = 'staff.columns.status';
+  static const String staffDescription = 'staff.description';
+  static const String staffDisableConfirm = 'staff.disable.confirm';
+  static const String staffDisableDescription = 'staff.disable.description';
+  static const String staffDisableDone = 'staff.disable.done';
+  static const String staffDisableTitle = 'staff.disable.title';
+  static const String staffEmpty = 'staff.empty';
+  static const String staffEnableConfirm = 'staff.enable.confirm';
+  static const String staffEnableDescription = 'staff.enable.description';
+  static const String staffEnableDone = 'staff.enable.done';
+  static const String staffEnableTitle = 'staff.enable.title';
+  static const String staffFilterActive = 'staff.filter.active';
+  static const String staffFilterAll = 'staff.filter.all';
+  static const String staffFilterDisabled = 'staff.filter.disabled';
+  static const String staffFilterLabel = 'staff.filter.label';
+  static const String staffFormAccount = 'staff.form.account';
+  static const String staffFormAllBranches = 'staff.form.allBranches';
+  static const String staffFormAllBranchesHint = 'staff.form.allBranchesHint';
+  static const String staffFormBranches = 'staff.form.branches';
+  static const String staffFormBranchesRequired = 'staff.form.branchesRequired';
+  static const String staffFormCopied = 'staff.form.copied';
+  static const String staffFormCopy = 'staff.form.copy';
+  static const String staffFormCreate = 'staff.form.create';
+  static const String staffFormCreateTitle = 'staff.form.createTitle';
+  static const String staffFormCreated = 'staff.form.created';
+  static const String staffFormDisplayName = 'staff.form.displayName';
+  static const String staffFormDisplayNameHint = 'staff.form.displayNameHint';
+  static const String staffFormDisplayNameRequired = 'staff.form.displayNameRequired';
+  static const String staffFormEditTitle = 'staff.form.editTitle';
+  static const String staffFormGenerate = 'staff.form.generate';
+  static const String staffFormPassword = 'staff.form.password';
+  static const String staffFormPasswordHint = 'staff.form.passwordHint';
+  static const String staffFormPasswordTooShort = 'staff.form.passwordTooShort';
+  static const String staffFormRoleLocked = 'staff.form.roleLocked';
+  static const String staffFormRoles = 'staff.form.roles';
+  static const String staffFormRolesHint = 'staff.form.rolesHint';
+  static const String staffFormRolesRequired = 'staff.form.rolesRequired';
+  static const String staffFormSave = 'staff.form.save';
+  static const String staffFormSensitiveRole = 'staff.form.sensitiveRole';
+  static const String staffFormSomeBranches = 'staff.form.someBranches';
+  static const String staffFormUpdated = 'staff.form.updated';
+  static const String staffFormUsername = 'staff.form.username';
+  static const String staffFormUsernameHint = 'staff.form.usernameHint';
+  static const String staffFormUsernameInvalid = 'staff.form.usernameInvalid';
+  static const String staffLockedSelf = 'staff.locked.self';
+  static const String staffLockedSelfShort = 'staff.locked.selfShort';
+  static const String staffLockedStronger = 'staff.locked.stronger';
+  static const String staffLockedStrongerShort = 'staff.locked.strongerShort';
+  static const String staffResetConfirm = 'staff.reset.confirm';
+  static const String staffResetDescription = 'staff.reset.description';
+  static const String staffResetDone = 'staff.reset.done';
+  static const String staffResetPassword = 'staff.reset.password';
+  static const String staffResetTitle = 'staff.reset.title';
+  static const String staffSearchPlaceholder = 'staff.searchPlaceholder';
+  static const String staffStatusActive = 'staff.status.active';
+  static const String staffStatusDisabled = 'staff.status.disabled';
+  static const String staffTitle = 'staff.title';
+  static const String staffTotal = 'staff.total';
+  static const String staffUnknownBranch = 'staff.unknownBranch';
+  static const String staffYou = 'staff.you';
   static const String tablesAllAreas = 'tables.allAreas';
   static const String tablesEmpty = 'tables.empty';
   static const String tablesMerge = 'tables.merge';

@@ -269,7 +269,8 @@
       "save": "Lưu thay đổi",
       "created": "Đã tạo tài khoản cho {name}.",
       "updated": "Đã lưu thay đổi của {name}.",
-      "account": "Tài khoản"
+      "account": "Tài khoản",
+      "displayNameRequired": "Nhập tên hiển thị."
     },
     "reset": {
       "title": "Đặt lại mật khẩu cho {name}",
@@ -325,6 +326,27 @@
     "unsaved": "Có thay đổi chưa lưu",
     "discard": "Bỏ thay đổi",
     "discardTitle": "Bỏ các thay đổi chưa lưu?",
-    "discardDescription": "Những thay đổi bạn vừa làm với vai trò này sẽ bị mất."
+    "discardDescription": "Những thay đổi bạn vừa làm với vai trò này sẽ bị mất.",
+    "granted": "được phép",
+    "notGranted": "không được phép"
+  },
+  "account": {
+    "title": "Tài khoản của tôi",
+    "description": "Thông tin đăng nhập và bảo mật của bạn.",
+    "open": "Mở tài khoản của tôi",
+    "username": "Tên đăng nhập",
+    "roles": "Vai trò",
+    "password": {
+      "title": "Đổi mật khẩu",
+      "description": "Sau khi đổi, mọi thiết bị khác đang đăng nhập tài khoản này sẽ bị đăng xuất.",
+      "current": "Mật khẩu hiện tại",
+      "new": "Mật khẩu mới",
+      "newHint": "Tối thiểu 10 ký tự. Nên dùng một cụm từ dài, dễ nhớ với bạn nhưng khó đoán với người khác.",
+      "confirm": "Nhập lại mật khẩu mới",
+      "mismatch": "Hai mật khẩu mới không khớp.",
+      "unchanged": "Mật khẩu mới phải khác mật khẩu hiện tại.",
+      "submit": "Đổi mật khẩu",
+      "done": "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất."
+    }
   }
 }

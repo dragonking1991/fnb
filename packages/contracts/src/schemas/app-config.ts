@@ -31,7 +31,12 @@ export interface AppConfig {
   readonly user: {
     readonly id: string;
     readonly displayName: string;
-    readonly roles: readonly string[];
+    /** Built-in roles are labelled via i18n `roles.<key>`; custom roles by `name`. */
+    readonly roles: readonly {
+      readonly key: string;
+      readonly name: string;
+      readonly isSystem: boolean;
+    }[];
   };
   readonly surface: Surface;
   readonly permissions: readonly PermissionKey[];

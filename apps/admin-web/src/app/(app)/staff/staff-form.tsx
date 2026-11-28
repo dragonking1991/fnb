@@ -72,7 +72,7 @@ export function StaffForm({
 
   const validate = (): Errors => {
     const found: Errors = {};
-    if (!displayName.trim()) found.displayName = t('errors.validation_failed');
+    if (!displayName.trim()) found.displayName = t('staff.form.displayNameRequired');
     if (!editing && !USERNAME.test(username.trim().toLowerCase()))
       found.username = t('staff.form.usernameInvalid');
     if (!editing && password.length < 10) found.password = t('staff.form.passwordTooShort');

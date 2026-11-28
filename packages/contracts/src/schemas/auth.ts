@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import type { PermissionKey } from '../permissions.js';
 import type { Plan } from '../surfaces.js';
-import { tenantCodeSchema, usernameSchema, uuidSchema } from './common.js';
+import {
+  currentPasswordSchema,
+  newPasswordSchema,
+  tenantCodeSchema,
+  usernameSchema,
+  uuidSchema,
+} from './common.js';
 
 /** Opaque refresh token: `rt1.<tenantId>.<sessionId>.<256-bit secret>`. */
 export const REFRESH_TOKEN_PATTERN =
@@ -15,6 +21,15 @@ export const loginRequestSchema = z.strictObject({
   deviceId: uuidSchema.optional(),
 });
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
+
+/** Self-service change; every other session of the user is signed out. */
+export const changePasswordRequestSchema = z
+  .strictObject({ currentPassword: currentPasswordSchema, newPassword: newPasswordSchema })
+  .refine((v) => v.newPassword !== v.currentPassword, {
+    message: 'password_unchanged',
+    path: ['newPassword'],
+  });
+export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
 
 export const refreshRequestSchema = z.strictObject({
   refreshToken: z.string().max(200).regex(REFRESH_TOKEN_PATTERN),

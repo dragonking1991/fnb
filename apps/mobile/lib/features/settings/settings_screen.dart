@@ -29,7 +29,10 @@ class SettingsScreen extends ConsumerWidget {
               leading: const Icon(Icons.storefront_outlined),
               title: Text(config.tenantName),
               subtitle: Text(
-                [config.userDisplayName, ...config.roles.map((r) => t('roles.$r'))].join(' · '),
+                [
+                  config.userDisplayName,
+                  ...config.roles.map((r) => r.isSystem ? t('roles.${r.key}') : r.name),
+                ].join(' · '),
               ),
             ),
           ),

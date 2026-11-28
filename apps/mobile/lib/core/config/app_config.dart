@@ -28,6 +28,16 @@ class Branch {
   final String name;
 }
 
+/// A role of the signed-in user. Built-in roles are shown in the reader's
+/// language (`roles.<key>`); custom roles by the name the business gave them.
+class RoleLabel {
+  const RoleLabel({required this.key, required this.name, required this.isSystem});
+
+  final String key;
+  final String name;
+  final bool isSystem;
+}
+
 /// What the server says this user may see on this surface: enabled modules,
 /// permissions, navigation and the tenant's text overrides.
 class AppConfig {
@@ -52,7 +62,14 @@ class AppConfig {
     return AppConfig(
       tenantName: _string(tenant['name'], 'tenant.name'),
       userDisplayName: _string(user['displayName'], 'user.displayName'),
-      roles: _list(user['roles'], 'user.roles').map((r) => _string(r, 'role')).toList(),
+      roles: [
+        for (final r in _list(user['roles'], 'user.roles'))
+          RoleLabel(
+            key: _string(_map(r, 'role')['key'], 'role.key'),
+            name: _string(_map(r, 'role')['name'], 'role.name'),
+            isSystem: _map(r, 'role')['isSystem'] == true,
+          ),
+      ],
       permissions: _list(
         root['permissions'],
         'permissions',
@@ -94,7 +111,7 @@ class AppConfig {
 
   final String tenantName;
   final String userDisplayName;
-  final List<String> roles;
+  final List<RoleLabel> roles;
   final Set<String> permissions;
   final List<Branch> branches;
   final Set<String> modules;

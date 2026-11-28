@@ -1,6 +1,9 @@
+import type { AppConfig } from '@fnb/contracts';
 import type { ThemePreference, Translate } from '@fnb/web-kit';
-import { LogOut } from 'lucide-react';
+import { CircleUserRound, LogOut } from 'lucide-react';
+import Link from 'next/link';
 import { logoutAction } from '@/app/actions/session';
+import { roleLabel } from '@/lib/roles';
 import { PreferenceControls } from './preference-controls';
 
 export function Topbar({
@@ -12,16 +15,25 @@ export function Topbar({
   t: Translate;
   theme: ThemePreference;
   displayName: string;
-  roles: readonly string[];
+  roles: AppConfig['user']['roles'];
 }) {
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:px-8">
       <PreferenceControls theme={theme} />
       <div className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
-      <div className="hidden text-right sm:block">
-        <p className="text-sm font-semibold text-fg">{displayName}</p>
-        <p className="text-xs text-fg-muted">{roles.map((r) => t(`roles.${r}`)).join(', ')}</p>
-      </div>
+      <Link
+        href="/account"
+        className="flex min-h-10 items-center gap-2 rounded-md px-2 hover:bg-surface-muted"
+      >
+        <span className="sr-only">{t('account.open')}: </span>
+        <span className="hidden text-right sm:block">
+          <span className="block text-sm font-semibold text-fg">{displayName}</span>
+          <span className="block text-xs text-fg-muted">
+            {roles.map((r) => roleLabel(t, r)).join(', ')}
+          </span>
+        </span>
+        <CircleUserRound className="size-6 text-fg-muted sm:hidden" aria-hidden="true" />
+      </Link>
       <form action={logoutAction}>
         <button
           type="submit"

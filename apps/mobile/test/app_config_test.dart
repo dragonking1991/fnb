@@ -13,7 +13,10 @@ void main() {
       'user': {
         'id': 'u',
         'displayName': 'Thu ngân',
-        'roles': ['cashier'],
+        'roles': [
+          {'key': 'cashier', 'name': 'Thu ngân', 'isSystem': true},
+          {'key': 'custom_ab12cd34ef56', 'name': 'Pha chế ca tối', 'isSystem': false},
+        ],
       },
       'surface': 'pos',
       'permissions': ['order.view', 'table.view'],
@@ -51,6 +54,10 @@ void main() {
       expect(config.nav.map((n) => n.route), ['/tables', '/settings']);
       expect(config.can('table.view'), isTrue);
       expect(config.textOverrides['vi'], {'nav.tables': 'Sơ đồ phòng'});
+      expect(config.roles.map((r) => (r.key, r.name, r.isSystem)), [
+        ('cashier', 'Thu ngân', true),
+        ('custom_ab12cd34ef56', 'Pha chế ca tối', false),
+      ]);
     });
 
     test('rejects malformed payloads instead of guessing', () {

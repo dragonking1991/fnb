@@ -342,3 +342,34 @@ describe('custom roles', () => {
     expect((await login(app, shop.code, 'owner')).status).toBe(200);
   });
 });
+
+describe('own account', () => {
+  it('changes the own password after checking the current one and ends the other sessions', async () => {
+    const owner = await as('owner');
+    expect(
+      (await owner.send('POST', '/v1/staff', newStaff('selfservice', 'waiter'))).statusCode,
+    ).toBe(201);
+    const [here, elsewhere] = [
+      await tokenFor(app, shop.code, 'selfservice'),
+      await tokenFor(app, shop.code, 'selfservice'),
+    ];
+    const change = (body: Record<string, string>) =>
+      api(app, here).send('POST', '/v1/auth/password', body);
+
+    expect(
+      (
+        await change({ currentPassword: 'not-my-password', newPassword: 'another-Passw0rd' })
+      ).json(),
+    ).toMatchObject({ status: 403, code: 'reauth_required' });
+    expect((await change({ currentPassword: PASSWORD, newPassword: PASSWORD })).statusCode).toBe(
+      400,
+    );
+    const done = await change({ currentPassword: PASSWORD, newPassword: 'another-Passw0rd' });
+    expect(done.statusCode).toBe(204);
+
+    expect((await api(app, here).get('/v1/auth/me')).statusCode).toBe(200);
+    expect((await api(app, elsewhere).get('/v1/auth/me')).statusCode).toBe(401);
+    expect((await login(app, shop.code, 'selfservice')).status).toBe(401);
+    expect((await login(app, shop.code, 'selfservice', 'another-Passw0rd')).status).toBe(200);
+  });
+});

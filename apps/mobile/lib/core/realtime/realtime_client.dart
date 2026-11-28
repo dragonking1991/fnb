@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +21,8 @@ class RealtimeEvent {
 /// Events the API pushes (see apps/api/src/modules/realtime).
 const List<String> kRealtimeEvents = [
   'config.changed',
+  'access.changed',
+  'session.revoked',
   'order.created',
   'qr.order_requested',
   'kitchen.ticket',
@@ -58,8 +61,9 @@ class RealtimeClient {
     _socket
       ..onConnect((_) => status.value = RealtimeStatus.online)
       ..onReconnectAttempt((_) => status.value = RealtimeStatus.connecting)
-      ..onDisconnect((_) => status.value = RealtimeStatus.offline)
-      ..onConnectError((_) => status.value = RealtimeStatus.offline);
+      ..onDisconnect(_onDisconnect)
+      ..onConnectError((_) => status.value = RealtimeStatus.offline)
+      ..on('session.revoked', (_) => _revoked = true);
     for (final name in kRealtimeEvents) {
       _socket.on(name, (Object? data) {
         if (data is Map && !_events.isClosed) {
@@ -72,15 +76,35 @@ class RealtimeClient {
   final io.Socket _socket;
   final ValueNotifier<RealtimeStatus> status = ValueNotifier(RealtimeStatus.offline);
   final StreamController<RealtimeEvent> _events = StreamController.broadcast();
+  final Random _random = Random();
+  Timer? _reconnectTimer;
+  bool _revoked = false;
+  bool _disposed = false;
 
   Stream<RealtimeEvent> get events => _events.stream;
 
   void connect() {
+    if (_disposed || _revoked) return;
     status.value = RealtimeStatus.connecting;
     _socket.connect();
   }
 
+  /// The API closes sockets when the access token expires or the user's roles
+  /// or branches change (`access.changed`). socket.io never reconnects after a
+  /// server-side disconnect, so do it here — the auth callback fetches a fresh
+  /// token. Jitter spreads the reconnects when many devices are kicked at once.
+  /// A revoked session stays closed; the app signs out on its next API call.
+  void _onDisconnect(Object? reason) {
+    if (_disposed) return;
+    status.value = RealtimeStatus.offline;
+    if (reason != 'io server disconnect' || _revoked) return;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = Timer(Duration(milliseconds: 500 + _random.nextInt(2500)), connect);
+  }
+
   void dispose() {
+    _disposed = true;
+    _reconnectTimer?.cancel();
     _socket.dispose();
     unawaited(_events.close());
     status.dispose();
@@ -98,8 +122,11 @@ final realtimeProvider = Provider<RealtimeClient?>((ref) {
     surface: surface.name,
     accessToken: api.freshAccessToken,
   )..connect();
+  // Navigation and permissions are reloaded on configuration or access
+  // changes; after a revocation the reload fails with 401 and signs out.
+  const reloadOn = {'config.changed', 'access.changed', 'session.revoked'};
   final subscription = client.events
-      .where((event) => event.name == 'config.changed')
+      .where((event) => reloadOn.contains(event.name))
       .listen((_) => ref.invalidate(appConfigProvider));
   ref.onDispose(() {
     unawaited(subscription.cancel());

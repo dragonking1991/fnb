@@ -8,7 +8,17 @@ import {
   type PermissionKey,
   type RoleView,
 } from '@fnb/contracts';
-import { Copy, Lock, Plus, ShieldCheck, Trash2, TriangleAlert, Users } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Lock,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Trash2,
+  TriangleAlert,
+  Users,
+} from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createRoleAction, deleteRoleAction, updateRoleAction } from '@/app/actions/staff';
 import { Dialog, DialogFooter, Notice } from '@/components/dialog';
@@ -451,41 +461,71 @@ function RoleEditor({
                   <ul className="grid gap-x-4 sm:grid-cols-2">
                     {keys.map((key) => {
                       const allowed = grantable.has(key);
-                      const sensitive = isSensitivePermission(key);
+                      const granted = permissions.has(key);
+                      const sensitiveBadge = isSensitivePermission(key) ? (
+                        <Badge
+                          tone="warning"
+                          icon={<TriangleAlert className="size-3" aria-hidden="true" />}
+                        >
+                          {t('roleEditor.sensitive')}
+                        </Badge>
+                      ) : null;
+                      if (!editable) {
+                        // Read-only: an unmistakable ✓ / — instead of greyed-out checkboxes.
+                        return (
+                          <li
+                            key={key}
+                            className="flex min-h-11 items-center gap-3 px-4 py-2 text-sm"
+                          >
+                            {granted ? (
+                              <Check className="size-4 shrink-0 text-success" aria-hidden="true" />
+                            ) : (
+                              <Minus
+                                className="size-4 shrink-0 text-fg-muted/50"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span
+                              className={cx(
+                                'min-w-0 flex-1',
+                                granted ? 'text-fg' : 'text-fg-muted',
+                              )}
+                            >
+                              {t(`permissions.${key}`)}
+                              <span className="sr-only">
+                                {` — ${t(granted ? 'roleEditor.granted' : 'roleEditor.notGranted')}`}
+                              </span>
+                            </span>
+                            {sensitiveBadge}
+                          </li>
+                        );
+                      }
                       return (
                         <li key={key}>
                           <label
                             className={cx(
                               'flex min-h-11 items-center gap-3 px-4 py-2 text-sm',
-                              editable && allowed ? 'cursor-pointer' : 'cursor-default',
-                              editable && !allowed && 'opacity-60',
+                              allowed ? 'cursor-pointer' : 'cursor-default opacity-60',
                             )}
-                            title={editable && !allowed ? t('roleEditor.notYours') : undefined}
+                            title={allowed ? undefined : t('roleEditor.notYours')}
                           >
                             <input
                               type="checkbox"
                               className="size-4 accent-primary"
-                              checked={permissions.has(key)}
-                              disabled={!editable || !allowed}
+                              checked={granted}
+                              disabled={!allowed}
                               onChange={(e) => set([key], e.target.checked)}
                             />
                             <span className="min-w-0 flex-1 text-fg">
                               {t(`permissions.${key}`)}
                             </span>
-                            {sensitive ? (
-                              <Badge
-                                tone="warning"
-                                icon={<TriangleAlert className="size-3" aria-hidden="true" />}
-                              >
-                                {t('roleEditor.sensitive')}
-                              </Badge>
-                            ) : null}
-                            {editable && !allowed ? (
+                            {sensitiveBadge}
+                            {allowed ? null : (
                               <Lock
                                 className="size-3.5 text-fg-muted"
                                 aria-label={t('roleEditor.notYours')}
                               />
-                            ) : null}
+                            )}
                           </label>
                         </li>
                       );

@@ -6,21 +6,21 @@ giao diện chỉ phản ánh lại.
 
 ## 1. Catalog hiện có
 
-| Module        | Gói      | Tắt được    | Phụ thuộc            | Điều hướng (surface:route)                                                                                                  |
-| ------------- | -------- | ----------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `core`        | core     | không (lõi) | —                    | admin:/dashboard, /staff, /branches, /settings/modules, /settings/texts · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `menu`        | core     | không (lõi) | —                    | admin:/menu                                                                                                                 |
-| `orders`      | core     | không (lõi) | menu                 | admin, pos, waiter:/orders                                                                                                  |
-| `tables`      | core     | có          | orders               | admin, pos, waiter:/tables                                                                                                  |
-| `payments`    | core     | không (lõi) | orders               | —                                                                                                                           |
-| `printing`    | core     | có          | orders               | admin:/settings/printers · pos:/printers                                                                                    |
-| `kitchen`     | standard | có          | orders               | kds:/kitchen                                                                                                                |
-| `vietqr`      | standard | có          | payments             | admin:/settings/bank-accounts                                                                                               |
-| `shifts`      | standard | có          | payments             | admin:/shifts · pos:/shift                                                                                                  |
-| `reports`     | standard | có          | orders               | admin, owner:/reports                                                                                                       |
-| `inventory`   | pro      | có          | menu                 | admin:/inventory                                                                                                            |
-| `qr_ordering` | pro      | có          | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                               |
-| `einvoice`    | pro      | có          | payments             | admin:/einvoices                                                                                                            |
+| Module        | Gói      | Tắt được    | Phụ thuộc            | Điều hướng (surface:route)                                                                                                                  |
+| ------------- | -------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`        | core     | không (lõi) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `menu`        | core     | không (lõi) | —                    | admin:/menu                                                                                                                                 |
+| `orders`      | core     | không (lõi) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`      | core     | có          | orders               | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`    | core     | không (lõi) | orders               | —                                                                                                                                           |
+| `printing`    | core     | có          | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`     | standard | có          | orders               | kds:/kitchen                                                                                                                                |
+| `vietqr`      | standard | có          | payments             | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`      | standard | có          | payments             | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`     | standard | có          | orders               | admin, owner:/reports                                                                                                                       |
+| `inventory`   | pro      | có          | menu                 | admin:/inventory                                                                                                                            |
+| `qr_ordering` | pro      | có          | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`    | pro      | có          | payments             | admin:/einvoices                                                                                                                            |
 
 Quy tắc bật/tắt (`checkModuleToggle`, có test): không bật được module ngoài gói; không
 bật khi thiếu phụ thuộc; không tắt khi còn module khác phụ thuộc; không tắt module lõi.

@@ -1,9 +1,11 @@
 import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import {
+  changePasswordRequestSchema,
   loginRequestSchema,
   refreshRequestSchema,
   type AuthTokens,
+  type ChangePasswordRequest,
   type LoginRequest,
   type MeResponse,
   type RefreshRequest,
@@ -47,6 +49,18 @@ export class AuthController {
     @Client() client: ClientMeta,
   ): Promise<void> {
     await this.auth.logout(principal, client);
+  }
+
+  @Post('password')
+  @Authenticated()
+  @HttpCode(204)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  changePassword(
+    @CurrentPrincipal() principal: Principal,
+    @Body({ schema: changePasswordRequestSchema }) body: ChangePasswordRequest,
+    @Client() client: ClientMeta,
+  ): Promise<void> {
+    return this.auth.changePassword(principal, body, client);
   }
 
   @Get('me')

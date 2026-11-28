@@ -26,6 +26,14 @@ export const usernameSchema = z
  */
 export const newPasswordSchema = z.string().min(10).max(128);
 
+/**
+ * The signed-in user's own password, re-entered to confirm a sensitive action
+ * (granting sensitive permissions, resetting someone's password, changing
+ * their own). Staff actions only need it after the API answers
+ * `reauth_required`; a success unlocks a short window.
+ */
+export const currentPasswordSchema = z.string().min(1).max(128);
+
 /** Amounts are integer VND (no minor unit) — never floats. */
 export const vndSchema = z.int().min(0).max(1_000_000_000);
 

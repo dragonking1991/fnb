@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AuthTokens, LoginRequest, MeResponse } from '@fnb/contracts';
+import type { AuthTokens, ChangePasswordRequest, LoginRequest, MeResponse } from '@fnb/contracts';
 import { sql } from 'kysely';
 import { APP_CONFIG, type AppConfig } from '../../config/config.js';
 import { ApiError } from '../../common/http/api-error.js';
@@ -212,6 +212,69 @@ export class AuthService {
       },
     );
     this.realtime.disconnectSession(principal.tenantId, principal.sessionId);
+  }
+
+  /**
+   * Self-service password change. The current password is checked against the
+   * login lockout budget (a stolen session cannot use this to guess it), and
+   * every other session of the user ends — the one making the change stays.
+   */
+  async changePassword(
+    principal: Principal,
+    input: ChangePasswordRequest,
+    meta: ClientMeta,
+  ): Promise<void> {
+    const retryAfter = await this.lockout.reserveAttempt(principal.tenantCode, principal.username);
+    if (retryAfter > 0) throw new ApiError(429, 'rate_limited', { meta: { retryAfter } });
+
+    const ctx = { tenantId: principal.tenantId, userId: principal.userId, branches: '*' } as const;
+    const user = await this.db.withTenant(ctx, (trx) =>
+      trx
+        .selectFrom('users')
+        .select('password_hash')
+        .where('id', '=', principal.userId)
+        .executeTakeFirst(),
+    );
+    if (!(await this.passwords.verify(user?.password_hash ?? null, input.currentPassword))) {
+      await this.db.withTenant(ctx, (trx) =>
+        this.audit.record(trx, principal.tenantId, {
+          action: 'auth.password_change_failed',
+          actorType: 'user',
+          actorId: principal.userId,
+          ip: meta.ip,
+          requestId: meta.requestId,
+        }),
+      );
+      throw ApiError.forbidden('reauth_required');
+    }
+    await this.lockout.reset(principal.tenantCode, principal.username);
+
+    const passwordHash = await this.passwords.hash(input.newPassword);
+    const ended = await this.db.withTenant(ctx, async (trx) => {
+      await trx
+        .updateTable('users')
+        .set({ password_hash: passwordHash, password_changed_at: new Date() })
+        .where('id', '=', principal.userId)
+        .execute();
+      const sessions = await trx
+        .updateTable('auth_sessions')
+        .set({ revoked_at: new Date(), revoke_reason: 'password_changed' })
+        .where('user_id', '=', principal.userId)
+        .where('id', '!=', principal.sessionId)
+        .where('revoked_at', 'is', null)
+        .returning('id')
+        .execute();
+      await this.audit.record(trx, principal.tenantId, {
+        action: 'auth.password_changed',
+        actorType: 'user',
+        actorId: principal.userId,
+        data: { otherSessionsEnded: sessions.length },
+        ip: meta.ip,
+        requestId: meta.requestId,
+      });
+      return sessions.map((s) => s.id);
+    });
+    for (const sessionId of ended) this.realtime.disconnectSession(principal.tenantId, sessionId);
   }
 
   me(principal: Principal): MeResponse {

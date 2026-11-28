@@ -269,7 +269,8 @@
       "save": "Save changes",
       "created": "Account created for {name}.",
       "updated": "Changes to {name} saved.",
-      "account": "Account"
+      "account": "Account",
+      "displayNameRequired": "Enter a display name."
     },
     "reset": {
       "title": "Reset password for {name}",
@@ -325,6 +326,27 @@
     "unsaved": "Unsaved changes",
     "discard": "Discard changes",
     "discardTitle": "Discard unsaved changes?",
-    "discardDescription": "The changes you made to this role will be lost."
+    "discardDescription": "The changes you made to this role will be lost.",
+    "granted": "allowed",
+    "notGranted": "not allowed"
+  },
+  "account": {
+    "title": "My account",
+    "description": "Your sign-in details and security.",
+    "open": "Open my account",
+    "username": "Username",
+    "roles": "Roles",
+    "password": {
+      "title": "Change password",
+      "description": "Every other device signed in to this account will be signed out.",
+      "current": "Current password",
+      "new": "New password",
+      "newHint": "At least 10 characters. A long phrase that is easy for you to remember but hard to guess works best.",
+      "confirm": "Repeat the new password",
+      "mismatch": "The two new passwords do not match.",
+      "unchanged": "The new password must differ from the current one.",
+      "submit": "Change password",
+      "done": "Password changed. Other devices have been signed out."
+    }
   }
 }

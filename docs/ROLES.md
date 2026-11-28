@@ -31,8 +31,23 @@ Vai trò tuỳ chỉnh được tạo bằng cách **sao chép** vai trò mẫu 
 `text.customize` cho phép sửa văn bản trong ứng dụng của nhân viên; văn bản khách nhìn thấy
 (trang gọi món QR) cần thêm `settings.manage` (chủ quán) để không ai khác chèn được hướng dẫn
 chuyển khoản trước mặt khách.
-Quy tắc an toàn (đã cài ở `canGrantPermissions`): người dùng **không thể cấp quyền mà
-chính mình không có**, và không ai tự nâng quyền của mình.
+Quy tắc an toàn (`apps/api/src/modules/staff/staff-policy.ts`, có unit test + test tích hợp):
+
+- **Không ai cấp quyền mà mình không có**: vai trò chỉ gán được khi mọi quyền của nó nằm trong
+  quyền của người gán; vai trò tuỳ chỉnh chỉ tạo/sửa/xoá được khi mọi quyền (cũ và mới) nằm
+  trong quyền của người sửa. So sánh với quyền **được cấp** (kể cả của module đang tắt).
+- **Không ai quản lý người mạnh hơn mình hay chính mình**: chỉ sửa/khoá/đặt lại mật khẩu cho
+  tài khoản có quyền ⊆ quyền của mình; tự đổi mật khẩu ở "Tài khoản của tôi".
+- **Phạm vi chi nhánh**: quản lý chi nhánh chỉ thấy và gán nhân viên trong chi nhánh của mình;
+  chỉ người có "tất cả chi nhánh" mới cấp được "tất cả chi nhánh".
+- **Vai trò mẫu chỉ đọc** (API + trigger DB `0006`); muốn khác thì **nhân bản** rồi sửa.
+  Tên vai trò không được trùng (không phân biệt hoa thường/dấu) hay giả tên vai trò mẫu.
+- **Luôn còn ít nhất một chủ quán** đang hoạt động (kiểm trong transaction có khoá).
+- **Xác nhận lại mật khẩu** (sudo 5 phút/phiên) khi cấp quyền ⚠, mở lại tài khoản có quyền ⚠
+  hoặc đặt lại mật khẩu người khác; nhập sai tính vào bộ đếm khoá đăng nhập.
+- Khoá tài khoản ⇒ thu hồi mọi phiên + ngắt realtime ngay. Đổi vai trò/chi nhánh ⇒ áp dụng từ
+  request kế tiếp (quyền tính lại mỗi request), app nhận `access.changed` để tải lại menu và
+  vào lại đúng phòng realtime.
 
 ## 3. Ma trận quyền
 

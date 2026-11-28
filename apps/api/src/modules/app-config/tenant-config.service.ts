@@ -51,6 +51,16 @@ export class TenantConfigService {
         .where('is_active', '=', true)
         .orderBy('name')
         .execute();
+      const roles =
+        principal.roles.length === 0
+          ? []
+          : await trx
+              .selectFrom('roles')
+              .select(['key', 'name', 'is_system'])
+              .where('key', 'in', principal.roles)
+              .orderBy('is_system', 'desc')
+              .orderBy('name')
+              .execute();
       const nav = buildNavigation(
         surface,
         modules.enabled,
@@ -64,7 +74,11 @@ export class TenantConfigService {
           name: principal.tenantName,
           plan: principal.plan,
         },
-        user: { id: principal.userId, displayName: principal.displayName, roles: principal.roles },
+        user: {
+          id: principal.userId,
+          displayName: principal.displayName,
+          roles: roles.map((r) => ({ key: r.key, name: r.name, isSystem: r.is_system })),
+        },
         surface,
         permissions: [...principal.permissions].sort(),
         branches,
