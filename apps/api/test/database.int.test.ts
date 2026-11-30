@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+import { KITCHEN_SETTABLE_STATUSES, canMoveKitchenItem } from '@fnb/contracts';
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { inject } from 'vitest';
@@ -425,6 +427,136 @@ describe('financial integrity (database rules)', () => {
   });
 });
 
+describe('kitchen progress (database rules)', () => {
+  /** An open POS order with one Latte line per given kitchen status. */
+  async function orderWith(c: Q, code: string, statuses: readonly string[]) {
+    const order = await c.query<{ id: string }>(
+      "INSERT INTO orders (tenant_id, branch_id, code, source) VALUES ($1, $2, $3, 'pos') RETURNING id",
+      [a.tenantId, a.branchIds[0], code],
+    );
+    const id = order.rows[0]!.id;
+    const items: string[] = [];
+    for (const status of statuses) {
+      const item = await c.query<{ id: string }>(
+        `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity, kitchen_status)
+         VALUES ($1, $2, $3, $4, 'Latte', 45000, 1, $5) RETURNING id`,
+        [a.tenantId, a.branchIds[0], id, a.productIds.Latte, status],
+      );
+      items.push(item.rows[0]!.id);
+    }
+    return { id, items };
+  }
+
+  const move = (c: Q, itemId: string, status: string) =>
+    sqlState(c.query('UPDATE order_items SET kitchen_status = $2 WHERE id = $1', [itemId, status]));
+
+  const voidItem = (c: Q, itemId: string) =>
+    sqlState(
+      c.query(
+        "UPDATE order_items SET kitchen_status = 'voided', voided_at = now(), voided_by = $2, void_reason = 'returned' WHERE id = $1",
+        [itemId, a.userIds.owner],
+      ),
+    );
+
+  it('allows exactly the kitchen moves of the shared contract', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const pairs = KITCHEN_SETTABLE_STATUSES.flatMap((from) =>
+        KITCHEN_SETTABLE_STATUSES.map((to) => [from, to] as const),
+      );
+      const { items } = await orderWith(
+        c,
+        'K-0001',
+        pairs.map(([from]) => from),
+      );
+      for (const [n, [from, to]] of pairs.entries()) {
+        expect(await move(c, items[n]!, to), `${from} → ${to}`).toBe(
+          canMoveKitchenItem(from, to) ? undefined : 'FN409',
+        );
+      }
+    });
+  });
+
+  it('lets the kitchen finish a paid order and freezes everything else', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const {
+        id,
+        items: [itemId],
+      } = await orderWith(c, 'K-0002', ['pending']);
+      await c.query(
+        "INSERT INTO payments (tenant_id, branch_id, order_id, kind, method, amount_vnd) VALUES ($1, $2, $3, 'payment', 'card', 45000)",
+        [a.tenantId, a.branchIds[0], id],
+      );
+      for (const status of ['preparing', 'ready', 'served']) {
+        expect(await move(c, itemId!, status), status).toBeUndefined();
+      }
+      expect(await voidItem(c, itemId!)).toBe('FN409'); // a refund, not a kitchen move
+      expect(
+        await sqlState(
+          c.query('UPDATE order_items SET void_approved_by = $2 WHERE id = $1', [
+            itemId,
+            a.userIds.manager,
+          ]),
+        ),
+      ).toBe('FN409');
+      expect(
+        await sqlState(
+          c.query(
+            `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity)
+             VALUES ($1, $2, $3, $4, 'Latte', 45000, 1)`,
+            [a.tenantId, a.branchIds[0], id, a.productIds.Latte],
+          ),
+        ),
+      ).toBe('FN409');
+      const order = await c.query<{ status: string; kitchen_status: string }>(
+        'SELECT o.status, i.kitchen_status FROM orders o JOIN order_items i ON i.order_id = o.id WHERE o.id = $1',
+        [id],
+      );
+      expect(order.rows).toEqual([{ status: 'paid', kitchen_status: 'served' }]);
+    });
+  });
+
+  it('keeps cancelled and unconfirmed orders off the stove', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const cancelled = await orderWith(c, 'K-0003', ['pending']);
+      await c.query("UPDATE orders SET status = 'cancelled' WHERE id = $1", [cancelled.id]);
+      expect(await move(c, cancelled.items[0]!, 'preparing')).toBe('FN409');
+
+      const qr = await c.query<{ id: string }>(
+        "INSERT INTO orders (tenant_id, branch_id, code, source, status) VALUES ($1, $2, 'K-0004', 'qr', 'pending_confirmation') RETURNING id",
+        [a.tenantId, a.branchIds[0]],
+      );
+      const line = await c.query<{ id: string }>(
+        `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity)
+         VALUES ($1, $2, $3, $4, 'Latte', 45000, 1) RETURNING id`,
+        [a.tenantId, a.branchIds[0], qr.rows[0]!.id, a.productIds.Latte],
+      );
+      expect(await move(c, line.rows[0]!.id, 'preparing')).toBe('FN409');
+      expect(await voidItem(c, line.rows[0]!.id)).toBeUndefined(); // staff may still reject it
+    });
+  });
+
+  it('recomputes the bill when a line is voided, not on kitchen moves', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const { id, items } = await orderWith(c, 'K-0005', ['pending', 'pending']);
+      const bill = async () =>
+        (
+          await c.query<{ total_vnd: string; version: number }>(
+            'SELECT total_vnd, version FROM orders WHERE id = $1',
+            [id],
+          )
+        ).rows[0]!;
+      const before = await bill();
+      expect(Number(before.total_vnd)).toBe(90_000);
+      expect(await move(c, items[0]!, 'preparing')).toBeUndefined();
+      expect(await bill()).toEqual(before);
+      expect(await voidItem(c, items[1]!)).toBeUndefined();
+      const after = await bill();
+      expect(Number(after.total_vnd)).toBe(45_000);
+      expect(after.version).toBe(before.version + 1);
+    });
+  });
+});
+
 describe('access control (database rules)', () => {
   it('keeps system roles platform-managed and assigned roles undeletable', async () => {
     await asTenant(a.tenantId, async (c) => {
@@ -470,6 +602,127 @@ describe('access control (database rules)', () => {
       expect(
         (await c.query('SELECT 1 FROM role_permissions WHERE role_id = $1', [custom])).rowCount,
       ).toBe(0);
+    });
+  });
+});
+
+describe('floor rules (database)', () => {
+  it('caps branches, areas and tables for the API role', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const [main] = a.branchIds;
+      // Provisioned: 2 branches, 1 area and 2 tables in the main branch.
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO branches (tenant_id, name) SELECT $1, 'B' || g FROM generate_series(1, 49) g",
+            [a.tenantId],
+          ),
+        ),
+      ).toBe('FN409');
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO areas (tenant_id, branch_id, name) SELECT $1, $2, 'A' || g FROM generate_series(1, 30) g",
+            [a.tenantId, main],
+          ),
+        ),
+      ).toBe('FN409');
+      expect(
+        await sqlState(
+          c.query(
+            "INSERT INTO dining_tables (tenant_id, branch_id, name) SELECT $1, $2, 'D' || g FROM generate_series(1, 299) g",
+            [a.tenantId, main],
+          ),
+        ),
+      ).toBe('FN409');
+      await c.query(
+        "INSERT INTO areas (tenant_id, branch_id, name) SELECT $1, $2, 'A' || g FROM generate_series(1, 29) g",
+        [a.tenantId, main],
+      );
+    });
+  });
+
+  it('treats names differing only in case as equal and keeps control characters out', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const [main] = a.branchIds;
+      const states = [
+        await sqlState(
+          c.query("INSERT INTO branches (tenant_id, name) VALUES ($1, 'MAIN')", [a.tenantId]),
+        ),
+        await sqlState(
+          c.query("INSERT INTO areas (tenant_id, branch_id, name) VALUES ($1, $2, 'hall')", [
+            a.tenantId,
+            main,
+          ]),
+        ),
+        await sqlState(
+          c.query("INSERT INTO dining_tables (tenant_id, branch_id, name) VALUES ($1, $2, 't1')", [
+            a.tenantId,
+            main,
+          ]),
+        ),
+      ];
+      expect(states).toEqual(['23505', '23505', '23505']);
+      expect(
+        await sqlState(
+          c.query("UPDATE branches SET address = E'1 Main St\\x1b[2J' WHERE id = $1", [main]),
+        ),
+      ).toBe('23514');
+    });
+  });
+
+  it('keeps a printable QR copy only for the current token', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const id = a.tableIds.T1;
+      const printable = () =>
+        c
+          .query<{ ok: boolean }>(
+            'SELECT qr_token_ciphertext IS NOT NULL AS ok FROM dining_tables WHERE id = $1',
+            [id],
+          )
+          .then((r) => r.rows[0]!.ok);
+      expect(await printable()).toBe(true);
+      await c.query('UPDATE dining_tables SET qr_token_hash = $2 WHERE id = $1', [
+        id,
+        randomBytes(32),
+      ]);
+      expect(await printable()).toBe(false);
+      expect(
+        await sqlState(
+          c.query(
+            'UPDATE dining_tables SET qr_token_hash = NULL, qr_token_ciphertext = $2 WHERE id = $1',
+            [id, randomBytes(40)],
+          ),
+        ),
+      ).toBe('23514');
+    });
+  });
+
+  it('starts no order, table session or shift in an inactive branch', async () => {
+    await asTenant(a.tenantId, async (c) => {
+      const second = a.branchIds[1]!;
+      await c.query('UPDATE branches SET is_active = false WHERE id = $1', [second]);
+      const states = [
+        await sqlState(
+          c.query(
+            "INSERT INTO orders (tenant_id, branch_id, code, source) VALUES ($1, $2, 'X-0100', 'pos')",
+            [a.tenantId, second],
+          ),
+        ),
+        await sqlState(
+          c.query(
+            'INSERT INTO table_sessions (tenant_id, branch_id, table_id, opened_by) VALUES ($1, $2, $3, $4)',
+            [a.tenantId, second, a.tableIds.P1, a.userIds.owner],
+          ),
+        ),
+        await sqlState(
+          c.query(
+            'INSERT INTO shifts (tenant_id, branch_id, opened_by, opening_cash_vnd) VALUES ($1, $2, $3, 0)',
+            [a.tenantId, second, a.userIds.owner],
+          ),
+        ),
+      ];
+      expect(states).toEqual(['FN409', 'FN409', 'FN409']);
     });
   });
 });

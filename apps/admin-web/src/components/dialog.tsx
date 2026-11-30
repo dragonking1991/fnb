@@ -43,12 +43,23 @@ export function Dialog({
       // The browser focuses the first control (the close button) unless told otherwise.
       element.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     }
-    if (!open && element.open) element.close();
+    if (!open && element.open) {
+      element.close();
+      // Closing hands focus back to where this dialog was opened. On a dialog stacked over
+      // another (step-up over a form) that is a busy, disabled button, so focus would drop to
+      // <body>, outside the dialog that is still open: keep it in that dialog instead.
+      if (!document.activeElement || document.activeElement === document.body) {
+        const stillOpen = document.querySelectorAll<HTMLDialogElement>('dialog[open]');
+        stillOpen[stillOpen.length - 1]?.focus();
+      }
+    }
   }, [open]);
 
   return (
     <dialog
       ref={ref}
+      // Focusable only from script, as the fallback target above.
+      tabIndex={-1}
       // Only browser-initiated closes (Escape) report back; closing via `open` is already known.
       onClose={() => {
         if (open) onClose();
@@ -56,7 +67,7 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       className={cx(
-        'm-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden rounded-xl border border-line bg-surface p-0 text-fg shadow-2xl',
+        'm-auto max-h-[90dvh] w-[calc(100%-2rem)] overflow-hidden rounded-xl border border-line bg-surface p-0 text-fg shadow-2xl outline-none',
         size === 'sm' ? 'max-w-md' : size === 'md' ? 'max-w-xl' : 'max-w-3xl',
       )}
     >

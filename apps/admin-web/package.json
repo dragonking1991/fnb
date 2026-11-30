@@ -17,6 +17,7 @@
     "@fnb/web-kit": "workspace:*",
     "lucide-react": "^1.0.0",
     "next": "^16.4.0",
+    "qr": "^0.7.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

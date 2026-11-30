@@ -4,6 +4,7 @@ import {
   createOrderRequestSchema,
   idempotencyKeySchema,
   type CreateOrderRequest,
+  type KitchenTicketView,
   type OrderView,
 } from '@fnb/contracts';
 import { z } from 'zod';
@@ -14,6 +15,8 @@ import { contextOf, type Principal } from '../../common/security/principal.js';
 import { Database } from '../../infra/database/database.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
+import { readKitchenTickets } from '../kitchen/kitchen.queries.js';
+import { announceKitchenTicket } from '../kitchen/kitchen.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { claimIdempotencyKey, requestHash, storeIdempotentResponse } from './idempotency.js';
 import { OrdersService } from './orders.service.js';
@@ -45,9 +48,11 @@ export class OrdersController {
       });
     const scope = `orders.create:${principal.userId}`;
 
-    const { order, replay } = await this.db.withTenant(
+    const { order, replay, ticket } = await this.db.withTenant(
       contextOf(principal, params.branchId),
-      async (trx) => {
+      async (
+        trx,
+      ): Promise<{ order: OrderView; replay: boolean; ticket?: KitchenTicketView | undefined }> => {
         const claim = await claimIdempotencyKey<OrderView>(
           trx,
           principal.tenantId,
@@ -77,7 +82,8 @@ export class OrdersController {
           ip: client.ip,
           requestId: client.requestId,
         });
-        return { order: created, replay: false };
+        const [ticket] = await readKitchenTickets(trx, params.branchId, { orderId: created.id });
+        return { order: created, replay: false, ticket };
       },
     );
 
@@ -87,25 +93,12 @@ export class OrdersController {
         code: order.code,
         tableId: order.tableId,
       });
-      this.realtime.emit(
-        rooms.branchKitchen(principal.tenantId, params.branchId),
-        'kitchen.ticket',
-        {
-          orderId: order.id,
-          code: order.code,
-          items: order.items.map((i) => ({
-            id: i.id,
-            name: i.name,
-            quantity: i.quantity,
-            note: i.note,
-          })),
-        },
-      );
-      this.realtime.emit(rooms.branchPrintHub(principal.tenantId, params.branchId), 'print.job', {
-        jobId: `kitchen:${order.id}`,
-        kind: 'kitchen_ticket',
-        orderId: order.id,
-      });
+      if (ticket) {
+        announceKitchenTicket(this.realtime, principal.tenantId, {
+          branchId: params.branchId,
+          ...ticket,
+        });
+      }
     }
     return order;
   }

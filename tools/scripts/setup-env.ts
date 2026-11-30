@@ -55,6 +55,7 @@ const files: Record<string, Record<string, string>> = {
   'apps/admin-web/.env.local': {
     API_URL: 'http://127.0.0.1:4000',
     APP_ORIGIN: 'http://localhost:3000',
+    ORDER_WEB_ORIGIN: 'http://localhost:3001',
   },
   'apps/order-web/.env.local': {
     API_URL: 'http://127.0.0.1:4000',

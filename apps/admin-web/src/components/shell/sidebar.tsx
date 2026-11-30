@@ -51,21 +51,21 @@ export function Sidebar({ nav, tenantName }: { nav: readonly NavItemDto[]; tenan
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-3 left-3 z-30 inline-flex size-11 items-center justify-center rounded-md border border-line bg-surface lg:hidden"
+        className="fixed top-3 left-3 z-30 inline-flex size-11 items-center justify-center rounded-md border border-line bg-surface lg:hidden print:hidden"
         aria-label={t('common.a11y.openMenu')}
       >
         <Menu className="size-5" aria-hidden="true" />
       </button>
       {open ? (
         <div
-          className="fixed inset-0 z-30 bg-black/40 lg:hidden"
+          className="fixed inset-0 z-30 bg-black/40 lg:hidden print:hidden"
           onClick={() => setOpen(false)}
           aria-hidden="true"
         />
       ) : null}
       <aside
         className={cx(
-          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface transition-transform lg:translate-x-0',
+          'fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-line bg-surface transition-transform lg:translate-x-0 print:hidden',
           open ? 'translate-x-0' : '-translate-x-full',
         )}
       >

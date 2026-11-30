@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LayoutGrid,
   type LucideIcon,
+  Mic,
   Package,
   Printer,
   Puzzle,
@@ -47,6 +48,7 @@ export const ICONS: Record<IconName, LucideIcon> = {
   languages: Languages,
   shield: ShieldCheck,
   'scroll-text': ScrollText,
+  mic: Mic,
 };
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {

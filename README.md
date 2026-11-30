@@ -54,5 +54,6 @@ App: `cd apps/mobile && flutter run --dart-define=API_URL=http://10.0.2.2:4000`
 | [docs/CONVENTIONS.md](docs/CONVENTIONS.md)              | Quy ước code TS/Dart/SQL, git                                            |
 | [docs/EXTENSIONS.md](docs/EXTENSIONS.md)                | Hướng mở rộng đáng làm, xếp ưu tiên                                      |
 | [docs/adr/](docs/adr)                                   | Các quyết định kiến trúc                                                 |
+| [English documentation](docs/en/README.md)              | English versions of the documentation and ADRs                           |
 
 Ý tưởng ban đầu: [note.md](note.md).

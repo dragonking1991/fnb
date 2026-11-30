@@ -22,7 +22,12 @@ import { PrincipalService } from './modules/auth/principal.service.js';
 import { StepUpService } from './modules/auth/step-up.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { CatalogController } from './modules/catalog/catalog.controller.js';
+import { BranchesService } from './modules/floor/branches.service.js';
+import { BranchesController, FloorController } from './modules/floor/floor.controller.js';
+import { FloorService } from './modules/floor/floor.service.js';
 import { HealthController } from './modules/health/health.controller.js';
+import { KitchenController } from './modules/kitchen/kitchen.controller.js';
+import { KitchenService } from './modules/kitchen/kitchen.service.js';
 import { OrdersController } from './modules/orders/orders.controller.js';
 import { OrdersService } from './modules/orders/orders.service.js';
 import { PaymentIntentsController } from './modules/payments/payment-intents.controller.js';
@@ -36,6 +41,7 @@ import { RealtimeService } from './modules/realtime/realtime.service.js';
 import { RolesService } from './modules/staff/roles.service.js';
 import { RolesController, StaffController } from './modules/staff/staff.controller.js';
 import { StaffService } from './modules/staff/staff.service.js';
+import { VoiceController } from './modules/voice/voice.controller.js';
 
 /** Infrastructure shared by every feature module. */
 @Global()
@@ -92,6 +98,14 @@ class AppConfigModule {}
 @Module({ controllers: [CatalogController] })
 class CatalogModule {}
 
+/** Branches, areas, tables and table QR codes. */
+@Module({
+  imports: [AuthModule],
+  controllers: [BranchesController, FloorController],
+  providers: [BranchesService, FloorService],
+})
+class FloorModule {}
+
 @Module({ controllers: [OrdersController], providers: [OrdersService], exports: [OrdersService] })
 class OrdersModule {}
 
@@ -111,6 +125,13 @@ class PublicQrModule {}
 @Module({ providers: [RealtimeGateway] })
 class RealtimeModule {}
 
+/** Speech is recognised on the device; the API only turns text into a draft. */
+@Module({ controllers: [VoiceController] })
+class VoiceModule {}
+
+@Module({ controllers: [KitchenController], providers: [KitchenService] })
+class KitchenModule {}
+
 /** Feature modules mirror the product modules in @fnb/contracts MODULE_CATALOG. */
 export const FEATURE_MODULES = [
   HealthModule,
@@ -118,10 +139,13 @@ export const FEATURE_MODULES = [
   AppConfigModule,
   StaffModule,
   CatalogModule,
+  FloorModule,
   OrdersModule,
   PaymentsModule,
   PublicQrModule,
   RealtimeModule,
+  VoiceModule,
+  KitchenModule,
 ];
 
 @Module({})

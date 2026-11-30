@@ -7,7 +7,8 @@ import {
   type SystemRoleKey,
 } from '@fnb/contracts';
 import type pg from 'pg';
-import { randomToken, sha256, type SecretBox } from '../../common/security/crypto.js';
+import type { SecretBox } from '../../common/security/crypto.js';
+import { issueQrToken } from '../../common/security/qr-token.js';
 
 const ROLE_NAMES: Record<SystemRoleKey, string> = {
   owner: 'Chủ quán',
@@ -193,14 +194,15 @@ export async function provisionTenant(
       );
       let tableOrder = 0;
       for (const name of t.names) {
-        const token = randomToken(24);
-        const r = await q<{ id: string }>(
-          `INSERT INTO dining_tables (tenant_id, branch_id, area_id, name, sort_order, qr_token_hash, qr_rotated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, now()) RETURNING id`,
-          [tenantId, branchId, area.rows[0]!.id, name, tableOrder++, sha256(token)],
+        const id = (await q<{ id: string }>('SELECT uuidv7() AS id')).rows[0]!.id;
+        const qr = issueQrToken(deps.secretBox, tenantId, id);
+        await q(
+          `INSERT INTO dining_tables (id, tenant_id, branch_id, area_id, name, sort_order, qr_token_hash, qr_token_ciphertext, qr_rotated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())`,
+          [id, tenantId, branchId, area.rows[0]!.id, name, tableOrder++, qr.hash, qr.ciphertext],
         );
-        tableIds[name] = r.rows[0]!.id;
-        qrTokens[name] = token;
+        tableIds[name] = id;
+        qrTokens[name] = qr.token;
       }
     }
 

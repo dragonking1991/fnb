@@ -1,0 +1,138 @@
+# Roles, surfaces & permissions
+
+> Source of truth: `packages/contracts/src/{permissions,roles}.ts`. The table below is
+> derived from code. When the catalog changes, update this document (and run
+> `pnpm codegen` for the app).
+
+## 1. Surfaces — who uses which device
+
+| Surface  | App                                      | Typical device | Purpose                                                          |
+| -------- | ---------------------------------------- | -------------- | ---------------------------------------------------------------- |
+| `admin`  | Admin web (`apps/admin-web`)             | Laptop/PC      | Restaurant setup, menu, staff, modules, text, reports            |
+| `pos`    | Flutter — **Cashier** mode               | Counter tablet | Floor plan, orders, payments, printing, shifts; branch Print Hub |
+| `waiter` | Flutter — **Waiter** mode                | Staff phone    | Take table orders, receive QR requests                           |
+| `kds`    | Flutter — **Kitchen & Bar** mode         | Kitchen tablet | Realtime tickets, update item status                             |
+| `owner`  | Flutter — **Owner** mode                 | Owner phone    | Dashboard and reports (read-only)                                |
+| (guest)  | Guest QR ordering web (`apps/order-web`) | Guest phone    | Browse menu, submit an order (anonymous, tightly rate-limited)   |
+
+Each device selects **one** surface during setup. The server returns navigation for that
+surface (`/v1/app-config?surface=…`) and assigns realtime rooms based on surface and
+permissions.
+
+## 2. Default roles
+
+| Role      | Surfaces                | Summary                                                                                |
+| --------- | ----------------------- | -------------------------------------------------------------------------------------- |
+| `owner`   | admin, owner, pos       | Full access, including sensitive settings (modules, payout accounts, roles)            |
+| `manager` | admin, pos, waiter, kds | Daily operations; approve voids, discounts, cash vouchers; reports                     |
+| `cashier` | pos                     | Take orders, collect payments, manage shifts, create cash vouchers (approval required) |
+| `waiter`  | waiter                  | Take orders, transfer tables, confirm QR requests                                      |
+| `kitchen` | kds                     | View/update item status, report out-of-stock                                           |
+
+Custom roles are created by **copying** a seed role and then removing/adding
+permissions. `text.customize` allows editing text in staff-facing apps; guest-visible text
+(QR ordering page) additionally requires `settings.manage` (owner), preventing anyone
+else from inserting transfer instructions shown to guests.
+
+Safety rules (`apps/api/src/modules/staff/staff-policy.ts`, covered by unit and integration
+tests):
+
+- **No granting permissions you do not have**: assign a role only if all its permissions
+  are within the assigner's permissions; create/update a custom role only if all old and
+  new permissions are within the editor's permissions. Compare **granted** permissions,
+  including those belonging to disabled modules.
+- **Do not manage a stronger user or yourself**: edit/lock/reset passwords only for users
+  whose permissions are a subset of your own; change your own password under “My account”.
+- **Branch scope**: branch-limited managers can see/assign staff only in their branches;
+  only a “all branches” user can grant “all branches”.
+- **Seed roles are read-only** (API + DB trigger `0006`); clone before editing. Role names
+  must not collide (case/diacritic insensitive) or impersonate a seed role.
+- **At least one active owner** must always remain (checked in a locked transaction).
+- **Re-authentication** (session-bound 5-minute step-up) is required to grant ⚠
+  permissions, restore an account with ⚠ permissions, or reset another user's password.
+  Failed attempts count toward the login lockout.
+- Locking an account revokes all sessions and disconnects realtime immediately. Role/branch
+  changes apply on the next request (permissions are recalculated per request); the app
+  receives `access.changed` and reloads navigation/rejoins the correct realtime rooms.
+
+### Branches & floor plan
+
+Implemented in `apps/api/src/modules/floor`, tested in `apps/api/test/floor.int.test.ts`:
+
+- **Branches** (`branch.manage`): only users allowed across **all branches** may
+  add/edit/close; branch-limited users can only view. Branches are closed, not deleted;
+  re-authentication is required. Cannot close the last branch or one with unfinished
+  orders, an open shift, or occupied tables. Once closed, staff are disconnected from
+  realtime and the DB rejects new orders/shifts/table sessions.
+- **Areas & tables** (`table.manage`, `tables` module): only in allowed branches. Cannot
+  hide an occupied table or one with unfinished orders; an area can be deleted only when
+  it has no in-use tables.
+- **Table QR codes** (`table.manage` + `qr_ordering` module): every export for printing is
+  audited; **rotation** requires re-authentication and immediately invalidates the old code.
+
+## 3. Permission matrix
+
+⚠ = sensitive permission: the action is audited; money/inventory operations require a
+different approver from the person performing the action (four-eyes, enforced by DB).
+
+| Permission                        | Module      | ⚠   | owner | manager | cashier | waiter | kitchen |
+| --------------------------------- | ----------- | --- | ----- | ------- | ------- | ------ | ------- |
+| `dashboard.view`                  | core        |     | ✓     | ✓       |         |        |         |
+| `settings.manage`                 | core        | ⚠   | ✓     |         |         |        |         |
+| `staff.manage`                    | core        | ⚠   | ✓     | ✓       |         |        |         |
+| `role.manage`                     | core        | ⚠   | ✓     |         |         |        |         |
+| `branch.manage`                   | core        | ⚠   | ✓     |         |         |        |         |
+| `device.manage`                   | core        | ⚠   | ✓     | ✓       |         |        |         |
+| `module.configure`                | core        | ⚠   | ✓     |         |         |        |         |
+| `text.customize`                  | core        |     | ✓     | ✓       |         |        |         |
+| `audit.view`                      | core        |     | ✓     | ✓       |         |        |         |
+| `menu.view`                       | menu        |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `menu.manage`                     | menu        |     | ✓     | ✓       |         |        |         |
+| `menu.toggle_availability`        | menu        |     | ✓     | ✓       | ✓       |        | ✓       |
+| `order.view`                      | orders      |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `order.create`                    | orders      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `order.update`                    | orders      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `order.split_merge`               | orders      |     | ✓     | ✓       | ✓       |        |         |
+| `order.void_item`                 | orders      | ⚠   | ✓     | ✓       |         |        |         |
+| `order.discount`                  | orders      | ⚠   | ✓     | ✓       |         |        |         |
+| `table.view`                      | tables      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `table.manage`                    | tables      |     | ✓     | ✓       |         |        |         |
+| `table.transfer`                  | tables      |     | ✓     | ✓       | ✓       | ✓      |         |
+| `payment.collect`                 | payments    |     | ✓     | ✓       | ✓       |        |         |
+| `payment.refund`                  | payments    | ⚠   | ✓     | ✓       |         |        |         |
+| `payment.confirm_manual_transfer` | payments    | ⚠   | ✓     | ✓       |         |        |         |
+| `printer.manage`                  | printing    |     | ✓     | ✓       |         |        |         |
+| `kitchen.view`                    | kitchen     |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `kitchen.update_status`           | kitchen     |     | ✓     | ✓       |         |        | ✓       |
+| `payout_account.manage`           | vietqr      | ⚠   | ✓     |         |         |        |         |
+| `shift.open`                      | shifts      |     | ✓     | ✓       | ✓       |        |         |
+| `shift.close`                     | shifts      |     | ✓     | ✓       | ✓       |        |         |
+| `shift.view_all`                  | shifts      |     | ✓     | ✓       |         |        |         |
+| `cash_voucher.create`             | shifts      | ⚠   | ✓     | ✓       | ✓       |        |         |
+| `cash_voucher.approve`            | shifts      | ⚠   | ✓     | ✓       |         |        |         |
+| `report.view`                     | reports     |     | ✓     | ✓       |         |        |         |
+| `report.export`                   | reports     | ⚠   | ✓     | ✓       |         |        |         |
+| `inventory.view`                  | inventory   |     | ✓     | ✓       |         |        |         |
+| `inventory.manage`                | inventory   |     | ✓     | ✓       |         |        |         |
+| `inventory.adjust`                | inventory   | ⚠   | ✓     | ✓       |         |        |         |
+| `qr_ordering.manage`              | qr_ordering |     | ✓     | ✓       |         |        |         |
+| `qr_ordering.confirm`             | qr_ordering |     | ✓     | ✓       | ✓       | ✓      |         |
+| `einvoice.issue`                  | einvoice    | ⚠   | ✓     | ✓       | ✓       |        |         |
+| `einvoice.configure`              | einvoice    | ⚠   | ✓     |         |         |        |         |
+
+## 4. How permissions are calculated (every request)
+
+```text
+effective permissions = (user's role permissions) ∩ (permissions in enabled tenant modules)
+route access = route declares a policy ∧ route module enabled
+               ∧ permission granted ∧ URL branch is allowed
+```
+
+- Disable a module ⇒ all its permissions immediately become ineffective at the API, not
+  merely hidden in navigation.
+- A route without an access rule is **denied** (fail-closed; tests enumerate all routes
+  and the allowlist of public routes).
+- Branch scope is additionally enforced by DB RLS (`app.branch_allowed()`), even if API
+  code is wrong.
+- Hiding unauthorized navigation in web/app is **for usability only**; the API + DB make
+  the final authorization decision.

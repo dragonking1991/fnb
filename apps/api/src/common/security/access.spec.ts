@@ -38,6 +38,7 @@ const PUBLIC_ROUTES = new Set([
   'WebhooksController.receive',
   'PublicQrController.menu',
   'PublicQrController.order',
+  'PublicQrController.voiceDraft',
 ]);
 
 describe('route access rules', () => {

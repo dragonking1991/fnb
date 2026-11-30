@@ -175,3 +175,39 @@ export function api(app: NestFastifyApplication, token?: string) {
 }
 
 export const idempotencyKey = () => randomBytes(12).toString('hex');
+
+/**
+ * Work as the platform role in a tenant's context, committed. Tenant tables
+ * force row-level security, so without the context even the table owner
+ * silently reads and writes nothing — assert `rowCount` on writes.
+ */
+export async function inTenant<T>(
+  platform: pg.Pool,
+  tenantId: string,
+  work: (client: pg.PoolClient) => Promise<T>,
+): Promise<T> {
+  const c = await platform.connect();
+  try {
+    await c.query('BEGIN');
+    await c.query(
+      "SELECT set_config('app.tenant_id', $1, true), set_config('app.all_branches', 'on', true)",
+      [tenantId],
+    );
+    const result = await work(c);
+    await c.query('COMMIT');
+    return result;
+  } catch (err) {
+    await c.query('ROLLBACK');
+    throw err;
+  } finally {
+    c.release();
+  }
+}
+
+/** One statement through {@link inTenant}. */
+export const asTenant = <R extends pg.QueryResultRow>(
+  platform: pg.Pool,
+  tenantId: string,
+  text: string,
+  values: unknown[] = [],
+): Promise<pg.QueryResult<R>> => inTenant(platform, tenantId, (c) => c.query<R>(text, values));

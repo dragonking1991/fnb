@@ -25,7 +25,8 @@ export type IconName =
   | 'puzzle'
   | 'languages'
   | 'shield'
-  | 'scroll-text';
+  | 'scroll-text'
+  | 'mic';
 
 export interface NavEntry {
   readonly surface: Surface;
@@ -467,6 +468,20 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
         order: 700,
       },
     ],
+  }),
+  def({
+    key: 'voice_ordering',
+    tier: 'standard',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['orders', 'menu'],
+    icon: 'mic',
+    // Lives inside existing screens (order composer, guest menu): no own nav.
+    nav: [],
+    settings: z.strictObject({
+      /** Guests may dictate on the QR menu (needs `qr_ordering` too). */
+      guestVoice: z.boolean().default(true),
+    }),
   }),
 ];
 

@@ -46,11 +46,22 @@
     },
     "qr_ordering": {
       "name": "Gọi món QR tại bàn",
-      "description": "Khách tự gọi món bằng điện thoại, nhân viên xác nhận"
+      "description": "Khách tự gọi món bằng điện thoại, nhân viên xác nhận",
+      "settings": {
+        "autoConfirm": "Tự xác nhận đơn của khách (gửi thẳng xuống bếp)",
+        "requireStaffOpenedSession": "Chỉ nhận đơn khi nhân viên đã mở bàn"
+      }
     },
     "einvoice": {
       "name": "Hoá đơn điện tử",
       "description": "Xuất hoá đơn qua Viettel, VNPT, MISA…"
+    },
+    "voice_ordering": {
+      "name": "Gọi món bằng giọng nói",
+      "description": "Đọc tên món để lên đơn nhanh, kiểm tra rồi gửi; bếp nghe máy đọc đơn",
+      "settings": {
+        "guestVoice": "Khách được gọi món bằng giọng nói trên menu QR"
+      }
     },
     "page": {
       "title": "Tính năng",
@@ -68,7 +79,9 @@
       "disable": "Tắt tính năng",
       "missingDependencies": "Hãy bật {modules} trước.",
       "hasDependents": "Hãy tắt {modules} trước.",
-      "summary": "Đang bật {enabled}/{total} tính năng"
+      "summary": "Đang bật {enabled}/{total} tính năng",
+      "options": "Tuỳ chọn",
+      "optionSaved": "Đã lưu tuỳ chọn"
     },
     "plans": {
       "core": "Cơ bản",
@@ -349,5 +362,230 @@
       "submit": "Đổi mật khẩu",
       "done": "Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất."
     }
+  },
+  "branches": {
+    "title": "Chi nhánh",
+    "description": "Các điểm bán của quán. Chi nhánh tạm đóng vẫn giữ nguyên dữ liệu và có thể mở lại bất cứ lúc nào.",
+    "add": "Thêm chi nhánh",
+    "readOnly": "Thay đổi chi nhánh ảnh hưởng toàn bộ quán nên chỉ người quản lý tất cả chi nhánh mới thực hiện được. Bạn đang ở chế độ chỉ xem.",
+    "summary": "Chi nhánh đang hoạt động: {active}/{total}",
+    "noAddress": "Chưa có địa chỉ",
+    "openFloor": "Sơ đồ bàn",
+    "status": {
+      "active": "Đang hoạt động",
+      "inactive": "Tạm đóng"
+    },
+    "stats": {
+      "tables": "Bàn",
+      "staff": "Nhân viên",
+      "staffHint": "Nhân viên được phân công riêng cho chi nhánh này (không tính người quản lý tất cả chi nhánh)."
+    },
+    "actions": {
+      "edit": "Sửa",
+      "close": "Tạm đóng",
+      "reopen": "Mở lại"
+    },
+    "form": {
+      "createTitle": "Thêm chi nhánh",
+      "editTitle": "Sửa chi nhánh {name}",
+      "name": "Tên chi nhánh",
+      "nameHint": "Tên nhân viên thấy khi chọn chi nhánh, VD: “Quận 1”, “Nguyễn Huệ”.",
+      "nameRequired": "Vui lòng nhập tên chi nhánh.",
+      "address": "Địa chỉ",
+      "addressHint": "Không bắt buộc. Giúp phân biệt các chi nhánh có tên gần giống nhau.",
+      "create": "Tạo chi nhánh",
+      "save": "Lưu thay đổi",
+      "created": "Đã tạo chi nhánh {name}.",
+      "updated": "Đã lưu chi nhánh {name}.",
+      "limit": "Quán đã có tối đa {limit} chi nhánh."
+    },
+    "close": {
+      "title": "Tạm đóng chi nhánh {name}?",
+      "description": "Nhân viên sẽ không chọn được chi nhánh này và mã QR tại bàn ngừng nhận đơn. Dữ liệu được giữ nguyên, bạn có thể mở lại bất cứ lúc nào.",
+      "confirm": "Tạm đóng",
+      "done": "Đã tạm đóng chi nhánh {name}."
+    },
+    "reopen": {
+      "title": "Mở lại chi nhánh {name}?",
+      "description": "Nhân viên được phân công sẽ dùng lại chi nhánh này và mã QR tại bàn nhận đơn trở lại.",
+      "confirm": "Mở lại",
+      "done": "Đã mở lại chi nhánh {name}."
+    }
+  },
+  "floor": {
+    "title": "Sơ đồ bàn",
+    "description": "Chia khu vực, thêm bàn và sắp xếp giống mặt bằng thực tế. Nhân viên thấy đúng thứ tự này trên ứng dụng.",
+    "addTables": "Thêm bàn",
+    "addArea": "Thêm khu vực",
+    "printAll": "In mã QR",
+    "stats": {
+      "tables": {
+        "one": "{count} bàn",
+        "other": "{count} bàn"
+      },
+      "seats": {
+        "one": "{count} chỗ ngồi",
+        "other": "{count} chỗ ngồi"
+      },
+      "areas": {
+        "one": "{count} khu vực",
+        "other": "{count} khu vực"
+      }
+    },
+    "showHidden": {
+      "one": "Hiện {count} bàn đã ẩn",
+      "other": "Hiện {count} bàn đã ẩn"
+    },
+    "arrange": {
+      "start": "Sắp xếp",
+      "hint": "Dùng các nút mũi tên để đổi thứ tự khu vực và bàn, sau đó bấm “Lưu thứ tự”.",
+      "save": "Lưu thứ tự",
+      "saved": "Đã lưu thứ tự mới."
+    },
+    "empty": {
+      "title": "Chưa có bàn nào",
+      "description": "Tạo khu vực (VD: Tầng 1, Sân vườn) rồi thêm bàn. Có thể thêm cả dãy B1–B10 trong một lần."
+    },
+    "noBranch": {
+      "title": "Chưa có chi nhánh đang hoạt động",
+      "description": "Sơ đồ bàn được quản lý theo từng chi nhánh, nhưng chưa có chi nhánh nào trong phạm vi của bạn đang hoạt động.",
+      "action": "Quản lý chi nhánh"
+    },
+    "unprintable": {
+      "text": {
+        "one": "{count} bàn chưa có mã QR để in.",
+        "other": "{count} bàn chưa có mã QR để in."
+      },
+      "action": "Tạo mã QR"
+    },
+    "area": {
+      "none": "Chưa xếp khu vực",
+      "all": "Tất cả bàn",
+      "count": {
+        "one": "{count} bàn",
+        "other": "{count} bàn"
+      },
+      "empty": "Chưa có bàn nào trong khu vực này.",
+      "add": "Thêm bàn",
+      "addTo": "Thêm bàn vào {name}",
+      "rename": "Đổi tên khu vực {name}",
+      "delete": "Xoá khu vực {name}",
+      "moveUp": "Đưa {name} lên trên",
+      "moveDown": "Đưa {name} xuống dưới"
+    },
+    "table": {
+      "hidden": "Đã ẩn",
+      "noQr": "Chưa có mã QR để in",
+      "edit": "Sửa bàn {name}",
+      "moveEarlier": "Đưa {name} lên trước",
+      "moveLater": "Đưa {name} ra sau"
+    },
+    "areaForm": {
+      "createTitle": "Thêm khu vực",
+      "renameTitle": "Đổi tên khu vực {name}",
+      "name": "Tên khu vực",
+      "nameHint": "VD: Tầng 1, Sân vườn, Phòng VIP.",
+      "nameRequired": "Vui lòng nhập tên khu vực.",
+      "create": "Tạo khu vực",
+      "created": "Đã tạo khu vực {name}.",
+      "renamed": "Đã đổi tên khu vực thành {name}.",
+      "limit": "Mỗi chi nhánh có tối đa {limit} khu vực."
+    },
+    "deleteArea": {
+      "title": "Xoá khu vực {name}?",
+      "description": "Bàn đã ẩn trong khu vực sẽ chuyển sang “Chưa xếp khu vực”. Không thể hoàn tác thao tác này.",
+      "blocked": {
+        "one": "Khu vực còn {count} bàn đang sử dụng. Hãy chuyển bàn sang khu vực khác hoặc ẩn bàn trước khi xoá.",
+        "other": "Khu vực còn {count} bàn đang sử dụng. Hãy chuyển bàn sang khu vực khác hoặc ẩn bàn trước khi xoá."
+      },
+      "confirm": "Xoá khu vực",
+      "done": "Đã xoá khu vực {name}."
+    },
+    "addForm": {
+      "title": "Thêm bàn",
+      "description": "Bàn mới được thêm vào chi nhánh {branch}.",
+      "mode": "Cách thêm",
+      "single": "Một bàn",
+      "series": "Nhiều bàn",
+      "name": "Tên bàn",
+      "nameHint": "Ngắn gọn, dễ gọi, VD: B5, VIP 2.",
+      "nameRequired": "Vui lòng nhập tên bàn.",
+      "defaultPrefix": "B",
+      "prefix": "Tiền tố",
+      "prefixHint": "Đặt trước số bàn, có thể để trống.",
+      "from": "Từ số",
+      "to": "Đến số",
+      "rangeInvalid": "Nhập số nguyên, “Từ số” không được lớn hơn “Đến số”.",
+      "tooMany": "Dãy quá dài: lần này chỉ thêm được tối đa {max} bàn.",
+      "preview": {
+        "one": "Sẽ tạo {count} bàn: {names}",
+        "other": "Sẽ tạo {count} bàn: {names}"
+      },
+      "taken": "Tên đã được dùng: {names}",
+      "area": "Khu vực",
+      "seats": "Số chỗ ngồi",
+      "seatsHint": "Từ 1 đến 100.",
+      "seatsInvalid": "Số chỗ ngồi phải từ 1 đến 100.",
+      "remaining": {
+        "one": "Chi nhánh còn thêm được {count} bàn (tối đa {limit}).",
+        "other": "Chi nhánh còn thêm được {count} bàn (tối đa {limit})."
+      },
+      "limit": "Chi nhánh đã có tối đa {limit} bàn (tính cả bàn đã ẩn).",
+      "submit": {
+        "one": "Thêm {count} bàn",
+        "other": "Thêm {count} bàn"
+      },
+      "created": {
+        "one": "Đã thêm {count} bàn.",
+        "other": "Đã thêm {count} bàn."
+      }
+    },
+    "tableForm": {
+      "title": "Sửa bàn {name}",
+      "seats": "Số chỗ ngồi",
+      "active": "Đang sử dụng",
+      "activeHint": "Tắt để ẩn bàn khỏi ứng dụng nhân viên và ngừng nhận đơn qua mã QR. Lịch sử đơn vẫn được giữ.",
+      "busyHint": "Bàn đang có khách hoặc còn đơn chưa thanh toán nên chưa thể ẩn.",
+      "updated": "Đã lưu bàn {name}.",
+      "qr": {
+        "title": "Mã QR gọi món",
+        "updated": "Mã hiện tại được tạo ngày {date}.",
+        "ready": "Mã QR đã sẵn sàng để in.",
+        "missing": "Bàn chưa có mã QR để in. Hãy tạo mã mới rồi in và dán lên bàn.",
+        "print": "In mã QR",
+        "rotate": "Tạo mã mới",
+        "inactive": "Bàn đang ẩn nên mã QR không nhận đơn."
+      }
+    },
+    "rotate": {
+      "titleOne": "Tạo mã QR mới cho bàn {name}?",
+      "titleMany": "Tạo mã QR mới cho {count} bàn?",
+      "description": "Mã cũ đã in (nếu có) sẽ ngừng hoạt động ngay. Hãy in mã mới và thay lên bàn.",
+      "confirm": "Tạo mã mới",
+      "list": "Các bàn sẽ được tạo mã mới",
+      "done": {
+        "one": "Đã tạo mã QR mới cho {count} bàn. Hãy in và thay lên bàn.",
+        "other": "Đã tạo mã QR mới cho {count} bàn. Hãy in và thay lên bàn."
+      },
+      "print": "In ngay"
+    }
+  },
+  "qrPrint": {
+    "title": "In mã QR gọi món",
+    "description": "Mỗi thẻ chứa mã QR riêng của một bàn. In khổ A4 (6 thẻ mỗi trang) rồi cắt theo đường viền nét đứt.",
+    "print": "In",
+    "back": "Về sơ đồ bàn",
+    "count": {
+      "one": "{count} mã QR · {branch}",
+      "other": "{count} mã QR · {branch}"
+    },
+    "secret": "Mỗi mã QR là chìa khoá gọi món của đúng bàn đó: chỉ dán tại bàn, không chụp gửi ra ngoài. Nếu mã bị lộ, hãy tạo mã mới trong sơ đồ bàn.",
+    "missing": {
+      "one": "{count} bàn chưa có mã QR để in: {names}.",
+      "other": "{count} bàn chưa có mã QR để in: {names}."
+    },
+    "notConfigured": "Chưa cấu hình địa chỉ trang gọi món (ORDER_WEB_ORIGIN) nên chưa in được mã QR. Hãy liên hệ người quản trị hệ thống.",
+    "empty": "Không có bàn đang sử dụng nào để in mã.",
+    "qrLabel": "Mã QR gọi món của bàn {table}"
   }
 }

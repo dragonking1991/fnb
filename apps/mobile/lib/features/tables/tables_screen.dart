@@ -63,7 +63,7 @@ const Map<String, IconData> _statusIcons = {
   'reserved': LucideIcons.armchair,
 };
 
-/// Live table map: refreshed by realtime order/payment events.
+/// Live table map: refreshed by realtime order/payment/floor events.
 class TablesScreen extends ConsumerStatefulWidget {
   const TablesScreen({super.key});
 
@@ -78,7 +78,12 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
   String? _area;
   StreamSubscription<RealtimeEvent>? _events;
 
-  static const _refreshOn = {'order.created', 'qr.order_requested', 'payment.succeeded'};
+  static const _refreshOn = {
+    'order.created',
+    'qr.order_requested',
+    'payment.succeeded',
+    'floor.changed',
+  };
 
   @override
   void initState() {
@@ -88,9 +93,13 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
 
   void _subscribe(RealtimeClient? client) {
     unawaited(_events?.cancel());
-    _events = client?.events.where((e) => _refreshOn.contains(e.name)).listen((_) {
+    _events = client?.events.where((e) => _refreshOn.contains(e.name)).listen((event) {
       final branch = _shownBranch;
-      if (branch != null) ref.invalidate(tablesProvider(branch));
+      // Staff covering several branches hear all of them; only the one on screen matters.
+      final from = event.data['branchId'];
+      if (branch != null && (from is! String || from == branch)) {
+        ref.invalidate(tablesProvider(branch));
+      }
     });
   }
 
@@ -176,9 +185,11 @@ class _TableGrid extends ConsumerWidget {
       return StateMessage(icon: LucideIcons.layoutGrid, title: t(T.tablesEmpty));
     }
     final areas = {for (final table in tables) table.areaName}.whereType<String>().toList();
-    final visible = area == null
+    // A renamed or deleted area (live floor changes) falls back to all tables.
+    final selected = areas.contains(area) ? area : null;
+    final visible = selected == null
         ? tables
-        : tables.where((table) => table.areaName == area).toList();
+        : tables.where((table) => table.areaName == selected).toList();
     return RefreshIndicator(
       onRefresh: onRefresh,
       child: CustomScrollView(
@@ -192,14 +203,14 @@ class _TableGrid extends ConsumerWidget {
                   children: [
                     ChoiceChip(
                       label: Text(t(T.tablesAllAreas)),
-                      selected: area == null,
+                      selected: selected == null,
                       onSelected: (_) => onArea(null),
                     ),
                     for (final name in areas) ...[
                       const SizedBox(width: FnbSpacing.s2),
                       ChoiceChip(
                         label: Text(name),
-                        selected: area == name,
+                        selected: selected == name,
                         onSelected: (_) => onArea(name),
                       ),
                     ],

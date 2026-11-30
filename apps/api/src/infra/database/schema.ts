@@ -152,6 +152,8 @@ export interface DiningTablesTable {
   is_active: Generated<boolean>;
   qr_token_hash: Buffer | null;
   qr_rotated_at: Timestamp | null;
+  /** SecretBox(token) bound to tenant + table (common/security/qr-token.ts); null before 0007. */
+  qr_token_ciphertext: Buffer | null;
 }
 
 export interface TableSessionsTable {

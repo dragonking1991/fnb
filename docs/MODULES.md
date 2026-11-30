@@ -26,6 +26,10 @@ Quy tắc bật/tắt (`checkModuleToggle`, có test): không bật được mod
 bật khi thiếu phụ thuộc; không tắt khi còn module khác phụ thuộc; không tắt module lõi.
 Giao diện giải thích rõ lý do (VD "Hãy tắt Gọi món QR tại bàn trước").
 
+Trang **In mã QR** (`/tables/print`) nằm trong Sơ đồ bàn (`tables`) nhưng chỉ dùng được khi
+`qr_ordering` bật: API `qr-codes` khai báo module này, tắt Gọi món QR thì nút in/xoay mã biến
+mất và API từ chối.
+
 ## 2. Module được thực thi ở đâu
 
 | Lớp        | Cơ chế                                                                                        |

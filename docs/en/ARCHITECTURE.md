@@ -1,0 +1,127 @@
+# Architecture
+
+## 1. Overview
+
+```mermaid
+flowchart LR
+  subgraph Restaurant["Restaurant (LAN)"]
+    POS["POS app (tablet)<br/>print station"]
+    W["Waiter app"]
+    KDS["Kitchen app (KDS)"]
+    PR1["Cashier printer<br/>192.168.x.x:9100"]
+    PR2["Kitchen/bar printer"]
+    POS -- ESC/POS TCP --> PR1 & PR2
+  end
+  Guest["Guest (phone)"] -- HTTPS --> OW["order-web<br/>(Next.js, QR)"]
+  Owner["Owner/Manager"] -- HTTPS --> AW["admin-web<br/>(Next.js BFF)"]
+  OW -- "HTTPS (one validated client IP)" --> API
+  AW -- "HTTPS + Bearer (HttpOnly cookie)" --> API
+  POS & W & KDS -- "HTTPS + WSS" --> API["NestJS API<br/>(Fastify)"]
+  Bank["SePay / Casso"] -- "HMAC webhook" --> API
+  API --> PG[("PostgreSQL 18<br/>RLS")]
+  API --> RD[("Valkey/Redis<br/>rate limiting, pub/sub")]
+```
+
+- **One API** serves every client. The web apps use a **BFF**: tokens stay in Next.js
+  server-side HttpOnly cookies and are never exposed to the browser.
+- **Shared-schema multi-tenancy** uses Row-Level Security; every query runs in a
+  transaction with tenant/branch context.
+- **Realtime** uses Socket.io (websocket-only) with a Redis adapter to scale across
+  multiple instances.
+- **Direct LAN printing** from the POS tablet (Print Hub), as proposed in `note.md` —
+  no intermediary computer is required.
+
+## 2. Monorepo
+
+```text
+apps/
+  api/          NestJS 12 + Fastify, Kysely, SQL migrations (db/migrations), migrate/seed CLI
+  admin-web/    Next.js 16 — administration (BFF, CSP nonce, server actions)
+  order-web/    Next.js 16 — guest QR ordering (anonymous, lightweight, mobile-first)
+  mobile/       Flutter — POS / waiter / kitchen / owner (one app, selectable mode)
+packages/
+  contracts/    Permissions, roles, module catalog, Zod DTOs, error codes (source of truth)
+  i18n/         vi/en messages, override validation, formatting
+  design-tokens/ Light/dark colors, spacing, typography → CSS (Tailwind v4) + Dart
+  web-kit/      Shared by both Next.js apps: i18n, CSP, security headers, client IP, API client
+  eslint-config/ Lint configuration (type-checked TS, React, a11y)
+tools/
+  codegen/      Generate Dart from contracts/i18n/tokens (`pnpm codegen`, CI `codegen:check`)
+  scripts/      setup-env (generates random development secrets)
+infra/docker/   Postgres + Valkey for development (bound to 127.0.0.1)
+docs/           Documentation and ADRs
+```
+
+Dependency rule: `apps/*` → `packages/*`; `packages/*` must not depend on `apps/*`;
+Flutter consumes only **generated** code from `packages/*` (never hand-edit
+`lib/generated`).
+
+## 3. Main flows
+
+### 3.1 Authenticated request
+
+```text
+Client → [Throttle (Redis, by token/IP/(table,IP))] → [AccessGuard: route must declare
+policy; module enabled; permission granted; branch allowed] → Controller (Zod validation)
+→ Service → Database.withTenant(tx: SET LOCAL app.tenant_id/branch_ids)
+→ Postgres (RLS + triggers) → Problem Details (RFC 9457) on error
+```
+
+The principal (user, roles, branches, modules) is reloaded from the database on every
+request, so permission changes, account locks, and module deactivation take effect
+immediately.
+
+### 3.2 Ordering & kitchen
+
+1. POS/waiter sends `POST /v1/branches/:id/orders` with an `Idempotency-Key`; a guest QR
+   order goes through order-web → `POST /v1/public/qr/:token/orders` (status
+   `pending_confirmation`).
+2. The API calculates prices from the catalog; database triggers calculate totals and
+   order versions.
+3. The API publishes `order.created` / `qr.order_requested` / `kitchen.ticket` to the
+   branch room.
+4. KDS displays tickets; POS (the print station) receives `print.job` and prints over LAN.
+
+### 3.3 VietQR payment
+
+```mermaid
+sequenceDiagram
+  participant POS
+  participant API
+  participant Bank as SePay/Casso
+  POS->>API: POST /orders/:id/payment-intents
+  API-->>POS: FNB… reference, amount, VietQR string (EMVCo + CRC)
+  Note over POS: Guest scans and transfers
+  Bank->>API: Webhook (HMAC, timestamp)
+  API->>API: Verify signature → store transaction (idempotently) → match intent
+  alt eligible match
+    API->>API: Record payment → trigger closes order when fully paid
+    API-->>POS: realtime payment.succeeded
+  else mismatch (amount, expiry, version…)
+    API-->>POS: payment.review_required (manager review)
+  end
+```
+
+### 3.4 Tenant customization
+
+- **Modules**: `tenant_modules` + catalog (`packages/contracts`) determine enabled
+  modules, dependencies, and plan; app-config returns navigation by surface. See
+  [MODULES.md](MODULES.md).
+- **Text**: `tenant_texts` stores validated per-locale overrides; changes publish
+  `config.changed` so every device can reload. See [I18N.md](I18N.md).
+
+## 4. Deployment (proposed)
+
+| Component            | Production                                                            | Notes                                                                       |
+| -------------------- | --------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| API                  | Container (≥ 2 instances) behind a load balancer; `node dist/main.js` | `TRUST_PROXY` = LB IP ranges; health checks `/health/live`, `/health/ready` |
+| Migrations           | Separate job using `pnpm db:migrate` as `fnb_owner`                   | Advisory lock + checksum; never run from the API                            |
+| admin-web, order-web | Node containers (`next start`) behind CDN/WAF                         | Set `TRUSTED_PROXY_HOPS` to proxy count; separate domain per app            |
+| PostgreSQL 18        | Managed (TLS, PITR, encryption at rest)                               | Roles `fnb_app`, `fnb_platform`, `fnb_owner`, `fnb_lookup`                  |
+| Valkey/Redis         | Managed, TLS + ACL                                                    | Rate limiting, lockout, realtime pub/sub                                    |
+| App                  | Store (iOS/Android) + MDM for restaurant tablets                      | `API_URL` over HTTPS via `--dart-define`                                    |
+| Observability        | JSON logs (pino) without tokens/real URLs, metrics, tracing           | Alerting per SECURITY §3                                                    |
+
+Environments: `dev` (local Docker Compose), `staging` (synthetic data, production-like),
+`production`. Environment configuration is validated with Zod at startup
+(`apps/api/src/config/config.ts`); missing or invalid values prevent startup.

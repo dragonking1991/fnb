@@ -66,6 +66,9 @@
     "viewCart": "Xem món đã chọn",
     "emptyMenu": "Thực đơn đang được cập nhật.",
     "noteLabel": "Ghi chú cho {name}",
-    "busy": "Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút."
+    "busy": "Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút.",
+    "card": {
+      "scan": "Quét mã để xem thực đơn và gọi món"
+    }
   }
 }

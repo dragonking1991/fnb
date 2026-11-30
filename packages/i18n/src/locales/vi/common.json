@@ -108,7 +108,7 @@
     "signedInAs": "Đang đăng nhập: {name}",
     "stepUp": {
       "title": "Xác nhận mật khẩu của bạn",
-      "description": "Thao tác này cấp quyền nhạy cảm hoặc thay đổi tài khoản của người khác. Nhập mật khẩu của bạn để tiếp tục — trong 5 phút tới bạn không cần nhập lại.",
+      "description": "Đây là thao tác nhạy cảm. Nhập mật khẩu của bạn để tiếp tục — trong 5 phút tới bạn không cần nhập lại.",
       "password": "Mật khẩu của bạn",
       "confirm": "Xác nhận"
     }
@@ -144,7 +144,16 @@
     "role_name_taken": "Đã có vai trò cùng tên, hãy đặt tên khác để tránh nhầm lẫn.",
     "role_holders_out_of_reach": "Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn).",
     "last_owner": "Quán phải luôn còn ít nhất một chủ quán đang hoạt động.",
-    "reauth_required": "Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này."
+    "reauth_required": "Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này.",
+    "branch_name_taken": "Đã có chi nhánh cùng tên, hãy đặt tên khác để tránh nhầm lẫn.",
+    "last_branch": "Quán phải luôn còn ít nhất một chi nhánh đang hoạt động.",
+    "branch_busy": "Chi nhánh còn đơn chưa thanh toán, bàn đang có khách hoặc ca làm việc chưa đóng. Hãy hoàn tất trước khi tạm đóng.",
+    "area_name_taken": "Chi nhánh đã có khu vực cùng tên.",
+    "area_not_empty": "Khu vực vẫn còn bàn đang sử dụng. Hãy chuyển sang khu vực khác hoặc ẩn các bàn đó trước.",
+    "table_name_taken": "Chi nhánh đã có bàn cùng tên.",
+    "table_busy": "Bàn đang có khách hoặc còn đơn chưa thanh toán nên chưa thể ẩn.",
+    "kitchen_move_not_allowed": "Món vừa được cập nhật ở máy khác hoặc không thể chuyển sang trạng thái này. Hãy tải lại danh sách.",
+    "limit_reached": "Đã đạt số lượng tối đa cho phép."
   },
   "roles": {
     "owner": "Chủ quán",

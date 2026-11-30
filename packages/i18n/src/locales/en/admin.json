@@ -46,11 +46,22 @@
     },
     "qr_ordering": {
       "name": "QR table ordering",
-      "description": "Guests order from their phone, staff confirm"
+      "description": "Guests order from their phone, staff confirm",
+      "settings": {
+        "autoConfirm": "Confirm guest orders automatically (straight to the kitchen)",
+        "requireStaffOpenedSession": "Only accept orders once staff have opened the table"
+      }
     },
     "einvoice": {
       "name": "E-invoices",
       "description": "Issue invoices via Viettel, VNPT, MISA…"
+    },
+    "voice_ordering": {
+      "name": "Voice ordering",
+      "description": "Say the items to build an order fast, review, then send; the kitchen can have orders read aloud",
+      "settings": {
+        "guestVoice": "Guests can dictate their order on the QR menu"
+      }
     },
     "page": {
       "title": "Features",
@@ -68,7 +79,9 @@
       "disable": "Turn off",
       "missingDependencies": "Turn on {modules} first.",
       "hasDependents": "Turn off {modules} first.",
-      "summary": "{enabled} of {total} features on"
+      "summary": "{enabled} of {total} features on",
+      "options": "Options",
+      "optionSaved": "Option saved"
     },
     "plans": {
       "core": "Basic",
@@ -349,5 +362,230 @@
       "submit": "Change password",
       "done": "Password changed. Other devices have been signed out."
     }
+  },
+  "branches": {
+    "title": "Branches",
+    "description": "Your store's points of sale. A closed branch keeps all of its data and can be reopened at any time.",
+    "add": "Add branch",
+    "readOnly": "Branch changes affect the whole store, so only staff who manage every branch can make them. You are in read-only mode.",
+    "summary": "Active branches: {active} of {total}",
+    "noAddress": "No address yet",
+    "openFloor": "Floor plan",
+    "status": {
+      "active": "Active",
+      "inactive": "Closed"
+    },
+    "stats": {
+      "tables": "Tables",
+      "staff": "Staff",
+      "staffHint": "Staff assigned to this branch specifically (staff who cover every branch are not counted)."
+    },
+    "actions": {
+      "edit": "Edit",
+      "close": "Close",
+      "reopen": "Reopen"
+    },
+    "form": {
+      "createTitle": "Add branch",
+      "editTitle": "Edit branch {name}",
+      "name": "Branch name",
+      "nameHint": "What staff see when choosing a branch, e.g. “District 1”, “Riverside”.",
+      "nameRequired": "Enter a branch name.",
+      "address": "Address",
+      "addressHint": "Optional. Helps tell apart branches with similar names.",
+      "create": "Create branch",
+      "save": "Save changes",
+      "created": "Branch {name} created.",
+      "updated": "Branch {name} saved.",
+      "limit": "The store already has the maximum of {limit} branches."
+    },
+    "close": {
+      "title": "Close branch {name}?",
+      "description": "Staff can no longer choose this branch and its table QR codes stop taking orders. All data is kept and you can reopen it at any time.",
+      "confirm": "Close branch",
+      "done": "Branch {name} closed."
+    },
+    "reopen": {
+      "title": "Reopen branch {name}?",
+      "description": "Assigned staff can use this branch again and its table QR codes take orders again.",
+      "confirm": "Reopen",
+      "done": "Branch {name} reopened."
+    }
+  },
+  "floor": {
+    "title": "Floor plan",
+    "description": "Group tables into areas and arrange them like your real floor. Staff see the same order in the app.",
+    "addTables": "Add tables",
+    "addArea": "Add area",
+    "printAll": "Print QR codes",
+    "stats": {
+      "tables": {
+        "one": "{count} table",
+        "other": "{count} tables"
+      },
+      "seats": {
+        "one": "{count} seat",
+        "other": "{count} seats"
+      },
+      "areas": {
+        "one": "{count} area",
+        "other": "{count} areas"
+      }
+    },
+    "showHidden": {
+      "one": "Show {count} hidden table",
+      "other": "Show {count} hidden tables"
+    },
+    "arrange": {
+      "start": "Arrange",
+      "hint": "Use the arrow buttons to reorder areas and tables, then select “Save order”.",
+      "save": "Save order",
+      "saved": "New order saved."
+    },
+    "empty": {
+      "title": "No tables yet",
+      "description": "Create areas (e.g. Ground floor, Garden), then add tables. You can add a whole series such as T1–T10 at once."
+    },
+    "noBranch": {
+      "title": "No active branch",
+      "description": "Floor plans belong to a branch, and none of the branches you can access is active.",
+      "action": "Manage branches"
+    },
+    "unprintable": {
+      "text": {
+        "one": "{count} table has no printable QR code yet.",
+        "other": "{count} tables have no printable QR code yet."
+      },
+      "action": "Create QR codes"
+    },
+    "area": {
+      "none": "No area",
+      "all": "All tables",
+      "count": {
+        "one": "{count} table",
+        "other": "{count} tables"
+      },
+      "empty": "No tables in this area yet.",
+      "add": "Add tables",
+      "addTo": "Add tables to {name}",
+      "rename": "Rename area {name}",
+      "delete": "Delete area {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down"
+    },
+    "table": {
+      "hidden": "Hidden",
+      "noQr": "No printable QR code",
+      "edit": "Edit table {name}",
+      "moveEarlier": "Move {name} earlier",
+      "moveLater": "Move {name} later"
+    },
+    "areaForm": {
+      "createTitle": "Add area",
+      "renameTitle": "Rename area {name}",
+      "name": "Area name",
+      "nameHint": "e.g. Ground floor, Garden, VIP room.",
+      "nameRequired": "Enter an area name.",
+      "create": "Create area",
+      "created": "Area {name} created.",
+      "renamed": "Area renamed to {name}.",
+      "limit": "A branch can have up to {limit} areas."
+    },
+    "deleteArea": {
+      "title": "Delete area {name}?",
+      "description": "Hidden tables in this area move to “No area”. This cannot be undone.",
+      "blocked": {
+        "one": "This area still has {count} table in use. Move it to another area or hide it before deleting.",
+        "other": "This area still has {count} tables in use. Move them to another area or hide them before deleting."
+      },
+      "confirm": "Delete area",
+      "done": "Area {name} deleted."
+    },
+    "addForm": {
+      "title": "Add tables",
+      "description": "New tables are added to {branch}.",
+      "mode": "How to add",
+      "single": "One table",
+      "series": "A series",
+      "name": "Table name",
+      "nameHint": "Short and easy to call out, e.g. T5, VIP 2.",
+      "nameRequired": "Enter a table name.",
+      "defaultPrefix": "T",
+      "prefix": "Prefix",
+      "prefixHint": "Goes before the number. Can be left empty.",
+      "from": "From",
+      "to": "To",
+      "rangeInvalid": "Enter whole numbers, with “From” no greater than “To”.",
+      "tooMany": "That range is too long: the maximum for this batch is {max}.",
+      "preview": {
+        "one": "Creates {count} table: {names}",
+        "other": "Creates {count} tables: {names}"
+      },
+      "taken": "Already in use: {names}",
+      "area": "Area",
+      "seats": "Seats",
+      "seatsHint": "1 to 100.",
+      "seatsInvalid": "Seats must be between 1 and 100.",
+      "remaining": {
+        "one": "This branch can take {count} more table (limit {limit}).",
+        "other": "This branch can take {count} more tables (limit {limit})."
+      },
+      "limit": "This branch has reached the limit of {limit} tables (hidden tables included).",
+      "submit": {
+        "one": "Add {count} table",
+        "other": "Add {count} tables"
+      },
+      "created": {
+        "one": "{count} table added.",
+        "other": "{count} tables added."
+      }
+    },
+    "tableForm": {
+      "title": "Edit table {name}",
+      "seats": "Seats",
+      "active": "In use",
+      "activeHint": "Turn off to hide the table from the staff app and stop QR orders. Order history is kept.",
+      "busyHint": "The table has guests or an unpaid order, so it can't be hidden yet.",
+      "updated": "Table {name} saved.",
+      "qr": {
+        "title": "QR ordering code",
+        "updated": "Current code created on {date}.",
+        "ready": "The QR code is ready to print.",
+        "missing": "No printable QR code yet. Create a new one, then print it and place it on the table.",
+        "print": "Print QR code",
+        "rotate": "New code",
+        "inactive": "This table is hidden, so its QR code does not take orders."
+      }
+    },
+    "rotate": {
+      "titleOne": "Create a new QR code for table {name}?",
+      "titleMany": "Create new QR codes for {count} tables?",
+      "description": "Any old code already printed stops working immediately. Print the new code and replace it on the table.",
+      "confirm": "Create new code",
+      "list": "Tables getting a new code",
+      "done": {
+        "one": "New QR code created for {count} table. Print it and replace the old one.",
+        "other": "New QR codes created for {count} tables. Print them and replace the old ones."
+      },
+      "print": "Print now"
+    }
+  },
+  "qrPrint": {
+    "title": "Print QR ordering codes",
+    "description": "Each card carries the unique QR code of one table. Print on A4 (6 cards per page), then cut along the dashed lines.",
+    "print": "Print",
+    "back": "Back to floor plan",
+    "count": {
+      "one": "{count} QR code · {branch}",
+      "other": "{count} QR codes · {branch}"
+    },
+    "secret": "Each QR code is the ordering key of its table: place it only on that table and don't share photos of it. If a code leaks, create a new one from the floor plan.",
+    "missing": {
+      "one": "{count} table has no printable QR code: {names}.",
+      "other": "{count} tables have no printable QR code: {names}."
+    },
+    "notConfigured": "The ordering site address (ORDER_WEB_ORIGIN) is not configured, so QR codes can't be printed. Contact your system administrator.",
+    "empty": "There are no tables in use to print codes for.",
+    "qrLabel": "QR ordering code for table {table}"
   }
 }

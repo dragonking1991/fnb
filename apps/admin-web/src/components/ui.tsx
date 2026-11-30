@@ -1,4 +1,9 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  ReactNode,
+  SelectHTMLAttributes,
+} from 'react';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
 
@@ -12,22 +17,22 @@ const VARIANTS: Record<Variant, string> = {
   'danger-ghost': 'text-danger hover:bg-danger-soft hover:text-on-danger-soft',
 };
 
+/** Button look for links (e.g. `<Link className={buttonClasses('secondary')}>`). */
+export function buttonClasses(variant: Variant = 'primary', className?: string): string {
+  return cx(
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    VARIANTS[variant],
+    className,
+  );
+}
+
 export function Button({
   variant = 'primary',
   className,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return (
-    <button
-      className={cx(
-        'inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-sm font-semibold transition',
-        'disabled:cursor-not-allowed disabled:opacity-50',
-        VARIANTS[variant],
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <button className={buttonClasses(variant, className)} {...props} />;
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
@@ -38,7 +43,7 @@ export function Card({ className, children }: { className?: string; children: Re
   );
 }
 
-export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
+export type Tone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'reserved';
 const TONES: Record<Tone, string> = {
   neutral: 'bg-surface-muted text-fg-muted',
   primary: 'bg-primary-soft text-on-primary-soft',
@@ -46,6 +51,7 @@ const TONES: Record<Tone, string> = {
   warning: 'bg-warning-soft text-on-warning-soft',
   danger: 'bg-danger-soft text-on-danger-soft',
   info: 'bg-info-soft text-on-info-soft',
+  reserved: 'bg-reserved-soft text-on-reserved-soft',
 };
 
 export function Badge({
@@ -76,7 +82,21 @@ export function Input({ className, ...props }: InputHTMLAttributes<HTMLInputElem
       className={cx(
         'min-h-11 w-full rounded-md border border-line-strong/40 bg-surface px-3 text-sm text-fg',
         'placeholder:text-fg-muted/70 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30',
-        'disabled:cursor-not-allowed disabled:bg-surface-muted',
+        'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <select
+      className={cx(
+        'min-h-11 w-full rounded-md border border-line-strong/40 bg-surface px-3 text-sm text-fg',
+        'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30',
+        'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted',
         className,
       )}
       {...props}
@@ -180,7 +200,7 @@ export function PageHeader({
           ) : null}
         </div>
       </div>
-      {actions ? <div className="flex gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
   );
 }

@@ -1,18 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import {
   GUEST_TEXT_PREFIXES,
+  ORDER_LIMITS,
+  type KitchenTicketView,
   type PublicMenuView,
   type PublicOrderAccepted,
   type PublicOrderRequest,
+  type VoiceDraftView,
 } from '@fnb/contracts';
 import { sql } from 'kysely';
 import { ApiError } from '../../common/http/api-error.js';
 import { sha256 } from '../../common/security/crypto.js';
 import { Database, type Tx } from '../../infra/database/database.js';
-import { loadModuleState, moduleSetting } from '../app-config/module-state.js';
+import { loadModuleState, moduleSetting, type ModuleState } from '../app-config/module-state.js';
 import { loadTextOverrides } from '../app-config/text-overrides.js';
 import { AuditService } from '../audit/audit.service.js';
 import { readMenu } from '../catalog/catalog.queries.js';
+import { readKitchenTickets } from '../kitchen/kitchen.queries.js';
+import { announceKitchenTicket } from '../kitchen/kitchen.service.js';
 import {
   claimIdempotencyKey,
   requestHash,
@@ -20,6 +25,7 @@ import {
 } from '../orders/idempotency.js';
 import { OrdersService } from '../orders/orders.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
+import { parseVoiceOrder } from '../voice/voice-parser.js';
 import { QrProbeLimiter } from './qr-probe-limiter.js';
 
 interface ResolvedTable {
@@ -34,6 +40,10 @@ interface ResolvedTable {
 const MAX_PENDING_QR_ORDERS = 5;
 /** QR orders one table may send per 10 minutes whatever their status (auto-confirm included). */
 const MAX_RECENT_QR_ORDERS = 10;
+
+const guestVoice = (modules: ModuleState): boolean =>
+  modules.enabled.has('voice_ordering') &&
+  moduleSetting(modules, 'voice_ordering', 'guestVoice', true);
 
 /**
  * Anonymous guest ordering. The QR token is a rotatable capability (only its
@@ -55,14 +65,34 @@ export class PublicQrService {
     return this.db.withTenant(
       { tenantId: table.tenantId, branches: [table.branchId] },
       async (trx) => {
-        await this.assertEnabled(trx, table);
+        const modules = await this.assertEnabled(trx, table);
         const menu = await readMenu(trx, { onlyAvailable: false });
         return {
           ...menu,
           branchName: table.branchName,
           tableName: table.tableName,
           textOverrides: await loadTextOverrides(trx, GUEST_TEXT_PREFIXES),
+          voiceOrdering: guestVoice(modules),
         };
+      },
+    );
+  }
+
+  /** Dictated order → draft for the guest to check. No side effects, nothing stored. */
+  async voiceDraft(token: string, transcript: string, ip: string): Promise<VoiceDraftView> {
+    const table = await this.resolve(token, ip);
+    return this.db.withTenant(
+      { tenantId: table.tenantId, branches: [table.branchId] },
+      async (trx) => {
+        const modules = await this.assertEnabled(trx, table);
+        if (!guestVoice(modules)) {
+          throw new ApiError(403, 'module_disabled', { meta: { module: 'voice_ordering' } });
+        }
+        const maxItems = moduleSetting(modules, 'qr_ordering', 'maxItemsPerOrder', 20);
+        return parseVoiceOrder(transcript, await readMenu(trx, { onlyAvailable: false }), {
+          maxQuantity: ORDER_LIMITS.qrQuantityMax,
+          maxLines: Math.min(ORDER_LIMITS.qrItemsMax, maxItems),
+        });
       },
     );
   }
@@ -76,7 +106,15 @@ export class PublicQrService {
     const table = await this.resolve(token, ip);
     const result = await this.db.withTenant(
       { tenantId: table.tenantId, branches: [table.branchId] },
-      async (trx) => {
+      async (
+        trx,
+      ): Promise<
+        PublicOrderAccepted & {
+          orderId: string;
+          replay: boolean;
+          ticket?: KitchenTicketView | undefined;
+        }
+      > => {
         const modules = await this.assertEnabled(trx, table);
         const maxItems = moduleSetting(modules, 'qr_ordering', 'maxItemsPerOrder', 20);
         const requireSession = moduleSetting(
@@ -162,7 +200,12 @@ export class PublicQrService {
           ip,
           requestId,
         });
-        return { ...accepted, replay: false };
+        // Auto-confirmed rounds go straight to the kitchen; others wait for staff.
+        const [ticket] =
+          accepted.status === 'open'
+            ? await readKitchenTickets(trx, table.branchId, { orderId: order.id })
+            : [];
+        return { ...accepted, replay: false, ticket };
       },
     );
 
@@ -173,6 +216,12 @@ export class PublicQrService {
         tableId: table.tableId,
         tableName: table.tableName,
       });
+      if (result.ticket) {
+        announceKitchenTicket(this.realtime, table.tenantId, {
+          branchId: table.branchId,
+          ...result.ticket,
+        });
+      }
     }
     return { orderCode: result.orderCode, status: result.status, totalVnd: result.totalVnd };
   }

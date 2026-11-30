@@ -23,4 +23,18 @@
       animation-duration: 0.01ms !important;
     }
   }
+
+  /* Paper is always light, whatever theme is on screen. */
+  @media print {
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+
+    html {
+      background: #fff;
+      color: #000;
+      color-scheme: light;
+    }
+  }
 }

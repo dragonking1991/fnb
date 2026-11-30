@@ -1,0 +1,111 @@
+# Modules & per-restaurant customization
+
+Each tenant enables/disables features based on needs and subscription plan, configures
+each module, and customizes labels (e.g. “Tables” → “Rooms”). All enforcement happens in
+the **API**; the UI only reflects the result.
+
+## 1. Current catalog
+
+| Module        | Tier     | Can disable     | Dependencies         | Navigation (surface:route)                                                                                                                  |
+| ------------- | -------- | --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`        | core     | no (foundation) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `menu`        | core     | no (foundation) | —                    | admin:/menu                                                                                                                                 |
+| `orders`      | core     | no (foundation) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`      | core     | yes             | orders               | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`    | core     | no (foundation) | orders               | —                                                                                                                                           |
+| `printing`    | core     | yes             | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`     | standard | yes             | orders               | kds:/kitchen                                                                                                                                |
+| `vietqr`      | standard | yes             | payments             | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`      | standard | yes             | payments             | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`     | standard | yes             | orders               | admin, owner:/reports                                                                                                                       |
+| `inventory`   | pro      | yes             | menu                 | admin:/inventory                                                                                                                            |
+| `qr_ordering` | pro      | yes             | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`    | pro      | yes             | payments             | admin:/einvoices                                                                                                                            |
+
+Toggle rules (`checkModuleToggle`, tested): cannot enable modules outside the plan; cannot
+enable without dependencies; cannot disable a module while another enabled module
+depends on it; foundation modules cannot be disabled. The UI explains why (e.g. “Disable
+QR table ordering first”).
+
+The QR print page (`/tables/print`) belongs to the `tables` floor plan but is available
+only when `qr_ordering` is enabled: the `qr-codes` API requires that module; when QR
+ordering is off, print/rotate actions disappear and the API rejects requests.
+
+## 2. Where modules are enforced
+
+| Layer         | Mechanism                                                                                                       |
+| ------------- | --------------------------------------------------------------------------------------------------------------- |
+| API           | `@RequireModule` / route access rules; permissions for disabled modules are excluded from effective permissions |
+| Realtime      | Rooms for enabled modules only (KDS, print station, payment review)                                             |
+| App-config    | `nav` contains only enabled-module entries that match permissions and surface                                   |
+| Web/App       | Build menus from `nav`; redirect when a route is no longer allowed                                              |
+| Configuration | Validate module `settings` with Zod `strictObject` (unknown keys rejected)                                      |
+
+## 3. Adding a module (example: `loyalty`)
+
+1. **Module key** — add `'loyalty'` to `MODULE_KEYS`
+   (`packages/contracts/src/modules/keys.ts`). Keys are stored in the DB: **never rename
+   them**, only add new ones.
+2. **Permissions** — add `loyalty.view`, `loyalty.manage` (mark `sensitive` if money is
+   involved) in `permissions.ts`; assign them to seed roles in `roles.ts`.
+3. **Catalog** — declare it in `catalog.ts`:
+   ```ts
+   def({
+     key: 'loyalty',
+     tier: 'pro',
+     canDisable: true,
+     defaultEnabled: false,
+     dependsOn: ['orders'],
+     icon: 'gift',
+     nav: [
+       { surface: 'admin', route: '/loyalty', labelKey: 'nav.loyalty', icon: 'gift', requires: 'loyalty.manage', order: 650 },
+       { surface: 'pos', route: '/loyalty', labelKey: 'nav.loyalty', icon: 'gift', requires: 'loyalty.view', order: 40 },
+     ],
+     settings: z.strictObject({ pointsPerVnd: z.int().min(1).max(1_000_000).default(10_000) }),
+   }),
+   ```
+   New icon: add it to `IconName`, map it to Lucide in
+   `apps/admin-web/src/components/icons.tsx` and to a Material icon in
+   `apps/mobile/lib/core/modules/module_registry.dart`.
+4. **Text** — add `modules.loyalty.name`, `modules.loyalty.description`, and
+   `nav.loyalty` to both `vi` and `en` (tests require matching keys and placeholders).
+5. **Generate code** — run `pnpm codegen` (updates Dart); CI runs `codegen:check`.
+6. **DB** — add `apps/api/db/migrations/000N_loyalty.sql`: tenant tables need `tenant_id`,
+   `SELECT app.apply_tenant_rls('…', 'branch_id')`, least-privilege GRANTs for `fnb_app`,
+   and data constraints. Never edit an applied migration (checksum).
+7. **API** — add a NestJS module at `apps/api/src/modules/loyalty`; controllers use
+   `@RequireModule('loyalty')`, every route uses `@RequirePermissions(...)` (or
+   `@Public()` if truly public; add it to the `access.spec.ts` allowlist); register it in
+   `FEATURE_MODULES`. Integration tests must reject other tenants, missing permissions,
+   and disabled modules.
+8. **UI** — add admin page `apps/admin-web/src/app/(app)/loyalty/page.tsx`; add app screens
+   under `apps/mobile/lib/features/loyalty/` and register in
+   `apps/mobile/lib/app/screens.dart`. If a route has no screen, the app shows “Coming
+   soon”, so enabling a new module does not break older app versions.
+9. **Docs** — update this table and the matrix in [ROLES.md](ROLES.md).
+
+## 4. Per-module settings
+
+`PATCH /v1/settings/modules/:key` with `{ enabled?, settings?, sortOrder? }`:
+
+- Validate `settings` with the module schema and fill defaults automatically.
+- Audit changes, increment `config_version`, and publish `config.changed` to all devices.
+
+Example `qr_ordering` settings: `requireStaffOpenedSession` (enabled by default),
+`autoConfirm`, `maxItemsPerOrder`.
+
+## 5. Custom text
+
+- The admin **Customize text** screen lists every key, its default, and the tenant value
+  for each locale; it can filter to “customized only”; blank resets to default.
+- Accept **plain text only**: no HTML tags, preserve placeholders (`{table}`, `{count}`,
+  etc.), ≤ 200 characters, strip control/hidden characters.
+- `auth.*`, `errors.*`, and `payments.*` **cannot be edited** (prevents tampering with
+  payment/login instructions).
+- Only the **owner** (`settings.manage`) can edit guest-visible text (`qr.*`, `common.*`);
+  managers see a “Owner only” label. These texts cannot contain bank-account numbers,
+  phone numbers (runs of ≥ 6 digits), or payment terms (account number, bank transfer,
+  MoMo, etc.). Payment information is shown only via system-generated VietQR.
+- Every save writes an audit entry with **old → new** values.
+- Applied everywhere: admin web, app (after loading app-config), and guest QR page (only
+  `qr.*`, `common.*`). See [I18N.md](I18N.md).

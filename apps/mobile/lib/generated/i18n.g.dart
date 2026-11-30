@@ -50,9 +50,44 @@ const Map<String, Map<String, String>> kMessages = {
     'auth.session.expired': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
     'auth.signedInAs': 'Đang đăng nhập: {name}',
     'auth.stepUp.confirm': 'Xác nhận',
-    'auth.stepUp.description': 'Thao tác này cấp quyền nhạy cảm hoặc thay đổi tài khoản của người khác. Nhập mật khẩu của bạn để tiếp tục — trong 5 phút tới bạn không cần nhập lại.',
+    'auth.stepUp.description': 'Đây là thao tác nhạy cảm. Nhập mật khẩu của bạn để tiếp tục — trong 5 phút tới bạn không cần nhập lại.',
     'auth.stepUp.password': 'Mật khẩu của bạn',
     'auth.stepUp.title': 'Xác nhận mật khẩu của bạn',
+    'branches.actions.close': 'Tạm đóng',
+    'branches.actions.edit': 'Sửa',
+    'branches.actions.reopen': 'Mở lại',
+    'branches.add': 'Thêm chi nhánh',
+    'branches.close.confirm': 'Tạm đóng',
+    'branches.close.description': 'Nhân viên sẽ không chọn được chi nhánh này và mã QR tại bàn ngừng nhận đơn. Dữ liệu được giữ nguyên, bạn có thể mở lại bất cứ lúc nào.',
+    'branches.close.done': 'Đã tạm đóng chi nhánh {name}.',
+    'branches.close.title': 'Tạm đóng chi nhánh {name}?',
+    'branches.description': 'Các điểm bán của quán. Chi nhánh tạm đóng vẫn giữ nguyên dữ liệu và có thể mở lại bất cứ lúc nào.',
+    'branches.form.address': 'Địa chỉ',
+    'branches.form.addressHint': 'Không bắt buộc. Giúp phân biệt các chi nhánh có tên gần giống nhau.',
+    'branches.form.create': 'Tạo chi nhánh',
+    'branches.form.createTitle': 'Thêm chi nhánh',
+    'branches.form.created': 'Đã tạo chi nhánh {name}.',
+    'branches.form.editTitle': 'Sửa chi nhánh {name}',
+    'branches.form.limit': 'Quán đã có tối đa {limit} chi nhánh.',
+    'branches.form.name': 'Tên chi nhánh',
+    'branches.form.nameHint': 'Tên nhân viên thấy khi chọn chi nhánh, VD: “Quận 1”, “Nguyễn Huệ”.',
+    'branches.form.nameRequired': 'Vui lòng nhập tên chi nhánh.',
+    'branches.form.save': 'Lưu thay đổi',
+    'branches.form.updated': 'Đã lưu chi nhánh {name}.',
+    'branches.noAddress': 'Chưa có địa chỉ',
+    'branches.openFloor': 'Sơ đồ bàn',
+    'branches.readOnly': 'Thay đổi chi nhánh ảnh hưởng toàn bộ quán nên chỉ người quản lý tất cả chi nhánh mới thực hiện được. Bạn đang ở chế độ chỉ xem.',
+    'branches.reopen.confirm': 'Mở lại',
+    'branches.reopen.description': 'Nhân viên được phân công sẽ dùng lại chi nhánh này và mã QR tại bàn nhận đơn trở lại.',
+    'branches.reopen.done': 'Đã mở lại chi nhánh {name}.',
+    'branches.reopen.title': 'Mở lại chi nhánh {name}?',
+    'branches.stats.staff': 'Nhân viên',
+    'branches.stats.staffHint': 'Nhân viên được phân công riêng cho chi nhánh này (không tính người quản lý tất cả chi nhánh).',
+    'branches.stats.tables': 'Bàn',
+    'branches.status.active': 'Đang hoạt động',
+    'branches.status.inactive': 'Tạm đóng',
+    'branches.summary': 'Chi nhánh đang hoạt động: {active}/{total}',
+    'branches.title': 'Chi nhánh',
     'common.a11y.closeMenu': 'Đóng menu',
     'common.a11y.mainNavigation': 'Điều hướng chính',
     'common.a11y.openMenu': 'Mở menu',
@@ -116,13 +151,19 @@ const Map<String, Map<String, String>> kMessages = {
     'deviceSettings.language': 'Ngôn ngữ',
     'deviceSettings.title': 'Cài đặt thiết bị',
     'deviceSettings.version': 'Phiên bản {version}',
+    'errors.area_name_taken': 'Chi nhánh đã có khu vực cùng tên.',
+    'errors.area_not_empty': 'Khu vực vẫn còn bàn đang sử dụng. Hãy chuyển sang khu vực khác hoặc ẩn các bàn đó trước.',
+    'errors.branch_busy': 'Chi nhánh còn đơn chưa thanh toán, bàn đang có khách hoặc ca làm việc chưa đóng. Hãy hoàn tất trước khi tạm đóng.',
     'errors.branch_forbidden': 'Bạn không có quyền với chi nhánh này.',
+    'errors.branch_name_taken': 'Đã có chi nhánh cùng tên, hãy đặt tên khác để tránh nhầm lẫn.',
     'errors.conflict': 'Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.',
     'errors.forbidden': 'Bạn không có quyền thực hiện thao tác này.',
     'errors.idempotency_conflict': 'Yêu cầu này đã được xử lý.',
     'errors.internal_error': 'Hệ thống gặp sự cố. Vui lòng thử lại.',
     'errors.invalid_credentials': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
+    'errors.last_branch': 'Quán phải luôn còn ít nhất một chi nhánh đang hoạt động.',
     'errors.last_owner': 'Quán phải luôn còn ít nhất một chủ quán đang hoạt động.',
+    'errors.limit_reached': 'Đã đạt số lượng tối đa cho phép.',
     'errors.module_cannot_disable': 'Tính năng này luôn bật.',
     'errors.module_disabled': 'Tính năng này đang tắt.',
     'errors.module_has_dependents': 'Có tính năng khác đang phụ thuộc vào tính năng này.',
@@ -138,6 +179,8 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.role_not_assignable': 'Vai trò này có quyền vượt quá quyền của bạn.',
     'errors.role_read_only': 'Vai trò mẫu của hệ thống không sửa được — hãy sao chép để tuỳ chỉnh.',
     'errors.stale_version': 'Đơn hàng đã thay đổi. Vui lòng kiểm tra lại.',
+    'errors.table_busy': 'Bàn đang có khách hoặc còn đơn chưa thanh toán nên chưa thể ẩn.',
+    'errors.table_name_taken': 'Chi nhánh đã có bàn cùng tên.',
     'errors.text_invalid': 'Văn bản không hợp lệ: giữ nguyên biến và không dùng các ký tự đặc biệt như ngoặc nhọn.',
     'errors.text_key_locked': 'Văn bản này đã bị khoá để đảm bảo an toàn.',
     'errors.text_key_unknown': 'Khoá văn bản không tồn tại.',
@@ -147,6 +190,112 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.unauthenticated': 'Vui lòng đăng nhập.',
     'errors.username_taken': 'Tên đăng nhập này đã có người dùng.',
     'errors.validation_failed': 'Một số trường chưa hợp lệ.',
+    'floor.addArea': 'Thêm khu vực',
+    'floor.addForm.area': 'Khu vực',
+    'floor.addForm.created.one': 'Đã thêm {count} bàn.',
+    'floor.addForm.created.other': 'Đã thêm {count} bàn.',
+    'floor.addForm.defaultPrefix': 'B',
+    'floor.addForm.description': 'Bàn mới được thêm vào chi nhánh {branch}.',
+    'floor.addForm.from': 'Từ số',
+    'floor.addForm.limit': 'Chi nhánh đã có tối đa {limit} bàn (tính cả bàn đã ẩn).',
+    'floor.addForm.mode': 'Cách thêm',
+    'floor.addForm.name': 'Tên bàn',
+    'floor.addForm.nameHint': 'Ngắn gọn, dễ gọi, VD: B5, VIP 2.',
+    'floor.addForm.nameRequired': 'Vui lòng nhập tên bàn.',
+    'floor.addForm.prefix': 'Tiền tố',
+    'floor.addForm.prefixHint': 'Đặt trước số bàn, có thể để trống.',
+    'floor.addForm.preview.one': 'Sẽ tạo {count} bàn: {names}',
+    'floor.addForm.preview.other': 'Sẽ tạo {count} bàn: {names}',
+    'floor.addForm.rangeInvalid': 'Nhập số nguyên, “Từ số” không được lớn hơn “Đến số”.',
+    'floor.addForm.remaining.one': 'Chi nhánh còn thêm được {count} bàn (tối đa {limit}).',
+    'floor.addForm.remaining.other': 'Chi nhánh còn thêm được {count} bàn (tối đa {limit}).',
+    'floor.addForm.seats': 'Số chỗ ngồi',
+    'floor.addForm.seatsHint': 'Từ 1 đến 100.',
+    'floor.addForm.seatsInvalid': 'Số chỗ ngồi phải từ 1 đến 100.',
+    'floor.addForm.series': 'Nhiều bàn',
+    'floor.addForm.single': 'Một bàn',
+    'floor.addForm.submit.one': 'Thêm {count} bàn',
+    'floor.addForm.submit.other': 'Thêm {count} bàn',
+    'floor.addForm.taken': 'Tên đã được dùng: {names}',
+    'floor.addForm.title': 'Thêm bàn',
+    'floor.addForm.to': 'Đến số',
+    'floor.addForm.tooMany': 'Dãy quá dài: lần này chỉ thêm được tối đa {max} bàn.',
+    'floor.addTables': 'Thêm bàn',
+    'floor.area.add': 'Thêm bàn',
+    'floor.area.addTo': 'Thêm bàn vào {name}',
+    'floor.area.all': 'Tất cả bàn',
+    'floor.area.count.one': '{count} bàn',
+    'floor.area.count.other': '{count} bàn',
+    'floor.area.delete': 'Xoá khu vực {name}',
+    'floor.area.empty': 'Chưa có bàn nào trong khu vực này.',
+    'floor.area.moveDown': 'Đưa {name} xuống dưới',
+    'floor.area.moveUp': 'Đưa {name} lên trên',
+    'floor.area.none': 'Chưa xếp khu vực',
+    'floor.area.rename': 'Đổi tên khu vực {name}',
+    'floor.areaForm.create': 'Tạo khu vực',
+    'floor.areaForm.createTitle': 'Thêm khu vực',
+    'floor.areaForm.created': 'Đã tạo khu vực {name}.',
+    'floor.areaForm.limit': 'Mỗi chi nhánh có tối đa {limit} khu vực.',
+    'floor.areaForm.name': 'Tên khu vực',
+    'floor.areaForm.nameHint': 'VD: Tầng 1, Sân vườn, Phòng VIP.',
+    'floor.areaForm.nameRequired': 'Vui lòng nhập tên khu vực.',
+    'floor.areaForm.renameTitle': 'Đổi tên khu vực {name}',
+    'floor.areaForm.renamed': 'Đã đổi tên khu vực thành {name}.',
+    'floor.arrange.hint': 'Dùng các nút mũi tên để đổi thứ tự khu vực và bàn, sau đó bấm “Lưu thứ tự”.',
+    'floor.arrange.save': 'Lưu thứ tự',
+    'floor.arrange.saved': 'Đã lưu thứ tự mới.',
+    'floor.arrange.start': 'Sắp xếp',
+    'floor.deleteArea.blocked.one': 'Khu vực còn {count} bàn đang sử dụng. Hãy chuyển bàn sang khu vực khác hoặc ẩn bàn trước khi xoá.',
+    'floor.deleteArea.blocked.other': 'Khu vực còn {count} bàn đang sử dụng. Hãy chuyển bàn sang khu vực khác hoặc ẩn bàn trước khi xoá.',
+    'floor.deleteArea.confirm': 'Xoá khu vực',
+    'floor.deleteArea.description': 'Bàn đã ẩn trong khu vực sẽ chuyển sang “Chưa xếp khu vực”. Không thể hoàn tác thao tác này.',
+    'floor.deleteArea.done': 'Đã xoá khu vực {name}.',
+    'floor.deleteArea.title': 'Xoá khu vực {name}?',
+    'floor.description': 'Chia khu vực, thêm bàn và sắp xếp giống mặt bằng thực tế. Nhân viên thấy đúng thứ tự này trên ứng dụng.',
+    'floor.empty.description': 'Tạo khu vực (VD: Tầng 1, Sân vườn) rồi thêm bàn. Có thể thêm cả dãy B1–B10 trong một lần.',
+    'floor.empty.title': 'Chưa có bàn nào',
+    'floor.noBranch.action': 'Quản lý chi nhánh',
+    'floor.noBranch.description': 'Sơ đồ bàn được quản lý theo từng chi nhánh, nhưng chưa có chi nhánh nào trong phạm vi của bạn đang hoạt động.',
+    'floor.noBranch.title': 'Chưa có chi nhánh đang hoạt động',
+    'floor.printAll': 'In mã QR',
+    'floor.rotate.confirm': 'Tạo mã mới',
+    'floor.rotate.description': 'Mã cũ đã in (nếu có) sẽ ngừng hoạt động ngay. Hãy in mã mới và thay lên bàn.',
+    'floor.rotate.done.one': 'Đã tạo mã QR mới cho {count} bàn. Hãy in và thay lên bàn.',
+    'floor.rotate.done.other': 'Đã tạo mã QR mới cho {count} bàn. Hãy in và thay lên bàn.',
+    'floor.rotate.list': 'Các bàn sẽ được tạo mã mới',
+    'floor.rotate.print': 'In ngay',
+    'floor.rotate.titleMany': 'Tạo mã QR mới cho {count} bàn?',
+    'floor.rotate.titleOne': 'Tạo mã QR mới cho bàn {name}?',
+    'floor.showHidden.one': 'Hiện {count} bàn đã ẩn',
+    'floor.showHidden.other': 'Hiện {count} bàn đã ẩn',
+    'floor.stats.areas.one': '{count} khu vực',
+    'floor.stats.areas.other': '{count} khu vực',
+    'floor.stats.seats.one': '{count} chỗ ngồi',
+    'floor.stats.seats.other': '{count} chỗ ngồi',
+    'floor.stats.tables.one': '{count} bàn',
+    'floor.stats.tables.other': '{count} bàn',
+    'floor.table.edit': 'Sửa bàn {name}',
+    'floor.table.hidden': 'Đã ẩn',
+    'floor.table.moveEarlier': 'Đưa {name} lên trước',
+    'floor.table.moveLater': 'Đưa {name} ra sau',
+    'floor.table.noQr': 'Chưa có mã QR để in',
+    'floor.tableForm.active': 'Đang sử dụng',
+    'floor.tableForm.activeHint': 'Tắt để ẩn bàn khỏi ứng dụng nhân viên và ngừng nhận đơn qua mã QR. Lịch sử đơn vẫn được giữ.',
+    'floor.tableForm.busyHint': 'Bàn đang có khách hoặc còn đơn chưa thanh toán nên chưa thể ẩn.',
+    'floor.tableForm.qr.inactive': 'Bàn đang ẩn nên mã QR không nhận đơn.',
+    'floor.tableForm.qr.missing': 'Bàn chưa có mã QR để in. Hãy tạo mã mới rồi in và dán lên bàn.',
+    'floor.tableForm.qr.print': 'In mã QR',
+    'floor.tableForm.qr.ready': 'Mã QR đã sẵn sàng để in.',
+    'floor.tableForm.qr.rotate': 'Tạo mã mới',
+    'floor.tableForm.qr.title': 'Mã QR gọi món',
+    'floor.tableForm.qr.updated': 'Mã hiện tại được tạo ngày {date}.',
+    'floor.tableForm.seats': 'Số chỗ ngồi',
+    'floor.tableForm.title': 'Sửa bàn {name}',
+    'floor.tableForm.updated': 'Đã lưu bàn {name}.',
+    'floor.title': 'Sơ đồ bàn',
+    'floor.unprintable.action': 'Tạo mã QR',
+    'floor.unprintable.text.one': '{count} bàn chưa có mã QR để in.',
+    'floor.unprintable.text.other': '{count} bàn chưa có mã QR để in.',
     'kitchen.empty': 'Chưa có phiếu nào.',
     'kitchen.markReady': 'Báo xong',
     'kitchen.markServed': 'Đã ra món',
@@ -325,6 +474,7 @@ const Map<String, Map<String, String>> kMessages = {
     'printing.unreachable': 'Không kết nối được máy in. Kiểm tra địa chỉ IP và nguồn máy in.',
     'qr.add': 'Thêm',
     'qr.busy': 'Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút.',
+    'qr.card.scan': 'Quét mã để xem thực đơn và gọi món',
     'qr.cart.empty': 'Chưa chọn món nào',
     'qr.cart.items.one': '{count} món',
     'qr.cart.items.other': '{count} món',
@@ -360,6 +510,18 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.unavailable.description': 'Vui lòng gọi nhân viên để được phục vụ.',
     'qr.unavailable.title': 'Tạm ngưng nhận đơn qua QR',
     'qr.viewCart': 'Xem món đã chọn',
+    'qrPrint.back': 'Về sơ đồ bàn',
+    'qrPrint.count.one': '{count} mã QR · {branch}',
+    'qrPrint.count.other': '{count} mã QR · {branch}',
+    'qrPrint.description': 'Mỗi thẻ chứa mã QR riêng của một bàn. In khổ A4 (6 thẻ mỗi trang) rồi cắt theo đường viền nét đứt.',
+    'qrPrint.empty': 'Không có bàn đang sử dụng nào để in mã.',
+    'qrPrint.missing.one': '{count} bàn chưa có mã QR để in: {names}.',
+    'qrPrint.missing.other': '{count} bàn chưa có mã QR để in: {names}.',
+    'qrPrint.notConfigured': 'Chưa cấu hình địa chỉ trang gọi món (ORDER_WEB_ORIGIN) nên chưa in được mã QR. Hãy liên hệ người quản trị hệ thống.',
+    'qrPrint.print': 'In',
+    'qrPrint.qrLabel': 'Mã QR gọi món của bàn {table}',
+    'qrPrint.secret': 'Mỗi mã QR là chìa khoá gọi món của đúng bàn đó: chỉ dán tại bàn, không chụp gửi ra ngoài. Nếu mã bị lộ, hãy tạo mã mới trong sơ đồ bàn.',
+    'qrPrint.title': 'In mã QR gọi món',
     'roleEditor.clearGroup': 'Bỏ chọn nhóm',
     'roleEditor.create': 'Tạo vai trò',
     'roleEditor.created': 'Đã tạo vai trò {name}.',
@@ -537,9 +699,44 @@ const Map<String, Map<String, String>> kMessages = {
     'auth.session.expired': 'Your session has expired. Please sign in again.',
     'auth.signedInAs': 'Signed in as {name}',
     'auth.stepUp.confirm': 'Confirm',
-    'auth.stepUp.description': 'This grants sensitive permissions or changes someone else’s account. Enter your password to continue — you will not be asked again for 5 minutes.',
+    'auth.stepUp.description': 'This is a sensitive action. Enter your password to continue — you will not be asked again for 5 minutes.',
     'auth.stepUp.password': 'Your password',
     'auth.stepUp.title': 'Confirm your password',
+    'branches.actions.close': 'Close',
+    'branches.actions.edit': 'Edit',
+    'branches.actions.reopen': 'Reopen',
+    'branches.add': 'Add branch',
+    'branches.close.confirm': 'Close branch',
+    'branches.close.description': 'Staff can no longer choose this branch and its table QR codes stop taking orders. All data is kept and you can reopen it at any time.',
+    'branches.close.done': 'Branch {name} closed.',
+    'branches.close.title': 'Close branch {name}?',
+    'branches.description': 'Your store\'s points of sale. A closed branch keeps all of its data and can be reopened at any time.',
+    'branches.form.address': 'Address',
+    'branches.form.addressHint': 'Optional. Helps tell apart branches with similar names.',
+    'branches.form.create': 'Create branch',
+    'branches.form.createTitle': 'Add branch',
+    'branches.form.created': 'Branch {name} created.',
+    'branches.form.editTitle': 'Edit branch {name}',
+    'branches.form.limit': 'The store already has the maximum of {limit} branches.',
+    'branches.form.name': 'Branch name',
+    'branches.form.nameHint': 'What staff see when choosing a branch, e.g. “District 1”, “Riverside”.',
+    'branches.form.nameRequired': 'Enter a branch name.',
+    'branches.form.save': 'Save changes',
+    'branches.form.updated': 'Branch {name} saved.',
+    'branches.noAddress': 'No address yet',
+    'branches.openFloor': 'Floor plan',
+    'branches.readOnly': 'Branch changes affect the whole store, so only staff who manage every branch can make them. You are in read-only mode.',
+    'branches.reopen.confirm': 'Reopen',
+    'branches.reopen.description': 'Assigned staff can use this branch again and its table QR codes take orders again.',
+    'branches.reopen.done': 'Branch {name} reopened.',
+    'branches.reopen.title': 'Reopen branch {name}?',
+    'branches.stats.staff': 'Staff',
+    'branches.stats.staffHint': 'Staff assigned to this branch specifically (staff who cover every branch are not counted).',
+    'branches.stats.tables': 'Tables',
+    'branches.status.active': 'Active',
+    'branches.status.inactive': 'Closed',
+    'branches.summary': 'Active branches: {active} of {total}',
+    'branches.title': 'Branches',
     'common.a11y.closeMenu': 'Close menu',
     'common.a11y.mainNavigation': 'Main navigation',
     'common.a11y.openMenu': 'Open menu',
@@ -603,13 +800,19 @@ const Map<String, Map<String, String>> kMessages = {
     'deviceSettings.language': 'Language',
     'deviceSettings.title': 'Device settings',
     'deviceSettings.version': 'Version {version}',
+    'errors.area_name_taken': 'This branch already has an area with this name.',
+    'errors.area_not_empty': 'This area still has tables in use. Move them to another area or hide them first.',
+    'errors.branch_busy': 'This branch still has unpaid orders, seated tables or an open shift. Finish them before closing it.',
     'errors.branch_forbidden': 'You don\'t have access to this branch.',
+    'errors.branch_name_taken': 'A branch with this name already exists. Choose another name to avoid confusion.',
     'errors.conflict': 'Someone else just changed this. Reload and try again.',
     'errors.forbidden': 'You don\'t have permission to do this.',
     'errors.idempotency_conflict': 'This request was already processed.',
     'errors.internal_error': 'Something went wrong on our side. Please try again.',
     'errors.invalid_credentials': 'Store code, username or password is incorrect.',
+    'errors.last_branch': 'The store must always keep at least one active branch.',
     'errors.last_owner': 'The business must always keep at least one active owner.',
+    'errors.limit_reached': 'The maximum allowed number has been reached.',
     'errors.module_cannot_disable': 'This feature is always on.',
     'errors.module_disabled': 'This feature is turned off.',
     'errors.module_has_dependents': 'Other features depend on this one.',
@@ -625,6 +828,8 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.role_not_assignable': 'This role has permissions beyond your own.',
     'errors.role_read_only': 'System roles are read-only — duplicate one to customise it.',
     'errors.stale_version': 'The order has changed. Please review it again.',
+    'errors.table_busy': 'The table has guests or an unpaid order, so it can\'t be hidden yet.',
+    'errors.table_name_taken': 'This branch already has a table with this name.',
     'errors.text_invalid': 'Invalid text: keep the placeholders and avoid special characters such as angle or curly brackets.',
     'errors.text_key_locked': 'This text is locked for safety.',
     'errors.text_key_unknown': 'Unknown text key.',
@@ -634,6 +839,112 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.unauthenticated': 'Please sign in.',
     'errors.username_taken': 'This username is already in use.',
     'errors.validation_failed': 'Some fields are invalid.',
+    'floor.addArea': 'Add area',
+    'floor.addForm.area': 'Area',
+    'floor.addForm.created.one': '{count} table added.',
+    'floor.addForm.created.other': '{count} tables added.',
+    'floor.addForm.defaultPrefix': 'T',
+    'floor.addForm.description': 'New tables are added to {branch}.',
+    'floor.addForm.from': 'From',
+    'floor.addForm.limit': 'This branch has reached the limit of {limit} tables (hidden tables included).',
+    'floor.addForm.mode': 'How to add',
+    'floor.addForm.name': 'Table name',
+    'floor.addForm.nameHint': 'Short and easy to call out, e.g. T5, VIP 2.',
+    'floor.addForm.nameRequired': 'Enter a table name.',
+    'floor.addForm.prefix': 'Prefix',
+    'floor.addForm.prefixHint': 'Goes before the number. Can be left empty.',
+    'floor.addForm.preview.one': 'Creates {count} table: {names}',
+    'floor.addForm.preview.other': 'Creates {count} tables: {names}',
+    'floor.addForm.rangeInvalid': 'Enter whole numbers, with “From” no greater than “To”.',
+    'floor.addForm.remaining.one': 'This branch can take {count} more table (limit {limit}).',
+    'floor.addForm.remaining.other': 'This branch can take {count} more tables (limit {limit}).',
+    'floor.addForm.seats': 'Seats',
+    'floor.addForm.seatsHint': '1 to 100.',
+    'floor.addForm.seatsInvalid': 'Seats must be between 1 and 100.',
+    'floor.addForm.series': 'A series',
+    'floor.addForm.single': 'One table',
+    'floor.addForm.submit.one': 'Add {count} table',
+    'floor.addForm.submit.other': 'Add {count} tables',
+    'floor.addForm.taken': 'Already in use: {names}',
+    'floor.addForm.title': 'Add tables',
+    'floor.addForm.to': 'To',
+    'floor.addForm.tooMany': 'That range is too long: the maximum for this batch is {max}.',
+    'floor.addTables': 'Add tables',
+    'floor.area.add': 'Add tables',
+    'floor.area.addTo': 'Add tables to {name}',
+    'floor.area.all': 'All tables',
+    'floor.area.count.one': '{count} table',
+    'floor.area.count.other': '{count} tables',
+    'floor.area.delete': 'Delete area {name}',
+    'floor.area.empty': 'No tables in this area yet.',
+    'floor.area.moveDown': 'Move {name} down',
+    'floor.area.moveUp': 'Move {name} up',
+    'floor.area.none': 'No area',
+    'floor.area.rename': 'Rename area {name}',
+    'floor.areaForm.create': 'Create area',
+    'floor.areaForm.createTitle': 'Add area',
+    'floor.areaForm.created': 'Area {name} created.',
+    'floor.areaForm.limit': 'A branch can have up to {limit} areas.',
+    'floor.areaForm.name': 'Area name',
+    'floor.areaForm.nameHint': 'e.g. Ground floor, Garden, VIP room.',
+    'floor.areaForm.nameRequired': 'Enter an area name.',
+    'floor.areaForm.renameTitle': 'Rename area {name}',
+    'floor.areaForm.renamed': 'Area renamed to {name}.',
+    'floor.arrange.hint': 'Use the arrow buttons to reorder areas and tables, then select “Save order”.',
+    'floor.arrange.save': 'Save order',
+    'floor.arrange.saved': 'New order saved.',
+    'floor.arrange.start': 'Arrange',
+    'floor.deleteArea.blocked.one': 'This area still has {count} table in use. Move it to another area or hide it before deleting.',
+    'floor.deleteArea.blocked.other': 'This area still has {count} tables in use. Move them to another area or hide them before deleting.',
+    'floor.deleteArea.confirm': 'Delete area',
+    'floor.deleteArea.description': 'Hidden tables in this area move to “No area”. This cannot be undone.',
+    'floor.deleteArea.done': 'Area {name} deleted.',
+    'floor.deleteArea.title': 'Delete area {name}?',
+    'floor.description': 'Group tables into areas and arrange them like your real floor. Staff see the same order in the app.',
+    'floor.empty.description': 'Create areas (e.g. Ground floor, Garden), then add tables. You can add a whole series such as T1–T10 at once.',
+    'floor.empty.title': 'No tables yet',
+    'floor.noBranch.action': 'Manage branches',
+    'floor.noBranch.description': 'Floor plans belong to a branch, and none of the branches you can access is active.',
+    'floor.noBranch.title': 'No active branch',
+    'floor.printAll': 'Print QR codes',
+    'floor.rotate.confirm': 'Create new code',
+    'floor.rotate.description': 'Any old code already printed stops working immediately. Print the new code and replace it on the table.',
+    'floor.rotate.done.one': 'New QR code created for {count} table. Print it and replace the old one.',
+    'floor.rotate.done.other': 'New QR codes created for {count} tables. Print them and replace the old ones.',
+    'floor.rotate.list': 'Tables getting a new code',
+    'floor.rotate.print': 'Print now',
+    'floor.rotate.titleMany': 'Create new QR codes for {count} tables?',
+    'floor.rotate.titleOne': 'Create a new QR code for table {name}?',
+    'floor.showHidden.one': 'Show {count} hidden table',
+    'floor.showHidden.other': 'Show {count} hidden tables',
+    'floor.stats.areas.one': '{count} area',
+    'floor.stats.areas.other': '{count} areas',
+    'floor.stats.seats.one': '{count} seat',
+    'floor.stats.seats.other': '{count} seats',
+    'floor.stats.tables.one': '{count} table',
+    'floor.stats.tables.other': '{count} tables',
+    'floor.table.edit': 'Edit table {name}',
+    'floor.table.hidden': 'Hidden',
+    'floor.table.moveEarlier': 'Move {name} earlier',
+    'floor.table.moveLater': 'Move {name} later',
+    'floor.table.noQr': 'No printable QR code',
+    'floor.tableForm.active': 'In use',
+    'floor.tableForm.activeHint': 'Turn off to hide the table from the staff app and stop QR orders. Order history is kept.',
+    'floor.tableForm.busyHint': 'The table has guests or an unpaid order, so it can\'t be hidden yet.',
+    'floor.tableForm.qr.inactive': 'This table is hidden, so its QR code does not take orders.',
+    'floor.tableForm.qr.missing': 'No printable QR code yet. Create a new one, then print it and place it on the table.',
+    'floor.tableForm.qr.print': 'Print QR code',
+    'floor.tableForm.qr.ready': 'The QR code is ready to print.',
+    'floor.tableForm.qr.rotate': 'New code',
+    'floor.tableForm.qr.title': 'QR ordering code',
+    'floor.tableForm.qr.updated': 'Current code created on {date}.',
+    'floor.tableForm.seats': 'Seats',
+    'floor.tableForm.title': 'Edit table {name}',
+    'floor.tableForm.updated': 'Table {name} saved.',
+    'floor.title': 'Floor plan',
+    'floor.unprintable.action': 'Create QR codes',
+    'floor.unprintable.text.one': '{count} table has no printable QR code yet.',
+    'floor.unprintable.text.other': '{count} tables have no printable QR code yet.',
     'kitchen.empty': 'No tickets yet.',
     'kitchen.markReady': 'Mark ready',
     'kitchen.markServed': 'Served',
@@ -812,6 +1123,7 @@ const Map<String, Map<String, String>> kMessages = {
     'printing.unreachable': 'Couldn\'t reach the printer. Check its IP address and power.',
     'qr.add': 'Add',
     'qr.busy': 'We\'re busy right now. Please try again in a minute.',
+    'qr.card.scan': 'Scan to see the menu and order',
     'qr.cart.empty': 'No items yet',
     'qr.cart.items.one': '{count} item',
     'qr.cart.items.other': '{count} items',
@@ -847,6 +1159,18 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.unavailable.description': 'Please call a member of staff.',
     'qr.unavailable.title': 'QR ordering is paused',
     'qr.viewCart': 'View order',
+    'qrPrint.back': 'Back to floor plan',
+    'qrPrint.count.one': '{count} QR code · {branch}',
+    'qrPrint.count.other': '{count} QR codes · {branch}',
+    'qrPrint.description': 'Each card carries the unique QR code of one table. Print on A4 (6 cards per page), then cut along the dashed lines.',
+    'qrPrint.empty': 'There are no tables in use to print codes for.',
+    'qrPrint.missing.one': '{count} table has no printable QR code: {names}.',
+    'qrPrint.missing.other': '{count} tables have no printable QR code: {names}.',
+    'qrPrint.notConfigured': 'The ordering site address (ORDER_WEB_ORIGIN) is not configured, so QR codes can\'t be printed. Contact your system administrator.',
+    'qrPrint.print': 'Print',
+    'qrPrint.qrLabel': 'QR ordering code for table {table}',
+    'qrPrint.secret': 'Each QR code is the ordering key of its table: place it only on that table and don\'t share photos of it. If a code leaks, create a new one from the floor plan.',
+    'qrPrint.title': 'Print QR ordering codes',
     'roleEditor.clearGroup': 'Clear group',
     'roleEditor.create': 'Create role',
     'roleEditor.created': 'Role {name} created.',
@@ -1030,6 +1354,41 @@ abstract final class T {
   static const String authStepUpDescription = 'auth.stepUp.description';
   static const String authStepUpPassword = 'auth.stepUp.password';
   static const String authStepUpTitle = 'auth.stepUp.title';
+  static const String branchesActionsClose = 'branches.actions.close';
+  static const String branchesActionsEdit = 'branches.actions.edit';
+  static const String branchesActionsReopen = 'branches.actions.reopen';
+  static const String branchesAdd = 'branches.add';
+  static const String branchesCloseConfirm = 'branches.close.confirm';
+  static const String branchesCloseDescription = 'branches.close.description';
+  static const String branchesCloseDone = 'branches.close.done';
+  static const String branchesCloseTitle = 'branches.close.title';
+  static const String branchesDescription = 'branches.description';
+  static const String branchesFormAddress = 'branches.form.address';
+  static const String branchesFormAddressHint = 'branches.form.addressHint';
+  static const String branchesFormCreate = 'branches.form.create';
+  static const String branchesFormCreateTitle = 'branches.form.createTitle';
+  static const String branchesFormCreated = 'branches.form.created';
+  static const String branchesFormEditTitle = 'branches.form.editTitle';
+  static const String branchesFormLimit = 'branches.form.limit';
+  static const String branchesFormName = 'branches.form.name';
+  static const String branchesFormNameHint = 'branches.form.nameHint';
+  static const String branchesFormNameRequired = 'branches.form.nameRequired';
+  static const String branchesFormSave = 'branches.form.save';
+  static const String branchesFormUpdated = 'branches.form.updated';
+  static const String branchesNoAddress = 'branches.noAddress';
+  static const String branchesOpenFloor = 'branches.openFloor';
+  static const String branchesReadOnly = 'branches.readOnly';
+  static const String branchesReopenConfirm = 'branches.reopen.confirm';
+  static const String branchesReopenDescription = 'branches.reopen.description';
+  static const String branchesReopenDone = 'branches.reopen.done';
+  static const String branchesReopenTitle = 'branches.reopen.title';
+  static const String branchesStatsStaff = 'branches.stats.staff';
+  static const String branchesStatsStaffHint = 'branches.stats.staffHint';
+  static const String branchesStatsTables = 'branches.stats.tables';
+  static const String branchesStatusActive = 'branches.status.active';
+  static const String branchesStatusInactive = 'branches.status.inactive';
+  static const String branchesSummary = 'branches.summary';
+  static const String branchesTitle = 'branches.title';
   static const String commonA11yCloseMenu = 'common.a11y.closeMenu';
   static const String commonA11yMainNavigation = 'common.a11y.mainNavigation';
   static const String commonA11yOpenMenu = 'common.a11y.openMenu';
@@ -1093,13 +1452,19 @@ abstract final class T {
   static const String deviceSettingsLanguage = 'deviceSettings.language';
   static const String deviceSettingsTitle = 'deviceSettings.title';
   static const String deviceSettingsVersion = 'deviceSettings.version';
+  static const String errorsAreaNameTaken = 'errors.area_name_taken';
+  static const String errorsAreaNotEmpty = 'errors.area_not_empty';
+  static const String errorsBranchBusy = 'errors.branch_busy';
   static const String errorsBranchForbidden = 'errors.branch_forbidden';
+  static const String errorsBranchNameTaken = 'errors.branch_name_taken';
   static const String errorsConflict = 'errors.conflict';
   static const String errorsForbidden = 'errors.forbidden';
   static const String errorsIdempotencyConflict = 'errors.idempotency_conflict';
   static const String errorsInternalError = 'errors.internal_error';
   static const String errorsInvalidCredentials = 'errors.invalid_credentials';
+  static const String errorsLastBranch = 'errors.last_branch';
   static const String errorsLastOwner = 'errors.last_owner';
+  static const String errorsLimitReached = 'errors.limit_reached';
   static const String errorsModuleCannotDisable = 'errors.module_cannot_disable';
   static const String errorsModuleDisabled = 'errors.module_disabled';
   static const String errorsModuleHasDependents = 'errors.module_has_dependents';
@@ -1115,6 +1480,8 @@ abstract final class T {
   static const String errorsRoleNotAssignable = 'errors.role_not_assignable';
   static const String errorsRoleReadOnly = 'errors.role_read_only';
   static const String errorsStaleVersion = 'errors.stale_version';
+  static const String errorsTableBusy = 'errors.table_busy';
+  static const String errorsTableNameTaken = 'errors.table_name_taken';
   static const String errorsTextInvalid = 'errors.text_invalid';
   static const String errorsTextKeyLocked = 'errors.text_key_locked';
   static const String errorsTextKeyUnknown = 'errors.text_key_unknown';
@@ -1124,6 +1491,112 @@ abstract final class T {
   static const String errorsUnauthenticated = 'errors.unauthenticated';
   static const String errorsUsernameTaken = 'errors.username_taken';
   static const String errorsValidationFailed = 'errors.validation_failed';
+  static const String floorAddArea = 'floor.addArea';
+  static const String floorAddFormArea = 'floor.addForm.area';
+  static const String floorAddFormCreatedOne = 'floor.addForm.created.one';
+  static const String floorAddFormCreatedOther = 'floor.addForm.created.other';
+  static const String floorAddFormDefaultPrefix = 'floor.addForm.defaultPrefix';
+  static const String floorAddFormDescription = 'floor.addForm.description';
+  static const String floorAddFormFrom = 'floor.addForm.from';
+  static const String floorAddFormLimit = 'floor.addForm.limit';
+  static const String floorAddFormMode = 'floor.addForm.mode';
+  static const String floorAddFormName = 'floor.addForm.name';
+  static const String floorAddFormNameHint = 'floor.addForm.nameHint';
+  static const String floorAddFormNameRequired = 'floor.addForm.nameRequired';
+  static const String floorAddFormPrefix = 'floor.addForm.prefix';
+  static const String floorAddFormPrefixHint = 'floor.addForm.prefixHint';
+  static const String floorAddFormPreviewOne = 'floor.addForm.preview.one';
+  static const String floorAddFormPreviewOther = 'floor.addForm.preview.other';
+  static const String floorAddFormRangeInvalid = 'floor.addForm.rangeInvalid';
+  static const String floorAddFormRemainingOne = 'floor.addForm.remaining.one';
+  static const String floorAddFormRemainingOther = 'floor.addForm.remaining.other';
+  static const String floorAddFormSeats = 'floor.addForm.seats';
+  static const String floorAddFormSeatsHint = 'floor.addForm.seatsHint';
+  static const String floorAddFormSeatsInvalid = 'floor.addForm.seatsInvalid';
+  static const String floorAddFormSeries = 'floor.addForm.series';
+  static const String floorAddFormSingle = 'floor.addForm.single';
+  static const String floorAddFormSubmitOne = 'floor.addForm.submit.one';
+  static const String floorAddFormSubmitOther = 'floor.addForm.submit.other';
+  static const String floorAddFormTaken = 'floor.addForm.taken';
+  static const String floorAddFormTitle = 'floor.addForm.title';
+  static const String floorAddFormTo = 'floor.addForm.to';
+  static const String floorAddFormTooMany = 'floor.addForm.tooMany';
+  static const String floorAddTables = 'floor.addTables';
+  static const String floorAreaAdd = 'floor.area.add';
+  static const String floorAreaAddTo = 'floor.area.addTo';
+  static const String floorAreaAll = 'floor.area.all';
+  static const String floorAreaCountOne = 'floor.area.count.one';
+  static const String floorAreaCountOther = 'floor.area.count.other';
+  static const String floorAreaDelete = 'floor.area.delete';
+  static const String floorAreaEmpty = 'floor.area.empty';
+  static const String floorAreaMoveDown = 'floor.area.moveDown';
+  static const String floorAreaMoveUp = 'floor.area.moveUp';
+  static const String floorAreaNone = 'floor.area.none';
+  static const String floorAreaRename = 'floor.area.rename';
+  static const String floorAreaFormCreate = 'floor.areaForm.create';
+  static const String floorAreaFormCreateTitle = 'floor.areaForm.createTitle';
+  static const String floorAreaFormCreated = 'floor.areaForm.created';
+  static const String floorAreaFormLimit = 'floor.areaForm.limit';
+  static const String floorAreaFormName = 'floor.areaForm.name';
+  static const String floorAreaFormNameHint = 'floor.areaForm.nameHint';
+  static const String floorAreaFormNameRequired = 'floor.areaForm.nameRequired';
+  static const String floorAreaFormRenameTitle = 'floor.areaForm.renameTitle';
+  static const String floorAreaFormRenamed = 'floor.areaForm.renamed';
+  static const String floorArrangeHint = 'floor.arrange.hint';
+  static const String floorArrangeSave = 'floor.arrange.save';
+  static const String floorArrangeSaved = 'floor.arrange.saved';
+  static const String floorArrangeStart = 'floor.arrange.start';
+  static const String floorDeleteAreaBlockedOne = 'floor.deleteArea.blocked.one';
+  static const String floorDeleteAreaBlockedOther = 'floor.deleteArea.blocked.other';
+  static const String floorDeleteAreaConfirm = 'floor.deleteArea.confirm';
+  static const String floorDeleteAreaDescription = 'floor.deleteArea.description';
+  static const String floorDeleteAreaDone = 'floor.deleteArea.done';
+  static const String floorDeleteAreaTitle = 'floor.deleteArea.title';
+  static const String floorDescription = 'floor.description';
+  static const String floorEmptyDescription = 'floor.empty.description';
+  static const String floorEmptyTitle = 'floor.empty.title';
+  static const String floorNoBranchAction = 'floor.noBranch.action';
+  static const String floorNoBranchDescription = 'floor.noBranch.description';
+  static const String floorNoBranchTitle = 'floor.noBranch.title';
+  static const String floorPrintAll = 'floor.printAll';
+  static const String floorRotateConfirm = 'floor.rotate.confirm';
+  static const String floorRotateDescription = 'floor.rotate.description';
+  static const String floorRotateDoneOne = 'floor.rotate.done.one';
+  static const String floorRotateDoneOther = 'floor.rotate.done.other';
+  static const String floorRotateList = 'floor.rotate.list';
+  static const String floorRotatePrint = 'floor.rotate.print';
+  static const String floorRotateTitleMany = 'floor.rotate.titleMany';
+  static const String floorRotateTitleOne = 'floor.rotate.titleOne';
+  static const String floorShowHiddenOne = 'floor.showHidden.one';
+  static const String floorShowHiddenOther = 'floor.showHidden.other';
+  static const String floorStatsAreasOne = 'floor.stats.areas.one';
+  static const String floorStatsAreasOther = 'floor.stats.areas.other';
+  static const String floorStatsSeatsOne = 'floor.stats.seats.one';
+  static const String floorStatsSeatsOther = 'floor.stats.seats.other';
+  static const String floorStatsTablesOne = 'floor.stats.tables.one';
+  static const String floorStatsTablesOther = 'floor.stats.tables.other';
+  static const String floorTableEdit = 'floor.table.edit';
+  static const String floorTableHidden = 'floor.table.hidden';
+  static const String floorTableMoveEarlier = 'floor.table.moveEarlier';
+  static const String floorTableMoveLater = 'floor.table.moveLater';
+  static const String floorTableNoQr = 'floor.table.noQr';
+  static const String floorTableFormActive = 'floor.tableForm.active';
+  static const String floorTableFormActiveHint = 'floor.tableForm.activeHint';
+  static const String floorTableFormBusyHint = 'floor.tableForm.busyHint';
+  static const String floorTableFormQrInactive = 'floor.tableForm.qr.inactive';
+  static const String floorTableFormQrMissing = 'floor.tableForm.qr.missing';
+  static const String floorTableFormQrPrint = 'floor.tableForm.qr.print';
+  static const String floorTableFormQrReady = 'floor.tableForm.qr.ready';
+  static const String floorTableFormQrRotate = 'floor.tableForm.qr.rotate';
+  static const String floorTableFormQrTitle = 'floor.tableForm.qr.title';
+  static const String floorTableFormQrUpdated = 'floor.tableForm.qr.updated';
+  static const String floorTableFormSeats = 'floor.tableForm.seats';
+  static const String floorTableFormTitle = 'floor.tableForm.title';
+  static const String floorTableFormUpdated = 'floor.tableForm.updated';
+  static const String floorTitle = 'floor.title';
+  static const String floorUnprintableAction = 'floor.unprintable.action';
+  static const String floorUnprintableTextOne = 'floor.unprintable.text.one';
+  static const String floorUnprintableTextOther = 'floor.unprintable.text.other';
   static const String kitchenEmpty = 'kitchen.empty';
   static const String kitchenMarkReady = 'kitchen.markReady';
   static const String kitchenMarkServed = 'kitchen.markServed';
@@ -1302,6 +1775,7 @@ abstract final class T {
   static const String printingUnreachable = 'printing.unreachable';
   static const String qrAdd = 'qr.add';
   static const String qrBusy = 'qr.busy';
+  static const String qrCardScan = 'qr.card.scan';
   static const String qrCartEmpty = 'qr.cart.empty';
   static const String qrCartItemsOne = 'qr.cart.items.one';
   static const String qrCartItemsOther = 'qr.cart.items.other';
@@ -1337,6 +1811,18 @@ abstract final class T {
   static const String qrUnavailableDescription = 'qr.unavailable.description';
   static const String qrUnavailableTitle = 'qr.unavailable.title';
   static const String qrViewCart = 'qr.viewCart';
+  static const String qrPrintBack = 'qrPrint.back';
+  static const String qrPrintCountOne = 'qrPrint.count.one';
+  static const String qrPrintCountOther = 'qrPrint.count.other';
+  static const String qrPrintDescription = 'qrPrint.description';
+  static const String qrPrintEmpty = 'qrPrint.empty';
+  static const String qrPrintMissingOne = 'qrPrint.missing.one';
+  static const String qrPrintMissingOther = 'qrPrint.missing.other';
+  static const String qrPrintNotConfigured = 'qrPrint.notConfigured';
+  static const String qrPrintPrint = 'qrPrint.print';
+  static const String qrPrintQrLabel = 'qrPrint.qrLabel';
+  static const String qrPrintSecret = 'qrPrint.secret';
+  static const String qrPrintTitle = 'qrPrint.title';
   static const String roleEditorClearGroup = 'roleEditor.clearGroup';
   static const String roleEditorCreate = 'roleEditor.create';
   static const String roleEditorCreated = 'roleEditor.created';

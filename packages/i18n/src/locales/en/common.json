@@ -108,7 +108,7 @@
     "signedInAs": "Signed in as {name}",
     "stepUp": {
       "title": "Confirm your password",
-      "description": "This grants sensitive permissions or changes someone else’s account. Enter your password to continue — you will not be asked again for 5 minutes.",
+      "description": "This is a sensitive action. Enter your password to continue — you will not be asked again for 5 minutes.",
       "password": "Your password",
       "confirm": "Confirm"
     }
@@ -144,7 +144,16 @@
     "role_name_taken": "A role with this name already exists — choose another to avoid confusion.",
     "role_holders_out_of_reach": "This role is held by people outside your authority (other branches or more rights).",
     "last_owner": "The business must always keep at least one active owner.",
-    "reauth_required": "Enter your password correctly to confirm this sensitive action."
+    "reauth_required": "Enter your password correctly to confirm this sensitive action.",
+    "branch_name_taken": "A branch with this name already exists. Choose another name to avoid confusion.",
+    "last_branch": "The store must always keep at least one active branch.",
+    "branch_busy": "This branch still has unpaid orders, seated tables or an open shift. Finish them before closing it.",
+    "area_name_taken": "This branch already has an area with this name.",
+    "area_not_empty": "This area still has tables in use. Move them to another area or hide them first.",
+    "table_name_taken": "This branch already has a table with this name.",
+    "table_busy": "The table has guests or an unpaid order, so it can't be hidden yet.",
+    "kitchen_move_not_allowed": "This item was just updated on another screen or can't move to that status. Reload the list.",
+    "limit_reached": "The maximum allowed number has been reached."
   },
   "roles": {
     "owner": "Owner",

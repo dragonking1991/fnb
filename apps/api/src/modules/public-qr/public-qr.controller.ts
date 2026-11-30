@@ -3,9 +3,12 @@ import { Throttle } from '@nestjs/throttler';
 import {
   publicOrderRequestSchema,
   qrTokenSchema,
+  voiceDraftRequestSchema,
   type PublicMenuView,
   type PublicOrderAccepted,
   type PublicOrderRequest,
+  type VoiceDraftRequest,
+  type VoiceDraftView,
 } from '@fnb/contracts';
 import { Client } from '../../common/http/request.decorators.js';
 import { Public } from '../../common/security/access.js';
@@ -36,5 +39,17 @@ export class PublicQrController {
     @Client() client: ClientMeta,
   ): Promise<PublicOrderAccepted> {
     return this.qr.placeOrder(token, body, client.ip, client.requestId);
+  }
+
+  @Post('voice-drafts')
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  voiceDraft(
+    @Param('token', { schema: qrTokenSchema }) token: string,
+    @Body({ schema: voiceDraftRequestSchema }) body: VoiceDraftRequest,
+    @Client() client: ClientMeta,
+  ): Promise<VoiceDraftView> {
+    return this.qr.voiceDraft(token, body.transcript, client.ip);
   }
 }

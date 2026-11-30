@@ -12,19 +12,22 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <I18nProvider locale={locale} messages={messages}>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-surface focus:p-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-surface focus:p-2 print:hidden"
       >
         {t('common.a11y.skipToContent')}
       </a>
       <Sidebar nav={config.nav} tenantName={config.tenant.name} />
-      <div className="lg:pl-64">
+      <div className="lg:pl-64 print:pl-0">
         <Topbar
           t={t}
           theme={theme}
           displayName={config.user.displayName}
           roles={config.user.roles}
         />
-        <main id="main" className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-8">
+        <main
+          id="main"
+          className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-8 print:max-w-none print:p-0"
+        >
           {children}
         </main>
       </div>

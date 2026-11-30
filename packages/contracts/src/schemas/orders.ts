@@ -7,19 +7,28 @@ export const branchParamsSchema = z.strictObject({ branchId: uuidSchema });
 /** Client retry key (header `Idempotency-Key`), required on money/order writes. */
 export const idempotencyKeySchema = z.string().regex(/^[A-Za-z0-9_-]{16,64}$/);
 
+/** Line caps per order: staff, and the tighter ones for anonymous QR guests. */
+export const ORDER_LIMITS = {
+  itemsMax: 50,
+  quantityMax: 99,
+  qrItemsMax: 30,
+  qrQuantityMax: 20,
+  noteMax: 140,
+} as const;
+
 /**
  * Order lines carry NO price/total/status: the server prices every line from
  * the catalog. `strictObject` rejects any extra field (mass assignment).
  */
 export const orderItemInputSchema = z.strictObject({
   productId: uuidSchema,
-  quantity: z.int().min(1).max(99),
-  note: plainText(140, 0).optional(),
+  quantity: z.int().min(1).max(ORDER_LIMITS.quantityMax),
+  note: plainText(ORDER_LIMITS.noteMax, 0).optional(),
 });
 
 export const createOrderRequestSchema = z.strictObject({
   tableId: uuidSchema.optional(),
-  items: z.array(orderItemInputSchema).min(1).max(50),
+  items: z.array(orderItemInputSchema).min(1).max(ORDER_LIMITS.itemsMax),
 });
 export type CreateOrderRequest = z.infer<typeof createOrderRequestSchema>;
 
@@ -31,6 +40,9 @@ export const ORDER_STATUSES = [
   'cancelled',
 ] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
+
+export const ORDER_SOURCES = ['pos', 'waiter', 'qr'] as const;
+export type OrderSource = (typeof ORDER_SOURCES)[number];
 
 export const TABLE_STATUSES = ['available', 'occupied', 'awaiting_payment', 'reserved'] as const;
 export type TableStatus = (typeof TABLE_STATUSES)[number];
@@ -89,12 +101,12 @@ export const publicOrderRequestSchema = z.strictObject({
     .array(
       z.strictObject({
         productId: uuidSchema,
-        quantity: z.int().min(1).max(20),
-        note: plainText(140, 0).optional(),
+        quantity: z.int().min(1).max(ORDER_LIMITS.qrQuantityMax),
+        note: plainText(ORDER_LIMITS.noteMax, 0).optional(),
       }),
     )
     .min(1)
-    .max(30),
+    .max(ORDER_LIMITS.qrItemsMax),
 });
 export type PublicOrderRequest = z.infer<typeof publicOrderRequestSchema>;
 
@@ -103,6 +115,8 @@ export interface PublicMenuView extends MenuView {
   readonly tableName: string;
   /** Only keys under GUEST_TEXT_PREFIXES. */
   readonly textOverrides: TextOverrides;
+  /** Guests may dictate their order (`voice_ordering` with `guestVoice`). */
+  readonly voiceOrdering: boolean;
 }
 
 export interface PublicOrderAccepted {

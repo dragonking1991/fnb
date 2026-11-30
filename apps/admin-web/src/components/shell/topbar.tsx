@@ -18,7 +18,7 @@ export function Topbar({
   roles: AppConfig['user']['roles'];
 }) {
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:px-8">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-end gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur lg:px-8 print:hidden">
       <PreferenceControls theme={theme} />
       <div className="hidden h-8 w-px bg-line sm:block" aria-hidden="true" />
       <Link

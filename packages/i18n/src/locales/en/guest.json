@@ -66,6 +66,9 @@
     "viewCart": "View order",
     "emptyMenu": "The menu is being updated.",
     "noteLabel": "Note for {name}",
-    "busy": "We're busy right now. Please try again in a minute."
+    "busy": "We're busy right now. Please try again in a minute.",
+    "card": {
+      "scan": "Scan to see the menu and order"
+    }
   }
 }

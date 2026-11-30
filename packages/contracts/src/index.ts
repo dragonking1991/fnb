@@ -12,3 +12,6 @@ export * from './schemas/app-config.js';
 export * from './schemas/orders.js';
 export * from './schemas/payments.js';
 export * from './schemas/staff.js';
+export * from './schemas/floor.js';
+export * from './schemas/voice.js';
+export * from './schemas/kitchen.js';

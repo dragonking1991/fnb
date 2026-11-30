@@ -1,5 +1,6 @@
 import type { AddressInfo } from 'node:net';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
+import type { OrderView } from '@fnb/contracts';
 import type pg from 'pg';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -120,6 +121,69 @@ describe('realtime gateway', () => {
     attacker.emit('print.job', { kind: 'receipt', orderId: 'x' });
     attacker.emit('join', `t:${shop.tenantId}:b:${shop.branchIds[1]}:staff`);
     expect(await forged).toBeNull();
+  });
+
+  it('streams new rounds to the kitchen and print hub, and their progress to all staff', async () => {
+    const [kitchenToken, cashierToken, waiterToken] = await Promise.all([
+      tokenFor(app, shop.code, 'kitchen'),
+      tokenFor(app, shop.code, 'cashier'),
+      tokenFor(app, shop.code, 'waiter'),
+    ]);
+    const kds = connect({ token: kitchenToken, surface: 'kds' });
+    const hub = connect({ token: cashierToken, surface: 'pos' });
+    const floor = connect({ token: waiterToken, surface: 'waiter' });
+    expect(await Promise.all([outcome(kds), outcome(hub), outcome(floor)])).toEqual([
+      'connected',
+      'connected',
+      'connected',
+    ]);
+
+    const ticket = nextEvent(kds, 'kitchen.ticket');
+    const printJob = nextEvent(hub, 'print.job');
+    const notOnTheFloor = nextEvent(floor, 'kitchen.ticket', 800);
+    const order = (
+      await api(app, waiterToken).send(
+        'POST',
+        `/v1/branches/${shop.branchIds[0]}/orders`,
+        {
+          tableId: shop.tableIds.T1,
+          items: [{ productId: shop.productIds.Latte, quantity: 2, note: 'ít đá' }],
+        },
+        { 'idempotency-key': idempotencyKey() },
+      )
+    ).json<OrderView>();
+    const line = order.items[0]!.id;
+    expect(await ticket).toMatchObject({
+      branchId: shop.branchIds[0],
+      orderId: order.id,
+      code: order.code,
+      tableName: 'T1',
+      items: [{ id: line, name: 'Latte', quantity: 2, note: 'ít đá', kitchenStatus: 'pending' }],
+    });
+    expect(await printJob).toEqual({
+      jobId: `kitchen:${order.id}`,
+      kind: 'kitchen_ticket',
+      orderId: order.id,
+    });
+    expect(await notOnTheFloor).toBeNull();
+
+    const progress = Promise.all([
+      nextEvent(kds, 'kitchen.item_updated'),
+      nextEvent(floor, 'kitchen.item_updated'),
+    ]);
+    const moved = await api(app, kitchenToken).send(
+      'PATCH',
+      `/v1/branches/${shop.branchIds[0]}/kitchen/items`,
+      { itemIds: [line], status: 'ready' },
+    );
+    expect(moved.statusCode, moved.body).toBe(200);
+    const update = {
+      branchId: shop.branchIds[0],
+      orderIds: [order.id],
+      itemIds: [line],
+      kitchenStatus: 'ready',
+    };
+    expect(await progress).toEqual([update, update]);
   });
 
   it('disconnects sockets of a session on logout', async () => {

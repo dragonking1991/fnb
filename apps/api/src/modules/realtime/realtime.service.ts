@@ -9,10 +9,12 @@ export type RealtimeEvent =
   | 'order.created'
   | 'order.updated'
   | 'kitchen.ticket'
+  | 'kitchen.item_updated'
   | 'print.job'
   | 'payment.succeeded'
   | 'payment.review_required'
-  | 'qr.order_requested';
+  | 'qr.order_requested'
+  | 'floor.changed';
 
 /** Room names are derived from verified claims only — never from client input. */
 export const rooms = {
@@ -58,6 +60,21 @@ export class RealtimeService {
     const room = rooms.user(tenantId, userId);
     this.server?.to(room).emit('session.revoked', {});
     this.server?.in(room).disconnectSockets(true);
+  }
+
+  /**
+   * A branch was deactivated: nobody may keep receiving its orders, tickets
+   * or print jobs. Its rooms are emptied; clients reload their configuration
+   * and reconnect into the branches they can still access.
+   */
+  closeBranch(tenantId: string, branchId: string): void {
+    const branchRooms = [
+      rooms.branchStaff(tenantId, branchId),
+      rooms.branchKitchen(tenantId, branchId),
+      rooms.branchPrintHub(tenantId, branchId),
+    ];
+    this.server?.to(branchRooms).emit('access.changed', {});
+    this.server?.in(branchRooms).disconnectSockets(true);
   }
 
   /** Kicks every socket of a session (logout, revocation, refresh-token reuse). */

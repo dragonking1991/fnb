@@ -49,6 +49,17 @@ Quy tắc an toàn (`apps/api/src/modules/staff/staff-policy.ts`, có unit test 
   request kế tiếp (quyền tính lại mỗi request), app nhận `access.changed` để tải lại menu và
   vào lại đúng phòng realtime.
 
+Chi nhánh & sơ đồ bàn (`apps/api/src/modules/floor`, test `apps/api/test/floor.int.test.ts`):
+
+- **Chi nhánh** (`branch.manage`): chỉ người được phép ở **tất cả chi nhánh** mới thêm/sửa/đóng;
+  người bị giới hạn chi nhánh chỉ xem. Chi nhánh không bị xoá mà **đóng**: cần nhập lại mật
+  khẩu; không đóng chi nhánh cuối cùng hay chi nhánh còn đơn chưa xong, ca đang mở, bàn đang
+  có khách. Đóng xong, nhân viên ở đó bị ngắt realtime và DB từ chối mọi đơn/ca/phiên bàn mới.
+- **Khu vực & bàn** (`table.manage`, module `tables`): chỉ trong chi nhánh được phép. Không ẩn
+  được bàn đang có khách hoặc còn đơn chưa xong; chỉ xoá được khu vực không còn bàn đang dùng.
+- **Mã QR bàn** (`table.manage` + module `qr_ordering`): mỗi lần xuất để in đều ghi audit;
+  **xoay vòng** cần nhập lại mật khẩu và mã cũ hết hiệu lực ngay.
+
 ## 3. Ma trận quyền
 
 ⚠ = quyền nhạy cảm: hành động ghi audit; các thao tác tiền/kho cần **người duyệt khác

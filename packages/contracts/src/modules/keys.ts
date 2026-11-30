@@ -13,6 +13,7 @@ export const MODULE_KEYS = [
   'inventory',
   'qr_ordering',
   'einvoice',
+  'voice_ordering',
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 
