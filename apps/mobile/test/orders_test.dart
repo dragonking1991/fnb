@@ -1,0 +1,489 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:fnb_mobile/core/auth/session.dart';
+import 'package:fnb_mobile/core/auth/token_store.dart';
+import 'package:fnb_mobile/core/config/app_config.dart';
+import 'package:fnb_mobile/core/network/api_client.dart';
+import 'package:fnb_mobile/core/preferences/preferences.dart';
+import 'package:fnb_mobile/core/realtime/realtime_client.dart';
+import 'package:fnb_mobile/core/speech/speech_input.dart';
+import 'package:fnb_mobile/core/speech/speech_reading.dart';
+import 'package:fnb_mobile/core/theme/app_theme.dart';
+import 'package:fnb_mobile/features/orders/menu.dart';
+import 'package:fnb_mobile/features/orders/order_composer_screen.dart';
+import 'package:fnb_mobile/features/orders/order_draft.dart';
+import 'package:fnb_mobile/features/orders/voice_draft.dart';
+import 'package:fnb_mobile/features/tables/tables_screen.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _branch = '6f1c2b1e-3a4d-4e5f-8a9b-0c1d2e3f4a5b';
+const _table = '7a2d3c4e-5f60-4718-9a2b-3c4d5e6f7a8b';
+const _pho = '11111111-1111-4111-8111-111111111111';
+const _tra = '22222222-2222-4222-8222-222222222222';
+const _cafe = '33333333-3333-4333-8333-333333333333';
+const OrderTarget _target = (branchId: _branch, tableId: _table);
+
+Map<String, Object?> _menuJson({bool phoAvailable = true}) => {
+  'categories': [
+    {
+      'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      'name': 'Món chính',
+      'products': [
+        {'id': _pho, 'name': 'Phở bò', 'priceVnd': 55000, 'available': phoAvailable},
+      ],
+    },
+    {
+      'id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      'name': 'Đồ uống',
+      'products': [
+        {'id': _tra, 'name': 'Trà đá', 'priceVnd': 5000, 'available': true},
+        {'id': _cafe, 'name': 'Cà phê sữa', 'priceVnd': 29000, 'available': false},
+      ],
+    },
+  ],
+};
+
+http.Response _json(int status, Object body) =>
+    http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
+
+ApiClient _api(MockClient client) => ApiClient(
+  baseUrl: Uri.parse('http://api.test/'),
+  tokens: MemoryTokenStore(),
+  httpClient: client,
+);
+
+ProviderContainer _container(MockClient client) {
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: [apiClientProvider.overrideWithValue(_api(client))],
+  );
+  addTearDown(container.dispose);
+  container.listen(orderDraftProvider(_target), (_, _) {});
+  return container;
+}
+
+VoiceDraftLine _heard(String id, String name, int quantity, {String note = '', bool low = false}) =>
+    VoiceDraftLine(
+      product: VoiceProductRef(productId: id, name: name),
+      quantity: quantity,
+      note: note,
+      heard: name.toLowerCase(),
+      lowConfidence: low,
+      alternatives: const [],
+    );
+
+class _Vietnamese extends PreferencesController {
+  @override
+  Preferences build() => const Preferences(themeMode: ThemeMode.light, locale: 'vi');
+}
+
+AppConfig _config({required bool voice, required bool canOrder}) => AppConfig.fromJson({
+  'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},
+  'user': {
+    'id': 'u',
+    'displayName': 'Phục vụ',
+    'roles': [
+      {'key': 'waiter', 'name': 'Phục vụ', 'isSystem': true},
+    ],
+  },
+  'surface': 'pos',
+  'permissions': ['table.view', 'menu.view', if (canOrder) 'order.create'],
+  'branches': [
+    {'id': _branch, 'name': 'Quận 1'},
+  ],
+  'modules': [
+    {'key': 'tables', 'settings': <String, Object?>{}},
+    if (voice) {'key': 'voice_ordering', 'settings': <String, Object?>{}},
+  ],
+  'nav': <Object?>[],
+  'textOverrides': {'vi': <String, Object?>{}, 'en': <String, Object?>{}},
+  'configVersion': '1',
+});
+
+/// Records each listen; the test says what was heard.
+class _FakeSpeech implements SpeechInput {
+  final locales = <String>[];
+  void Function(HeardSpeech heard)? _onHeard;
+  void Function(SpeechProblem problem)? _onProblem;
+
+  @override
+  Future<void> listen({
+    required String localeId,
+    required void Function(String words) onWords,
+    required void Function(double level) onLevel,
+    required void Function(HeardSpeech heard) onHeard,
+    required void Function(SpeechProblem problem) onProblem,
+  }) async {
+    locales.add(localeId);
+    _onHeard = onHeard;
+    _onProblem = onProblem;
+  }
+
+  void hear(String text, {required bool unsure}) {
+    final onHeard = _onHeard;
+    _end();
+    onHeard?.call(HeardSpeech(text, unsure: unsure));
+  }
+
+  /// Stopped before any words: the recogniser reports no speech.
+  @override
+  Future<void> stop() async {
+    final onProblem = _onProblem;
+    _end();
+    onProblem?.call(SpeechProblem.noSpeech);
+  }
+
+  @override
+  Future<void> cancel() async => _end();
+
+  void _end() {
+    _onHeard = null;
+    _onProblem = null;
+  }
+}
+
+/// The composer for table B1, pushed over a stand-in tables screen.
+Future<ProviderContainer> _openComposer(
+  WidgetTester tester,
+  MockClient client, {
+  bool voice = true,
+  bool canOrder = true,
+  SpeechInput? speech,
+}) async {
+  // Tall enough for every sheet to lay out whole.
+  tester.view
+    ..physicalSize = const Size(800, 1600)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    retry: (_, _) => null,
+    overrides: [
+      preferencesProvider.overrideWith(_Vietnamese.new),
+      tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+      realtimeProvider.overrideWithValue(null),
+      appConfigProvider.overrideWith((ref) async => _config(voice: voice, canOrder: canOrder)),
+      apiClientProvider.overrideWithValue(_api(client)),
+      tablesProvider.overrideWith(
+        (ref, branchId) async => const [
+          TableInfo(id: _table, name: 'B1', areaName: 'Tầng 1', seats: 4, status: 'available'),
+        ],
+      ),
+      speechInputProvider.overrideWithValue(speech ?? _FakeSpeech()),
+    ],
+  );
+  addTearDown(container.dispose);
+  await container.read(appConfigProvider.future);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp(
+        theme: buildTheme(Brightness.light),
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () => unawaited(
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const OrderComposerScreen(branchId: _branch, tableId: _table),
+                    ),
+                  ),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('open'));
+  await tester.pumpAndSettle();
+  return container;
+}
+
+void main() {
+  test('a retried send reuses its idempotency key until the order changes', () async {
+    final keys = <String?>[];
+    final bodies = <Object?>[];
+    var online = false;
+    final container = _container(
+      MockClient((request) async {
+        keys.add(request.headers['idempotency-key']);
+        bodies.add(jsonDecode(request.body));
+        if (!online) throw http.ClientException('offline');
+        return _json(201, {'id': 'o1', 'code': '260514-0001'});
+      }),
+    );
+    final menu = Menu.fromJson(_menuJson());
+    final drafts = container.read(orderDraftProvider(_target).notifier)
+      ..setQuantity(_pho, 'Phở bò', 2)
+      ..setNote(_pho, '  ít hành ');
+
+    expect(await drafts.send(menu), isNull);
+    expect(container.read(orderDraftProvider(_target)).failure, isA<OfflineFailure>());
+    expect(await drafts.send(menu), isNull);
+    drafts.setQuantity(_tra, 'Trà đá', 1);
+    online = true;
+    expect(await drafts.send(menu), '260514-0001');
+
+    expect(keys[0], matches(RegExp(r'^[A-Za-z0-9_-]{32}$')));
+    expect(keys[1], keys[0]);
+    expect(keys[2], isNot(keys[0]));
+    expect(bodies.last, {
+      'tableId': _table,
+      'items': [
+        {'productId': _pho, 'quantity': 2, 'note': 'ít hành'},
+        {'productId': _tra, 'quantity': 1},
+      ],
+    });
+    final draft = container.read(orderDraftProvider(_target));
+    expect(draft.cart.isEmpty, isTrue);
+    expect(draft.sentCode, '260514-0001');
+  });
+
+  test('a dish sold out meanwhile is taken off the order and the menu reloaded', () async {
+    var menuLoads = 0;
+    final container = _container(
+      MockClient((request) async {
+        if (request.method == 'GET') {
+          menuLoads++;
+          return _json(200, _menuJson(phoAvailable: false));
+        }
+        return _json(422, {
+          'code': 'validation_failed',
+          'errors': [
+            {'path': 'items', 'message': 'product_unavailable:$_pho'},
+          ],
+        });
+      }),
+    );
+    container.listen(menuProvider(_branch), (_, _) {});
+    await container.read(menuProvider(_branch).future);
+    final drafts = container.read(orderDraftProvider(_target).notifier)
+      ..setQuantity(_pho, 'Phở bò', 1)
+      ..setQuantity(_tra, 'Trà đá', 2);
+
+    // The phone's menu still showed it as available.
+    expect(await drafts.send(Menu.fromJson(_menuJson())), isNull);
+
+    final draft = container.read(orderDraftProvider(_target));
+    expect(draft.cart.productIds, [_tra]);
+    expect(draft.failure, isA<SoldOutFailure>().having((f) => f.names, 'names', ['Phở bò']));
+    await container.read(menuProvider(_branch).future);
+    expect(menuLoads, 2);
+  });
+
+  test('reviewed voice lines add up with the order; sold-out ones are left out', () {
+    final container = _container(MockClient((_) async => _json(500, {})));
+    final menu = Menu.fromJson(_menuJson());
+    final drafts = container.read(orderDraftProvider(_target).notifier)
+      ..setQuantity(_pho, 'Phở bò', 1)
+      ..setNote(_pho, 'ít hành');
+
+    drafts.appendVoice(
+      [
+        _heard(_pho, 'Phở bò', 2, note: 'không rau'),
+        _heard(_cafe, 'Cà phê sữa', 1),
+        _heard(_tra, 'Trà đá', 3, low: true),
+      ],
+      unsure: false,
+      menu: menu,
+    );
+    final voice = container.read(orderDraftProvider(_target)).voice;
+    expect(
+      [for (final line in voice) (line.product.name, line.check)],
+      [('Phở bò', false), ('Trà đá', true)],
+    );
+
+    expect(drafts.addVoice(menu).added, 5);
+    final draft = container.read(orderDraftProvider(_target));
+    expect(draft.voice, isEmpty);
+    expect(draft.cart[_pho]?.quantity, 3);
+    expect(draft.cart[_pho]?.note, 'ít hành; không rau');
+    expect(draft.cart[_tra]?.quantity, 3);
+  });
+
+  test('voice drafts from the API are checked before use', () {
+    Map<String, Object?> draft(Map<String, Object?> line) => {
+      'lines': [line],
+      'unmatched': <Object?>[],
+      'unavailable': <Object?>[],
+      'truncated': false,
+    };
+    final line = {
+      'productId': _pho,
+      'name': 'Phở bò',
+      'quantity': 250,
+      'note': 'x' * 300,
+      'heard': 'hai phở',
+      'confidence': 'high',
+      'alternatives': <Object?>[],
+    };
+
+    final parsed = VoiceDraft.fromJson(draft(line)).lines.single;
+    expect(parsed.quantity, 99);
+    expect(parsed.note, hasLength(140));
+    expect(() => VoiceDraft.fromJson(draft({...line, 'productId': '../x'})), throwsFormatException);
+    expect(
+      () => VoiceDraft.fromJson(draft({...line, 'confidence': 'sure'})),
+      throwsFormatException,
+    );
+  });
+
+  testWidgets('a picked order is noted, reviewed and sent once the network is back', (
+    tester,
+  ) async {
+    final keys = <String?>[];
+    Object? sent;
+    var online = false;
+    await _openComposer(
+      tester,
+      MockClient((request) async {
+        if (request.method == 'GET') return _json(200, _menuJson());
+        keys.add(request.headers['idempotency-key']);
+        if (!online) throw http.ClientException('offline');
+        sent = jsonDecode(request.body);
+        return _json(201, {'id': 'o7', 'code': '260514-0007'});
+      }),
+    );
+    expect(find.text('Gọi món · B1'), findsOneWidget);
+
+    await tester.tap(find.text('Phở bò'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Thêm một Phở bò'));
+    await tester.tap(find.byTooltip('Thêm một Trà đá'));
+    await tester.pump();
+    await tester.tap(find.text('3 món'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Ghi chú cho Phở bò'), 'ít hành');
+
+    await tester.tap(find.text('Gửi bếp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Chưa gửi được đơn. Kiểm tra kết nối rồi thử lại.'), findsOneWidget);
+
+    online = true;
+    await tester.tap(find.text('Gửi bếp'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('open'), findsOneWidget);
+    expect(find.text('Đã gửi bếp đơn 260514-0007'), findsOneWidget);
+    expect(keys, hasLength(2));
+    expect(keys[1], keys[0]);
+    expect(sent, {
+      'tableId': _table,
+      'items': [
+        {'productId': _pho, 'quantity': 2, 'note': 'ít hành'},
+        {'productId': _tra, 'quantity': 1},
+      ],
+    });
+  });
+
+  testWidgets('a noisy dictation is flagged for checking, then added to the order', (tester) async {
+    final speech = _FakeSpeech();
+    final transcripts = <Object?>[];
+    Map<String, Object?> line(String id, String name, int quantity, String note, String heard) => {
+      'productId': id,
+      'name': name,
+      'quantity': quantity,
+      'note': note,
+      'heard': heard,
+      'confidence': 'high',
+      'alternatives': <Object?>[],
+    };
+    final container = await _openComposer(
+      tester,
+      MockClient((request) async {
+        if (request.method == 'GET') return _json(200, _menuJson());
+        transcripts.add(jsonDecode(request.body));
+        return _json(200, {
+          'lines': [
+            line(_pho, 'Phở bò', 2, 'ít hành', 'hai phở bò ít hành'),
+            line(_tra, 'Trà đá', 1, '', 'một trà đá'),
+          ],
+          'unmatched': ['bánh flan'],
+          'unavailable': <Object?>[],
+          'truncated': false,
+        });
+      }),
+      speech: speech,
+    );
+
+    await tester.tap(find.byTooltip('Gọi món bằng giọng nói'));
+    await tester.pumpAndSettle();
+    // Stopping before saying anything is not reported as a problem.
+    await tester.tap(find.byTooltip('Nhấn để nói'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Dừng nghe'));
+    await tester.pump();
+    expect(find.text('Chưa nghe rõ. Hãy nói gần micro hơn rồi thử lại.'), findsNothing);
+
+    await tester.tap(find.byTooltip('Nhấn để nói'));
+    await tester.pump();
+    speech.hear('hai phở bò ít hành, một trà đá, bánh flan', unsure: true);
+    await tester.pumpAndSettle();
+
+    expect(speech.locales, ['vi-VN', 'vi-VN']);
+    expect(transcripts, [
+      {'transcript': 'hai phở bò ít hành, một trà đá, bánh flan'},
+    ]);
+    // The recogniser was unsure, so every line it produced needs a look.
+    expect(find.textContaining('Cần kiểm tra'), findsNWidgets(2));
+    expect(find.text('Nghe chưa rõ (có thể do ồn) — hãy kiểm tra lại từng món.'), findsOneWidget);
+    expect(find.text('Chưa nhận ra: bánh flan'), findsOneWidget);
+
+    await tester.tap(find.text('Thêm vào đơn'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đã thêm 3 món'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'ít hành'), findsOneWidget);
+    final draft = container.read(orderDraftProvider(_target));
+    expect(draft.voice, isEmpty);
+    expect(
+      [for (final MapEntry(:key, :value) in draft.cart.lines) (key, value.quantity)],
+      [(_pho, 2), (_tra, 1)],
+    );
+  });
+
+  testWidgets('leaving with dishes picked asks first; no microphone without voice ordering', (
+    tester,
+  ) async {
+    await _openComposer(tester, MockClient((_) async => _json(200, _menuJson())), voice: false);
+    expect(find.byTooltip('Gọi món bằng giọng nói'), findsNothing);
+
+    await tester.tap(find.text('Trà đá'));
+    await tester.pump();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Bỏ đơn đang soạn?'), findsOneWidget);
+    await tester.tap(find.text('Huỷ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gọi món · B1'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bỏ đơn'));
+    await tester.pumpAndSettle();
+    expect(find.text('open'), findsOneWidget);
+  });
+
+  testWidgets('without permission to take orders the composer loads nothing', (tester) async {
+    var requests = 0;
+    await _openComposer(
+      tester,
+      MockClient((_) async {
+        requests++;
+        return _json(200, _menuJson());
+      }),
+      canOrder: false,
+    );
+
+    expect(find.text('Tài khoản của bạn chưa được cấp quyền cho chế độ này.'), findsOneWidget);
+    expect(requests, 0);
+  });
+}

@@ -69,6 +69,17 @@
     "busy": "We're busy right now. Please try again in a minute.",
     "card": {
       "scan": "Scan to see the menu and order"
+    },
+    "voice": {
+      "open": "Speak your order",
+      "addToCart": "Add to my order",
+      "added": {
+        "one": "Added {count} dish",
+        "other": "Added {count} dishes"
+      },
+      "unsupported": "This browser can't take voice input — you can type your order below.",
+      "blocked": "The microphone is blocked. Allow it for this page in your browser settings, or type below.",
+      "privacy": "Your browser turns speech into text (it may use its maker's online service). Only the text is sent to find your dishes, and it isn't kept."
     }
   }
 }

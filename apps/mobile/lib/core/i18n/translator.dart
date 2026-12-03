@@ -67,4 +67,11 @@ class Translator {
     final category = locale == 'en' && count == 1 ? 'one' : 'other';
     return call('$key.$category', {'count': count, ...params});
   }
+
+  /// Message for an API problem code (`errors.<code>`); a generic one for
+  /// codes this build does not know, never the raw code.
+  String errorText(String code) {
+    final key = 'errors.$code';
+    return call(_messages.containsKey(key) ? key : T.errorsInternalError);
+  }
 }

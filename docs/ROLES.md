@@ -9,10 +9,10 @@
 | -------- | ---------------------------------- | -------------------- | ---------------------------------------------------------------------- |
 | `admin`  | Web quản trị (`apps/admin-web`)    | Laptop/PC            | Thiết lập quán, thực đơn, nhân viên, module, văn bản, báo cáo          |
 | `pos`    | App Flutter — chế độ **Thu ngân**  | Tablet tại quầy      | Sơ đồ bàn, gọi món, thanh toán, in, giao ca; **trạm in** của chi nhánh |
-| `waiter` | App Flutter — chế độ **Phục vụ**   | Điện thoại nhân viên | Gọi món tại bàn, nhận yêu cầu QR                                       |
-| `kds`    | App Flutter — chế độ **Bếp & Bar** | Tablet trong bếp     | Phiếu bếp realtime, đổi trạng thái món                                 |
+| `waiter` | App Flutter — chế độ **Phục vụ**   | Điện thoại nhân viên | Gọi món tại bàn (chạm hoặc **nói**), nhận yêu cầu QR                   |
+| `kds`    | App Flutter — chế độ **Bếp & Bar** | Tablet trong bếp     | Phiếu bếp realtime, đổi trạng thái món, **nghe máy đọc phiếu**         |
 | `owner`  | App Flutter — chế độ **Chủ quán**  | Điện thoại chủ       | Tổng quan, báo cáo (chỉ đọc)                                           |
-| (khách)  | Web gọi món QR (`apps/order-web`)  | Điện thoại khách     | Xem thực đơn, gửi gọi món (ẩn danh, giới hạn chặt)                     |
+| (khách)  | Web gọi món QR (`apps/order-web`)  | Điện thoại khách     | Xem thực đơn, gửi gọi món — chạm hoặc nói (ẩn danh, giới hạn chặt)     |
 
 Mỗi thiết bị chọn **một** surface khi thiết lập. Server trả điều hướng theo surface
 (`/v1/app-config?surface=…`) và gán phòng realtime theo surface + quyền.
@@ -59,6 +59,20 @@ Chi nhánh & sơ đồ bàn (`apps/api/src/modules/floor`, test `apps/api/test/f
   được bàn đang có khách hoặc còn đơn chưa xong; chỉ xoá được khu vực không còn bàn đang dùng.
 - **Mã QR bàn** (`table.manage` + module `qr_ordering`): mỗi lần xuất để in đều ghi audit;
   **xoay vòng** cần nhập lại mật khẩu và mã cũ hết hiệu lực ngay.
+
+Gọi món bằng giọng nói & màn bếp (module `voice_ordering`, `kitchen`):
+
+- **Nói để gọi món không có quyền riêng**: nhân viên cần đúng `order.create` như khi chạm chọn
+  món, vì giọng nói chỉ dựng **đơn nháp** (không lưu, không tạo đơn); đơn chỉ được tạo khi người
+  đó kiểm tra rồi bấm gửi qua API đơn hàng, với đủ kiểm tra quyền/giá như mọi đơn. Vai trò
+  `kitchen` không có `order.create` nên không thấy nút micro.
+- **Khách QR** không đăng nhập: dùng token bàn như khi gọi món QR, cần `qr_ordering` +
+  `voice_ordering` + cấu hình `guestVoice` bật, và chịu giới hạn chặt hơn (≤ 20 phần/món, số
+  dòng ≤ trần đơn QR, 20 lần/phút theo bàn + IP).
+- **Màn bếp**: `kitchen.view` để xem phiếu và nghe đọc; `kitchen.update_status` để đổi trạng
+  thái — thiếu quyền này thì màn bếp chỉ để xem (không có nút đổi trạng thái, API cũng từ
+  chối). **Tự đọc phiếu mới** chỉ có trên thiết bị ở chế độ Bếp & Bar và do từng máy tự bật
+  (mặc định tắt).
 
 ## 3. Ma trận quyền
 

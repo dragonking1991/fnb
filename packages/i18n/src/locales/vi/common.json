@@ -59,6 +59,32 @@
       "closeMenu": "Đóng menu",
       "mainNavigation": "Điều hướng chính",
       "skipToContent": "Bỏ qua tới nội dung chính"
+    },
+    "voice": {
+      "title": "Gọi món bằng giọng nói",
+      "hint": "Nói tên món như trên thực đơn, kèm số lượng và ghi chú.",
+      "example": "VD: “{example}”",
+      "language": "Ngôn ngữ nói",
+      "start": "Nhấn để nói",
+      "stop": "Dừng nghe",
+      "listening": "Đang nghe…",
+      "noisyTip": "Chỗ ồn? Để micro gần miệng và nói rõ từng món.",
+      "transcript": "Câu đã nghe — có thể sửa",
+      "placeholder": "Hoặc gõ món vào đây",
+      "match": "Tìm món",
+      "matching": "Đang tìm món…",
+      "check": "Cần kiểm tra",
+      "unclear": "Nghe chưa rõ (có thể do ồn) — hãy kiểm tra lại từng món.",
+      "heard": "Nghe được: “{text}”",
+      "alternatives": "Hay là:",
+      "unmatched": "Chưa nhận ra: {items}",
+      "unavailable": "Hết món: {items}",
+      "truncated": "Đơn quá dài — chỉ giữ các món đầu tiên.",
+      "noMatch": "Chưa nhận ra món nào. Hãy nói rõ tên món như trên thực đơn.",
+      "noSpeech": "Chưa nghe rõ. Hãy nói gần micro hơn rồi thử lại.",
+      "error": "Chưa tìm được món lúc này. Vui lòng thử lại hoặc chọn trên thực đơn.",
+      "speakAgain": "Nói lại",
+      "removeLine": "Bỏ {name}"
     }
   },
   "nav": {

@@ -57,6 +57,41 @@
       "awaiting_payment": "Chờ thanh toán",
       "paid": "Đã thanh toán",
       "cancelled": "Đã huỷ"
+    },
+    "composer": "Gọi món · {table}",
+    "searchMenu": "Tìm món",
+    "allCategories": "Tất cả",
+    "soldOut": "Hết món",
+    "emptyMenu": "Thực đơn chưa có món nào.",
+    "noResults": "Không có món nào khớp “{query}”.",
+    "itemCount": {
+      "one": "{count} món",
+      "other": "{count} món"
+    },
+    "review": "Xem lại & gửi",
+    "increase": "Thêm một {name}",
+    "decrease": "Bớt một {name}",
+    "noteFor": "Ghi chú cho {name}",
+    "notePlaceholder": "VD: ít đá, không hành",
+    "sent": "Đã gửi bếp đơn {code}",
+    "sendFailed": "Chưa gửi được đơn. Kiểm tra kết nối rồi thử lại.",
+    "discardTitle": "Bỏ đơn đang soạn?",
+    "discardBody": "Các món đã chọn chưa được gửi và sẽ mất.",
+    "discard": "Bỏ đơn",
+    "removeLine": "Bỏ {name}",
+    "soldOutRemoved": "Vừa hết món, đã bỏ khỏi đơn: {items}",
+    "tableGone": "Bàn này không còn trên sơ đồ. Hãy quay lại chọn bàn khác.",
+    "linesMax": "Mỗi đơn tối đa {count} món khác nhau.",
+    "voice": {
+      "addToOrder": "Thêm vào đơn",
+      "added": {
+        "one": "Đã thêm {count} món",
+        "other": "Đã thêm {count} món"
+      },
+      "unsupported": "Thiết bị này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.",
+      "blocked": "Ứng dụng chưa được dùng micro. Hãy cho phép trong cài đặt của điện thoại, hoặc gõ món bên dưới.",
+      "failed": "Chưa nhận được giọng nói lúc này. Hãy thử lại, hoặc gõ món bên dưới.",
+      "privacy": "Điện thoại chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của hãng). Chỉ phần chữ được gửi lên để tìm món và không được lưu lại."
     }
   },
   "kitchen": {
@@ -71,7 +106,30 @@
     "markReady": "Báo xong",
     "markServed": "Đã ra món",
     "ticketAge": "{minutes} phút trước",
-    "empty": "Chưa có phiếu nào."
+    "empty": "Chưa có phiếu nào.",
+    "justNow": "Vừa xong",
+    "takeaway": "Mang về {code}",
+    "fromGuest": "Khách tự gọi",
+    "items": {
+      "one": "{count} món",
+      "other": "{count} món"
+    },
+    "allReady": "Báo xong cả phiếu",
+    "readAloud": "Đọc to",
+    "stopReading": "Dừng đọc",
+    "autoRead": "Tự đọc phiếu mới",
+    "autoReadHint": "Chỉ áp dụng cho thiết bị này.",
+    "newTicket": "Phiếu mới · {table}",
+    "noVoice": "Thiết bị chưa có giọng đọc cho ngôn ngữ này.",
+    "undo": "Hoàn tác",
+    "updateFailed": "Chưa cập nhật được món. Kiểm tra kết nối rồi thử lại.",
+    "stale": "Chưa tải lại được phiếu, đang hiện dữ liệu cũ. Kéo xuống để thử lại.",
+    "speech": {
+      "table": "Bàn {table}",
+      "takeaway": "Đơn mang về {code}",
+      "item": "{quantity} {name}",
+      "note": "ghi chú: {note}"
+    }
   },
   "shifts": {
     "open": "Mở ca",

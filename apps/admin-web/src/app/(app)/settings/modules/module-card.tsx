@@ -2,27 +2,56 @@
 
 import type { ModuleAdminView, ModuleKey } from '@fnb/contracts';
 import { getModule } from '@fnb/contracts';
-import { CircleAlert, Lock } from 'lucide-react';
+import { CircleAlert, CircleCheck, Lock, SlidersHorizontal } from 'lucide-react';
 import { useOptimistic, useState, useTransition } from 'react';
-import { toggleModuleAction, type ActionResult } from '@/app/actions/settings';
+import {
+  setModuleOptionAction,
+  toggleModuleAction,
+  type ActionResult,
+} from '@/app/actions/settings';
 import { Icon } from '@/components/icons';
 import { useI18n } from '@/components/i18n-provider';
 import { Badge, Switch, cx } from '@/components/ui';
+import { MODULE_SWITCHES } from '@/lib/module-switches';
 
 export function ModuleCard({ module: m }: { module: ModuleAdminView }) {
   const { t } = useI18n();
   const [pending, startTransition] = useTransition();
   const [enabled, setOptimistic] = useOptimistic(m.enabled);
+  const [settings, setOptimisticOption] = useOptimistic(
+    m.settings,
+    (current, change: { name: string; value: boolean }) => ({
+      ...current,
+      [change.name]: change.value,
+    }),
+  );
   const [error, setError] = useState<Extract<ActionResult, { ok: false }> | null>(null);
+  const [optionSaved, setOptionSaved] = useState(false);
   const names = (keys: readonly ModuleKey[]) =>
     keys.map((k) => t(getModule(k).labelKey)).join(', ');
+  const active = enabled && m.entitled;
+  const options = (MODULE_SWITCHES[m.key] ?? []).filter(
+    (name) => typeof m.settings[name] === 'boolean',
+  );
 
   const toggle = (next: boolean) => {
     setError(null);
+    setOptionSaved(false);
     startTransition(async () => {
       setOptimistic(next);
       const result = await toggleModuleAction(m.key, next);
       if (!result.ok) setError(result);
+    });
+  };
+
+  const setOption = (name: string, value: boolean) => {
+    setError(null);
+    setOptionSaved(false);
+    startTransition(async () => {
+      setOptimisticOption({ name, value });
+      const result = await setModuleOptionAction(m.key, name, value);
+      if (result.ok) setOptionSaved(true);
+      else setError(result);
     });
   };
 
@@ -51,7 +80,7 @@ export function ModuleCard({ module: m }: { module: ModuleAdminView }) {
     <article
       className={cx(
         'flex flex-col rounded-lg border bg-surface p-5 shadow-sm transition',
-        enabled && m.entitled ? 'border-primary/40' : 'border-line',
+        active ? 'border-primary/40' : 'border-line',
         !m.entitled && 'opacity-80',
       )}
     >
@@ -69,7 +98,7 @@ export function ModuleCard({ module: m }: { module: ModuleAdminView }) {
           <p className="mt-0.5 text-sm text-fg-muted">{t(m.descriptionKey)}</p>
         </div>
         <Switch
-          checked={enabled && m.entitled}
+          checked={active}
           disabled={!m.canDisable || !m.entitled || pending}
           onChange={toggle}
           label={`${enabled ? t('modules.page.disable') : t('modules.page.enable')}: ${t(m.labelKey)}`}
@@ -85,6 +114,52 @@ export function ModuleCard({ module: m }: { module: ModuleAdminView }) {
         <p className="mt-3 text-xs text-fg-muted">
           {t('modules.page.dependsOn', { modules: names(m.dependsOn) })}
         </p>
+      ) : null}
+      {options.length > 0 ? (
+        <section aria-labelledby={`options-${m.key}`} className="mt-4 border-t border-line pt-4">
+          <h4
+            id={`options-${m.key}`}
+            className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-fg-muted uppercase"
+          >
+            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+            {t('modules.page.options')}
+          </h4>
+          <ul className="mt-3 space-y-3">
+            {options.map((name) => {
+              const label = t(`modules.${m.key}.settings.${name}`);
+              return (
+                <li key={name} className="flex items-center justify-between gap-3">
+                  <span className={cx('text-sm', active ? 'text-fg' : 'text-fg-muted')}>
+                    {label}
+                  </span>
+                  <Switch
+                    checked={settings[name] === true}
+                    disabled={!active || pending}
+                    onChange={(next) => setOption(name, next)}
+                    label={label}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+          {!active ? (
+            <p className="mt-3 flex items-center gap-1.5 text-xs text-fg-muted">
+              <Lock className="size-3.5 shrink-0" aria-hidden="true" />
+              {t('modules.page.optionsLocked')}
+            </p>
+          ) : null}
+          <p
+            role="status"
+            className={cx('flex items-center gap-1.5 text-sm text-success', optionSaved && 'mt-2')}
+          >
+            {optionSaved ? (
+              <>
+                <CircleCheck className="size-4 shrink-0" aria-hidden="true" />
+                {t('modules.page.optionSaved')}
+              </>
+            ) : null}
+          </p>
+        </section>
       ) : null}
       {errorText ? (
         <p role="alert" className="mt-3 flex items-start gap-1.5 text-sm text-danger">

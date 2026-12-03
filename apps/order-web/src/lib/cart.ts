@@ -56,6 +56,29 @@ export function removeLines(cart: Cart, productIds: readonly string[]): Cart {
   return Object.fromEntries(Object.entries(cart).filter(([id]) => !remove.has(id)));
 }
 
+export interface NewLine {
+  readonly productId: string;
+  readonly quantity: number;
+  readonly note: string;
+}
+
+/**
+ * Adds reviewed voice lines on top of the cart: quantities add up (capped),
+ * a new note is appended once with "; ", and lines that no longer fit are skipped.
+ */
+export function addLines(cart: Cart, lines: readonly NewLine[]): Cart {
+  let next = cart;
+  for (const { productId, quantity, note } of lines) {
+    if (!UUID.test(productId) || !Number.isInteger(quantity) || quantity < 1) continue;
+    next = setQuantity(next, productId, (next[productId]?.quantity ?? 0) + quantity);
+    const current = next[productId]?.note;
+    const extra = note.trim();
+    if (current === undefined || !extra || current.includes(extra)) continue;
+    next = setNote(next, productId, current ? `${current}; ${extra}` : extra);
+  }
+  return next;
+}
+
 export interface CartStore {
   readonly subscribe: (listener: () => void) => () => void;
   readonly getSnapshot: () => Cart;

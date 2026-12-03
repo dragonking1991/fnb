@@ -9,12 +9,13 @@ import {
 import { revalidatePath } from 'next/cache';
 import { failure, type ActionResult } from '@/lib/action-result';
 import { apiFetch } from '@/lib/api';
+import { isModuleSwitch } from '@/lib/module-switches';
 
 export type { ActionResult };
 
-export async function toggleModuleAction(key: string, enabled: boolean): Promise<ActionResult> {
+async function patchModule(key: string, input: unknown): Promise<ActionResult> {
   const moduleKey = moduleKeySchema.safeParse(key);
-  const body = updateModuleRequestSchema.safeParse({ enabled });
+  const body = updateModuleRequestSchema.safeParse(input);
   if (!moduleKey.success || !body.success) return { ok: false, code: 'validation_failed' };
   try {
     await apiFetch<ModuleAdminView[]>(`/v1/settings/modules/${moduleKey.data}`, {
@@ -26,6 +27,23 @@ export async function toggleModuleAction(key: string, enabled: boolean): Promise
   } catch (err) {
     return failure(err);
   }
+}
+
+export async function toggleModuleAction(key: string, enabled: boolean): Promise<ActionResult> {
+  return patchModule(key, { enabled });
+}
+
+/** One on/off option; the API merges it into the stored settings and validates the result. */
+export async function setModuleOptionAction(
+  key: string,
+  option: string,
+  value: boolean,
+): Promise<ActionResult> {
+  const moduleKey = moduleKeySchema.safeParse(key);
+  if (!moduleKey.success || typeof value !== 'boolean' || !isModuleSwitch(moduleKey.data, option)) {
+    return { ok: false, code: 'validation_failed' };
+  }
+  return patchModule(moduleKey.data, { settings: { [option]: value } });
 }
 
 export async function saveTextsAction(input: unknown): Promise<ActionResult> {

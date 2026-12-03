@@ -71,10 +71,29 @@ khoá user hay tắt module có hiệu lực ngay.
 ### 3.2 Gọi món & bếp
 
 1. POS/phục vụ gửi `POST /v1/branches/:id/orders` kèm `Idempotency-Key`; khách QR gửi qua
-   order-web → `POST /v1/public/qr/:token/orders` (trạng thái `pending_confirmation`).
+   order-web → `POST /v1/public/qr/:token/orders` (trạng thái `pending_confirmation`, hoặc
+   `open` nếu quán bật `autoConfirm`).
 2. API tính giá từ catalog, trigger DB tính tổng/phiên bản đơn.
-3. API phát `order.created` / `qr.order_requested` / `kitchen.ticket` tới phòng chi nhánh.
-4. KDS hiển thị phiếu; POS (trạm in) nhận `print.job` và in qua LAN.
+3. API phát `order.created` / `qr.order_requested` tới phòng nhân viên của chi nhánh; đơn đã
+   xác nhận còn phát `kitchen.ticket` tới phòng bếp và `print.job` tới trạm in.
+4. KDS tải `GET /v1/branches/:id/kitchen/tickets` (tối đa 100 phiếu trong 24 giờ), thêm
+   phiếu mới khi nhận `kitchen.ticket` (đọc to nếu bật). Bếp chuyển trạng thái món bằng
+   `PATCH /v1/branches/:id/kitchen/items` → API phát `kitchen.item_updated` tới bếp và nhân
+   viên. Bước chuyển hợp lệ được kiểm ở API **và** trigger DB (`0008_kitchen_progress`).
+5. POS (trạm in) nhận `print.job` và in qua LAN.
+
+Gọi món bằng giọng nói chỉ thêm một bước **trước** bước 1 — bản nháp không ghi gì vào DB:
+
+```
+Mic → nhận dạng giọng nói trên điện thoại/trình duyệt (vi-VN / en-US) → văn bản ≤ 500 ký tự
+→ POST /v1/branches/:id/voice-drafts (nhân viên, quyền order.create)
+  hoặc POST /v1/public/qr/:token/voice-drafts (khách)
+→ bộ phân tích so với thực đơn hiện tại → bản nháp (món, số lượng, ghi chú, chỗ chưa chắc)
+→ người dùng xem lại, sửa → gửi đơn như bước 1
+```
+
+API chỉ nhận **văn bản**, không nhận âm thanh, không lưu và không ghi log câu nói. Lý do chọn
+cách này và cách xử lý tiếng ồn: [ADR 0008](adr/0008-voice-ordering.md).
 
 ### 3.3 Thanh toán VietQR
 

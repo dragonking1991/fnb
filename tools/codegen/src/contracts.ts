@@ -1,11 +1,51 @@
 import {
+  KITCHEN_LIMITS,
+  KITCHEN_SETTABLE_STATUSES,
+  KITCHEN_STATUSES,
+  KITCHEN_TRANSITIONS,
   MODULE_CATALOG,
   MODULE_KEYS,
+  ORDER_LIMITS,
   PERMISSIONS,
   PERMISSION_KEYS,
   SURFACES,
+  VOICE_LIMITS,
 } from '@fnb/contracts';
 import { HEADER, dartString, uniqueIdentifiers } from './dart.ts';
+
+function limitsClass(name: string, doc: string, limits: Readonly<Record<string, number>>): string {
+  const fields = Object.entries(limits).map(([key, value]) => {
+    if (!/^[a-z][A-Za-z0-9]*$/.test(key) || !Number.isSafeInteger(value)) {
+      throw new Error(`${name}.${key}: expected an integer limit`);
+    }
+    return `  static const int ${key} = ${value};`;
+  });
+  return `/// ${doc}\nabstract final class ${name} {\n${fields.join('\n')}\n}`;
+}
+
+export function generateOrderRules(): string {
+  const list = (values: readonly string[]) => `[${values.map(dartString).join(', ')}]`;
+  const transitions = KITCHEN_STATUSES.map(
+    (from) => `  ${dartString(from)}: ${list(KITCHEN_TRANSITIONS[from])},`,
+  ).join('\n');
+  return `${HEADER('packages/contracts/src/schemas/{orders,voice,kitchen}.ts')}
+// The API enforces these; the app applies them first only to explain.
+
+${limitsClass('OrderLimits', 'Order line caps (`ORDER_LIMITS`).', ORDER_LIMITS)}
+
+${limitsClass('VoiceLimits', 'Voice draft caps (`VOICE_LIMITS`).', VOICE_LIMITS)}
+
+${limitsClass('KitchenLimits', 'Kitchen screen caps (`KITCHEN_LIMITS`).', KITCHEN_LIMITS)}
+
+/// Statuses the kitchen sets; voiding is a cashier/manager action.
+const List<String> kKitchenSettableStatuses = ${list(KITCHEN_SETTABLE_STATUSES)};
+
+/// Allowed kitchen moves: one step back undoes a mis-tap.
+const Map<String, List<String>> kKitchenTransitions = {
+${transitions}
+};
+`;
+}
 
 export function generatePermissions(): string {
   const ids = uniqueIdentifiers(PERMISSION_KEYS);

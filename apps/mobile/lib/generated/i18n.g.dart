@@ -134,6 +134,30 @@ const Map<String, Map<String, String>> kMessages = {
     'common.theme.label': 'Giao diện',
     'common.theme.light': 'Sáng',
     'common.theme.system': 'Theo hệ thống',
+    'common.voice.alternatives': 'Hay là:',
+    'common.voice.check': 'Cần kiểm tra',
+    'common.voice.error': 'Chưa tìm được món lúc này. Vui lòng thử lại hoặc chọn trên thực đơn.',
+    'common.voice.example': 'VD: “{example}”',
+    'common.voice.heard': 'Nghe được: “{text}”',
+    'common.voice.hint': 'Nói tên món như trên thực đơn, kèm số lượng và ghi chú.',
+    'common.voice.language': 'Ngôn ngữ nói',
+    'common.voice.listening': 'Đang nghe…',
+    'common.voice.match': 'Tìm món',
+    'common.voice.matching': 'Đang tìm món…',
+    'common.voice.noMatch': 'Chưa nhận ra món nào. Hãy nói rõ tên món như trên thực đơn.',
+    'common.voice.noSpeech': 'Chưa nghe rõ. Hãy nói gần micro hơn rồi thử lại.',
+    'common.voice.noisyTip': 'Chỗ ồn? Để micro gần miệng và nói rõ từng món.',
+    'common.voice.placeholder': 'Hoặc gõ món vào đây',
+    'common.voice.removeLine': 'Bỏ {name}',
+    'common.voice.speakAgain': 'Nói lại',
+    'common.voice.start': 'Nhấn để nói',
+    'common.voice.stop': 'Dừng nghe',
+    'common.voice.title': 'Gọi món bằng giọng nói',
+    'common.voice.transcript': 'Câu đã nghe — có thể sửa',
+    'common.voice.truncated': 'Đơn quá dài — chỉ giữ các món đầu tiên.',
+    'common.voice.unavailable': 'Hết món: {items}',
+    'common.voice.unclear': 'Nghe chưa rõ (có thể do ồn) — hãy kiểm tra lại từng món.',
+    'common.voice.unmatched': 'Chưa nhận ra: {items}',
     'dashboard.customizeTexts': 'Tuỳ chỉnh văn bản',
     'dashboard.featuresCard': 'Tính năng đang dùng',
     'dashboard.greeting': 'Xin chào, {name}',
@@ -161,6 +185,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.idempotency_conflict': 'Yêu cầu này đã được xử lý.',
     'errors.internal_error': 'Hệ thống gặp sự cố. Vui lòng thử lại.',
     'errors.invalid_credentials': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
+    'errors.kitchen_move_not_allowed': 'Món vừa được cập nhật ở máy khác hoặc không thể chuyển sang trạng thái này. Hãy tải lại danh sách.',
     'errors.last_branch': 'Quán phải luôn còn ít nhất một chi nhánh đang hoạt động.',
     'errors.last_owner': 'Quán phải luôn còn ít nhất một chủ quán đang hoạt động.',
     'errors.limit_reached': 'Đã đạt số lượng tối đa cho phép.',
@@ -296,16 +321,35 @@ const Map<String, Map<String, String>> kMessages = {
     'floor.unprintable.action': 'Tạo mã QR',
     'floor.unprintable.text.one': '{count} bàn chưa có mã QR để in.',
     'floor.unprintable.text.other': '{count} bàn chưa có mã QR để in.',
+    'kitchen.allReady': 'Báo xong cả phiếu',
+    'kitchen.autoRead': 'Tự đọc phiếu mới',
+    'kitchen.autoReadHint': 'Chỉ áp dụng cho thiết bị này.',
     'kitchen.empty': 'Chưa có phiếu nào.',
+    'kitchen.fromGuest': 'Khách tự gọi',
+    'kitchen.items.one': '{count} món',
+    'kitchen.items.other': '{count} món',
+    'kitchen.justNow': 'Vừa xong',
     'kitchen.markReady': 'Báo xong',
     'kitchen.markServed': 'Đã ra món',
+    'kitchen.newTicket': 'Phiếu mới · {table}',
+    'kitchen.noVoice': 'Thiết bị chưa có giọng đọc cho ngôn ngữ này.',
+    'kitchen.readAloud': 'Đọc to',
+    'kitchen.speech.item': '{quantity} {name}',
+    'kitchen.speech.note': 'ghi chú: {note}',
+    'kitchen.speech.table': 'Bàn {table}',
+    'kitchen.speech.takeaway': 'Đơn mang về {code}',
+    'kitchen.stale': 'Chưa tải lại được phiếu, đang hiện dữ liệu cũ. Kéo xuống để thử lại.',
     'kitchen.start': 'Bắt đầu làm',
     'kitchen.status.pending': 'Chờ làm',
     'kitchen.status.preparing': 'Đang làm',
     'kitchen.status.ready': 'Đã xong',
     'kitchen.status.served': 'Đã ra món',
     'kitchen.status.voided': 'Đã huỷ',
+    'kitchen.stopReading': 'Dừng đọc',
+    'kitchen.takeaway': 'Mang về {code}',
     'kitchen.ticketAge': '{minutes} phút trước',
+    'kitchen.undo': 'Hoàn tác',
+    'kitchen.updateFailed': 'Chưa cập nhật được món. Kiểm tra kết nối rồi thử lại.',
     'modules.core.description': 'Nhân viên, chi nhánh, thiết bị và cài đặt chung',
     'modules.core.name': 'Nền tảng',
     'modules.einvoice.description': 'Xuất hoá đơn qua Viettel, VNPT, MISA…',
@@ -328,6 +372,9 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.page.missingDependencies': 'Hãy bật {modules} trước.',
     'modules.page.off': 'Đang tắt',
     'modules.page.on': 'Đang bật',
+    'modules.page.optionSaved': 'Đã lưu tuỳ chọn',
+    'modules.page.options': 'Tuỳ chọn',
+    'modules.page.optionsLocked': 'Bật tính năng để thay đổi tuỳ chọn.',
     'modules.page.rename': 'Đổi tên hiển thị',
     'modules.page.renameHint': 'Tên mới hiển thị trên menu của mọi thiết bị. Để trống để dùng tên mặc định.',
     'modules.page.requiresPlan': 'Cần gói {plan}',
@@ -343,6 +390,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.name': 'In ấn',
     'modules.qr_ordering.description': 'Khách tự gọi món bằng điện thoại, nhân viên xác nhận',
     'modules.qr_ordering.name': 'Gọi món QR tại bàn',
+    'modules.qr_ordering.settings.autoConfirm': 'Tự xác nhận đơn của khách (gửi thẳng xuống bếp)',
+    'modules.qr_ordering.settings.requireStaffOpenedSession': 'Chỉ nhận đơn khi nhân viên đã mở bàn',
     'modules.reports.description': 'Doanh thu, món bán chạy, phương thức thanh toán',
     'modules.reports.name': 'Báo cáo',
     'modules.shifts.description': 'Mở/đóng ca, kiểm két, phiếu thu chi',
@@ -351,6 +400,9 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.tables.name': 'Sơ đồ bàn',
     'modules.vietqr.description': 'QR động đúng số tiền, tự xác nhận khi khách chuyển khoản',
     'modules.vietqr.name': 'Thanh toán VietQR',
+    'modules.voice_ordering.description': 'Đọc tên món để lên đơn nhanh, kiểm tra rồi gửi; bếp nghe máy đọc đơn',
+    'modules.voice_ordering.name': 'Gọi món bằng giọng nói',
+    'modules.voice_ordering.settings.guestVoice': 'Khách được gọi món bằng giọng nói trên menu QR',
     'nav.audit': 'Nhật ký hoạt động',
     'nav.bankAccounts': 'Tài khoản nhận tiền',
     'nav.branches': 'Chi nhánh',
@@ -375,20 +427,49 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.tables': 'Sơ đồ bàn',
     'nav.texts': 'Tuỳ chỉnh văn bản',
     'orders.addNote': 'Thêm ghi chú',
+    'orders.allCategories': 'Tất cả',
+    'orders.composer': 'Gọi món · {table}',
+    'orders.decrease': 'Bớt một {name}',
+    'orders.discard': 'Bỏ đơn',
+    'orders.discardBody': 'Các món đã chọn chưa được gửi và sẽ mất.',
+    'orders.discardTitle': 'Bỏ đơn đang soạn?',
     'orders.discount': 'Giảm giá',
     'orders.empty': 'Chưa có món nào. Chọn món từ thực đơn.',
+    'orders.emptyMenu': 'Thực đơn chưa có món nào.',
+    'orders.increase': 'Thêm một {name}',
+    'orders.itemCount.one': '{count} món',
+    'orders.itemCount.other': '{count} món',
     'orders.items': 'Món',
+    'orders.linesMax': 'Mỗi đơn tối đa {count} món khác nhau.',
     'orders.newOrder': 'Tạo đơn',
+    'orders.noResults': 'Không có món nào khớp “{query}”.',
+    'orders.noteFor': 'Ghi chú cho {name}',
+    'orders.notePlaceholder': 'VD: ít đá, không hành',
+    'orders.removeLine': 'Bỏ {name}',
     'orders.requiresApproval': 'Cần quản lý duyệt',
+    'orders.review': 'Xem lại & gửi',
+    'orders.searchMenu': 'Tìm món',
+    'orders.sendFailed': 'Chưa gửi được đơn. Kiểm tra kết nối rồi thử lại.',
     'orders.sendToKitchen': 'Gửi bếp',
+    'orders.sent': 'Đã gửi bếp đơn {code}',
+    'orders.soldOut': 'Hết món',
+    'orders.soldOutRemoved': 'Vừa hết món, đã bỏ khỏi đơn: {items}',
     'orders.status.awaiting_payment': 'Chờ thanh toán',
     'orders.status.cancelled': 'Đã huỷ',
     'orders.status.open': 'Đang mở',
     'orders.status.paid': 'Đã thanh toán',
     'orders.status.pending_confirmation': 'Chờ xác nhận',
     'orders.subtotal': 'Tạm tính',
+    'orders.tableGone': 'Bàn này không còn trên sơ đồ. Hãy quay lại chọn bàn khác.',
     'orders.takeaway': 'Mang về',
     'orders.total': 'Tổng tiền',
+    'orders.voice.addToOrder': 'Thêm vào đơn',
+    'orders.voice.added.one': 'Đã thêm {count} món',
+    'orders.voice.added.other': 'Đã thêm {count} món',
+    'orders.voice.blocked': 'Ứng dụng chưa được dùng micro. Hãy cho phép trong cài đặt của điện thoại, hoặc gõ món bên dưới.',
+    'orders.voice.failed': 'Chưa nhận được giọng nói lúc này. Hãy thử lại, hoặc gõ món bên dưới.',
+    'orders.voice.privacy': 'Điện thoại chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của hãng). Chỉ phần chữ được gửi lên để tìm món và không được lưu lại.',
+    'orders.voice.unsupported': 'Thiết bị này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
     'orders.voidItem': 'Huỷ món',
     'orders.voidReason': 'Lý do huỷ',
     'payments.method.bank_transfer': 'Chuyển khoản',
@@ -510,6 +591,13 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.unavailable.description': 'Vui lòng gọi nhân viên để được phục vụ.',
     'qr.unavailable.title': 'Tạm ngưng nhận đơn qua QR',
     'qr.viewCart': 'Xem món đã chọn',
+    'qr.voice.addToCart': 'Thêm vào món đã chọn',
+    'qr.voice.added.one': 'Đã thêm {count} món',
+    'qr.voice.added.other': 'Đã thêm {count} món',
+    'qr.voice.blocked': 'Micro đang bị chặn. Hãy cho phép trang này dùng micro trong cài đặt trình duyệt, hoặc gõ món bên dưới.',
+    'qr.voice.open': 'Nói để gọi món',
+    'qr.voice.privacy': 'Trình duyệt chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của trình duyệt). Chỉ phần chữ được gửi đi để tìm món và không được lưu lại.',
+    'qr.voice.unsupported': 'Trình duyệt này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
     'qrPrint.back': 'Về sơ đồ bàn',
     'qrPrint.count.one': '{count} mã QR · {branch}',
     'qrPrint.count.other': '{count} mã QR · {branch}',
@@ -783,6 +871,30 @@ const Map<String, Map<String, String>> kMessages = {
     'common.theme.label': 'Theme',
     'common.theme.light': 'Light',
     'common.theme.system': 'System',
+    'common.voice.alternatives': 'Or did you mean:',
+    'common.voice.check': 'Check this',
+    'common.voice.error': 'Couldn\'t find dishes right now. Please try again or pick from the menu.',
+    'common.voice.example': 'e.g. “{example}”',
+    'common.voice.heard': 'Heard: “{text}”',
+    'common.voice.hint': 'Say each dish as it appears on the menu, with how many and any notes.',
+    'common.voice.language': 'Spoken language',
+    'common.voice.listening': 'Listening…',
+    'common.voice.match': 'Find dishes',
+    'common.voice.matching': 'Finding dishes…',
+    'common.voice.noMatch': 'No dishes recognised. Say the names as they appear on the menu.',
+    'common.voice.noSpeech': 'We couldn\'t hear that clearly. Move closer to the microphone and try again.',
+    'common.voice.noisyTip': 'Somewhere noisy? Keep the microphone close and say each dish clearly.',
+    'common.voice.placeholder': 'Or type the order here',
+    'common.voice.removeLine': 'Remove {name}',
+    'common.voice.speakAgain': 'Speak again',
+    'common.voice.start': 'Tap to speak',
+    'common.voice.stop': 'Stop listening',
+    'common.voice.title': 'Order by voice',
+    'common.voice.transcript': 'What we heard — you can edit it',
+    'common.voice.truncated': 'Too many dishes — only the first ones were kept.',
+    'common.voice.unavailable': 'Sold out: {items}',
+    'common.voice.unclear': 'That was hard to hear (maybe noise) — please check each dish.',
+    'common.voice.unmatched': 'Not recognised: {items}',
     'dashboard.customizeTexts': 'Customise texts',
     'dashboard.featuresCard': 'Features in use',
     'dashboard.greeting': 'Hello, {name}',
@@ -810,6 +922,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.idempotency_conflict': 'This request was already processed.',
     'errors.internal_error': 'Something went wrong on our side. Please try again.',
     'errors.invalid_credentials': 'Store code, username or password is incorrect.',
+    'errors.kitchen_move_not_allowed': 'This item was just updated on another screen or can\'t move to that status. Reload the list.',
     'errors.last_branch': 'The store must always keep at least one active branch.',
     'errors.last_owner': 'The business must always keep at least one active owner.',
     'errors.limit_reached': 'The maximum allowed number has been reached.',
@@ -945,16 +1058,35 @@ const Map<String, Map<String, String>> kMessages = {
     'floor.unprintable.action': 'Create QR codes',
     'floor.unprintable.text.one': '{count} table has no printable QR code yet.',
     'floor.unprintable.text.other': '{count} tables have no printable QR code yet.',
+    'kitchen.allReady': 'Mark all ready',
+    'kitchen.autoRead': 'Read new tickets aloud',
+    'kitchen.autoReadHint': 'This device only.',
     'kitchen.empty': 'No tickets yet.',
+    'kitchen.fromGuest': 'Guest order',
+    'kitchen.items.one': '{count} item',
+    'kitchen.items.other': '{count} items',
+    'kitchen.justNow': 'Just now',
     'kitchen.markReady': 'Mark ready',
     'kitchen.markServed': 'Served',
+    'kitchen.newTicket': 'New ticket · {table}',
+    'kitchen.noVoice': 'This device has no voice for this language.',
+    'kitchen.readAloud': 'Read aloud',
+    'kitchen.speech.item': '{quantity} {name}',
+    'kitchen.speech.note': 'note: {note}',
+    'kitchen.speech.table': 'Table {table}',
+    'kitchen.speech.takeaway': 'Takeaway order {code}',
+    'kitchen.stale': 'Couldn\'t refresh tickets; showing the last ones loaded. Pull down to try again.',
     'kitchen.start': 'Start',
     'kitchen.status.pending': 'Waiting',
     'kitchen.status.preparing': 'Preparing',
     'kitchen.status.ready': 'Ready',
     'kitchen.status.served': 'Served',
     'kitchen.status.voided': 'Voided',
+    'kitchen.stopReading': 'Stop reading',
+    'kitchen.takeaway': 'Takeaway {code}',
     'kitchen.ticketAge': '{minutes} min ago',
+    'kitchen.undo': 'Undo',
+    'kitchen.updateFailed': 'Couldn\'t update the item. Check the connection and try again.',
     'modules.core.description': 'Staff, branches, devices and general settings',
     'modules.core.name': 'Core',
     'modules.einvoice.description': 'Issue invoices via Viettel, VNPT, MISA…',
@@ -977,6 +1109,9 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.page.missingDependencies': 'Turn on {modules} first.',
     'modules.page.off': 'Off',
     'modules.page.on': 'On',
+    'modules.page.optionSaved': 'Option saved',
+    'modules.page.options': 'Options',
+    'modules.page.optionsLocked': 'Turn the feature on to change its options.',
     'modules.page.rename': 'Rename',
     'modules.page.renameHint': 'The new name is shown in menus on every device. Leave empty to use the default.',
     'modules.page.requiresPlan': 'Requires the {plan} plan',
@@ -992,6 +1127,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.name': 'Printing',
     'modules.qr_ordering.description': 'Guests order from their phone, staff confirm',
     'modules.qr_ordering.name': 'QR table ordering',
+    'modules.qr_ordering.settings.autoConfirm': 'Confirm guest orders automatically (straight to the kitchen)',
+    'modules.qr_ordering.settings.requireStaffOpenedSession': 'Only accept orders once staff have opened the table',
     'modules.reports.description': 'Revenue, best sellers, payment methods',
     'modules.reports.name': 'Reports',
     'modules.shifts.description': 'Open/close shifts, cash count, cash vouchers',
@@ -1000,6 +1137,9 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.tables.name': 'Tables',
     'modules.vietqr.description': 'Dynamic QR with the exact amount, auto-confirmed on transfer',
     'modules.vietqr.name': 'VietQR payments',
+    'modules.voice_ordering.description': 'Say the items to build an order fast, review, then send; the kitchen can have orders read aloud',
+    'modules.voice_ordering.name': 'Voice ordering',
+    'modules.voice_ordering.settings.guestVoice': 'Guests can dictate their order on the QR menu',
     'nav.audit': 'Activity log',
     'nav.bankAccounts': 'Payout accounts',
     'nav.branches': 'Branches',
@@ -1024,20 +1164,49 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.tables': 'Tables',
     'nav.texts': 'Custom texts',
     'orders.addNote': 'Add note',
+    'orders.allCategories': 'All',
+    'orders.composer': 'Order · {table}',
+    'orders.decrease': 'One less {name}',
+    'orders.discard': 'Discard',
+    'orders.discardBody': 'The items you picked haven\'t been sent and will be lost.',
+    'orders.discardTitle': 'Discard this order?',
     'orders.discount': 'Discount',
     'orders.empty': 'No items yet. Pick something from the menu.',
+    'orders.emptyMenu': 'The menu has no dishes yet.',
+    'orders.increase': 'One more {name}',
+    'orders.itemCount.one': '{count} item',
+    'orders.itemCount.other': '{count} items',
     'orders.items': 'Items',
+    'orders.linesMax': 'One order holds up to {count} different dishes.',
     'orders.newOrder': 'New order',
+    'orders.noResults': 'No dishes match “{query}”.',
+    'orders.noteFor': 'Note for {name}',
+    'orders.notePlaceholder': 'e.g. less ice, no onions',
+    'orders.removeLine': 'Remove {name}',
     'orders.requiresApproval': 'Requires manager approval',
+    'orders.review': 'Review & send',
+    'orders.searchMenu': 'Search dishes',
+    'orders.sendFailed': 'Couldn\'t send the order. Check the connection and try again.',
     'orders.sendToKitchen': 'Send to kitchen',
+    'orders.sent': 'Order {code} sent to the kitchen',
+    'orders.soldOut': 'Sold out',
+    'orders.soldOutRemoved': 'Just sold out, removed from the order: {items}',
     'orders.status.awaiting_payment': 'Awaiting payment',
     'orders.status.cancelled': 'Cancelled',
     'orders.status.open': 'Open',
     'orders.status.paid': 'Paid',
     'orders.status.pending_confirmation': 'Waiting for confirmation',
     'orders.subtotal': 'Subtotal',
+    'orders.tableGone': 'This table is no longer on the floor plan. Go back and pick another table.',
     'orders.takeaway': 'Takeaway',
     'orders.total': 'Total',
+    'orders.voice.addToOrder': 'Add to order',
+    'orders.voice.added.one': 'Added {count} item',
+    'orders.voice.added.other': 'Added {count} items',
+    'orders.voice.blocked': 'The app can\'t use the microphone. Allow it in the phone\'s settings, or type below.',
+    'orders.voice.failed': 'Voice input isn\'t working right now. Try again, or type below.',
+    'orders.voice.privacy': 'The phone turns speech into text (it may use its maker\'s online service). Only the text is sent to find dishes, and it isn\'t kept.',
+    'orders.voice.unsupported': 'This device can\'t take voice input — you can type the order below.',
     'orders.voidItem': 'Void item',
     'orders.voidReason': 'Void reason',
     'payments.method.bank_transfer': 'Bank transfer',
@@ -1159,6 +1328,13 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.unavailable.description': 'Please call a member of staff.',
     'qr.unavailable.title': 'QR ordering is paused',
     'qr.viewCart': 'View order',
+    'qr.voice.addToCart': 'Add to my order',
+    'qr.voice.added.one': 'Added {count} dish',
+    'qr.voice.added.other': 'Added {count} dishes',
+    'qr.voice.blocked': 'The microphone is blocked. Allow it for this page in your browser settings, or type below.',
+    'qr.voice.open': 'Speak your order',
+    'qr.voice.privacy': 'Your browser turns speech into text (it may use its maker\'s online service). Only the text is sent to find your dishes, and it isn\'t kept.',
+    'qr.voice.unsupported': 'This browser can\'t take voice input — you can type your order below.',
     'qrPrint.back': 'Back to floor plan',
     'qrPrint.count.one': '{count} QR code · {branch}',
     'qrPrint.count.other': '{count} QR codes · {branch}',
@@ -1435,6 +1611,30 @@ abstract final class T {
   static const String commonThemeLabel = 'common.theme.label';
   static const String commonThemeLight = 'common.theme.light';
   static const String commonThemeSystem = 'common.theme.system';
+  static const String commonVoiceAlternatives = 'common.voice.alternatives';
+  static const String commonVoiceCheck = 'common.voice.check';
+  static const String commonVoiceError = 'common.voice.error';
+  static const String commonVoiceExample = 'common.voice.example';
+  static const String commonVoiceHeard = 'common.voice.heard';
+  static const String commonVoiceHint = 'common.voice.hint';
+  static const String commonVoiceLanguage = 'common.voice.language';
+  static const String commonVoiceListening = 'common.voice.listening';
+  static const String commonVoiceMatch = 'common.voice.match';
+  static const String commonVoiceMatching = 'common.voice.matching';
+  static const String commonVoiceNoMatch = 'common.voice.noMatch';
+  static const String commonVoiceNoSpeech = 'common.voice.noSpeech';
+  static const String commonVoiceNoisyTip = 'common.voice.noisyTip';
+  static const String commonVoicePlaceholder = 'common.voice.placeholder';
+  static const String commonVoiceRemoveLine = 'common.voice.removeLine';
+  static const String commonVoiceSpeakAgain = 'common.voice.speakAgain';
+  static const String commonVoiceStart = 'common.voice.start';
+  static const String commonVoiceStop = 'common.voice.stop';
+  static const String commonVoiceTitle = 'common.voice.title';
+  static const String commonVoiceTranscript = 'common.voice.transcript';
+  static const String commonVoiceTruncated = 'common.voice.truncated';
+  static const String commonVoiceUnavailable = 'common.voice.unavailable';
+  static const String commonVoiceUnclear = 'common.voice.unclear';
+  static const String commonVoiceUnmatched = 'common.voice.unmatched';
   static const String dashboardCustomizeTexts = 'dashboard.customizeTexts';
   static const String dashboardFeaturesCard = 'dashboard.featuresCard';
   static const String dashboardGreeting = 'dashboard.greeting';
@@ -1462,6 +1662,7 @@ abstract final class T {
   static const String errorsIdempotencyConflict = 'errors.idempotency_conflict';
   static const String errorsInternalError = 'errors.internal_error';
   static const String errorsInvalidCredentials = 'errors.invalid_credentials';
+  static const String errorsKitchenMoveNotAllowed = 'errors.kitchen_move_not_allowed';
   static const String errorsLastBranch = 'errors.last_branch';
   static const String errorsLastOwner = 'errors.last_owner';
   static const String errorsLimitReached = 'errors.limit_reached';
@@ -1597,16 +1798,35 @@ abstract final class T {
   static const String floorUnprintableAction = 'floor.unprintable.action';
   static const String floorUnprintableTextOne = 'floor.unprintable.text.one';
   static const String floorUnprintableTextOther = 'floor.unprintable.text.other';
+  static const String kitchenAllReady = 'kitchen.allReady';
+  static const String kitchenAutoRead = 'kitchen.autoRead';
+  static const String kitchenAutoReadHint = 'kitchen.autoReadHint';
   static const String kitchenEmpty = 'kitchen.empty';
+  static const String kitchenFromGuest = 'kitchen.fromGuest';
+  static const String kitchenItemsOne = 'kitchen.items.one';
+  static const String kitchenItemsOther = 'kitchen.items.other';
+  static const String kitchenJustNow = 'kitchen.justNow';
   static const String kitchenMarkReady = 'kitchen.markReady';
   static const String kitchenMarkServed = 'kitchen.markServed';
+  static const String kitchenNewTicket = 'kitchen.newTicket';
+  static const String kitchenNoVoice = 'kitchen.noVoice';
+  static const String kitchenReadAloud = 'kitchen.readAloud';
+  static const String kitchenSpeechItem = 'kitchen.speech.item';
+  static const String kitchenSpeechNote = 'kitchen.speech.note';
+  static const String kitchenSpeechTable = 'kitchen.speech.table';
+  static const String kitchenSpeechTakeaway = 'kitchen.speech.takeaway';
+  static const String kitchenStale = 'kitchen.stale';
   static const String kitchenStart = 'kitchen.start';
   static const String kitchenStatusPending = 'kitchen.status.pending';
   static const String kitchenStatusPreparing = 'kitchen.status.preparing';
   static const String kitchenStatusReady = 'kitchen.status.ready';
   static const String kitchenStatusServed = 'kitchen.status.served';
   static const String kitchenStatusVoided = 'kitchen.status.voided';
+  static const String kitchenStopReading = 'kitchen.stopReading';
+  static const String kitchenTakeaway = 'kitchen.takeaway';
   static const String kitchenTicketAge = 'kitchen.ticketAge';
+  static const String kitchenUndo = 'kitchen.undo';
+  static const String kitchenUpdateFailed = 'kitchen.updateFailed';
   static const String modulesCoreDescription = 'modules.core.description';
   static const String modulesCoreName = 'modules.core.name';
   static const String modulesEinvoiceDescription = 'modules.einvoice.description';
@@ -1629,6 +1849,9 @@ abstract final class T {
   static const String modulesPageMissingDependencies = 'modules.page.missingDependencies';
   static const String modulesPageOff = 'modules.page.off';
   static const String modulesPageOn = 'modules.page.on';
+  static const String modulesPageOptionSaved = 'modules.page.optionSaved';
+  static const String modulesPageOptions = 'modules.page.options';
+  static const String modulesPageOptionsLocked = 'modules.page.optionsLocked';
   static const String modulesPageRename = 'modules.page.rename';
   static const String modulesPageRenameHint = 'modules.page.renameHint';
   static const String modulesPageRequiresPlan = 'modules.page.requiresPlan';
@@ -1644,6 +1867,8 @@ abstract final class T {
   static const String modulesPrintingName = 'modules.printing.name';
   static const String modulesQrOrderingDescription = 'modules.qr_ordering.description';
   static const String modulesQrOrderingName = 'modules.qr_ordering.name';
+  static const String modulesQrOrderingSettingsAutoConfirm = 'modules.qr_ordering.settings.autoConfirm';
+  static const String modulesQrOrderingSettingsRequireStaffOpenedSession = 'modules.qr_ordering.settings.requireStaffOpenedSession';
   static const String modulesReportsDescription = 'modules.reports.description';
   static const String modulesReportsName = 'modules.reports.name';
   static const String modulesShiftsDescription = 'modules.shifts.description';
@@ -1652,6 +1877,9 @@ abstract final class T {
   static const String modulesTablesName = 'modules.tables.name';
   static const String modulesVietqrDescription = 'modules.vietqr.description';
   static const String modulesVietqrName = 'modules.vietqr.name';
+  static const String modulesVoiceOrderingDescription = 'modules.voice_ordering.description';
+  static const String modulesVoiceOrderingName = 'modules.voice_ordering.name';
+  static const String modulesVoiceOrderingSettingsGuestVoice = 'modules.voice_ordering.settings.guestVoice';
   static const String navAudit = 'nav.audit';
   static const String navBankAccounts = 'nav.bankAccounts';
   static const String navBranches = 'nav.branches';
@@ -1676,20 +1904,49 @@ abstract final class T {
   static const String navTables = 'nav.tables';
   static const String navTexts = 'nav.texts';
   static const String ordersAddNote = 'orders.addNote';
+  static const String ordersAllCategories = 'orders.allCategories';
+  static const String ordersComposer = 'orders.composer';
+  static const String ordersDecrease = 'orders.decrease';
+  static const String ordersDiscard = 'orders.discard';
+  static const String ordersDiscardBody = 'orders.discardBody';
+  static const String ordersDiscardTitle = 'orders.discardTitle';
   static const String ordersDiscount = 'orders.discount';
   static const String ordersEmpty = 'orders.empty';
+  static const String ordersEmptyMenu = 'orders.emptyMenu';
+  static const String ordersIncrease = 'orders.increase';
+  static const String ordersItemCountOne = 'orders.itemCount.one';
+  static const String ordersItemCountOther = 'orders.itemCount.other';
   static const String ordersItems = 'orders.items';
+  static const String ordersLinesMax = 'orders.linesMax';
   static const String ordersNewOrder = 'orders.newOrder';
+  static const String ordersNoResults = 'orders.noResults';
+  static const String ordersNoteFor = 'orders.noteFor';
+  static const String ordersNotePlaceholder = 'orders.notePlaceholder';
+  static const String ordersRemoveLine = 'orders.removeLine';
   static const String ordersRequiresApproval = 'orders.requiresApproval';
+  static const String ordersReview = 'orders.review';
+  static const String ordersSearchMenu = 'orders.searchMenu';
+  static const String ordersSendFailed = 'orders.sendFailed';
   static const String ordersSendToKitchen = 'orders.sendToKitchen';
+  static const String ordersSent = 'orders.sent';
+  static const String ordersSoldOut = 'orders.soldOut';
+  static const String ordersSoldOutRemoved = 'orders.soldOutRemoved';
   static const String ordersStatusAwaitingPayment = 'orders.status.awaiting_payment';
   static const String ordersStatusCancelled = 'orders.status.cancelled';
   static const String ordersStatusOpen = 'orders.status.open';
   static const String ordersStatusPaid = 'orders.status.paid';
   static const String ordersStatusPendingConfirmation = 'orders.status.pending_confirmation';
   static const String ordersSubtotal = 'orders.subtotal';
+  static const String ordersTableGone = 'orders.tableGone';
   static const String ordersTakeaway = 'orders.takeaway';
   static const String ordersTotal = 'orders.total';
+  static const String ordersVoiceAddToOrder = 'orders.voice.addToOrder';
+  static const String ordersVoiceAddedOne = 'orders.voice.added.one';
+  static const String ordersVoiceAddedOther = 'orders.voice.added.other';
+  static const String ordersVoiceBlocked = 'orders.voice.blocked';
+  static const String ordersVoiceFailed = 'orders.voice.failed';
+  static const String ordersVoicePrivacy = 'orders.voice.privacy';
+  static const String ordersVoiceUnsupported = 'orders.voice.unsupported';
   static const String ordersVoidItem = 'orders.voidItem';
   static const String ordersVoidReason = 'orders.voidReason';
   static const String paymentsMethodBankTransfer = 'payments.method.bank_transfer';
@@ -1811,6 +2068,13 @@ abstract final class T {
   static const String qrUnavailableDescription = 'qr.unavailable.description';
   static const String qrUnavailableTitle = 'qr.unavailable.title';
   static const String qrViewCart = 'qr.viewCart';
+  static const String qrVoiceAddToCart = 'qr.voice.addToCart';
+  static const String qrVoiceAddedOne = 'qr.voice.added.one';
+  static const String qrVoiceAddedOther = 'qr.voice.added.other';
+  static const String qrVoiceBlocked = 'qr.voice.blocked';
+  static const String qrVoiceOpen = 'qr.voice.open';
+  static const String qrVoicePrivacy = 'qr.voice.privacy';
+  static const String qrVoiceUnsupported = 'qr.voice.unsupported';
   static const String qrPrintBack = 'qrPrint.back';
   static const String qrPrintCountOne = 'qrPrint.count.one';
   static const String qrPrintCountOther = 'qrPrint.count.other';

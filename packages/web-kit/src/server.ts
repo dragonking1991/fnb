@@ -73,6 +73,8 @@ export interface SecurityHeaderOptions {
   readonly production: boolean;
   /** Pages whose URL carries a capability (QR table token) use `no-referrer`. */
   readonly referrerPolicy?: 'strict-origin-when-cross-origin' | 'no-referrer';
+  /** Lets the app's own pages (never frames or other origins) ask for the microphone. */
+  readonly microphone?: boolean;
 }
 
 /** Static headers for every response; the CSP is per request (see `contentSecurityPolicy`). */
@@ -85,7 +87,7 @@ export function securityHeaders(options: SecurityHeaderOptions): HeaderEntry[] {
     { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
     {
       key: 'Permissions-Policy',
-      value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+      value: `camera=(), microphone=(${options.microphone ? 'self' : ''}), geolocation=(), payment=(), usb=()`,
     },
     ...(options.production
       ? [

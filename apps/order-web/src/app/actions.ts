@@ -5,7 +5,9 @@ import {
   publicOrderRequestSchema,
   qrTokenSchema,
   uuidSchema,
+  voiceDraftRequestSchema,
   type PublicOrderAccepted,
+  type VoiceDraftView,
 } from '@fnb/contracts';
 import { LOCALE_COOKIE, THEME_COOKIE, THEME_PREFERENCES } from '@fnb/web-kit';
 import { isSecureOrigin, preferenceCookieOptions } from '@fnb/web-kit/server';
@@ -88,4 +90,41 @@ function describeFailure(err: ApiProblem): PlaceOrderResult {
     }
   }
   return { ok: false, reason: 'failed' };
+}
+
+export type VoiceDraftResult =
+  | { readonly ok: true; readonly draft: VoiceDraftView }
+  | {
+      readonly ok: false;
+      readonly reason: Extract<
+        PlaceOrderFailure,
+        'invalid_link' | 'unavailable' | 'too_many' | 'failed'
+      >;
+    };
+
+/**
+ * Dictated (or typed) order → draft against the live menu. Only the text
+ * leaves the browser; the API stores nothing and nothing is ordered until the
+ * guest reviews the lines and sends the cart.
+ */
+export async function voiceDraftAction(
+  token: unknown,
+  transcript: unknown,
+): Promise<VoiceDraftResult> {
+  const parsedToken = qrTokenSchema.safeParse(token);
+  const body = voiceDraftRequestSchema.safeParse({ transcript });
+  if (!parsedToken.success || !body.success) return { ok: false, reason: 'failed' };
+  try {
+    const draft = await publicApi<VoiceDraftView>(
+      `/v1/public/qr/${parsedToken.data}/voice-drafts`,
+      { method: 'POST', body: body.data },
+    );
+    return { ok: true, draft };
+  } catch (err) {
+    if (!(err instanceof ApiProblem)) return { ok: false, reason: 'failed' };
+    if (err.status === 404) return { ok: false, reason: 'invalid_link' };
+    if (err.code === 'module_disabled') return { ok: false, reason: 'unavailable' };
+    if (err.status === 429) return { ok: false, reason: 'too_many' };
+    return { ok: false, reason: 'failed' };
+  }
 }

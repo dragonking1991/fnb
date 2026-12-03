@@ -57,6 +57,41 @@
       "awaiting_payment": "Awaiting payment",
       "paid": "Paid",
       "cancelled": "Cancelled"
+    },
+    "composer": "Order · {table}",
+    "searchMenu": "Search dishes",
+    "allCategories": "All",
+    "soldOut": "Sold out",
+    "emptyMenu": "The menu has no dishes yet.",
+    "noResults": "No dishes match “{query}”.",
+    "itemCount": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "review": "Review & send",
+    "increase": "One more {name}",
+    "decrease": "One less {name}",
+    "noteFor": "Note for {name}",
+    "notePlaceholder": "e.g. less ice, no onions",
+    "sent": "Order {code} sent to the kitchen",
+    "sendFailed": "Couldn't send the order. Check the connection and try again.",
+    "discardTitle": "Discard this order?",
+    "discardBody": "The items you picked haven't been sent and will be lost.",
+    "discard": "Discard",
+    "removeLine": "Remove {name}",
+    "soldOutRemoved": "Just sold out, removed from the order: {items}",
+    "tableGone": "This table is no longer on the floor plan. Go back and pick another table.",
+    "linesMax": "One order holds up to {count} different dishes.",
+    "voice": {
+      "addToOrder": "Add to order",
+      "added": {
+        "one": "Added {count} item",
+        "other": "Added {count} items"
+      },
+      "unsupported": "This device can't take voice input — you can type the order below.",
+      "blocked": "The app can't use the microphone. Allow it in the phone's settings, or type below.",
+      "failed": "Voice input isn't working right now. Try again, or type below.",
+      "privacy": "The phone turns speech into text (it may use its maker's online service). Only the text is sent to find dishes, and it isn't kept."
     }
   },
   "kitchen": {
@@ -71,7 +106,30 @@
     "markReady": "Mark ready",
     "markServed": "Served",
     "ticketAge": "{minutes} min ago",
-    "empty": "No tickets yet."
+    "empty": "No tickets yet.",
+    "justNow": "Just now",
+    "takeaway": "Takeaway {code}",
+    "fromGuest": "Guest order",
+    "items": {
+      "one": "{count} item",
+      "other": "{count} items"
+    },
+    "allReady": "Mark all ready",
+    "readAloud": "Read aloud",
+    "stopReading": "Stop reading",
+    "autoRead": "Read new tickets aloud",
+    "autoReadHint": "This device only.",
+    "newTicket": "New ticket · {table}",
+    "noVoice": "This device has no voice for this language.",
+    "undo": "Undo",
+    "updateFailed": "Couldn't update the item. Check the connection and try again.",
+    "stale": "Couldn't refresh tickets; showing the last ones loaded. Pull down to try again.",
+    "speech": {
+      "table": "Table {table}",
+      "takeaway": "Takeaway order {code}",
+      "item": "{quantity} {name}",
+      "note": "note: {note}"
+    }
   },
   "shifts": {
     "open": "Open shift",

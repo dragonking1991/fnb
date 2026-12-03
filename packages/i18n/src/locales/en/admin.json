@@ -81,7 +81,8 @@
       "hasDependents": "Turn off {modules} first.",
       "summary": "{enabled} of {total} features on",
       "options": "Options",
-      "optionSaved": "Option saved"
+      "optionSaved": "Option saved",
+      "optionsLocked": "Turn the feature on to change its options."
     },
     "plans": {
       "core": "Basic",

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,6 +11,7 @@ import '../../core/realtime/realtime_client.dart';
 import '../../core/theme/app_theme.dart';
 import '../../generated/design_tokens.g.dart';
 import '../../generated/i18n.g.dart';
+import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
 
 class TableInfo {
@@ -153,6 +155,7 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
               ),
             ),
             data: (list) => _TableGrid(
+              branchId: branchId,
               tables: list,
               area: _area,
               onArea: (area) => setState(() => _area = area),
@@ -167,12 +170,14 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
 
 class _TableGrid extends ConsumerWidget {
   const _TableGrid({
+    required this.branchId,
     required this.tables,
     required this.area,
     required this.onArea,
     required this.onRefresh,
   });
 
+  final String branchId;
   final List<TableInfo> tables;
   final String? area;
   final ValueChanged<String?> onArea;
@@ -228,7 +233,8 @@ class _TableGrid extends ConsumerWidget {
                 mainAxisSpacing: FnbSpacing.s3,
               ),
               itemCount: visible.length,
-              itemBuilder: (context, index) => _TableCard(table: visible[index]),
+              itemBuilder: (context, index) =>
+                  _TableCard(branchId: branchId, table: visible[index]),
             ),
           ),
         ],
@@ -238,8 +244,9 @@ class _TableGrid extends ConsumerWidget {
 }
 
 class _TableCard extends ConsumerWidget {
-  const _TableCard({required this.table});
+  const _TableCard({required this.branchId, required this.table});
 
+  final String branchId;
   final TableInfo table;
 
   @override
@@ -247,12 +254,16 @@ class _TableCard extends ConsumerWidget {
     final t = ref.watch(translatorProvider);
     final palette = context.palette;
     final statusLabel = t('tables.status.${table.status}');
+    final config = ref.watch(appConfigProvider).value;
+    final canOrder = config != null && config.can(Perm.orderCreate) && config.can(Perm.menuView);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () =>
-            ScaffoldMessenger.of(context)
-                .showSnackBar(SnackBar(content: Text(t(T.commonComingSoonTitle)))),
+        onTap: canOrder
+            ? () => unawaited(context.push('/order/$branchId/${table.id}'))
+            : () =>
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(t(T.commonComingSoonTitle)))),
         child: Padding(
           padding: const EdgeInsets.all(FnbSpacing.s3),
           child: Column(

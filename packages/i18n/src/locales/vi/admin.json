@@ -81,7 +81,8 @@
       "hasDependents": "Hãy tắt {modules} trước.",
       "summary": "Đang bật {enabled}/{total} tính năng",
       "options": "Tuỳ chọn",
-      "optionSaved": "Đã lưu tuỳ chọn"
+      "optionSaved": "Đã lưu tuỳ chọn",
+      "optionsLocked": "Bật tính năng để thay đổi tuỳ chọn."
     },
     "plans": {
       "core": "Cơ bản",

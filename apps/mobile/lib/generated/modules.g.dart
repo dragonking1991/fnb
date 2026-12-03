@@ -21,7 +21,8 @@ abstract final class ModuleKeys {
   static const String inventory = 'inventory';
   static const String qrOrdering = 'qr_ordering';
   static const String einvoice = 'einvoice';
-  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice'];
+  static const String voiceOrdering = 'voice_ordering';
+  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering'];
 }
 
 class NavEntryDef {
@@ -255,5 +256,16 @@ const List<ModuleDef> kModuleCatalog = [
     nav: [
       NavEntryDef(surface: AppSurface.admin, route: '/einvoices', labelKey: 'nav.einvoices', icon: 'file-text', requires: 'einvoice.issue', order: 700),
     ],
+  ),
+  ModuleDef(
+    key: 'voice_ordering',
+    tier: 'standard',
+    canDisable: true,
+    defaultEnabled: true,
+    dependsOn: ['orders', 'menu'],
+    icon: 'mic',
+    labelKey: 'modules.voice_ordering.name',
+    descriptionKey: 'modules.voice_ordering.description',
+    nav: [],
   ),
 ];

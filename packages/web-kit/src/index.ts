@@ -1,10 +1,12 @@
 /**
  * Browser-safe helpers shared by the Next.js apps (admin-web, order-web):
- * translations with tenant overrides, locale negotiation and preferences.
- * Server-only security helpers live in `@fnb/web-kit/server`.
+ * translations with tenant overrides, locale negotiation, preferences and
+ * speech results. Server-only security helpers live in `@fnb/web-kit/server`.
  */
 import { DEFAULT_LOCALE, type Locale } from '@fnb/contracts';
 import { FLAT_MESSAGES, formatMessage, isSupportedLocale, validateOverride } from '@fnb/i18n';
+
+export { SPEECH_UNSURE_BELOW, readSpeech, type HeardSpeech, type SpeechPhrase } from './speech.js';
 
 export type Messages = Readonly<Record<string, string>>;
 export type Translate = (key: string, params?: Readonly<Record<string, string | number>>) => string;

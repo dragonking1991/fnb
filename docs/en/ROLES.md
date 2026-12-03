@@ -6,14 +6,14 @@
 
 ## 1. Surfaces — who uses which device
 
-| Surface  | App                                      | Typical device | Purpose                                                          |
-| -------- | ---------------------------------------- | -------------- | ---------------------------------------------------------------- |
-| `admin`  | Admin web (`apps/admin-web`)             | Laptop/PC      | Restaurant setup, menu, staff, modules, text, reports            |
-| `pos`    | Flutter — **Cashier** mode               | Counter tablet | Floor plan, orders, payments, printing, shifts; branch Print Hub |
-| `waiter` | Flutter — **Waiter** mode                | Staff phone    | Take table orders, receive QR requests                           |
-| `kds`    | Flutter — **Kitchen & Bar** mode         | Kitchen tablet | Realtime tickets, update item status                             |
-| `owner`  | Flutter — **Owner** mode                 | Owner phone    | Dashboard and reports (read-only)                                |
-| (guest)  | Guest QR ordering web (`apps/order-web`) | Guest phone    | Browse menu, submit an order (anonymous, tightly rate-limited)   |
+| Surface  | App                                      | Typical device | Purpose                                                                       |
+| -------- | ---------------------------------------- | -------------- | ----------------------------------------------------------------------------- |
+| `admin`  | Admin web (`apps/admin-web`)             | Laptop/PC      | Restaurant setup, menu, staff, modules, text, reports                         |
+| `pos`    | Flutter — **Cashier** mode               | Counter tablet | Floor plan, orders, payments, printing, shifts; branch Print Hub              |
+| `waiter` | Flutter — **Waiter** mode                | Staff phone    | Take table orders (tap or **speak**), receive QR requests                     |
+| `kds`    | Flutter — **Kitchen & Bar** mode         | Kitchen tablet | Realtime tickets, update item status, **hear tickets read aloud**             |
+| `owner`  | Flutter — **Owner** mode                 | Owner phone    | Dashboard and reports (read-only)                                             |
+| (guest)  | Guest QR ordering web (`apps/order-web`) | Guest phone    | Browse menu, submit an order — tap or speak (anonymous, tightly rate-limited) |
 
 Each device selects **one** surface during setup. The server returns navigation for that
 surface (`/v1/app-config?surface=…`) and assigns realtime rooms based on surface and
@@ -69,6 +69,21 @@ Implemented in `apps/api/src/modules/floor`, tested in `apps/api/test/floor.int.
   it has no in-use tables.
 - **Table QR codes** (`table.manage` + `qr_ordering` module): every export for printing is
   audited; **rotation** requires re-authentication and immediately invalidates the old code.
+
+Voice ordering & kitchen screen (`voice_ordering`, `kitchen` modules):
+
+- **Speaking an order has no permission of its own**: staff need exactly `order.create`, as
+  when tapping items, because speech only builds a **draft** (nothing stored, no order
+  created); the order is created only when that person reviews it and submits through the
+  order API, with every permission/price check any order gets. The `kitchen` role lacks
+  `order.create`, so it never sees the mic button.
+- **QR guests** do not sign in: they use the table token as for QR ordering, need
+  `qr_ordering` + `voice_ordering` + the `guestVoice` setting enabled, and have tighter
+  limits (≤ 20 portions per item, lines ≤ the QR order cap, 20 requests/min per table + IP).
+- **Kitchen screen**: `kitchen.view` to see tickets and hear them read; `kitchen.update_status`
+  to change status — without it the kitchen screen is view-only (no status buttons, and the
+  API refuses too). **Read new tickets aloud** exists only on devices in Kitchen & Bar mode
+  and is switched on per device (off by default).
 
 ## 3. Permission matrix
 

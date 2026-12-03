@@ -1,4 +1,5 @@
 import '../core/modules/module_registry.dart';
+import '../features/kitchen/kitchen_screen.dart';
 import '../features/settings/printers_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/tables/tables_screen.dart';
@@ -8,6 +9,7 @@ import '../features/tables/tables_screen.dart';
 /// then register its route here. See docs/MODULES.md.
 final ScreenRegistry kScreenRegistry = ScreenRegistry({
   '/tables': (_) => const TablesScreen(),
+  '/kitchen': (_) => const KitchenScreen(),
   '/printers': (_) => const PrintersScreen(),
   '/settings': (_) => const SettingsScreen(),
 });

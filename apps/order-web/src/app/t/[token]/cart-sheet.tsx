@@ -2,7 +2,17 @@
 
 import type { PublicMenuView, PublicOrderAccepted } from '@fnb/contracts';
 import { formatVnd } from '@fnb/web-kit';
-import { Check, CircleAlert, Info, LoaderCircle, Plus, Send, ShoppingBag, X } from 'lucide-react';
+import {
+  Check,
+  CircleAlert,
+  CircleCheck,
+  Info,
+  LoaderCircle,
+  Plus,
+  Send,
+  ShoppingBag,
+  X,
+} from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useI18n } from '@/components/i18n-provider';
 import { QuantityStepper } from '@/components/quantity-stepper';
@@ -26,6 +36,7 @@ export function CartSheet({
   items,
   subtotal,
   notice,
+  confirmation,
   pending,
   accepted,
   onClose,
@@ -37,6 +48,8 @@ export function CartSheet({
   items: readonly CartItem[];
   subtotal: number;
   notice: string | null;
+  /** Shown above the lines, e.g. after voice lines were added. */
+  confirmation: string | null;
   pending: boolean;
   accepted: PublicOrderAccepted | null;
   onClose: () => void;
@@ -118,6 +131,12 @@ export function CartSheet({
           </div>
 
           <div className="flex-1 overflow-y-auto overscroll-contain px-5">
+            {confirmation ? (
+              <p className="mt-4 flex gap-2 rounded-lg bg-success-soft px-3 py-2.5 text-sm font-medium text-on-success-soft">
+                <CircleCheck aria-hidden className="mt-0.5 size-4 shrink-0" />
+                {confirmation}
+              </p>
+            ) : null}
             {items.length === 0 ? (
               <p className="py-12 text-center text-fg-muted">{t('qr.cart.empty')}</p>
             ) : (

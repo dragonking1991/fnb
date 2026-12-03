@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { generateModules, generatePermissions } from './contracts.ts';
+import { generateModules, generateOrderRules, generatePermissions } from './contracts.ts';
 import { generateI18n } from './i18n.ts';
 import { generateTokens } from './tokens.ts';
 
@@ -15,6 +15,7 @@ const outputs: Record<string, string> = {
   'i18n.g.dart': generateI18n(),
   'permissions.g.dart': generatePermissions(),
   'modules.g.dart': generateModules(),
+  'order_rules.g.dart': generateOrderRules(),
 };
 
 const check = process.argv.includes('--check');

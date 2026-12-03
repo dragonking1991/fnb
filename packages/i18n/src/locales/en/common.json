@@ -59,6 +59,32 @@
       "closeMenu": "Close menu",
       "mainNavigation": "Main navigation",
       "skipToContent": "Skip to main content"
+    },
+    "voice": {
+      "title": "Order by voice",
+      "hint": "Say each dish as it appears on the menu, with how many and any notes.",
+      "example": "e.g. “{example}”",
+      "language": "Spoken language",
+      "start": "Tap to speak",
+      "stop": "Stop listening",
+      "listening": "Listening…",
+      "noisyTip": "Somewhere noisy? Keep the microphone close and say each dish clearly.",
+      "transcript": "What we heard — you can edit it",
+      "placeholder": "Or type the order here",
+      "match": "Find dishes",
+      "matching": "Finding dishes…",
+      "check": "Check this",
+      "unclear": "That was hard to hear (maybe noise) — please check each dish.",
+      "heard": "Heard: “{text}”",
+      "alternatives": "Or did you mean:",
+      "unmatched": "Not recognised: {items}",
+      "unavailable": "Sold out: {items}",
+      "truncated": "Too many dishes — only the first ones were kept.",
+      "noMatch": "No dishes recognised. Say the names as they appear on the menu.",
+      "noSpeech": "We couldn't hear that clearly. Move closer to the microphone and try again.",
+      "error": "Couldn't find dishes right now. Please try again or pick from the menu.",
+      "speakAgain": "Speak again",
+      "removeLine": "Remove {name}"
     }
   },
   "nav": {

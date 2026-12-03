@@ -2,7 +2,7 @@
 
 import type { PublicMenuView, PublicOrderAccepted } from '@fnb/contracts';
 import { formatVnd, pluralKey, type ThemePreference, type Translate } from '@fnb/web-kit';
-import { Plus, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { Mic, Plus, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { placeOrderAction, type PlaceOrderResult } from '@/app/actions';
@@ -12,16 +12,22 @@ import { QuantityStepper } from '@/components/quantity-stepper';
 import { buttonStyles, cx } from '@/components/ui';
 import {
   MAX_LINES,
+  addLines,
   createCartStore,
   newRequestId,
   removeLines,
   setNote,
   setQuantity,
   type Cart,
+  type NewLine,
 } from '@/lib/cart';
 import { CartSheet, type CartItem } from './cart-sheet';
+import { VoiceSheet } from './voice-sheet';
 
-export type GuestMenu = Pick<PublicMenuView, 'branchName' | 'tableName' | 'categories'>;
+export type GuestMenu = Pick<
+  PublicMenuView,
+  'branchName' | 'tableName' | 'categories' | 'voiceOrdering'
+>;
 type Product = GuestMenu['categories'][number]['products'][number];
 type Failure = Extract<PlaceOrderResult, { ok: false }>;
 
@@ -58,7 +64,9 @@ export function OrderingApp({
   const [store] = useState(() => createCartStore(`fnb.cart:${token}`));
   const cart = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [voiceOpen, setVoiceOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
   const [accepted, setAccepted] = useState<PublicOrderAccepted | null>(null);
   const [pending, startTransition] = useTransition();
   // Same payload → same clientRequestId, so a retried submit can never create a second order.
@@ -84,6 +92,16 @@ export function OrderingApp({
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const countLabel = t(pluralKey(locale, 'qr.cart.items', count), { count });
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.product.priceVnd, 0);
+  const voice = menu.voiceOrdering && categories.length > 0;
+  // "2 Phở bò, 1 Trà đá": real dishes, preferably from two categories.
+  const example = useMemo(() => {
+    const available = categories.map((c) => c.products.filter((p) => p.available));
+    const firsts = available.flatMap((list) => list.slice(0, 1));
+    const picks = (firsts.length >= 2 ? firsts : available.flat()).slice(0, 2);
+    return picks.length > 0
+      ? picks.map((product, i) => `${i === 0 ? 2 : 1} ${product.name}`).join(', ')
+      : null;
+  }, [categories]);
 
   const visibleOnly = (current: Cart) =>
     removeLines(
@@ -96,6 +114,27 @@ export function OrderingApp({
   };
   const changeNote = (productId: string, note: string) =>
     store.update((current) => setNote(current, productId, note));
+
+  /** Reviewed voice lines → cart, then the cart opens for the final check and send. */
+  const addVoiceLines = (lines: readonly NewLine[]): number => {
+    const before = visibleOnly(store.getSnapshot());
+    const after = addLines(
+      before,
+      lines.filter((line) => products.get(line.productId)?.available),
+    );
+    const added = [...new Set(lines.map((line) => line.productId))].reduce(
+      (sum, id) => sum + (after[id]?.quantity ?? 0) - (before[id]?.quantity ?? 0),
+      0,
+    );
+    if (added === 0) return 0;
+    store.update(() => after);
+    setNotice(null);
+    setAccepted(null);
+    setConfirmation(t(pluralKey(locale, 'qr.voice.added', added), { count: added }));
+    setVoiceOpen(false);
+    setSheetOpen(true);
+    return added;
+  };
 
   const submit = () => {
     if (items.length === 0 || pending) return;
@@ -131,6 +170,7 @@ export function OrderingApp({
   const closeSheet = () => {
     setSheetOpen(false);
     setAccepted(null);
+    setConfirmation(null);
   };
 
   return (
@@ -166,7 +206,10 @@ export function OrderingApp({
         ) : null}
       </header>
 
-      <main id="main" className={cx('mx-auto max-w-2xl px-4 pt-3', count > 0 ? 'pb-32' : 'pb-12')}>
+      <main
+        id="main"
+        className={cx('mx-auto max-w-2xl px-4 pt-3', count > 0 || voice ? 'pb-32' : 'pb-12')}
+      >
         {categories.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-24 text-center text-fg-muted">
             <UtensilsCrossed aria-hidden className="size-10" />
@@ -203,32 +246,62 @@ export function OrderingApp({
         )}
       </main>
 
-      {count > 0 ? (
+      {count > 0 || voice ? (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur">
-          <button
-            type="button"
-            onClick={() => setSheetOpen(true)}
-            className={cx(buttonStyles.primary, 'mx-auto flex w-full max-w-2xl justify-between')}
-          >
-            <span className="inline-flex items-center gap-2">
-              <ShoppingBag aria-hidden className="size-5" />
-              {countLabel}
-            </span>
-            <span className="tabular-nums">
-              {t('qr.viewCart')} · {formatVnd(locale, subtotal)}
-            </span>
-          </button>
+          <div className="mx-auto flex max-w-2xl gap-2">
+            {voice ? (
+              <button
+                type="button"
+                onClick={() => setVoiceOpen(true)}
+                aria-label={count > 0 ? t('qr.voice.open') : undefined}
+                title={count > 0 ? t('qr.voice.open') : undefined}
+                className={cx(
+                  buttonStyles.soft,
+                  'min-h-12 rounded-xl',
+                  count > 0 ? 'w-12 shrink-0 px-0' : 'flex-1 text-base',
+                )}
+              >
+                <Mic aria-hidden className="size-5" />
+                {count > 0 ? null : t('qr.voice.open')}
+              </button>
+            ) : null}
+            {count > 0 ? (
+              <button
+                type="button"
+                onClick={() => setSheetOpen(true)}
+                className={cx(buttonStyles.primary, 'flex min-w-0 flex-1 justify-between')}
+              >
+                <span className="inline-flex items-center gap-2">
+                  <ShoppingBag aria-hidden className="size-5" />
+                  {countLabel}
+                </span>
+                <span className="truncate tabular-nums">
+                  {t('qr.viewCart')} · {formatVnd(locale, subtotal)}
+                </span>
+              </button>
+            ) : null}
+          </div>
         </div>
       ) : null}
       <p aria-live="polite" className="sr-only">
         {count > 0 ? countLabel : ''}
       </p>
 
+      {/* Kept mounted so it closes cleanly if voice ordering is switched off meanwhile. */}
+      <VoiceSheet
+        open={voice && voiceOpen}
+        token={token}
+        products={products}
+        example={example}
+        onClose={() => setVoiceOpen(false)}
+        onAdd={addVoiceLines}
+      />
       <CartSheet
         open={sheetOpen}
         items={items}
         subtotal={subtotal}
         notice={notice}
+        confirmation={confirmation}
         pending={pending}
         accepted={accepted}
         onClose={closeSheet}

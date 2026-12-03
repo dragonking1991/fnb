@@ -75,12 +75,31 @@ immediately.
 
 1. POS/waiter sends `POST /v1/branches/:id/orders` with an `Idempotency-Key`; a guest QR
    order goes through order-web → `POST /v1/public/qr/:token/orders` (status
-   `pending_confirmation`).
+   `pending_confirmation`, or `open` when the shop turns on `autoConfirm`).
 2. The API calculates prices from the catalog; database triggers calculate totals and
    order versions.
-3. The API publishes `order.created` / `qr.order_requested` / `kitchen.ticket` to the
-   branch room.
-4. KDS displays tickets; POS (the print station) receives `print.job` and prints over LAN.
+3. The API publishes `order.created` / `qr.order_requested` to the branch staff room; a
+   confirmed order also sends `kitchen.ticket` to the kitchen room and `print.job` to the
+   print station.
+4. KDS loads `GET /v1/branches/:id/kitchen/tickets` (up to 100 tickets from the last 24
+   hours) and adds tickets as `kitchen.ticket` arrives (reading them aloud if enabled). The
+   kitchen moves items with `PATCH /v1/branches/:id/kitchen/items` → the API publishes
+   `kitchen.item_updated` to the kitchen and staff. Allowed moves are checked by the API
+   **and** a DB trigger (`0008_kitchen_progress`).
+5. POS (the print station) receives `print.job` and prints over LAN.
+
+Voice ordering only adds a step **before** step 1 — the draft writes nothing to the DB:
+
+```
+Mic → speech recognised on the phone/browser (vi-VN / en-US) → text ≤ 500 characters
+→ POST /v1/branches/:id/voice-drafts (staff, order.create permission)
+  or POST /v1/public/qr/:token/voice-drafts (guest)
+→ parser matches against the current menu → draft (dishes, quantities, notes, doubts)
+→ the user reviews and edits → sends the order as in step 1
+```
+
+The API receives **text** only — never audio — and neither stores nor logs what was said.
+Why this design and how noise is handled: [ADR 0008](adr/0008-voice-ordering.md).
 
 ### 3.3 VietQR payment
 

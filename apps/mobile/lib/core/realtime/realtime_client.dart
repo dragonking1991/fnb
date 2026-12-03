@@ -26,6 +26,7 @@ const List<String> kRealtimeEvents = [
   'order.created',
   'qr.order_requested',
   'kitchen.ticket',
+  'kitchen.item_updated',
   'payment.succeeded',
   'payment.review_required',
   'print.job',
@@ -83,6 +84,12 @@ class RealtimeClient {
   bool _disposed = false;
 
   Stream<RealtimeEvent> get events => _events.stream;
+
+  /// Delivers [event] as if the server had pushed it.
+  @visibleForTesting
+  void debugReceive(RealtimeEvent event) {
+    if (!_events.isClosed) _events.add(event);
+  }
 
   void connect() {
     if (_disposed || _revoked) return;

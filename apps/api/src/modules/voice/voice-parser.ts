@@ -19,6 +19,9 @@ import {
  * - Guesses (near spelling, a shortened name after a quantity) are only made
  *   where an item is expected, and are marked `low` with alternatives.
  * - Words after an item are its note until the next item starts.
+ * - Noise: thinking sounds ("ờ", "ừm", "uh") are dropped wherever they are
+ *   heard, and a note too long to be one (usually nearby talk picked up by
+ *   the microphone) marks its line `low` so it is checked.
  * - The transcript is untrusted: work is bounded (token cap, bucketed lookups,
  *   banded edit distance) and all output is rebuilt from plain words.
  */
@@ -31,6 +34,8 @@ const MAX_TOKENS = 200;
 const MAX_NAME_TOKENS = 12;
 const HEARD_MAX = 120;
 const UNMATCHED_TEXT_MAX = 80;
+/** Real notes are short ("ít đường", "không hành, thêm trứng", "no ice, to go"). */
+const NOTE_WORDS_USUAL = 8;
 
 interface Token {
   /** Index of the spoken word this token came from (for quoting). */
@@ -43,6 +48,11 @@ interface Token {
 
 const WORD = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}\p{N}]+)*/gu;
 const APOSTROPHES = /['’]/g;
+/**
+ * Thinking sounds, also drawn out ("ờờ", "ừmm", "hmmm", "uhh"). They are never
+ * part of a dish or a note, so they are not even tokens.
+ */
+const HESITATION = /^(?:ờ+m*|ừ+[am]*|ưm+|ơ+|hừm+|hm+|m{2,}|u+[hm]+|e+r+m*|e+h+m*|a+h+|o+h+)$/u;
 /** Spoken/written forms that menus spell differently. */
 const SYNONYMS = new Map<string, readonly string[]>([
   ['cafe', ['ca', 'phe']],
@@ -62,10 +72,12 @@ function tokenize(text: string): { words: string[]; tokens: Token[] } {
   const words = (text.normalize('NFC').match(WORD) ?? []).slice(0, MAX_TOKENS);
   const tokens: Token[] = [];
   words.forEach((raw, word) => {
+    const lower = raw.toLowerCase().replace(APOSTROPHES, '');
+    if (HESITATION.test(lower)) return;
     const key = fold(raw);
     const parts = SYNONYMS.get(key);
     if (parts) for (const part of parts) tokens.push({ word, lower: part, key: part });
-    else tokens.push({ word, lower: raw.toLowerCase().replace(APOSTROPHES, ''), key });
+    else tokens.push({ word, lower, key });
   });
   return { words, tokens };
 }
@@ -256,9 +268,6 @@ const FILLERS = new Set([
   'order',
   'oder',
   'muốn',
-  'ừ',
-  'ờ',
-  'ừm',
   'là',
   'xin',
   'vui',
@@ -294,8 +303,6 @@ const FILLERS = new Set([
   'hi',
   'hello',
   'hey',
-  'um',
-  'uh',
   'it',
   'for',
   'that',
@@ -593,11 +600,21 @@ function cut(text: string, max: number): string {
 }
 
 /** The original words covered by `tokens`, as clean single-line text. */
+/** The spoken words behind `tokens`, minus the thinking sounds between them. */
 function quote(words: readonly string[], tokens: readonly Token[], max: number): string {
-  const first = tokens[0];
-  const last = tokens[tokens.length - 1];
-  if (!first || !last) return '';
-  return cut(sanitizePlainText(words.slice(first.word, last.word + 1).join(' ')), max);
+  const picked: string[] = [];
+  let last = -1;
+  for (const token of tokens) {
+    // Spelling synonyms split one word into several tokens.
+    if (token.word === last) continue;
+    last = token.word;
+    picked.push(words[token.word]!);
+  }
+  return cut(sanitizePlainText(picked.join(' ')), max);
+}
+
+function wordCount(tokens: readonly Token[]): number {
+  return new Set(tokens.map((token) => token.word)).size;
 }
 
 function trim(
@@ -641,14 +658,19 @@ export function parseVoiceOrder(
     current = null;
     if (!line?.hit) return;
     const quantity = Math.min(line.quantity, limits.maxQuantity);
-    const note = quote(words, trim(line.note, NOTE_EDGE, NOTE_TAIL), ORDER_LIMITS.noteMax);
+    const noteTokens = trim(line.note, NOTE_EDGE, NOTE_TAIL);
+    const note = quote(words, noteTokens, ORDER_LIMITS.noteMax);
+    const unsure =
+      line.hit.confidence === 'low' ||
+      quantity !== line.quantity ||
+      wordCount(noteTokens) > NOTE_WORDS_USUAL;
     lines.push({
       productId: line.hit.entry.ref.productId,
       name: line.hit.entry.ref.name,
       quantity,
       note: note || null,
       heard: quote(words, tokens.slice(line.start, line.end), HEARD_MAX),
-      confidence: line.hit.confidence === 'low' || quantity !== line.quantity ? 'low' : 'high',
+      confidence: unsure ? 'low' : 'high',
       alternatives: line.hit.alternatives.map((e) => e.ref),
     });
   };

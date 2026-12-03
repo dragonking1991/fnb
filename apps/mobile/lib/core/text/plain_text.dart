@@ -2,6 +2,8 @@
 /// packages/contracts/src/text.ts (minus NFC: the API stores NFC already).
 library;
 
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 // Bidirectional overrides/isolates (Trojan-source, spoofed names) and
 // invisible zero-width characters.
 final RegExp _bidiAndInvisible = RegExp(r'[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]');
@@ -17,6 +19,18 @@ String sanitizePlainText(String input) => input
     .replaceAll(_control, '')
     .replaceAll(_spaces, ' ')
     .trim();
+
+/// [value] cut to [maxUnits] UTF-16 code units (how the API's `plainText`
+/// limits count) without splitting an emoji or a letter from its accent.
+String clipText(String value, int maxUnits) {
+  if (value.length <= maxUnits) return value;
+  final kept = StringBuffer();
+  for (final character in value.characters) {
+    if (kept.length + character.length > maxUnits) break;
+    kept.write(character);
+  }
+  return kept.toString();
+}
 
 const Map<String, String> _vietnameseGroups = {
   'a': 'àáạảãâầấậẩẫăằắặẳẵ',

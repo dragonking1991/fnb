@@ -6,6 +6,7 @@ import {
   contentSecurityPolicy,
   createNonce,
   forwardedForHeader,
+  securityHeaders,
   trustedProxyHops,
 } from './server.js';
 
@@ -82,6 +83,19 @@ describe('trustedProxyHops', () => {
     expect(trustedProxyHops('2')).toBe(2);
     expect(() => trustedProxyHops('0')).toThrow();
     expect(() => trustedProxyHops('true')).toThrow();
+  });
+});
+
+describe('securityHeaders', () => {
+  const permissions = (microphone?: boolean) =>
+    securityHeaders({ production: false, microphone }).find(
+      (header) => header.key === 'Permissions-Policy',
+    )?.value;
+
+  it('denies the microphone unless the app opts in, and then only to itself', () => {
+    expect(permissions()).toContain('microphone=()');
+    expect(permissions(true)).toContain('microphone=(self)');
+    expect(permissions(true)).toContain('camera=()');
   });
 });
 

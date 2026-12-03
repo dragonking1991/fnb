@@ -6,21 +6,22 @@ the **API**; the UI only reflects the result.
 
 ## 1. Current catalog
 
-| Module        | Tier     | Can disable     | Dependencies         | Navigation (surface:route)                                                                                                                  |
-| ------------- | -------- | --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`        | core     | no (foundation) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `menu`        | core     | no (foundation) | —                    | admin:/menu                                                                                                                                 |
-| `orders`      | core     | no (foundation) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
-| `tables`      | core     | yes             | orders               | admin, pos, waiter:/tables                                                                                                                  |
-| `payments`    | core     | no (foundation) | orders               | —                                                                                                                                           |
-| `printing`    | core     | yes             | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
-| `kitchen`     | standard | yes             | orders               | kds:/kitchen                                                                                                                                |
-| `vietqr`      | standard | yes             | payments             | admin:/settings/bank-accounts                                                                                                               |
-| `shifts`      | standard | yes             | payments             | admin:/shifts · pos:/shift                                                                                                                  |
-| `reports`     | standard | yes             | orders               | admin, owner:/reports                                                                                                                       |
-| `inventory`   | pro      | yes             | menu                 | admin:/inventory                                                                                                                            |
-| `qr_ordering` | pro      | yes             | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
-| `einvoice`    | pro      | yes             | payments             | admin:/einvoices                                                                                                                            |
+| Module           | Tier     | Can disable     | Dependencies         | Navigation (surface:route)                                                                                                                  |
+| ---------------- | -------- | --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`           | core     | no (foundation) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `menu`           | core     | no (foundation) | —                    | admin:/menu                                                                                                                                 |
+| `orders`         | core     | no (foundation) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`         | core     | yes             | orders               | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`       | core     | no (foundation) | orders               | —                                                                                                                                           |
+| `printing`       | core     | yes             | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`        | standard | yes             | orders               | kds:/kitchen                                                                                                                                |
+| `vietqr`         | standard | yes             | payments             | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`         | standard | yes             | payments             | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`        | standard | yes             | orders               | admin, owner:/reports                                                                                                                       |
+| `inventory`      | pro      | yes             | menu                 | admin:/inventory                                                                                                                            |
+| `qr_ordering`    | pro      | yes             | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`       | pro      | yes             | payments             | admin:/einvoices                                                                                                                            |
+| `voice_ordering` | standard | yes             | orders, menu         | — (mic button on the app order screen and the guest QR menu; "Read aloud" button on the kitchen screen)                                     |
 
 Toggle rules (`checkModuleToggle`, tested): cannot enable modules outside the plan; cannot
 enable without dependencies; cannot disable a module while another enabled module
@@ -30,6 +31,13 @@ QR table ordering first”).
 The QR print page (`/tables/print`) belongs to the `tables` floor plan but is available
 only when `qr_ordering` is enabled: the `qr-codes` API requires that module; when QR
 ordering is off, print/rotate actions disappear and the API rejects requests.
+
+**Voice ordering** (`voice_ordering`) has no page of its own; it plugs into existing
+screens: the mic button on the app's order screen (requires `order.create`), on the guest QR
+menu (also requires `qr_ordering` and the `guestVoice` setting), and the **Read aloud**
+button / **Read new tickets aloud** switch on the kitchen screen. Disabling the module ⇒ the
+draft API returns `403 module_disabled`, these controls disappear, and a kitchen device that
+is reading stops at once. Details: [ADR 0008](adr/0008-voice-ordering.md).
 
 ## 2. Where modules are enforced
 
@@ -92,7 +100,13 @@ ordering is off, print/rotate actions disappear and the API rejects requests.
 - Audit changes, increment `config_version`, and publish `config.changed` to all devices.
 
 Example `qr_ordering` settings: `requireStaffOpenedSession` (enabled by default),
-`autoConfirm`, `maxItemsPerOrder`.
+`autoConfirm`, `maxItemsPerOrder`; `voice_ordering`: `guestVoice` (enabled by default —
+guests may order by voice on the QR menu).
+
+The admin **Features** page shows switches for on/off settings right under each enabled
+module, labelled from `modules.<key>.settings.<name>`. Only settings the API **actually
+applies** are listed (`apps/admin-web/src/lib/module-switches.ts`), so there are no
+switches that do nothing.
 
 ## 5. Custom text
 

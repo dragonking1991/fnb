@@ -46,11 +46,15 @@ export default async function TablePage({ params }: Props) {
     );
   }
 
-  const { branchName, tableName, categories, textOverrides } = result.menu;
+  const { branchName, tableName, categories, textOverrides, voiceOrdering } = result.menu;
   const { messages } = guestI18n(locale, textOverrides[locale]);
   return (
     <I18nProvider locale={locale} messages={messages}>
-      <OrderingApp token={token} menu={{ branchName, tableName, categories }} theme={theme} />
+      <OrderingApp
+        token={token}
+        menu={{ branchName, tableName, categories, voiceOrdering }}
+        theme={theme}
+      />
     </I18nProvider>
   );
 }

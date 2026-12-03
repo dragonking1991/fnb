@@ -2,8 +2,9 @@
 
 Nền tảng SaaS quản lý nhà hàng / quán cà phê cho thị trường Việt Nam: **đa chi nhánh, đa
 tenant**, gọi món realtime, in bếp/hoá đơn qua LAN, thanh toán **VietQR tự xác nhận**, gọi
-món QR tại bàn, giao ca — mỗi quán **tự bật/tắt tính năng** và **tự đặt tên gọi** theo nhu
-cầu. Giao diện sáng/tối, Tiếng Việt / English.
+món QR tại bàn, **gọi món bằng giọng nói** (nhân viên & khách) và **bếp nghe máy đọc phiếu**,
+giao ca — mỗi quán **tự bật/tắt tính năng** và **tự đặt tên gọi** theo nhu cầu. Giao diện
+sáng/tối, Tiếng Việt / English.
 
 | Ứng dụng         | Công nghệ                                                      | Dành cho                                     |
 | ---------------- | -------------------------------------------------------------- | -------------------------------------------- |

@@ -69,6 +69,17 @@
     "busy": "Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút.",
     "card": {
       "scan": "Quét mã để xem thực đơn và gọi món"
+    },
+    "voice": {
+      "open": "Nói để gọi món",
+      "addToCart": "Thêm vào món đã chọn",
+      "added": {
+        "one": "Đã thêm {count} món",
+        "other": "Đã thêm {count} món"
+      },
+      "unsupported": "Trình duyệt này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.",
+      "blocked": "Micro đang bị chặn. Hãy cho phép trang này dùng micro trong cài đặt trình duyệt, hoặc gõ món bên dưới.",
+      "privacy": "Trình duyệt chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của trình duyệt). Chỉ phần chữ được gửi đi để tìm món và không được lưu lại."
     }
   }
 }

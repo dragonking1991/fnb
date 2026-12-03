@@ -1,0 +1,299 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/auth/session.dart';
+import '../../core/i18n/translator.dart';
+import '../../core/network/api_problem.dart';
+import '../../generated/i18n.g.dart';
+import '../../generated/order_rules.g.dart';
+import 'menu.dart';
+import 'order_cart.dart';
+import 'voice_draft.dart';
+
+/// Why the last send or voice add did not go through.
+sealed class OrderFailure {
+  const OrderFailure();
+
+  String describe(Translator t);
+}
+
+/// No answer from the API; sending again is safe (same idempotency key).
+final class OfflineFailure extends OrderFailure {
+  const OfflineFailure();
+
+  @override
+  String describe(Translator t) => t(T.ordersSendFailed);
+}
+
+/// These dishes sold out and were taken off the order; nothing was sent.
+final class SoldOutFailure extends OrderFailure {
+  const SoldOutFailure(this.names);
+
+  final List<String> names;
+
+  @override
+  String describe(Translator t) => t(T.ordersSoldOutRemoved, {'items': names.join(', ')});
+}
+
+/// The table was removed from the floor plan meanwhile.
+final class TableGoneFailure extends OrderFailure {
+  const TableGoneFailure();
+
+  @override
+  String describe(Translator t) => t(T.ordersTableGone);
+}
+
+final class LinesMaxFailure extends OrderFailure {
+  const LinesMaxFailure();
+
+  @override
+  String describe(Translator t) => t(T.ordersLinesMax, {'count': OrderLimits.itemsMax});
+}
+
+/// Any other refusal, explained by its error code.
+final class RejectedFailure extends OrderFailure {
+  const RejectedFailure(this.code);
+
+  final String code;
+
+  @override
+  String describe(Translator t) => t.errorText(code);
+}
+
+/// The order being put together for one table, with the voice lines still
+/// under review.
+class OrderDraft {
+  const OrderDraft({
+    this.cart = OrderCart.empty,
+    this.voice = const [],
+    this.sending = false,
+    this.failure,
+    this.sentCode,
+  });
+
+  final OrderCart cart;
+  final List<VoiceLine> voice;
+  final bool sending;
+  final OrderFailure? failure;
+
+  /// Set by the state right after a send succeeded: the new order's code.
+  final String? sentCode;
+
+  /// Nothing would be lost by leaving.
+  bool get isBlank => cart.isEmpty && voice.isEmpty;
+}
+
+typedef OrderTarget = ({String branchId, String tableId});
+
+const String _soldOutPrefix = 'product_unavailable:';
+
+class OrderDraftController extends Notifier<OrderDraft> {
+  OrderDraftController(this.target);
+
+  final OrderTarget target;
+
+  // A retried send reuses its key until the order changes, so a lost
+  // response never creates the order twice.
+  ({String fingerprint, String key})? _attempt;
+  int _nextVoiceKey = 0;
+
+  @override
+  OrderDraft build() => const OrderDraft();
+
+  /// False when a new line would exceed [OrderLimits.itemsMax] (or a send is
+  /// in flight).
+  bool setQuantity(String productId, String name, int quantity) {
+    final draft = state;
+    if (draft.sending) return false;
+    final cart = draft.cart.withQuantity(productId, name, quantity);
+    if (quantity > 0 && cart[productId] == null) return false;
+    state = OrderDraft(cart: cart, voice: draft.voice);
+    return true;
+  }
+
+  void setNote(String productId, String note) {
+    final draft = state;
+    if (draft.sending) return;
+    state = OrderDraft(
+      cart: draft.cart.withNote(productId, note),
+      voice: draft.voice,
+      failure: draft.failure,
+    );
+  }
+
+  void clearFailure() {
+    final draft = state;
+    if (draft.failure == null) return;
+    state = OrderDraft(cart: draft.cart, voice: draft.voice, sending: draft.sending);
+  }
+
+  /// Adds what the API made of a transcript to the lines under review. Dishes
+  /// sold out on [menu] are left out; [unsure] marks every line for checking.
+  /// False when the review list was already full and lines were dropped.
+  bool appendVoice(Iterable<VoiceDraftLine> lines, {required bool unsure, required Menu menu}) {
+    final draft = state;
+    final found = [
+      for (final line in lines)
+        if (menu.isAvailable(line.product.productId))
+          VoiceLine(
+            key: _nextVoiceKey++,
+            product: line.product,
+            quantity: line.quantity,
+            note: line.note,
+            heard: line.heard,
+            check: unsure || line.lowConfidence,
+            alternatives: [
+              for (final other in line.alternatives)
+                if (menu.isAvailable(other.productId)) other,
+            ],
+          ),
+    ];
+    final voice = [...draft.voice, ...found];
+    state = OrderDraft(
+      cart: draft.cart,
+      voice: voice.take(OrderLimits.itemsMax).toList(),
+      sending: draft.sending,
+      failure: draft.failure,
+    );
+    return voice.length <= OrderLimits.itemsMax;
+  }
+
+  void updateVoice(int key, VoiceLine Function(VoiceLine line) change) {
+    final draft = state;
+    state = OrderDraft(
+      cart: draft.cart,
+      voice: [for (final line in draft.voice) line.key == key ? change(line) : line],
+      sending: draft.sending,
+      failure: draft.failure,
+    );
+  }
+
+  void removeVoice(int key) {
+    final draft = state;
+    state = OrderDraft(
+      cart: draft.cart,
+      voice: [
+        for (final line in draft.voice)
+          if (line.key != key) line,
+      ],
+      sending: draft.sending,
+      failure: draft.failure,
+    );
+  }
+
+  /// Moves the reviewed voice lines into the order: quantities add up and new
+  /// notes are appended. Returns the number of dishes added, or why none were.
+  ({int added, OrderFailure? failure}) addVoice(Menu menu) {
+    final draft = state;
+    if (draft.sending || draft.voice.isEmpty) return (added: 0, failure: null);
+    final onMenu = [
+      for (final line in draft.voice)
+        if (menu.isAvailable(line.product.productId)) line,
+    ];
+    if (onMenu.isEmpty) {
+      return (
+        added: 0,
+        failure: SoldOutFailure([for (final line in draft.voice) line.product.name]),
+      );
+    }
+    final cart = draft.cart.plus([
+      for (final line in onMenu)
+        NewLine(
+          productId: line.product.productId,
+          name: line.product.name,
+          quantity: line.quantity,
+          note: line.note,
+        ),
+    ]);
+    final added = {for (final line in onMenu) line.product.productId}
+        .fold(0, (sum, id) => sum + (cart[id]?.quantity ?? 0) - (draft.cart[id]?.quantity ?? 0));
+    if (added == 0) return (added: 0, failure: const LinesMaxFailure());
+    state = OrderDraft(cart: cart);
+    return (added: added, failure: null);
+  }
+
+  /// Sends the order to the kitchen: its code (also in [OrderDraft.sentCode]),
+  /// or null with the reason in [OrderDraft.failure]. Dishes sold out on
+  /// [menu] are taken off first.
+  Future<String?> send(Menu menu) async {
+    final draft = state;
+    if (draft.sending || draft.cart.isEmpty) return null;
+    final gone = [
+      for (final id in draft.cart.productIds)
+        if (!menu.isAvailable(id)) id,
+    ];
+    if (gone.isNotEmpty) {
+      state = OrderDraft(
+        cart: draft.cart.without(gone),
+        voice: draft.voice,
+        failure: SoldOutFailure([for (final id in gone) draft.cart[id]!.name]),
+      );
+      return null;
+    }
+
+    final body = {'tableId': target.tableId, 'items': draft.cart.toRequestItems()};
+    final fingerprint = jsonEncode(body);
+    final previous = _attempt;
+    final attempt = previous != null && previous.fingerprint == fingerprint
+        ? previous
+        : (fingerprint: fingerprint, key: newIdempotencyKey());
+    _attempt = attempt;
+    state = OrderDraft(cart: draft.cart, voice: draft.voice, sending: true);
+
+    try {
+      final json = await ref
+          .read(apiClientProvider)
+          .post('/v1/branches/${target.branchId}/orders', body: body, idempotencyKey: attempt.key);
+      if (!ref.mounted) return null;
+      _attempt = null;
+      final code = json is Map<String, Object?> ? json['code'] : null;
+      final sent = code is String ? code : '';
+      state = OrderDraft(voice: state.voice, sentCode: sent);
+      return sent;
+    } on ApiProblem catch (problem) {
+      if (!ref.mounted) return null;
+      state = _rejected(problem);
+    } on NetworkFailure {
+      if (!ref.mounted) return null;
+      state = OrderDraft(cart: state.cart, voice: state.voice, failure: const OfflineFailure());
+    } finally {
+      // Anything unexpected still ends the send, so the order can be retried.
+      if (ref.mounted && state.sending) {
+        state = OrderDraft(
+          cart: state.cart,
+          voice: state.voice,
+          failure: const RejectedFailure('internal_error'),
+        );
+      }
+    }
+    return null;
+  }
+
+  OrderDraft _rejected(ApiProblem problem) {
+    final draft = state;
+    final soldOut = [
+      for (final message in problem.fieldErrors)
+        if (message.startsWith(_soldOutPrefix)) message.substring(_soldOutPrefix.length),
+    ];
+    if (soldOut.isNotEmpty) {
+      ref.invalidate(menuProvider(target.branchId));
+      return OrderDraft(
+        cart: draft.cart.without(soldOut),
+        voice: draft.voice,
+        failure: SoldOutFailure([
+          for (final id in soldOut)
+            if (draft.cart[id] case final line?) line.name,
+        ]),
+      );
+    }
+    final failure = problem.fieldErrors.contains('table_not_found')
+        ? const TableGoneFailure()
+        : RejectedFailure(problem.code);
+    return OrderDraft(cart: draft.cart, voice: draft.voice, failure: failure);
+  }
+}
+
+/// One draft per table, dropped when the composer closes.
+final orderDraftProvider = NotifierProvider.autoDispose
+    .family<OrderDraftController, OrderDraft, OrderTarget>(OrderDraftController.new);

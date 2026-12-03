@@ -82,6 +82,27 @@ describe('parseVoiceOrder', () => {
     ]);
   });
 
+  it('drops thinking sounds wherever they are heard', () => {
+    const draft = parse('ờ hai phở bò ừm không ờờ hành, ừ một cà phê ờ sữa đá hmmm');
+    expect(draft.lines.map((l) => [l.name, l.quantity, l.note, l.confidence])).toEqual([
+      ['Phở bò', 2, 'không hành', 'high'],
+      ['Cà phê sữa đá', 1, null, 'high'],
+    ]);
+    expect(draft.lines[1]!.heard).toBe('một cà phê sữa đá');
+    expect(draft.unmatched).toEqual([]);
+    expect(lines('um two lattes uhh no sugar erm')).toEqual([['Latte', 2, 'no sugar']]);
+    expect(parse('ờ ừm hmm uh')).toMatchObject({ lines: [], unmatched: [] });
+  });
+
+  it('marks a line to check when nearby talk ran into its note', () => {
+    const [line] = parse('một bạc xỉu ít ngọt mai tụi mình đi đà lạt chơi mấy ngày').lines;
+    expect(line).toMatchObject({ name: 'Bạc xỉu', confidence: 'low' });
+    expect(line!.note).toBe('ít ngọt mai tụi mình đi đà lạt chơi mấy ngày');
+    expect(parse('một phở bò không hành không ngò ít cay thêm trứng').lines).toMatchObject([
+      { name: 'Phở bò', note: 'không hành không ngò ít cay thêm trứng', confidence: 'high' },
+    ]);
+  });
+
   it('accepts quantities after the item and counting words before it', () => {
     expect(lines('phở bò 2 tô')).toEqual([['Phở bò', 2, null]]);
     expect(lines('latte x2')).toEqual([['Latte', 2, null]]);

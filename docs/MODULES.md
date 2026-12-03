@@ -6,21 +6,22 @@ giao diện chỉ phản ánh lại.
 
 ## 1. Catalog hiện có
 
-| Module        | Gói      | Tắt được    | Phụ thuộc            | Điều hướng (surface:route)                                                                                                                  |
-| ------------- | -------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`        | core     | không (lõi) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `menu`        | core     | không (lõi) | —                    | admin:/menu                                                                                                                                 |
-| `orders`      | core     | không (lõi) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
-| `tables`      | core     | có          | orders               | admin, pos, waiter:/tables                                                                                                                  |
-| `payments`    | core     | không (lõi) | orders               | —                                                                                                                                           |
-| `printing`    | core     | có          | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
-| `kitchen`     | standard | có          | orders               | kds:/kitchen                                                                                                                                |
-| `vietqr`      | standard | có          | payments             | admin:/settings/bank-accounts                                                                                                               |
-| `shifts`      | standard | có          | payments             | admin:/shifts · pos:/shift                                                                                                                  |
-| `reports`     | standard | có          | orders               | admin, owner:/reports                                                                                                                       |
-| `inventory`   | pro      | có          | menu                 | admin:/inventory                                                                                                                            |
-| `qr_ordering` | pro      | có          | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
-| `einvoice`    | pro      | có          | payments             | admin:/einvoices                                                                                                                            |
+| Module           | Gói      | Tắt được    | Phụ thuộc            | Điều hướng (surface:route)                                                                                                                  |
+| ---------------- | -------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`           | core     | không (lõi) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `menu`           | core     | không (lõi) | —                    | admin:/menu                                                                                                                                 |
+| `orders`         | core     | không (lõi) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`         | core     | có          | orders               | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`       | core     | không (lõi) | orders               | —                                                                                                                                           |
+| `printing`       | core     | có          | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`        | standard | có          | orders               | kds:/kitchen                                                                                                                                |
+| `vietqr`         | standard | có          | payments             | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`         | standard | có          | payments             | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`        | standard | có          | orders               | admin, owner:/reports                                                                                                                       |
+| `inventory`      | pro      | có          | menu                 | admin:/inventory                                                                                                                            |
+| `qr_ordering`    | pro      | có          | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`       | pro      | có          | payments             | admin:/einvoices                                                                                                                            |
+| `voice_ordering` | standard | có          | orders, menu         | — (nút micro trong màn gọi món, menu QR của khách; nút "Đọc to" ở màn bếp)                                                                  |
 
 Quy tắc bật/tắt (`checkModuleToggle`, có test): không bật được module ngoài gói; không
 bật khi thiếu phụ thuộc; không tắt khi còn module khác phụ thuộc; không tắt module lõi.
@@ -29,6 +30,12 @@ Giao diện giải thích rõ lý do (VD "Hãy tắt Gọi món QR tại bàn tr
 Trang **In mã QR** (`/tables/print`) nằm trong Sơ đồ bàn (`tables`) nhưng chỉ dùng được khi
 `qr_ordering` bật: API `qr-codes` khai báo module này, tắt Gọi món QR thì nút in/xoay mã biến
 mất và API từ chối.
+
+**Gọi món bằng giọng nói** (`voice_ordering`) không có trang riêng mà gắn vào màn có sẵn: nút
+micro trong màn gọi món của app (cần `order.create`), trên menu QR của khách (cần thêm
+`qr_ordering` và cấu hình `guestVoice`), và nút **Đọc to** / công tắc **Tự đọc phiếu mới** ở
+màn bếp. Tắt module ⇒ API dựng đơn nháp trả `403 module_disabled`, các nút này biến mất, bếp
+đang đọc thì dừng ngay. Chi tiết: [ADR 0008](adr/0008-voice-ordering.md).
 
 ## 2. Module được thực thi ở đâu
 
@@ -89,7 +96,12 @@ mất và API từ chối.
 - thay đổi được ghi audit, tăng `config_version` và đẩy `config.changed` tới mọi thiết bị.
 
 Ví dụ `qr_ordering`: `requireStaffOpenedSession` (mặc định bật), `autoConfirm`,
-`maxItemsPerOrder`.
+`maxItemsPerOrder`; `voice_ordering`: `guestVoice` (mặc định bật — khách được gọi món bằng
+giọng nói trên menu QR).
+
+Trang **Tính năng** (admin) hiện công tắc cho các cấu hình bật/tắt ngay dưới module đang bật,
+nhãn lấy từ `modules.<key>.settings.<tên>`. Chỉ cấu hình mà API **thực sự áp dụng** mới được
+liệt kê (`apps/admin-web/src/lib/module-switches.ts`), để không có công tắc "cho vui".
 
 ## 5. Tuỳ chỉnh văn bản
 

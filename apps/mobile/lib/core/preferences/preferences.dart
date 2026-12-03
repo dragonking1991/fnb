@@ -21,7 +21,8 @@ abstract final class PrefKeys {
   static const locale = 'fnb.locale';
   static const surface = 'fnb.surface';
   static const printerHost = 'fnb.printer.host';
-  static const all = {theme, locale, surface, printerHost};
+  static const kitchenAutoRead = 'fnb.kitchen.autoRead';
+  static const all = {theme, locale, surface, printerHost, kitchenAutoRead};
 }
 
 class Preferences {

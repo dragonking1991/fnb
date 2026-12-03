@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- API, realtime and LAN receipt printers. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Voice ordering: asked at runtime on the first tap of the microphone.
+         No Bluetooth permissions: the recogniser runs with androidNoBluetooth. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 
     <!-- allowBackup=false: secure-storage keys must never leave the device via
          cloud/adb backups. networkSecurityConfig: TLS only, system CAs only. -->
@@ -49,6 +52,14 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- The system speech recogniser (voice ordering) and text-to-speech
+             engines (kitchen read-aloud) must be visible to the app. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
     </queries>
 </manifest>

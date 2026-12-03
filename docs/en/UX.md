@@ -82,8 +82,60 @@ hard-coded colors in components.
   `fg-muted` text, “not allowed” cursor) and remain readable in both themes.
 - Run a11y lint (`jsx-a11y`) in CI.
 
-## 5. Reference screenshots
+## 5. Voice ordering & kitchen screen
+
+**Voice ordering** (the same bottom sheet in the staff app and on the guest web):
+
+1. **Never send an order straight from speech.** Speak → the heard sentence appears (editable,
+   or type instead) → **Find dishes** builds a list of dishes + quantities + notes → the user
+   edits/removes each line → **Add to order** (app) / **Add to my order** (guest) → review the
+   cart/order → only then send.
+2. **Uncertainty must show.** A line that is a guess (partial/approximate match, quantity
+   capped, unusually long note, low recognition confidence) carries a **Check this** tag (icon
+   - text), with "Heard: …" and **Or did you mean:** suggestions to swap the dish in one tap.
+     Unrecognised dishes, sold-out dishes and over-long orders are reported separately, right in
+     the sheet.
+3. **Layered noise handling** (no DSP filter — see [ADR 0008](adr/0008-voice-ordering.md) for
+   why):
+   - on-screen tips ("Somewhere noisy? Keep the microphone close…") and an example sentence
+     built from the shop's own menu;
+   - listening stops when the speaker pauses (app: 3 s of silence, 6 s if nothing was heard
+     yet; web: as the browser decides), after 20 s at most even if the noise never stops;
+   - only noise captured (no letters/digits) ⇒ "We couldn't hear that clearly…", no API call;
+   - recognition confidence < 0.6 or an unfinished phrase ⇒ every line of that sentence gets
+     **Check this** and "That was hard to hear (maybe noise)" is shown;
+   - the server drops hesitations ("ờ", "ừm", "uh"…); notes longer than 8 words are flagged
+     for checking.
+4. **Spoken language** is chosen separately (Tiếng Việt / English) and defaults to the UI
+   language. Unsupported browser (e.g. Firefox) ⇒ the mic is hidden, typing still works;
+   mic blocked ⇒ instructions to allow it, and type instead. One line states plainly that
+   speech is turned into text on the device (possibly through Google/Apple services) and only
+   the text is sent.
+
+**Kitchen screen (KDS)**:
+
+1. **One tile** per table (or takeaway order), longest wait first. A tile shows the table name
+   (up to 2 lines; takeaway shows "Takeaway" + the order code on its own line), the table's
+   slowest status, the item count and the ticket age — **≥ 10′ amber, ≥ 20′ red with an alarm
+   clock icon**, refreshed every 30 s.
+2. Adaptive layout: the column count follows the screen width **and the system text size**
+   (larger text ⇒ fewer, wider columns); each row is as tall as its tallest tile, so no text is
+   clipped at 130–200% text size.
+3. Tap a tile ⇒ the table page: each ordering round, each item with its notes, **Start / Mark
+   ready / Served** buttons, **Mark all ready**. Mis-tap ⇒ **Undo** within 5 s; "Served" is
+   final, so it is only sent to the server once the 5 s undo window ends.
+4. **Read aloud** (a button pinned to the bottom of the table page) reads the items still to
+   cook: "Table B1. 2 Phở bò, note: ít hành. 1 Trà đá"; tap again to **Stop reading**. Kitchen
+   & Bar devices have a **Read new tickets aloud** switch (per device, off by default): new
+   tickets are read one after another, never interrupting. A device without a voice for the
+   language ⇒ says so instead of staying silent.
+5. A new ticket always shows a "New ticket · {table}" banner for 8 s (even when not reading
+   aloud); after the network drops and returns ⇒ automatic reload; failed load ⇒ the last data
+   stays on screen with a warning, pull down to retry.
+
+## 6. Reference screenshots
 
 Login, Dashboard, Modules (toggle with dependency explanations), Custom text (HTML blocked
-inline), and guest QR ordering (light/dark, vi/en, bottom sheet, order confirmation) have
-been checked in a browser in both themes and locales.
+inline), and guest QR ordering (light/dark, vi/en, bottom sheet, order confirmation, voice
+ordering) have been checked in a browser in both themes and locales. The app's kitchen screen
+has been checked at phone and tablet sizes, light/dark, at 130% and 200% text size.

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/auth/session.dart';
 import '../core/preferences/preferences.dart';
 import '../features/auth/login_screen.dart';
+import '../features/orders/order_composer_screen.dart';
 import '../features/setup/surface_picker_screen.dart';
 import '../features/shell/app_shell.dart';
 import 'screens.dart';
@@ -43,6 +44,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(path: '/setup', builder: (_, _) => const SurfacePickerScreen()),
+      // Above the sections: takes the whole screen (the composer checks access).
+      GoRoute(
+        path: '/order/:branchId/:tableId',
+        builder: (_, state) => OrderComposerScreen(
+          branchId: state.pathParameters['branchId']!,
+          tableId: state.pathParameters['tableId']!,
+        ),
+      ),
       ShellRoute(
         builder: (context, state, child) => child,
         routes: [
