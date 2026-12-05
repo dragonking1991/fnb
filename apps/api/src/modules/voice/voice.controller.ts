@@ -34,7 +34,7 @@ export class VoiceController {
     @Body({ schema: voiceDraftRequestSchema }) body: VoiceDraftRequest,
   ): Promise<VoiceDraftView> {
     return this.db.withTenant(contextOf(principal, params.branchId), async (trx) =>
-      parseVoiceOrder(body.transcript, await readMenu(trx, { onlyAvailable: false }), {
+      parseVoiceOrder(body.transcript, await readMenu(trx, params.branchId), {
         maxQuantity: ORDER_LIMITS.quantityMax,
         maxLines: ORDER_LIMITS.itemsMax,
       }),

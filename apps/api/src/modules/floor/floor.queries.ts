@@ -1,6 +1,7 @@
 import {
   compareNames,
   type BranchAdminView,
+  type ErrorCode,
   type FloorAreaView,
   type FloorTableView,
   type FloorView,
@@ -13,7 +14,7 @@ export const limitReached = (limit: number) =>
   new ApiError(409, 'limit_reached', { meta: { limit } });
 
 /** Maps a unique violation (the case-insensitive name indexes) to a friendly code. */
-export function rethrowUnique(code: 'branch_name_taken' | 'area_name_taken' | 'table_name_taken') {
+export function rethrowUnique(code: Extract<ErrorCode, `${string}_name_taken`>) {
   return (err: unknown): never => {
     if ((err as { code?: string }).code === '23505') throw ApiError.conflict(code);
     throw err;

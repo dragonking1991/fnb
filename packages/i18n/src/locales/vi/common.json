@@ -90,6 +90,7 @@
   "nav": {
     "dashboard": "Tổng quan",
     "menu": "Thực đơn",
+    "soldOut": "Hết món",
     "orders": "Đơn hàng",
     "tables": "Sơ đồ bàn",
     "kitchen": "Bếp & Bar",
@@ -178,6 +179,11 @@
     "area_not_empty": "Khu vực vẫn còn bàn đang sử dụng. Hãy chuyển sang khu vực khác hoặc ẩn các bàn đó trước.",
     "table_name_taken": "Chi nhánh đã có bàn cùng tên.",
     "table_busy": "Bàn đang có khách hoặc còn đơn chưa thanh toán nên chưa thể ẩn.",
+    "category_name_taken": "Thực đơn đã có danh mục cùng tên.",
+    "category_not_empty": "Danh mục vẫn còn món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.",
+    "product_name_taken": "Thực đơn đã có món cùng tên.",
+    "option_group_name_taken": "Đã có nhóm tuỳ chọn cùng tên.",
+    "option_name_taken": "Nhóm đã có tuỳ chọn cùng tên.",
     "kitchen_move_not_allowed": "Món vừa được cập nhật ở máy khác hoặc không thể chuyển sang trạng thái này. Hãy tải lại danh sách.",
     "limit_reached": "Đã đạt số lượng tối đa cho phép."
   },

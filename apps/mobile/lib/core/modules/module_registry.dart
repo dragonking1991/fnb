@@ -26,6 +26,7 @@ const Map<String, IconData> kNavIcons = {
   'shield': LucideIcons.shieldCheck,
   'scroll-text': LucideIcons.scrollText,
   'mic': LucideIcons.mic,
+  'ban': LucideIcons.ban,
 };
 
 IconData navIcon(String name) => kNavIcons[name] ?? LucideIcons.puzzle;

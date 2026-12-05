@@ -75,6 +75,35 @@ try {
           },
           { category: 'Bánh', products: [{ name: 'Croissant bơ', priceVnd: 35_000 }] },
         ],
+        optionGroups: [
+          {
+            name: 'Size',
+            minSelect: 1,
+            maxSelect: 1,
+            options: [{ name: 'M' }, { name: 'L', priceVnd: 6_000 }],
+            products: ['Cà phê sữa đá', 'Bạc xỉu', 'Trà đào cam sả', 'Trà sen vàng'],
+          },
+          {
+            name: 'Mức đường',
+            options: [{ name: 'Ít đường' }, { name: 'Không đường' }],
+            products: ['Cà phê sữa đá', 'Bạc xỉu', 'Cà phê đen', 'Trà đào cam sả', 'Trà sen vàng'],
+          },
+          {
+            name: 'Mức đá',
+            options: [{ name: 'Ít đá' }, { name: 'Không đá' }, { name: 'Đá riêng' }],
+            products: ['Cà phê sữa đá', 'Bạc xỉu', 'Cà phê đen', 'Trà đào cam sả', 'Trà sen vàng'],
+          },
+          {
+            name: 'Topping',
+            maxSelect: 3,
+            options: [
+              { name: 'Trân châu trắng', priceVnd: 8_000 },
+              { name: 'Thạch đào', priceVnd: 8_000 },
+              { name: 'Kem cheese', priceVnd: 10_000 },
+            ],
+            products: ['Trà đào cam sả', 'Trà sen vàng'],
+          },
+        ],
         tables: [
           { branch: 0, area: 'Tầng 1', names: ['B1', 'B2', 'B3', 'B4', 'B5', 'B6'] },
           { branch: 0, area: 'Sân vườn', names: ['S1', 'S2', 'S3', 'S4'] },

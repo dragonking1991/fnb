@@ -3,7 +3,11 @@
 import {
   LOCALES,
   VOICE_LIMITS,
+  defaultOptionIds,
+  pickedOptions,
+  unitPriceWithOptions,
   type Locale,
+  type MenuOptionGroupView,
   type PublicMenuView,
   type VoiceDraftLine,
   type VoiceProductRef,
@@ -21,6 +25,7 @@ import {
   Replace,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   Square,
   Trash2,
   TriangleAlert,
@@ -83,6 +88,7 @@ export function VoiceSheet({
   open,
   token,
   products,
+  groups,
   example,
   onClose,
   onAdd,
@@ -90,6 +96,7 @@ export function VoiceSheet({
   open: boolean;
   token: string;
   products: ReadonlyMap<string, Product>;
+  groups: ReadonlyMap<string, MenuOptionGroupView>;
   example: string | null;
   onClose: () => void;
   /** Returns how many dishes went into the cart (0: it is full). */
@@ -114,6 +121,20 @@ export function VoiceSheet({
   const [matching, startMatching] = useTransition();
 
   const onMenu = (ref: VoiceProductRef) => products.get(ref.productId)?.available === true;
+  // Required options are preselected; the guest can change them in the cart.
+  const withOptions = (productId: string) => {
+    const product = products.get(productId);
+    if (!product) return { optionIds: [], names: [], price: 0 };
+    const optionIds = defaultOptionIds(product, groups) ?? [];
+    return {
+      optionIds,
+      names: pickedOptions(product, groups, optionIds).map(({ option }) => option.name),
+      price: unitPriceWithOptions(product, groups, optionIds),
+    };
+  };
+  const hasOptions = lines.some(
+    (line) => (products.get(line.product.productId)?.optionGroupIds.length ?? 0) > 0,
+  );
   const toDraftLine = (line: VoiceDraftLine, unsure: boolean): DraftLine => ({
     key: nextKey.current++,
     product: { productId: line.productId, name: line.name },
@@ -185,6 +206,7 @@ export function VoiceSheet({
   };
 
   const toggleMic = () => {
+    if (matching) return;
     if (speech.listening) {
       speech.stop();
       return;
@@ -209,6 +231,7 @@ export function VoiceSheet({
     const added = onAdd(
       lines.map(({ product, quantity, note }) => ({
         productId: product.productId,
+        optionIds: withOptions(product.productId).optionIds,
         quantity,
         note,
       })),
@@ -333,13 +356,14 @@ export function VoiceSheet({
               </div>
 
               <div className="flex flex-col items-center gap-2 rounded-xl border border-line bg-canvas px-4 py-5 text-center">
+                {/* aria-disabled, not disabled: the pressed button keeps focus while matching. */}
                 <button
                   type="button"
                   onClick={toggleMic}
-                  disabled={matching}
+                  aria-disabled={matching}
                   aria-label={micLabel}
                   className={cx(
-                    'relative grid size-16 place-items-center rounded-full shadow-md transition disabled:cursor-not-allowed disabled:opacity-60',
+                    'relative grid size-16 place-items-center rounded-full shadow-md transition aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
                     speech.listening
                       ? 'bg-danger text-on-danger'
                       : 'bg-primary text-on-primary hover:brightness-110',
@@ -393,6 +417,8 @@ export function VoiceSheet({
           <form
             onSubmit={(event) => {
               event.preventDefault();
+              // Enter calls requestSubmit(), which ignores the button's state.
+              if (matching || !typed.trim()) return;
               speech.dismiss();
               match(typed, { fromTyping: true });
             }}
@@ -423,8 +449,11 @@ export function VoiceSheet({
               />
               <button
                 type="submit"
-                disabled={matching || !typed.trim()}
-                className={cx(buttonStyles.soft, 'shrink-0')}
+                aria-disabled={matching || !typed.trim()}
+                className={cx(
+                  buttonStyles.soft,
+                  'shrink-0 aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
+                )}
               >
                 <Search aria-hidden className="size-4" />
                 {t('common.voice.match')}
@@ -455,16 +484,26 @@ export function VoiceSheet({
                     {t(pluralKey(locale, 'qr.cart.items', count), { count })}
                   </h3>
                   <ul className="mt-2 divide-y divide-line rounded-xl border border-line bg-surface px-4">
-                    {lines.map((line) => (
-                      <DraftRow
-                        key={line.key}
-                        line={line}
-                        price={products.get(line.product.productId)?.priceVnd ?? 0}
-                        onChange={(apply) => change(line.key, apply)}
-                        onRemove={() => remove(line.key)}
-                      />
-                    ))}
+                    {lines.map((line) => {
+                      const { names, price } = withOptions(line.product.productId);
+                      return (
+                        <DraftRow
+                          key={line.key}
+                          line={line}
+                          price={price}
+                          options={names}
+                          onChange={(apply) => change(line.key, apply)}
+                          onRemove={() => remove(line.key)}
+                        />
+                      );
+                    })}
                   </ul>
+                  {hasOptions ? (
+                    <p className="mt-2 flex gap-1.5 px-1 text-xs text-pretty text-fg-muted">
+                      <SlidersHorizontal aria-hidden className="mt-px size-3.5 shrink-0" />
+                      {t('qr.voice.optionsHint')}
+                    </p>
+                  ) : null}
                 </section>
               ) : null}
             </div>
@@ -495,11 +534,15 @@ export function VoiceSheet({
 function DraftRow({
   line,
   price,
+  options,
   onChange,
   onRemove,
 }: {
   line: DraftLine;
+  /** Unit price with the preselected options. */
   price: number;
+  /** Names of the preselected options. */
+  options: readonly string[];
   onChange: (apply: LineChange) => void;
   onRemove: () => void;
 }) {
@@ -513,6 +556,13 @@ function DraftRow({
           <p className="text-sm text-fg-muted tabular-nums">
             {formatVnd(locale, price * line.quantity)}
           </p>
+          {options.length > 0 ? (
+            <p className="flex items-center gap-1 text-xs text-fg-muted">
+              <SlidersHorizontal aria-hidden className="size-3.5 shrink-0" />
+              <span className="sr-only">{t('qr.options.label')}: </span>
+              <span className="truncate">{options.join(', ')}</span>
+            </p>
+          ) : null}
         </div>
         <QuantityStepper
           name={name}

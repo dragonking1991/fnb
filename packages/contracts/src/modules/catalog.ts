@@ -26,7 +26,8 @@ export type IconName =
   | 'languages'
   | 'shield'
   | 'scroll-text'
-  | 'mic';
+  | 'mic'
+  | 'ban';
 
 export interface NavEntry {
   readonly surface: Surface;
@@ -182,6 +183,30 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
         icon: 'utensils',
         requires: 'menu.manage',
         order: 100,
+      },
+      {
+        surface: 'pos',
+        route: '/sold-out',
+        labelKey: 'nav.soldOut',
+        icon: 'ban',
+        requires: 'menu.toggle_availability',
+        order: 40,
+      },
+      {
+        surface: 'waiter',
+        route: '/sold-out',
+        labelKey: 'nav.soldOut',
+        icon: 'ban',
+        requires: 'menu.toggle_availability',
+        order: 40,
+      },
+      {
+        surface: 'kds',
+        route: '/sold-out',
+        labelKey: 'nav.soldOut',
+        icon: 'ban',
+        requires: 'menu.toggle_availability',
+        order: 20,
       },
     ],
   }),

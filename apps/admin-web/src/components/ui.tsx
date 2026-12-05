@@ -3,6 +3,7 @@ import type {
   InputHTMLAttributes,
   ReactNode,
   SelectHTMLAttributes,
+  SyntheticEvent,
 } from 'react';
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ');
@@ -27,12 +28,31 @@ export function buttonClasses(variant: Variant = 'primary', className?: string):
   );
 }
 
+/** Click handler of a busy button: drops the click, including the form submit it would start. */
+const ignoreClick = (event: SyntheticEvent) => event.preventDefault();
+
 export function Button({
   variant = 'primary',
+  busy = false,
   className,
+  onClick,
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
-  return <button className={buttonClasses(variant, className)} {...props} />;
+}: ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: Variant;
+  /**
+   * Still working on its last click: ignores clicks as `disabled` does, but keeps the keyboard
+   * focus, which a button loses to <body> as soon as it is disabled.
+   */
+  busy?: boolean;
+}) {
+  return (
+    <button
+      className={buttonClasses(variant, cx(busy && 'cursor-progress opacity-50', className))}
+      aria-disabled={busy || undefined}
+      onClick={busy ? ignoreClick : onClick}
+      {...props}
+    />
+  );
 }
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
@@ -140,11 +160,14 @@ export function Switch({
   disabled,
   onChange,
   label,
+  describedBy,
 }: {
   checked: boolean;
   disabled?: boolean;
   onChange: (next: boolean) => void;
   label: string;
+  /** Id of the text explaining the setting. */
+  describedBy?: string;
 }) {
   return (
     <button
@@ -152,6 +175,7 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={label}
+      aria-describedby={describedBy}
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cx(
@@ -183,8 +207,9 @@ export function PageHeader({
   icon?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div className="flex items-start gap-3">
+    // Actions keep their width and move below the title as a group when space runs out.
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+      <div className="flex items-start gap-3 sm:grow sm:basis-80">
         {icon ? (
           <span
             aria-hidden="true"
@@ -200,7 +225,7 @@ export function PageHeader({
           ) : null}
         </div>
       </div>
-      {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap gap-2 sm:shrink-0">{actions}</div> : null}
     </div>
   );
 }

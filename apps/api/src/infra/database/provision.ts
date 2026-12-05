@@ -36,6 +36,14 @@ export interface ProvisionInput {
     readonly category: string;
     readonly products: readonly { name: string; priceVnd: number }[];
   }[];
+  /** Option groups, each offered by the listed products (names from `menu`). */
+  readonly optionGroups?: readonly {
+    readonly name: string;
+    readonly minSelect?: number;
+    readonly maxSelect?: number;
+    readonly options: readonly { name: string; priceVnd?: number }[];
+    readonly products: readonly string[];
+  }[];
   readonly tables?: readonly {
     readonly branch: number;
     readonly area: string;
@@ -58,6 +66,9 @@ export interface ProvisionResult {
   readonly branchIds: string[];
   readonly userIds: Record<string, string>;
   readonly productIds: Record<string, string>;
+  readonly groupIds: Record<string, string>;
+  /** Keyed by `Group/Option`. */
+  readonly optionIds: Record<string, string>;
   readonly tableIds: Record<string, string>;
   readonly qrTokens: Record<string, string>;
   readonly bankAccountId: string | null;
@@ -183,6 +194,36 @@ export async function provisionTenant(
       }
     }
 
+    const groupIds: Record<string, string> = {};
+    const optionIds: Record<string, string> = {};
+    let groupOrder = 0;
+    for (const g of input.optionGroups ?? []) {
+      const group = await q<{ id: string }>(
+        `INSERT INTO modifier_groups (tenant_id, name, min_select, max_select, sort_order)
+         VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+        [tenantId, g.name, g.minSelect ?? 0, g.maxSelect ?? 1, groupOrder++],
+      );
+      const groupId = group.rows[0]!.id;
+      groupIds[g.name] = groupId;
+      let optionOrder = 0;
+      for (const o of g.options) {
+        const r = await q<{ id: string }>(
+          `INSERT INTO modifiers (tenant_id, group_id, name, price_vnd, sort_order)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+          [tenantId, groupId, o.name, o.priceVnd ?? 0, optionOrder++],
+        );
+        optionIds[`${g.name}/${o.name}`] = r.rows[0]!.id;
+      }
+      for (const product of g.products) {
+        const productId = productIds[product];
+        if (!productId) throw new Error(`option group ${g.name}: unknown product ${product}`);
+        await q(
+          'INSERT INTO product_modifier_groups (tenant_id, product_id, group_id) VALUES ($1, $2, $3)',
+          [tenantId, productId, groupId],
+        );
+      }
+    }
+
     const tableIds: Record<string, string> = {};
     const qrTokens: Record<string, string> = {};
     let areaOrder = 0;
@@ -247,6 +288,8 @@ export async function provisionTenant(
       branchIds,
       userIds,
       productIds,
+      groupIds,
+      optionIds,
       tableIds,
       qrTokens,
       bankAccountId,

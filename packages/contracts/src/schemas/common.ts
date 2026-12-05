@@ -34,8 +34,11 @@ export const newPasswordSchema = z.string().min(10).max(128);
  */
 export const currentPasswordSchema = z.string().min(1).max(128);
 
+/** Highest amount a single price may hold. */
+export const VND_MAX = 1_000_000_000;
+
 /** Amounts are integer VND (no minor unit) — never floats. */
-export const vndSchema = z.int().min(0).max(1_000_000_000);
+export const vndSchema = z.int().min(0).max(VND_MAX);
 
 /** Sanitised single-line plain text with a hard length limit. */
 export const plainText = (max: number, min = 1) =>
@@ -49,3 +52,16 @@ export const paginationQuerySchema = z.strictObject({
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().max(200).optional(),
 });
+
+export const hasNoDuplicates = (
+  values: readonly string[],
+  key: (v: string) => string = (v) => v,
+): boolean => new Set(values.map(key)).size === values.length;
+
+/** Distinct ids (`min` = 0 allows an empty list, e.g. "no option groups"). */
+export const idList = (max: number, min = 1) =>
+  z
+    .array(uuidSchema)
+    .min(min)
+    .max(max)
+    .refine((ids) => hasNoDuplicates(ids), 'duplicate_ids');

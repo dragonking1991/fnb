@@ -42,14 +42,15 @@ import { reorderFloorAction } from '@/app/actions/floor';
 import { Dialog, Notice } from '@/components/dialog';
 import { useI18n } from '@/components/i18n-provider';
 import { Icon } from '@/components/icons';
+import { MoveButton, refocusMove, type Step } from '@/components/move-button';
 import { useStepUp } from '@/components/step-up';
 import { Badge, Button, PageHeader, Select, Switch, buttonClasses, cx } from '@/components/ui';
+import { sameOrder, swapWithNeighbour } from '@/lib/reorder';
 import { AreaForm, DeleteAreaForm, type FloorDone } from './area-forms';
-import { groupFloor, sameOrder, swapWithNeighbour, withGroups } from './floor-utils';
+import { groupFloor, withGroups } from './floor-utils';
 import { AddTablesForm, RotateQrForm, TableForm, printHref } from './table-forms';
 
 type Branch = { readonly id: string; readonly name: string };
-type Step = -1 | 1;
 type Open =
   | { readonly kind: 'area-create' }
   | { readonly kind: 'area-rename' | 'area-delete'; readonly area: FloorAreaView }
@@ -65,16 +66,6 @@ const STATUS_ICONS: Record<TableStatus, LucideIcon> = {
   awaiting_payment: Wallet,
   reserved: Armchair,
 };
-
-/** Moved items change place in the DOM and lose focus; put it back on the same arrow. */
-function refocusMove(key: string, step: Step) {
-  requestAnimationFrame(() => {
-    const find = (s: Step) =>
-      document.querySelector<HTMLButtonElement>(`[data-move="${CSS.escape(`${key}:${s}`)}"]`);
-    const same = find(step);
-    (same && !same.disabled ? same : find(step === 1 ? -1 : 1))?.focus();
-  });
-}
 
 export function FloorManager({
   branches,
@@ -606,36 +597,6 @@ export function FloorManager({
 
       {stepUp.dialog}
     </>
-  );
-}
-
-function MoveButton({
-  moveKey,
-  step,
-  icon: MoveIcon,
-  label,
-  disabled,
-  onMove,
-}: {
-  moveKey: string;
-  step: Step;
-  icon: LucideIcon;
-  label: string;
-  disabled: boolean;
-  onMove: () => void;
-}) {
-  return (
-    <Button
-      variant="secondary"
-      className="min-h-9 px-2"
-      data-move={`${moveKey}:${step}`}
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onMove}
-    >
-      <MoveIcon className="size-4" aria-hidden="true" />
-    </Button>
   );
 }
 

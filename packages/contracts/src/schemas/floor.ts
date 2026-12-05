@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { currentPasswordSchema, plainText, uuidSchema } from './common.js';
+import { currentPasswordSchema, hasNoDuplicates, idList, plainText, uuidSchema } from './common.js';
 import type { TableStatus } from './orders.js';
 
 /**
@@ -20,15 +20,6 @@ export const nameKey = (name: string): string => name.normalize('NFC').toLowerCa
 const collator = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
 /** Natural order for names: "T2" before "T10". */
 export const compareNames = (a: string, b: string): number => collator.compare(a, b);
-
-const hasNoDuplicates = (values: readonly string[], key: (v: string) => string = (v) => v) =>
-  new Set(values.map(key)).size === values.length;
-const idList = (max: number) =>
-  z
-    .array(uuidSchema)
-    .min(1)
-    .max(max)
-    .refine((ids) => hasNoDuplicates(ids), 'duplicate_ids');
 
 export const branchNameSchema = plainText(120);
 export const branchAddressSchema = plainText(300, 0);

@@ -47,10 +47,12 @@ export function Dialog({
       element.close();
       // Closing hands focus back to where this dialog was opened. On a dialog stacked over
       // another (step-up over a form) that is a busy, disabled button, so focus would drop to
-      // <body>, outside the dialog that is still open: keep it in that dialog instead.
+      // <body>, outside the dialog that is still open: keep it in that dialog instead. With no
+      // dialog left, the opener may have gone with what it acted on (a deleted row): fall back
+      // to the page content.
       if (!document.activeElement || document.activeElement === document.body) {
         const stillOpen = document.querySelectorAll<HTMLDialogElement>('dialog[open]');
-        stillOpen[stillOpen.length - 1]?.focus();
+        (stillOpen[stillOpen.length - 1] ?? document.getElementById('main'))?.focus();
       }
     }
   }, [open]);

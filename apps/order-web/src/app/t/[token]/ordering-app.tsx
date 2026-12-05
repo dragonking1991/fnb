@@ -1,8 +1,17 @@
 'use client';
 
-import type { PublicMenuView, PublicOrderAccepted } from '@fnb/contracts';
+import {
+  checkOptionPicks,
+  defaultOptionIds,
+  optionGroupIndex,
+  pickedOptions,
+  unitPriceWithOptions,
+  type MenuOptionGroupView,
+  type PublicMenuView,
+  type PublicOrderAccepted,
+} from '@fnb/contracts';
 import { formatVnd, pluralKey, type ThemePreference, type Translate } from '@fnb/web-kit';
-import { Mic, Plus, ShoppingBag, UtensilsCrossed } from 'lucide-react';
+import { Check, Mic, Plus, ShoppingBag, SlidersHorizontal, UtensilsCrossed } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { placeOrderAction, type PlaceOrderResult } from '@/app/actions';
@@ -12,21 +21,27 @@ import { QuantityStepper } from '@/components/quantity-stepper';
 import { buttonStyles, cx } from '@/components/ui';
 import {
   MAX_LINES,
+  addLine,
   addLines,
+  changeLine,
   createCartStore,
+  dishCount,
+  lineKey,
   newRequestId,
   removeLines,
+  removeProducts,
   setNote,
   setQuantity,
   type Cart,
   type NewLine,
 } from '@/lib/cart';
-import { CartSheet, type CartItem } from './cart-sheet';
+import { CartSheet, optionsButtonId, type CartItem } from './cart-sheet';
+import { OptionSheet, type OptionTarget } from './option-sheet';
 import { VoiceSheet } from './voice-sheet';
 
 export type GuestMenu = Pick<
   PublicMenuView,
-  'branchName' | 'tableName' | 'categories' | 'voiceOrdering'
+  'branchName' | 'tableName' | 'categories' | 'optionGroups' | 'voiceOrdering'
 >;
 type Product = GuestMenu['categories'][number]['products'][number];
 type Failure = Extract<PlaceOrderResult, { ok: false }>;
@@ -43,6 +58,8 @@ function failureMessage(t: Translate, failure: Failure): string {
       return t('qr.failure.tooMany');
     case 'sold_out':
       return t('qr.failure.soldOut');
+    case 'options_changed':
+      return t('qr.failure.optionsChanged');
     case 'too_many_items':
       return t('qr.failure.tooManyItems', { count: failure.maxItems ?? MAX_LINES });
     default:
@@ -65,6 +82,9 @@ export function OrderingApp({
   const cart = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getServerSnapshot);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [voiceOpen, setVoiceOpen] = useState(false);
+  const [picker, setPicker] = useState<OptionTarget | null>(null);
+  // A changed line gets a new key: its options button is focused once the picker closes.
+  const refocusRef = useRef<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [accepted, setAccepted] = useState<PublicOrderAccepted | null>(null);
@@ -80,18 +100,41 @@ export function OrderingApp({
     () => new Map(categories.flatMap((c) => c.products.map((p) => [p.id, p] as const))),
     [categories],
   );
+  const { optionGroups } = menu;
+  const groups = useMemo(() => optionGroupIndex({ optionGroups }), [optionGroups]);
   // Lines whose product left the menu or sold out are neither shown nor sent.
   const items = useMemo<CartItem[]>(
     () =>
-      Object.entries(cart).flatMap(([id, line]) => {
-        const product = products.get(id);
-        return product?.available ? [{ product, ...line }] : [];
+      Object.entries(cart).flatMap(([key, line]) => {
+        const product = products.get(line.productId);
+        if (!product?.available) return [];
+        const { quantity, note, optionIds } = line;
+        return [
+          {
+            key,
+            product,
+            quantity,
+            note,
+            optionIds,
+            options: pickedOptions(product, groups, optionIds).map(({ option }) => option),
+            unitPrice: unitPriceWithOptions(product, groups, optionIds),
+            invalid: checkOptionPicks(product, groups, optionIds).length > 0,
+          },
+        ];
       }),
-    [cart, products],
+    [cart, products, groups],
   );
+  // Dishes in the cart per product, all options together.
+  const inCart = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { product, quantity } of items) {
+      counts.set(product.id, (counts.get(product.id) ?? 0) + quantity);
+    }
+    return counts;
+  }, [items]);
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const countLabel = t(pluralKey(locale, 'qr.cart.items', count), { count });
-  const subtotal = items.reduce((sum, item) => sum + item.quantity * item.product.priceVnd, 0);
+  const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
   const voice = menu.voiceOrdering && categories.length > 0;
   // "2 Phở bò, 1 Trà đá": real dishes, preferably from two categories.
   const example = useMemo(() => {
@@ -106,14 +149,63 @@ export function OrderingApp({
   const visibleOnly = (current: Cart) =>
     removeLines(
       current,
-      Object.keys(current).filter((id) => !products.get(id)?.available),
+      Object.entries(current)
+        .filter(([, line]) => !products.get(line.productId)?.available)
+        .map(([key]) => key),
     );
-  const changeQuantity = (productId: string, quantity: number) => {
+  const changeQuantity = (key: string, quantity: number) => {
     setNotice(null);
-    store.update((current) => setQuantity(visibleOnly(current), productId, quantity));
+    store.update((current) => setQuantity(visibleOnly(current), key, quantity));
   };
-  const changeNote = (productId: string, note: string) =>
-    store.update((current) => setNote(current, productId, note));
+  const addDish = (product: Product) => {
+    setNotice(null);
+    store.update((current) =>
+      addLine(visibleOnly(current), {
+        productId: product.id,
+        optionIds: [],
+        quantity: 1,
+        note: '',
+      }),
+    );
+  };
+  const changeNote = (key: string, note: string) =>
+    store.update((current) => setNote(current, key, note));
+
+  const openPicker = (product: Product) =>
+    setPicker({
+      product,
+      lineKey: null,
+      optionIds: defaultOptionIds(product, groups) ?? [],
+      quantity: 1,
+    });
+  const openLineOptions = (key: string) => {
+    const item = items.find((candidate) => candidate.key === key);
+    if (item) {
+      const { product, optionIds, quantity } = item;
+      setPicker({ product, lineKey: key, optionIds, quantity });
+    }
+  };
+  /** False when the dish with these options would be a new line and the cart is full. */
+  const saveOptions = (optionIds: readonly string[], quantity: number): boolean => {
+    if (!picker) return false;
+    const { product, lineKey: key } = picker;
+    const before = visibleOnly(store.getSnapshot());
+    const after =
+      key === null
+        ? addLine(before, { productId: product.id, optionIds, quantity, note: '' })
+        : changeLine(before, key, optionIds, quantity);
+    if (after === before) return false;
+    store.update(() => after);
+    setNotice(null);
+    if (key !== null) refocusRef.current = lineKey(product.id, optionIds);
+    return true;
+  };
+  const closePicker = () => {
+    setPicker(null);
+    const key = refocusRef.current;
+    refocusRef.current = null;
+    if (key) document.getElementById(optionsButtonId(key))?.focus();
+  };
 
   /** Reviewed voice lines → cart, then the cart opens for the final check and send. */
   const addVoiceLines = (lines: readonly NewLine[]): number => {
@@ -122,10 +214,7 @@ export function OrderingApp({
       before,
       lines.filter((line) => products.get(line.productId)?.available),
     );
-    const added = [...new Set(lines.map((line) => line.productId))].reduce(
-      (sum, id) => sum + (after[id]?.quantity ?? 0) - (before[id]?.quantity ?? 0),
-      0,
-    );
+    const added = dishCount(after) - dishCount(before);
     if (added === 0) return 0;
     store.update(() => after);
     setNotice(null);
@@ -138,11 +227,18 @@ export function OrderingApp({
 
   const submit = () => {
     if (items.length === 0 || pending) return;
-    const payload = items.map(({ product, quantity, note }) => {
+    if (items.some((item) => item.invalid)) {
+      setNotice(t('qr.failure.optionsChanged'));
+      return;
+    }
+    const payload = items.map(({ product, quantity, note, optionIds }) => {
       const trimmed = note.trim();
-      return trimmed
-        ? { productId: product.id, quantity, note: trimmed }
-        : { productId: product.id, quantity };
+      return {
+        productId: product.id,
+        quantity,
+        ...(trimmed ? { note: trimmed } : {}),
+        ...(optionIds.length > 0 ? { optionIds } : {}),
+      };
     });
     const fingerprint = JSON.stringify(payload);
     if (attemptRef.current?.fingerprint !== fingerprint) {
@@ -159,11 +255,13 @@ export function OrderingApp({
         return;
       }
       if (result.reason === 'sold_out') {
-        store.update((current) => removeLines(current, result.soldOut ?? []));
+        store.update((current) => removeProducts(current, result.soldOut ?? []));
       }
       setNotice(failureMessage(t, result));
       // Fresh availability, or the invalid-link / paused screen.
-      if (['sold_out', 'invalid_link', 'unavailable'].includes(result.reason)) router.refresh();
+      if (['sold_out', 'options_changed', 'invalid_link', 'unavailable'].includes(result.reason)) {
+        router.refresh();
+      }
     });
   };
 
@@ -235,8 +333,13 @@ export function OrderingApp({
                   <ProductRow
                     key={product.id}
                     product={product}
+                    groups={groups}
+                    inCart={inCart.get(product.id) ?? 0}
                     quantity={cart[product.id]?.quantity ?? 0}
                     canAdd={items.length < MAX_LINES}
+                    onAdd={() =>
+                      product.optionGroupIds.length > 0 ? openPicker(product) : addDish(product)
+                    }
                     onChange={(quantity) => changeQuantity(product.id, quantity)}
                   />
                 ))}
@@ -292,6 +395,7 @@ export function OrderingApp({
         open={voice && voiceOpen}
         token={token}
         products={products}
+        groups={groups}
         example={example}
         onClose={() => setVoiceOpen(false)}
         onAdd={addVoiceLines}
@@ -307,43 +411,75 @@ export function OrderingApp({
         onClose={closeSheet}
         onQuantity={changeQuantity}
         onNote={changeNote}
+        onOptions={openLineOptions}
         onSubmit={submit}
       />
+      <OptionSheet target={picker} groups={groups} onSave={saveOptions} onClose={closePicker} />
     </>
   );
 }
 
+/**
+ * A dish on the menu. Dishes with options always offer "Add" (each choice of
+ * options is its own cart line, changed in the cart); the others get a stepper.
+ */
 function ProductRow({
   product,
+  groups,
+  inCart,
   quantity,
   canAdd,
+  onAdd,
   onChange,
 }: {
   product: Product;
+  groups: ReadonlyMap<string, MenuOptionGroupView>;
+  /** Dishes of this product in the cart, all options together. */
+  inCart: number;
+  /** Quantity of its line without options. */
   quantity: number;
   canAdd: boolean;
+  onAdd: () => void;
   onChange: (quantity: number) => void;
 }) {
   const { t, locale } = useI18n();
+  const groupNames = product.optionGroupIds.flatMap((id) => groups.get(id)?.name ?? []);
+  const hasOptions = product.optionGroupIds.length > 0;
   return (
     <li className="flex min-h-16 items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
         <p className={cx('font-medium text-pretty', !product.available && 'text-fg-muted')}>
           {product.name}
         </p>
-        <p className="text-sm text-fg-muted tabular-nums">{formatVnd(locale, product.priceVnd)}</p>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted tabular-nums">
+          {formatVnd(locale, product.priceVnd)}
+          {hasOptions && inCart > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-on-primary-soft">
+              <Check aria-hidden className="size-3" />
+              {t('qr.inOrder', { count: inCart })}
+            </span>
+          ) : null}
+        </p>
+        {groupNames.length > 0 ? (
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-fg-muted">
+            <SlidersHorizontal aria-hidden className="size-3.5 shrink-0" />
+            <span className="sr-only">{t('qr.options.label')}: </span>
+            <span className="truncate">{groupNames.join(' · ')}</span>
+          </p>
+        ) : null}
       </div>
       {!product.available ? (
         <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-fg-muted">
           {t('qr.soldOut')}
         </span>
-      ) : quantity > 0 ? (
+      ) : !hasOptions && quantity > 0 ? (
         <QuantityStepper name={product.name} quantity={quantity} onChange={onChange} />
       ) : (
         <button
           type="button"
-          disabled={!canAdd}
-          onClick={() => onChange(1)}
+          disabled={!hasOptions && !canAdd}
+          onClick={onAdd}
+          aria-haspopup={hasOptions ? 'dialog' : undefined}
           aria-label={`${t('qr.add')}: ${product.name}`}
           className={cx(buttonStyles.soft, 'shrink-0')}
         >

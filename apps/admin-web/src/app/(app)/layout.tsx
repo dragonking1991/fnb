@@ -26,7 +26,9 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         />
         <main
           id="main"
-          className="mx-auto max-w-7xl px-4 py-6 lg:px-8 lg:py-8 print:max-w-none print:p-0"
+          // Focus target of the skip link, and of dialogs whose opener is gone (a deleted row).
+          tabIndex={-1}
+          className="mx-auto max-w-7xl px-4 py-6 outline-none lg:px-8 lg:py-8 print:max-w-none print:p-0"
         >
           {children}
         </main>

@@ -1,13 +1,22 @@
 import { Injectable } from '@nestjs/common';
-import type { OrderStatus, OrderView } from '@fnb/contracts';
+import {
+  checkOptionPicks,
+  optionGroupIndex,
+  pickedOptions,
+  type OrderItemOptionView,
+  type OrderStatus,
+  type OrderView,
+} from '@fnb/contracts';
 import { sql } from 'kysely';
 import { ApiError } from '../../common/http/api-error.js';
 import type { Tx } from '../../infra/database/database.js';
+import { groupBy, readMenu } from '../catalog/catalog.queries.js';
 
 export interface NewOrderLine {
   readonly productId: string;
   readonly quantity: number;
   readonly note?: string | undefined;
+  readonly optionIds?: readonly string[] | undefined;
 }
 
 export interface CreateOrderInput {
@@ -21,25 +30,35 @@ export interface CreateOrderInput {
   readonly lines: readonly NewOrderLine[];
 }
 
-/** Order creation shared by staff and QR flows. Prices come from the catalog only. */
+/**
+ * Order creation shared by staff and QR flows. Lines and options are checked
+ * against the branch's menu here (friendly errors); the database then copies
+ * names and prices from the catalog and re-checks every rule (migration 0009).
+ */
 @Injectable()
 export class OrdersService {
   async create(trx: Tx, input: CreateOrderInput): Promise<OrderView> {
-    const productIds = [...new Set(input.lines.map((l) => l.productId))];
-    const products = await trx
-      .selectFrom('products')
-      .select(['id', 'name', 'price_vnd'])
-      .where('id', 'in', productIds)
-      .where('is_active', '=', true)
-      .where('is_available', '=', true)
-      .execute();
-    const byId = new Map(products.map((p) => [p.id, p]));
-    const missing = productIds.filter((id) => !byId.has(id));
-    if (missing.length > 0) {
-      throw ApiError.validation(
-        missing.map((id) => ({ path: 'items', message: `product_unavailable:${id}` })),
-      );
-    }
+    const menu = await readMenu(trx, input.branchId, {
+      productIds: [...new Set(input.lines.map((l) => l.productId))],
+    });
+    const products = new Map(menu.categories.flatMap((c) => c.products).map((p) => [p.id, p]));
+    const groups = optionGroupIndex(menu);
+    const problems: { path: string; message: string }[] = [];
+    const unavailable = new Set<string>();
+    input.lines.forEach((line, i) => {
+      const product = products.get(line.productId);
+      if (!product?.available) {
+        if (!unavailable.has(line.productId)) {
+          unavailable.add(line.productId);
+          problems.push({ path: 'items', message: `product_unavailable:${line.productId}` });
+        }
+        return;
+      }
+      for (const message of checkOptionPicks(product, groups, line.optionIds ?? [])) {
+        problems.push({ path: `items.${i}.optionIds`, message });
+      }
+    });
+    if (problems.length > 0) throw ApiError.validation(problems);
 
     let tableSessionId = input.tableSessionId ?? null;
     if (input.tableId && tableSessionId === null && input.createdBy) {
@@ -69,25 +88,34 @@ export class OrdersService {
       .returning('id')
       .executeTakeFirstOrThrow();
 
-    await trx
+    const lines = await trx
       .insertInto('order_items')
       .values(
-        input.lines.map((line) => {
-          const product = byId.get(line.productId)!;
-          return {
-            tenant_id: input.tenantId,
-            branch_id: input.branchId,
-            order_id: order.id,
-            product_id: product.id,
-            name_snapshot: product.name,
-            unit_price_vnd: product.price_vnd,
-            quantity: line.quantity,
-            note: line.note ? line.note : null,
-            created_by: input.createdBy,
-          };
-        }),
+        input.lines.map((line) => ({
+          tenant_id: input.tenantId,
+          branch_id: input.branchId,
+          order_id: order.id,
+          product_id: line.productId,
+          quantity: line.quantity,
+          note: line.note ? line.note : null,
+          created_by: input.createdBy,
+        })),
       )
+      .returning('id')
       .execute();
+    // uuidv7 ids grow within a session, so sorted ids follow the inserted rows.
+    const lineIds = lines.map((l) => l.id).sort();
+    const options = input.lines.flatMap((line, i) =>
+      pickedOptions(products.get(line.productId)!, groups, line.optionIds ?? []).map(
+        ({ option }) => ({
+          tenant_id: input.tenantId,
+          branch_id: input.branchId,
+          order_item_id: lineIds[i]!,
+          modifier_id: option.id,
+        }),
+      ),
+    );
+    if (options.length > 0) await trx.insertInto('order_item_modifiers').values(options).execute();
 
     return this.read(trx, order.id);
   }
@@ -123,6 +151,20 @@ export class OrdersService {
       .orderBy('created_at')
       .orderBy('id')
       .execute();
+    const options =
+      items.length === 0
+        ? []
+        : await trx
+            .selectFrom('order_item_modifiers')
+            .select(['order_item_id', 'modifier_id', 'name_snapshot', 'group_name_snapshot', 'price_vnd'])
+            .where(
+              'order_item_id',
+              'in',
+              items.map((i) => i.id),
+            )
+            .orderBy('id')
+            .execute();
+    const optionsByLine = groupBy(options, (o) => o.order_item_id);
     return {
       id: order.id,
       code: order.code,
@@ -140,6 +182,14 @@ export class OrdersService {
         quantity: i.quantity,
         note: i.note,
         kitchenStatus: i.kitchen_status,
+        options: (optionsByLine.get(i.id) ?? []).map(
+          (o): OrderItemOptionView => ({
+            optionId: o.modifier_id,
+            name: o.name_snapshot,
+            groupName: o.group_name_snapshot,
+            priceVnd: o.price_vnd,
+          }),
+        ),
       })),
     };
   }

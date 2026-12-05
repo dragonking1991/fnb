@@ -6,6 +6,7 @@ import {
 } from '@fnb/contracts';
 import { sql } from 'kysely';
 import type { Tx } from '../../infra/database/database.js';
+import { groupBy } from '../catalog/catalog.queries.js';
 
 /** Lines the kitchen still has to finish. */
 export const OPEN_KITCHEN_STATUSES = ['pending', 'preparing', 'ready'] as const;
@@ -77,6 +78,22 @@ export async function readKitchenTickets(
     .orderBy('created_at')
     .orderBy('id')
     .execute();
+  const options = await trx
+    .selectFrom('order_item_modifiers as om')
+    .innerJoin('order_items as i', (j) =>
+      j.onRef('i.tenant_id', '=', 'om.tenant_id').onRef('i.id', '=', 'om.order_item_id'),
+    )
+    .select(['om.order_item_id', 'om.name_snapshot', 'om.group_name_snapshot'])
+    .where('i.branch_id', '=', branchId)
+    .where(
+      'i.order_id',
+      'in',
+      orders.map((o) => o.id),
+    )
+    .where('i.kitchen_status', 'in', OPEN_KITCHEN_STATUSES)
+    .orderBy('om.id')
+    .execute();
+  const optionsByLine = groupBy(options, (o) => o.order_item_id);
   const byOrder = new Map<string, KitchenItemView[]>();
   for (const i of items) {
     const lines = byOrder.get(i.order_id) ?? [];
@@ -86,6 +103,10 @@ export async function readKitchenTickets(
       quantity: i.quantity,
       note: i.note,
       kitchenStatus: i.kitchen_status,
+      options: (optionsByLine.get(i.id) ?? []).map((o) => ({
+        name: o.name_snapshot,
+        groupName: o.group_name_snapshot,
+      })),
     });
     byOrder.set(i.order_id, lines);
   }

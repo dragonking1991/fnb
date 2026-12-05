@@ -1,9 +1,10 @@
 'use client';
 
-import type { PublicMenuView, PublicOrderAccepted } from '@fnb/contracts';
+import type { MenuOptionView, PublicMenuView, PublicOrderAccepted } from '@fnb/contracts';
 import { formatVnd } from '@fnb/web-kit';
 import {
   Check,
+  ChevronRight,
   CircleAlert,
   CircleCheck,
   Info,
@@ -11,6 +12,8 @@ import {
   Plus,
   Send,
   ShoppingBag,
+  SlidersHorizontal,
+  TriangleAlert,
   X,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -22,10 +25,22 @@ import { NOTE_MAX } from '@/lib/cart';
 type Product = PublicMenuView['categories'][number]['products'][number];
 
 export interface CartItem {
+  /** The cart line (dish + options). */
+  readonly key: string;
   readonly product: Product;
   readonly quantity: number;
   readonly note: string;
+  readonly optionIds: readonly string[];
+  /** The picked options still on the menu, in menu order (sold-out ones included). */
+  readonly options: readonly MenuOptionView[];
+  /** With the options; for display, the API prices the order. */
+  readonly unitPrice: number;
+  /** The options sold out or no longer fit the dish: choose again before sending. */
+  readonly invalid: boolean;
 }
+
+/** The "change options" button of a line, to bring focus back to it. */
+export const optionsButtonId = (key: string) => `options-${key}`;
 
 /**
  * Bottom sheet (centred dialog on wide screens) built on the native modal
@@ -42,6 +57,7 @@ export function CartSheet({
   onClose,
   onQuantity,
   onNote,
+  onOptions,
   onSubmit,
 }: {
   open: boolean;
@@ -53,8 +69,9 @@ export function CartSheet({
   pending: boolean;
   accepted: PublicOrderAccepted | null;
   onClose: () => void;
-  onQuantity: (productId: string, quantity: number) => void;
-  onNote: (productId: string, note: string) => void;
+  onQuantity: (key: string, quantity: number) => void;
+  onNote: (key: string, note: string) => void;
+  onOptions: (key: string) => void;
   onSubmit: () => void;
 }) {
   const { t, locale } = useI18n();
@@ -71,6 +88,14 @@ export function CartSheet({
   useEffect(() => {
     if (accepted) successHeadingRef.current?.focus();
   }, [accepted]);
+
+  const submit = () => {
+    if (pending) return;
+    // The notice explains it; focus goes to the first line to fix.
+    const invalid = items.find((item) => item.invalid);
+    if (invalid) document.getElementById(optionsButtonId(invalid.key))?.focus();
+    onSubmit();
+  };
 
   return (
     <dialog
@@ -141,34 +166,45 @@ export function CartSheet({
               <p className="py-12 text-center text-fg-muted">{t('qr.cart.empty')}</p>
             ) : (
               <ul className="divide-y divide-line">
-                {items.map(({ product, quantity, note }) => (
-                  <li key={product.id} className="py-4">
-                    <div className="flex items-center gap-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-pretty">{product.name}</p>
-                        <p className="text-sm text-fg-muted tabular-nums">
-                          {formatVnd(locale, product.priceVnd * quantity)}
-                        </p>
+                {items.map((item) => {
+                  const { key, product, quantity, note, options } = item;
+                  // Tells two lines of the same dish apart for screen readers.
+                  const name =
+                    options.length > 0
+                      ? `${product.name} (${options.map((option) => option.name).join(', ')})`
+                      : product.name;
+                  return (
+                    <li key={key} className="py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-pretty">{product.name}</p>
+                          <p className="text-sm text-fg-muted tabular-nums">
+                            {formatVnd(locale, item.unitPrice * quantity)}
+                          </p>
+                        </div>
+                        <QuantityStepper
+                          name={name}
+                          quantity={quantity}
+                          onChange={(next) => onQuantity(key, next)}
+                        />
                       </div>
-                      <QuantityStepper
-                        name={product.name}
-                        quantity={quantity}
-                        onChange={(next) => onQuantity(product.id, next)}
+                      {product.optionGroupIds.length > 0 || item.optionIds.length > 0 ? (
+                        <LineOptions item={item} onOptions={() => onOptions(key)} />
+                      ) : null}
+                      <input
+                        type="text"
+                        value={note}
+                        maxLength={NOTE_MAX}
+                        autoComplete="off"
+                        enterKeyHint="done"
+                        onChange={(event) => onNote(key, event.target.value)}
+                        placeholder={t('qr.cart.notePlaceholder')}
+                        aria-label={t('qr.noteLabel', { name })}
+                        className="mt-3 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm placeholder:text-fg-muted/80 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none"
                       />
-                    </div>
-                    <input
-                      type="text"
-                      value={note}
-                      maxLength={NOTE_MAX}
-                      autoComplete="off"
-                      enterKeyHint="done"
-                      onChange={(event) => onNote(product.id, event.target.value)}
-                      placeholder={t('qr.cart.notePlaceholder')}
-                      aria-label={t('qr.noteLabel', { name: product.name })}
-                      className="mt-3 min-h-11 w-full rounded-lg border border-line bg-canvas px-3 text-sm placeholder:text-fg-muted/80 focus:border-primary focus:ring-2 focus:ring-primary/30 focus:outline-none"
-                    />
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -193,10 +229,14 @@ export function CartSheet({
             </p>
             <button
               type="button"
-              onClick={onSubmit}
-              disabled={pending || items.length === 0}
+              onClick={submit}
+              disabled={items.length === 0}
+              aria-disabled={pending}
               aria-busy={pending}
-              className={cx(buttonStyles.primary, 'w-full')}
+              className={cx(
+                buttonStyles.primary,
+                'w-full aria-disabled:cursor-wait aria-disabled:opacity-60',
+              )}
             >
               {pending ? (
                 <>
@@ -214,5 +254,54 @@ export function CartSheet({
         </div>
       )}
     </dialog>
+  );
+}
+
+/** The line's options as a button that reopens the picker; marked when they need choosing again. */
+function LineOptions({ item, onOptions }: { item: CartItem; onOptions: () => void }) {
+  const { t } = useI18n();
+  const { key, product, options, invalid } = item;
+  const problemId = `${optionsButtonId(key)}-problem`;
+  return (
+    <div
+      className={cx(
+        'mt-2 rounded-lg border',
+        invalid ? 'border-warning bg-warning-soft text-on-warning-soft' : 'border-line',
+      )}
+    >
+      <button
+        type="button"
+        id={optionsButtonId(key)}
+        onClick={onOptions}
+        aria-haspopup="dialog"
+        aria-describedby={invalid ? problemId : undefined}
+        className={cx(
+          'flex min-h-11 w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition',
+          !invalid && 'text-fg-muted hover:bg-surface-muted hover:text-fg',
+        )}
+      >
+        <SlidersHorizontal aria-hidden className="size-4 shrink-0" />
+        <span className="sr-only">{t('qr.options.change', { name: product.name })}: </span>
+        <span className="min-w-0 flex-1 text-pretty">
+          {options.length > 0
+            ? options.map((option, index) => (
+                <span key={option.id}>
+                  {index > 0 ? ', ' : null}
+                  <span className={option.available ? undefined : 'line-through'}>
+                    {option.name}
+                  </span>
+                </span>
+              ))
+            : t('qr.options.noneChosen')}
+        </span>
+        <ChevronRight aria-hidden className="size-4 shrink-0" />
+      </button>
+      {invalid ? (
+        <p id={problemId} className="flex gap-1.5 px-3 pb-2 text-xs font-medium text-pretty">
+          <TriangleAlert aria-hidden className="mt-px size-3.5 shrink-0" />
+          {t('qr.options.invalid')}
+        </p>
+      ) : null}
+    </div>
   );
 }

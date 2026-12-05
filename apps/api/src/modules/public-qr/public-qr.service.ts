@@ -66,7 +66,7 @@ export class PublicQrService {
       { tenantId: table.tenantId, branches: [table.branchId] },
       async (trx) => {
         const modules = await this.assertEnabled(trx, table);
-        const menu = await readMenu(trx, { onlyAvailable: false });
+        const menu = await readMenu(trx, table.branchId);
         return {
           ...menu,
           branchName: table.branchName,
@@ -89,7 +89,7 @@ export class PublicQrService {
           throw new ApiError(403, 'module_disabled', { meta: { module: 'voice_ordering' } });
         }
         const maxItems = moduleSetting(modules, 'qr_ordering', 'maxItemsPerOrder', 20);
-        return parseVoiceOrder(transcript, await readMenu(trx, { onlyAvailable: false }), {
+        return parseVoiceOrder(transcript, await readMenu(trx, table.branchId), {
           maxQuantity: ORDER_LIMITS.qrQuantityMax,
           maxLines: Math.min(ORDER_LIMITS.qrItemsMax, maxItems),
         });

@@ -105,6 +105,9 @@ const List<ModuleDef> kModuleCatalog = [
     descriptionKey: 'modules.menu.description',
     nav: [
       NavEntryDef(surface: AppSurface.admin, route: '/menu', labelKey: 'nav.menu', icon: 'utensils', requires: 'menu.manage', order: 100),
+      NavEntryDef(surface: AppSurface.pos, route: '/sold-out', labelKey: 'nav.soldOut', icon: 'ban', requires: 'menu.toggle_availability', order: 40),
+      NavEntryDef(surface: AppSurface.waiter, route: '/sold-out', labelKey: 'nav.soldOut', icon: 'ban', requires: 'menu.toggle_availability', order: 40),
+      NavEntryDef(surface: AppSurface.kds, route: '/sold-out', labelKey: 'nav.soldOut', icon: 'ban', requires: 'menu.toggle_availability', order: 20),
     ],
   ),
   ModuleDef(

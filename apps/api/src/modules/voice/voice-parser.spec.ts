@@ -17,9 +17,12 @@ function menuOf(...items: Item[]): MenuView {
           name: typeof item === 'string' ? item : item.name,
           priceVnd: 10_000,
           available: typeof item === 'string',
+          soldOut: typeof item !== 'string',
+          optionGroupIds: [],
         })),
       },
     ],
+    optionGroups: [],
   };
 }
 

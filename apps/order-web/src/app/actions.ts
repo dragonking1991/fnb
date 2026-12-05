@@ -34,6 +34,7 @@ export type PlaceOrderFailure =
   | 'table_not_open'
   | 'too_many'
   | 'sold_out'
+  | 'options_changed'
   | 'too_many_items'
   | 'failed';
 
@@ -82,6 +83,9 @@ function describeFailure(err: ApiProblem): PlaceOrderResult {
       .map((m) => m.slice('product_unavailable:'.length))
       .filter((id) => uuidSchema.safeParse(id).success);
     if (soldOut.length > 0) return { ok: false, reason: 'sold_out', soldOut };
+    // option_unavailable / option_required / option_too_many: the menu changed meanwhile.
+    if (messages.some((m) => m.startsWith('option_')))
+      return { ok: false, reason: 'options_changed' };
     const limit = Number(
       messages.find((m) => m.startsWith('max_items:'))?.slice('max_items:'.length),
     );

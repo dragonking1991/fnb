@@ -105,8 +105,8 @@ describe('staff voice drafts', () => {
     const soldOut = await asTenant(
       platform,
       s.tenantId,
-      'UPDATE products SET is_available = false WHERE id = $1',
-      [s.productIds['Trà đá']],
+      'INSERT INTO branch_products (tenant_id, branch_id, product_id, is_available) VALUES ($1, $2, $3, false)',
+      [s.tenantId, s.branchIds[0], s.productIds['Trà đá']],
     );
     expect(soldOut.rowCount).toBe(1);
     const cashier = await tokenFor(app, s.code, 'cashier');

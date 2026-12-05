@@ -20,6 +20,7 @@
     "table": "Table {table}",
     "menu": "Menu",
     "add": "Add",
+    "inOrder": "{count} in your order",
     "soldOut": "Sold out",
     "increase": "Increase quantity",
     "decrease": "Decrease quantity",
@@ -56,7 +57,8 @@
       "tableNotOpen": "This table isn't open yet. Please ask staff to start your order.",
       "tooMany": "You have several orders waiting for confirmation. Please wait for staff.",
       "soldOut": "Some items just sold out and were removed from your order.",
-      "tooManyItems": "You can order at most {count} at a time."
+      "tooManyItems": "You can order at most {count} at a time.",
+      "optionsChanged": "Some options just sold out or changed. Please choose again for the marked items."
     },
     "landing": {
       "title": "Order with a QR code",
@@ -66,6 +68,24 @@
     "viewCart": "View order",
     "emptyMenu": "The menu is being updated.",
     "noteLabel": "Note for {name}",
+    "options": {
+      "label": "Options",
+      "none": "None",
+      "soldOut": "Sold out",
+      "quantity": "Quantity",
+      "rule": {
+        "optionalOne": "Optional · up to 1",
+        "optional": "Optional · up to {max}",
+        "exactly": "Required · pick {min}",
+        "range": "Required · pick {min}–{max}"
+      },
+      "add": "Add",
+      "update": "Update",
+      "change": "Change options for {name}",
+      "noneChosen": "No options chosen",
+      "invalid": "These options sold out or changed — tap to choose again.",
+      "empty": "This dish has no options right now."
+    },
     "busy": "We're busy right now. Please try again in a minute.",
     "card": {
       "scan": "Scan to see the menu and order"
@@ -79,7 +99,8 @@
       },
       "unsupported": "This browser can't take voice input — you can type your order below.",
       "blocked": "The microphone is blocked. Allow it for this page in your browser settings, or type below.",
-      "privacy": "Your browser turns speech into text (it may use its maker's online service). Only the text is sent to find your dishes, and it isn't kept."
+      "privacy": "Your browser turns speech into text (it may use its maker's online service). Only the text is sent to find your dishes, and it isn't kept.",
+      "optionsHint": "Options are preselected — you can change them when you review your order."
     }
   }
 }

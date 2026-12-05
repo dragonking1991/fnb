@@ -1,5 +1,6 @@
 import type { IconName } from '@fnb/contracts';
 import {
+  Ban,
   ChartColumn,
   Bell,
   ChefHat,
@@ -49,6 +50,7 @@ export const ICONS: Record<IconName, LucideIcon> = {
   shield: ShieldCheck,
   'scroll-text': ScrollText,
   mic: Mic,
+  ban: Ban,
 };
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {

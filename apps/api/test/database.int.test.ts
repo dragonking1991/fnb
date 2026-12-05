@@ -726,3 +726,282 @@ describe('floor rules (database)', () => {
     });
   });
 });
+
+describe('menu rules (database)', () => {
+  let m: Shop;
+
+  beforeAll(async () => {
+    m = await provisionShop(platform, {
+      optionGroups: [
+        {
+          name: 'Size',
+          minSelect: 1,
+          maxSelect: 1,
+          options: [{ name: 'M' }, { name: 'L', priceVnd: 10_000 }],
+          products: ['Latte'],
+        },
+        {
+          name: 'Topping',
+          minSelect: 0,
+          maxSelect: 2,
+          options: [
+            { name: 'Pearl', priceVnd: 5_000 },
+            { name: 'Jelly', priceVnd: 7_000 },
+          ],
+          products: ['Latte'],
+        },
+      ],
+    });
+  });
+
+  /** An open POS order in the main branch. */
+  const newOrder = async (c: Q, code: string) =>
+    (
+      await c.query<{ id: string }>(
+        "INSERT INTO orders (tenant_id, branch_id, code, source) VALUES ($1, $2, $3, 'pos') RETURNING id",
+        [m.tenantId, m.branchIds[0], code],
+      )
+    ).rows[0]!.id;
+
+  /** A line sent with a made-up name and price: the database prices it. */
+  const addLine = async (c: Q, orderId: string, product: string, quantity = 1) =>
+    (
+      await c.query<{ id: string }>(
+        `INSERT INTO order_items (tenant_id, branch_id, order_id, product_id, name_snapshot, unit_price_vnd, quantity)
+         VALUES ($1, $2, $3, $4, 'Free', 1, $5) RETURNING id`,
+        [m.tenantId, m.branchIds[0], orderId, m.productIds[product], quantity],
+      )
+    ).rows[0]!.id;
+
+  /** Picks an option sent with a made-up name, price and quantity. */
+  const pick = (c: Q, itemId: string, option: string) =>
+    c.query(
+      `INSERT INTO order_item_modifiers (tenant_id, branch_id, order_item_id, modifier_id, name_snapshot, price_vnd, quantity)
+       VALUES ($1, $2, $3, $4, 'Gold', 0, 5)`,
+      [m.tenantId, m.branchIds[0], itemId, m.optionIds[option]],
+    );
+
+  it('leaves the catalog to store-wide contexts; branches change only their own overrides', async () => {
+    const [main, second] = m.branchIds as [string, string];
+    const { Espresso } = m.productIds;
+    await asTenant(
+      m.tenantId,
+      async (c) => {
+        const catalog = [
+          await sqlState(
+            c.query("INSERT INTO menu_categories (tenant_id, name) VALUES ($1, 'Tea')", [
+              m.tenantId,
+            ]),
+          ),
+          await sqlState(c.query('UPDATE products SET price_vnd = 1 WHERE id = $1', [Espresso])),
+          await sqlState(c.query('UPDATE modifier_groups SET min_select = 0')),
+          await sqlState(c.query('UPDATE modifiers SET price_vnd = 0')),
+          await sqlState(c.query('DELETE FROM product_modifier_groups')),
+        ];
+        expect(catalog).toEqual(Array(5).fill('42501'));
+
+        await c.query(
+          'INSERT INTO branch_products (tenant_id, branch_id, product_id, price_vnd) VALUES ($1, $2, $3, 1000)',
+          [m.tenantId, main, Espresso],
+        );
+        await c.query(
+          'INSERT INTO branch_modifiers (tenant_id, branch_id, modifier_id, is_available) VALUES ($1, $2, $3, false)',
+          [m.tenantId, main, m.optionIds['Size/L']],
+        );
+        const otherBranch = [
+          await sqlState(
+            c.query(
+              'INSERT INTO branch_products (tenant_id, branch_id, product_id, is_available) VALUES ($1, $2, $3, false)',
+              [m.tenantId, second, Espresso],
+            ),
+          ),
+          await sqlState(
+            c.query(
+              'INSERT INTO branch_modifiers (tenant_id, branch_id, modifier_id, is_available) VALUES ($1, $2, $3, false)',
+              [m.tenantId, second, m.optionIds['Size/L']],
+            ),
+          ),
+        ];
+        expect(otherBranch).toEqual(['42501', '42501']);
+      },
+      [main],
+    );
+  });
+
+  it('never deletes products, option groups or options, nor moves options between groups', async () => {
+    await asTenant(m.tenantId, async (c) => {
+      const states = [
+        await sqlState(c.query('DELETE FROM products WHERE id = $1', [m.productIds.Espresso])),
+        await sqlState(c.query('DELETE FROM modifier_groups WHERE id = $1', [m.groupIds.Topping])),
+        await sqlState(
+          c.query('DELETE FROM modifiers WHERE id = $1', [m.optionIds['Topping/Jelly']]),
+        ),
+        await sqlState(
+          c.query('UPDATE modifiers SET group_id = $2 WHERE id = $1', [
+            m.optionIds['Size/L'],
+            m.groupIds.Topping,
+          ]),
+        ),
+      ];
+      expect(states).toEqual(Array(4).fill('42501'));
+    });
+  });
+
+  it('prices options from the catalog and only adds offered, available options once', async () => {
+    await asTenant(m.tenantId, async (c) => {
+      const order = await newOrder(c, 'M-0001');
+      const latte = await addLine(c, order, 'Latte', 2);
+      await pick(c, latte, 'Size/L');
+      const picked = await c.query(
+        'SELECT name_snapshot, group_name_snapshot, price_vnd::int AS price, quantity FROM order_item_modifiers WHERE order_item_id = $1',
+        [latte],
+      );
+      expect(picked.rows).toEqual([
+        { name_snapshot: 'L', group_name_snapshot: 'Size', price: 10_000, quantity: 1 },
+      ]);
+      const total = await c.query<{ total: number }>(
+        'SELECT total_vnd::int AS total FROM orders WHERE id = $1',
+        [order],
+      );
+      expect(total.rows[0]!.total).toBe(2 * (45_000 + 10_000));
+      await c.query('SET CONSTRAINTS ALL IMMEDIATE');
+      await c.query('SET CONSTRAINTS ALL DEFERRED');
+
+      const espresso = await addLine(c, order, 'Espresso');
+      expect(await sqlState(pick(c, espresso, 'Topping/Pearl'))).toBe('FN409'); // not offered
+      expect(await sqlState(pick(c, latte, 'Size/L'))).toBe('23505'); // twice
+      await c.query(
+        'INSERT INTO branch_modifiers (tenant_id, branch_id, modifier_id, is_available) VALUES ($1, $2, $3, false)',
+        [m.tenantId, m.branchIds[0], m.optionIds['Topping/Pearl']],
+      );
+      expect(await sqlState(pick(c, latte, 'Topping/Pearl'))).toBe('FN409'); // sold out
+      await c.query("UPDATE order_items SET kitchen_status = 'preparing' WHERE id = $1", [latte]);
+      expect(await sqlState(pick(c, latte, 'Topping/Jelly'))).toBe('FN409'); // being made
+    });
+  });
+
+  it("checks at commit that each line holds between its groups' minimum and maximum", async () => {
+    const states = [];
+    for (const options of [
+      [],
+      ['Size/M', 'Size/L'],
+      ['Size/M', 'Topping/Pearl', 'Topping/Jelly'],
+    ]) {
+      states.push(
+        await asTenant(m.tenantId, async (c) => {
+          const latte = await addLine(c, await newOrder(c, 'M-0002'), 'Latte');
+          for (const option of options) await pick(c, latte, option);
+          return sqlState(c.query('SET CONSTRAINTS ALL IMMEDIATE'));
+        }),
+      );
+    }
+    expect(states).toEqual(['FN422', 'FN422', undefined]);
+  });
+
+  it('orders at the branch price and refuses sold-out products and hidden categories', async () => {
+    await asTenant(m.tenantId, async (c) => {
+      const { Espresso } = m.productIds;
+      const order = await newOrder(c, 'M-0003');
+      await c.query(
+        'INSERT INTO branch_products (tenant_id, branch_id, product_id, price_vnd) VALUES ($1, $2, $3, 33000)',
+        [m.tenantId, m.branchIds[0], Espresso],
+      );
+      const line = await addLine(c, order, 'Espresso');
+      const priced = await c.query(
+        'SELECT name_snapshot, unit_price_vnd::int AS price FROM order_items WHERE id = $1',
+        [line],
+      );
+      expect(priced.rows).toEqual([{ name_snapshot: 'Espresso', price: 33_000 }]);
+      await c.query('UPDATE branch_products SET is_available = false WHERE product_id = $1', [
+        Espresso,
+      ]);
+      expect(await sqlState(addLine(c, order, 'Espresso'))).toBe('FN409');
+      await c.query('UPDATE menu_categories SET is_active = false');
+      expect(await sqlState(addLine(c, order, 'Latte'))).toBe('FN409');
+    });
+  });
+
+  it('caps the catalog for the API role', async () => {
+    await asTenant(m.tenantId, async (c) => {
+      // Provisioned: 1 category, 2 products, 2 groups (2 options in Size), Latte offers both.
+      const category = (await c.query<{ id: string }>('SELECT id FROM menu_categories')).rows[0]!
+        .id;
+      const states = [
+        await sqlState(
+          c.query(
+            "INSERT INTO menu_categories (tenant_id, name) SELECT $1, 'C' || g FROM generate_series(1, 100) g",
+            [m.tenantId],
+          ),
+        ),
+        await sqlState(
+          c.query(
+            "INSERT INTO products (tenant_id, category_id, name, price_vnd) SELECT $1, $2, 'P' || g, 0 FROM generate_series(1, 999) g",
+            [m.tenantId, category],
+          ),
+        ),
+        await sqlState(
+          c.query(
+            "INSERT INTO modifier_groups (tenant_id, name) SELECT $1, 'G' || g FROM generate_series(1, 99) g",
+            [m.tenantId],
+          ),
+        ),
+        await sqlState(
+          c.query(
+            "INSERT INTO modifiers (tenant_id, group_id, name) SELECT $1, $2, 'O' || g FROM generate_series(1, 29) g",
+            [m.tenantId, m.groupIds.Size],
+          ),
+        ),
+      ];
+      expect(states).toEqual(Array(4).fill('FN409'));
+
+      const groups = await c.query<{ id: string }>(
+        "INSERT INTO modifier_groups (tenant_id, name) SELECT $1, 'G' || g FROM generate_series(1, 9) g RETURNING id",
+        [m.tenantId],
+      );
+      const link = (ids: string[]) =>
+        c.query(
+          'INSERT INTO product_modifier_groups (tenant_id, product_id, group_id) SELECT $1, $2, unnest($3::uuid[])',
+          [m.tenantId, m.productIds.Latte, ids],
+        );
+      expect(await sqlState(link(groups.rows.map((g) => g.id)))).toBe('FN409');
+      await link(groups.rows.slice(0, 8).map((g) => g.id));
+    });
+  });
+
+  it('treats menu names differing only in case as equal', async () => {
+    await asTenant(m.tenantId, async (c) => {
+      const category = (await c.query<{ id: string }>('SELECT id FROM menu_categories')).rows[0]!
+        .id;
+      const states = [
+        await sqlState(
+          c.query("INSERT INTO menu_categories (tenant_id, name) VALUES ($1, 'COFFEE')", [
+            m.tenantId,
+          ]),
+        ),
+        await sqlState(
+          c.query(
+            "INSERT INTO products (tenant_id, category_id, name, price_vnd) VALUES ($1, $2, 'latte', 0)",
+            [m.tenantId, category],
+          ),
+        ),
+        await sqlState(
+          c.query("INSERT INTO modifier_groups (tenant_id, name) VALUES ($1, 'size')", [
+            m.tenantId,
+          ]),
+        ),
+        await sqlState(
+          c.query("INSERT INTO modifiers (tenant_id, group_id, name) VALUES ($1, $2, 'l')", [
+            m.tenantId,
+            m.groupIds.Size,
+          ]),
+        ),
+      ];
+      expect(states).toEqual(Array(4).fill('23505'));
+      // Option names are unique within their group only.
+      await c.query("INSERT INTO modifiers (tenant_id, group_id, name) VALUES ($1, $2, 'L')", [
+        m.tenantId,
+        m.groupIds.Topping,
+      ]);
+    });
+  });
+});

@@ -14,7 +14,8 @@ export type RealtimeEvent =
   | 'payment.succeeded'
   | 'payment.review_required'
   | 'qr.order_requested'
-  | 'floor.changed';
+  | 'floor.changed'
+  | 'menu.changed';
 
 /** Room names are derived from verified claims only — never from client input. */
 export const rooms = {

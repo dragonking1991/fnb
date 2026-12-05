@@ -13,6 +13,7 @@ abstract final class OrderLimits {
   static const int qrItemsMax = 30;
   static const int qrQuantityMax = 20;
   static const int noteMax = 140;
+  static const int optionsPerLine = 20;
 }
 
 /// Voice draft caps (`VOICE_LIMITS`).

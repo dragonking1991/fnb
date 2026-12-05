@@ -17,7 +17,7 @@ export class CatalogController {
     @Param({ schema: branchParamsSchema }) params: { branchId: string },
   ): Promise<MenuView> {
     return this.db.withTenant(contextOf(principal, params.branchId), (trx) =>
-      readMenu(trx, { onlyAvailable: false }),
+      readMenu(trx, params.branchId),
     );
   }
 

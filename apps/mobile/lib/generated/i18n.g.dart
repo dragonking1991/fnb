@@ -180,6 +180,8 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.branch_busy': 'Chi nhánh còn đơn chưa thanh toán, bàn đang có khách hoặc ca làm việc chưa đóng. Hãy hoàn tất trước khi tạm đóng.',
     'errors.branch_forbidden': 'Bạn không có quyền với chi nhánh này.',
     'errors.branch_name_taken': 'Đã có chi nhánh cùng tên, hãy đặt tên khác để tránh nhầm lẫn.',
+    'errors.category_name_taken': 'Thực đơn đã có danh mục cùng tên.',
+    'errors.category_not_empty': 'Danh mục vẫn còn món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
     'errors.conflict': 'Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.',
     'errors.forbidden': 'Bạn không có quyền thực hiện thao tác này.',
     'errors.idempotency_conflict': 'Yêu cầu này đã được xử lý.',
@@ -194,8 +196,11 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.module_has_dependents': 'Có tính năng khác đang phụ thuộc vào tính năng này.',
     'errors.module_missing_dependencies': 'Hãy bật các tính năng bắt buộc trước.',
     'errors.not_found': 'Không tìm thấy dữ liệu.',
+    'errors.option_group_name_taken': 'Đã có nhóm tuỳ chọn cùng tên.',
+    'errors.option_name_taken': 'Nhóm đã có tuỳ chọn cùng tên.',
     'errors.payload_too_large': 'Dữ liệu gửi lên quá lớn.',
     'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
+    'errors.product_name_taken': 'Thực đơn đã có món cùng tên.',
     'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
     'errors.reauth_required': 'Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này.',
     'errors.role_holders_out_of_reach': 'Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn).',
@@ -350,6 +355,187 @@ const Map<String, Map<String, String>> kMessages = {
     'kitchen.ticketAge': '{minutes} phút trước',
     'kitchen.undo': 'Hoàn tác',
     'kitchen.updateFailed': 'Chưa cập nhật được món. Kiểm tra kết nối rồi thử lại.',
+    'menu.addCategory': 'Thêm danh mục',
+    'menu.addGroup': 'Thêm nhóm tuỳ chọn',
+    'menu.addProduct': 'Thêm món',
+    'menu.allHidden': 'Mọi mục ở đây đều đang ẩn. Bật công tắc hiện mục đã ẩn ở phía trên để xem.',
+    'menu.arrange.hint': 'Dùng các nút mũi tên để đổi thứ tự, sau đó bấm “Lưu thứ tự”.',
+    'menu.arrange.save': 'Lưu thứ tự',
+    'menu.arrange.saved': 'Đã lưu thứ tự mới.',
+    'menu.arrange.start': 'Sắp xếp',
+    'menu.branchPrices.description': 'Giá chung: {price}. Để trống ô của chi nhánh nào thì chi nhánh đó bán theo giá chung.',
+    'menu.branchPrices.invalid': 'Nhập giá là số đồng chẵn, từ 0 đến {max}.',
+    'menu.branchPrices.saved': 'Đã lưu giá chi nhánh của {name}.',
+    'menu.branchPrices.storePrice': 'Theo giá chung',
+    'menu.branchPrices.title': 'Giá chi nhánh: {name}',
+    'menu.branchPrices.useStore': 'Dùng giá chung cho {branch}',
+    'menu.category.addTo': 'Thêm món vào {name}',
+    'menu.category.count.one': '{count} món',
+    'menu.category.count.other': '{count} món',
+    'menu.category.delete': 'Xoá danh mục {name}',
+    'menu.category.edit': 'Sửa danh mục {name}',
+    'menu.category.empty': 'Chưa có món nào trong danh mục này.',
+    'menu.category.moveDown': 'Đưa {name} xuống dưới',
+    'menu.category.moveUp': 'Đưa {name} lên trên',
+    'menu.categoryForm.active': 'Hiện trên thực đơn',
+    'menu.categoryForm.activeHint': 'Tắt để ẩn cả danh mục và các món bên trong khỏi thực đơn bán hàng.',
+    'menu.categoryForm.create': 'Tạo danh mục',
+    'menu.categoryForm.createTitle': 'Thêm danh mục',
+    'menu.categoryForm.created': 'Đã tạo danh mục {name}.',
+    'menu.categoryForm.editTitle': 'Sửa danh mục {name}',
+    'menu.categoryForm.limit': 'Thực đơn có tối đa {limit} danh mục.',
+    'menu.categoryForm.name': 'Tên danh mục',
+    'menu.categoryForm.nameHint': 'VD: Cà phê, Trà sữa, Món chính.',
+    'menu.categoryForm.nameRequired': 'Vui lòng nhập tên danh mục.',
+    'menu.categoryForm.saved': 'Đã lưu danh mục {name}.',
+    'menu.deleteCategory.blocked.one': 'Danh mục còn {count} món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
+    'menu.deleteCategory.blocked.other': 'Danh mục còn {count} món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
+    'menu.deleteCategory.confirm': 'Xoá danh mục',
+    'menu.deleteCategory.description': 'Không thể hoàn tác thao tác này.',
+    'menu.deleteCategory.done': 'Đã xoá danh mục {name}.',
+    'menu.deleteCategory.title': 'Xoá danh mục {name}?',
+    'menu.description': 'Danh mục, món, giá và tuỳ chọn dùng chung cho mọi chi nhánh. Nhân viên và khách thấy thực đơn theo đúng thứ tự ở đây.',
+    'menu.empty.description': 'Tạo danh mục (VD: Cà phê, Trà, Bánh ngọt) rồi thêm món vào từng danh mục.',
+    'menu.empty.readOnly': 'Chưa có món nào. Người quản lý toàn cửa hàng sẽ tạo thực đơn.',
+    'menu.empty.title': 'Thực đơn đang trống',
+    'menu.groupForm.active': 'Đang dùng',
+    'menu.groupForm.activeHint': 'Tắt để ẩn cả nhóm khỏi các món đang gắn nhóm này.',
+    'menu.groupForm.addRow': 'Thêm tuỳ chọn',
+    'menu.groupForm.create': 'Tạo nhóm',
+    'menu.groupForm.createTitle': 'Thêm nhóm tuỳ chọn',
+    'menu.groupForm.created': 'Đã tạo nhóm {name}.',
+    'menu.groupForm.duplicateNames': 'Các tuỳ chọn trong một nhóm phải khác tên nhau.',
+    'menu.groupForm.editTitle': 'Sửa nhóm {name}',
+    'menu.groupForm.limit': 'Có tối đa {limit} nhóm tuỳ chọn.',
+    'menu.groupForm.max': 'Được chọn tối đa',
+    'menu.groupForm.min': 'Phải chọn ít nhất',
+    'menu.groupForm.minAboveOptions': 'Nhóm chỉ có {count} tuỳ chọn đang dùng — chưa đủ để bắt khách chọn {min}.',
+    'menu.groupForm.minHint': '0 = không bắt buộc.',
+    'menu.groupForm.name': 'Tên nhóm',
+    'menu.groupForm.nameHint': 'Khách sẽ thấy tên này khi gọi món, VD: Size, Mức đường, Topping.',
+    'menu.groupForm.nameRequired': 'Vui lòng nhập tên nhóm.',
+    'menu.groupForm.optionName': 'Tên tuỳ chọn {index}',
+    'menu.groupForm.optionPlaceholder': 'VD: Size L',
+    'menu.groupForm.optionPrice': 'Giá thêm của tuỳ chọn {index}',
+    'menu.groupForm.options': 'Các tuỳ chọn',
+    'menu.groupForm.optionsHint': 'Giá thêm được cộng vào giá món; để 0 nếu không tính thêm.',
+    'menu.groupForm.optionsRequired': 'Nhập ít nhất một tuỳ chọn.',
+    'menu.groupForm.rangeInvalid': 'Nhập số từ 0 đến {max}; số “ít nhất” không được lớn hơn “tối đa”.',
+    'menu.groupForm.removeRow': 'Bỏ tuỳ chọn {index}',
+    'menu.groupForm.rowNameRequired': 'Nhập tên tuỳ chọn.',
+    'menu.groupForm.rowPriceInvalid': 'Giá thêm từ 0 đến {max}.',
+    'menu.groupForm.rowsLimit': 'Mỗi nhóm có tối đa {limit} tuỳ chọn.',
+    'menu.groupForm.saved': 'Đã lưu nhóm {name}.',
+    'menu.groupForm.summary': 'Khách sẽ thấy: {rule}',
+    'menu.groupForm.tooManyRequired': 'Một số món dùng nhóm này sẽ phải chọn quá nhiều tuỳ chọn. Hãy giảm số bắt buộc.',
+    'menu.groups.addOption': 'Thêm tuỳ chọn',
+    'menu.groups.addOptionTo': 'Thêm tuỳ chọn vào {name}',
+    'menu.groups.edit': 'Sửa nhóm {name}',
+    'menu.groups.editOption': 'Sửa tuỳ chọn {name}',
+    'menu.groups.empty.description': 'Nhóm tuỳ chọn giúp khách chọn size, mức đường, đá hay topping. Tạo một lần rồi gắn vào nhiều món.',
+    'menu.groups.empty.readOnly': 'Chưa có nhóm tuỳ chọn nào.',
+    'menu.groups.empty.title': 'Chưa có nhóm tuỳ chọn',
+    'menu.groups.extra': '+{price}',
+    'menu.groups.free': 'Không tính thêm',
+    'menu.groups.moveDown': 'Đưa {name} xuống dưới',
+    'menu.groups.moveUp': 'Đưa {name} lên trên',
+    'menu.groups.noOptions': 'Nhóm chưa có tuỳ chọn nào đang dùng.',
+    'menu.groups.searchPlaceholder': 'Tìm nhóm hoặc tuỳ chọn',
+    'menu.groups.unused': 'Chưa gắn vào món nào',
+    'menu.groups.usedBy.one': 'Dùng cho {count} món',
+    'menu.groups.usedBy.other': 'Dùng cho {count} món',
+    'menu.hidden': 'Đã ẩn',
+    'menu.noResults': 'Không tìm thấy kết quả nào cho “{query}”.',
+    'menu.optionForm.active': 'Đang dùng',
+    'menu.optionForm.activeHint': 'Tắt để ẩn tuỳ chọn. Nếu chỉ tạm hết, hãy dùng thẻ “Hết món”.',
+    'menu.optionForm.create': 'Thêm tuỳ chọn',
+    'menu.optionForm.createTitle': 'Thêm tuỳ chọn vào {group}',
+    'menu.optionForm.created': 'Đã thêm tuỳ chọn {name}.',
+    'menu.optionForm.editTitle': 'Sửa tuỳ chọn {name}',
+    'menu.optionForm.lastActive': 'Chưa thể ẩn: nhóm sẽ còn ít tuỳ chọn hơn số khách bắt buộc phải chọn. Hãy giảm số bắt buộc của nhóm trước.',
+    'menu.optionForm.limit': 'Mỗi nhóm có tối đa {limit} tuỳ chọn.',
+    'menu.optionForm.name': 'Tên tuỳ chọn',
+    'menu.optionForm.nameHint': 'VD: Size L, Ít đường, Trân châu.',
+    'menu.optionForm.nameRequired': 'Vui lòng nhập tên tuỳ chọn.',
+    'menu.optionForm.price': 'Giá cộng thêm',
+    'menu.optionForm.priceHint': 'Để 0 nếu không tính thêm tiền.',
+    'menu.optionForm.priceInvalid': 'Nhập giá là số đồng chẵn, từ 0 đến {max}.',
+    'menu.optionForm.saved': 'Đã lưu tuỳ chọn {name}.',
+    'menu.product.branchPrices': 'Giá chi nhánh',
+    'menu.product.branchPricesOf': 'Giá chi nhánh của {name}',
+    'menu.product.edit': 'Sửa món {name}',
+    'menu.product.hiddenGroup': '{name} (đã ẩn)',
+    'menu.product.moveDown': 'Đưa {name} xuống dưới',
+    'menu.product.moveUp': 'Đưa {name} lên trên',
+    'menu.product.ownPrices.one': 'Giá riêng ở {count} chi nhánh',
+    'menu.product.ownPrices.other': 'Giá riêng ở {count} chi nhánh',
+    'menu.productForm.active': 'Đang bán',
+    'menu.productForm.activeHint': 'Tắt để gỡ món khỏi mọi thực đơn (lịch sử đơn vẫn giữ). Nếu món chỉ tạm hết, hãy dùng thẻ “Hết món”.',
+    'menu.productForm.category': 'Danh mục',
+    'menu.productForm.create': 'Thêm món',
+    'menu.productForm.createTitle': 'Thêm món',
+    'menu.productForm.created': 'Đã thêm món {name}.',
+    'menu.productForm.editTitle': 'Sửa món {name}',
+    'menu.productForm.groups': 'Nhóm tuỳ chọn',
+    'menu.productForm.groupsCount': 'Đã chọn {count}/{max}',
+    'menu.productForm.groupsHint': 'Khách chọn thêm khi gọi món, VD: Size, Mức đường, Topping. Hiển thị theo thứ tự ở thẻ “Tuỳ chọn món”.',
+    'menu.productForm.groupsNone': 'Chưa có nhóm tuỳ chọn nào. Hãy tạo ở thẻ “Tuỳ chọn món”.',
+    'menu.productForm.groupsTooMany': 'Mỗi món có tối đa {max} nhóm tuỳ chọn.',
+    'menu.productForm.groupsTooManyRequired': 'Các nhóm bắt buộc đã chọn cần quá nhiều lựa chọn cho một món. Hãy bỏ bớt nhóm.',
+    'menu.productForm.hiddenCategory': '{name} (đã ẩn)',
+    'menu.productForm.limit': 'Thực đơn có tối đa {limit} món.',
+    'menu.productForm.name': 'Tên món',
+    'menu.productForm.nameHint': 'Đặt đúng như khách và nhân viên hay gọi, VD: Cà phê sữa đá.',
+    'menu.productForm.nameRequired': 'Vui lòng nhập tên món.',
+    'menu.productForm.price': 'Giá bán',
+    'menu.productForm.priceHint': 'Giá chung cho mọi chi nhánh. Có thể đặt giá riêng cho từng chi nhánh sau.',
+    'menu.productForm.priceInvalid': 'Nhập giá là số đồng chẵn, từ 0 đến {max}.',
+    'menu.productForm.saved': 'Đã lưu món {name}.',
+    'menu.readOnly': 'Thực đơn dùng chung cho mọi chi nhánh nên chỉ người quản lý toàn cửa hàng mới sửa được món và danh mục. Bạn vẫn có thể đặt giá riêng cho chi nhánh của mình và báo hết món.',
+    'menu.rule.exactly': 'Bắt buộc · chọn {min}',
+    'menu.rule.optional': 'Không bắt buộc · tối đa {max}',
+    'menu.rule.optionalOne': 'Không bắt buộc · tối đa 1',
+    'menu.rule.range': 'Bắt buộc · chọn {min}–{max}',
+    'menu.searchPlaceholder': 'Tìm món hoặc danh mục',
+    'menu.showHidden.one': 'Hiện {count} mục đã ẩn',
+    'menu.showHidden.other': 'Hiện {count} mục đã ẩn',
+    'menu.soldOut.available': '{name} còn bán',
+    'menu.soldOut.blocked': 'Không gọi được: nhóm tuỳ chọn bắt buộc đã hết',
+    'menu.soldOut.count.one': '{count} mục đang hết',
+    'menu.soldOut.count.other': '{count} mục đang hết',
+    'menu.soldOut.description': 'Tắt món hoặc tuỳ chọn đã hết ở chi nhánh này. Khách và nhân viên sẽ không gọi được cho tới khi bạn bật bán lại.',
+    'menu.soldOut.empty': 'Chi nhánh này chưa có món nào đang bán.',
+    'menu.soldOut.filterAll': 'Tất cả',
+    'menu.soldOut.filterLabel': 'Hiển thị',
+    'menu.soldOut.filterSoldOut': 'Đang hết',
+    'menu.soldOut.markedBack': 'Đã mở bán lại {name}.',
+    'menu.soldOut.markedOut': 'Đã báo hết {name}.',
+    'menu.soldOut.noBranch.action': 'Quản lý chi nhánh',
+    'menu.soldOut.noBranch.description': 'Món hết được báo theo từng chi nhánh, nhưng chưa có chi nhánh nào trong phạm vi của bạn đang hoạt động.',
+    'menu.soldOut.noBranch.title': 'Chưa có chi nhánh đang hoạt động',
+    'menu.soldOut.none': 'Mọi món đang bán bình thường.',
+    'menu.soldOut.options': 'Tuỳ chọn',
+    'menu.soldOut.out': 'Hết',
+    'menu.soldOut.products': 'Món',
+    'menu.soldOut.refresh': 'Tải lại',
+    'menu.soldOut.restoreAll': 'Bán lại tất cả',
+    'menu.soldOut.restoreConfirm.description': 'Các món và tuỳ chọn dưới đây sẽ gọi được trở lại ngay tại {branch}.',
+    'menu.soldOut.restoreConfirm.title.one': 'Mở bán lại {count} mục đang hết?',
+    'menu.soldOut.restoreConfirm.title.other': 'Mở bán lại {count} mục đang hết?',
+    'menu.soldOut.restored.one': 'Đã mở bán lại {count} mục.',
+    'menu.soldOut.restored.other': 'Đã mở bán lại {count} mục.',
+    'menu.soldOut.searchPlaceholder': 'Tìm món hoặc tuỳ chọn',
+    'menu.stats.categories.one': '{count} danh mục',
+    'menu.stats.categories.other': '{count} danh mục',
+    'menu.stats.groups.one': '{count} nhóm tuỳ chọn',
+    'menu.stats.groups.other': '{count} nhóm tuỳ chọn',
+    'menu.stats.products.one': '{count} món đang bán',
+    'menu.stats.products.other': '{count} món đang bán',
+    'menu.tabs.label': 'Các phần của thực đơn',
+    'menu.tabs.options': 'Tuỳ chọn món',
+    'menu.tabs.products': 'Món & danh mục',
+    'menu.tabs.soldOut': 'Hết món',
+    'menu.title': 'Thực đơn',
     'modules.core.description': 'Nhân viên, chi nhánh, thiết bị và cài đặt chung',
     'modules.core.name': 'Nền tảng',
     'modules.einvoice.description': 'Xuất hoá đơn qua Viettel, VNPT, MISA…',
@@ -423,6 +609,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.sections.settings': 'Thiết lập',
     'nav.shift': 'Ca của tôi',
     'nav.shifts': 'Ca làm việc',
+    'nav.soldOut': 'Hết món',
     'nav.staff': 'Nhân viên',
     'nav.tables': 'Sơ đồ bàn',
     'nav.texts': 'Tuỳ chỉnh văn bản',
@@ -917,6 +1104,8 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.branch_busy': 'This branch still has unpaid orders, seated tables or an open shift. Finish them before closing it.',
     'errors.branch_forbidden': 'You don\'t have access to this branch.',
     'errors.branch_name_taken': 'A branch with this name already exists. Choose another name to avoid confusion.',
+    'errors.category_name_taken': 'The menu already has a category with this name.',
+    'errors.category_not_empty': 'The category still has items (hidden ones included). Move them to another category before deleting it.',
     'errors.conflict': 'Someone else just changed this. Reload and try again.',
     'errors.forbidden': 'You don\'t have permission to do this.',
     'errors.idempotency_conflict': 'This request was already processed.',
@@ -931,8 +1120,11 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.module_has_dependents': 'Other features depend on this one.',
     'errors.module_missing_dependencies': 'Turn on the required features first.',
     'errors.not_found': 'Not found.',
+    'errors.option_group_name_taken': 'An option group with this name already exists.',
+    'errors.option_name_taken': 'The group already has an option with this name.',
     'errors.payload_too_large': 'The request is too large.',
     'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
+    'errors.product_name_taken': 'The menu already has an item with this name.',
     'errors.rate_limited': 'Too many requests. Please slow down.',
     'errors.reauth_required': 'Enter your password correctly to confirm this sensitive action.',
     'errors.role_holders_out_of_reach': 'This role is held by people outside your authority (other branches or more rights).',
@@ -1087,6 +1279,187 @@ const Map<String, Map<String, String>> kMessages = {
     'kitchen.ticketAge': '{minutes} min ago',
     'kitchen.undo': 'Undo',
     'kitchen.updateFailed': 'Couldn\'t update the item. Check the connection and try again.',
+    'menu.addCategory': 'Add category',
+    'menu.addGroup': 'Add option group',
+    'menu.addProduct': 'Add item',
+    'menu.allHidden': 'Everything here is hidden. Use the show-hidden switch above to see it.',
+    'menu.arrange.hint': 'Use the arrow buttons to change the order, then select “Save order”.',
+    'menu.arrange.save': 'Save order',
+    'menu.arrange.saved': 'New order saved.',
+    'menu.arrange.start': 'Arrange',
+    'menu.branchPrices.description': 'Store price: {price}. Leave a branch empty to sell at the store price there.',
+    'menu.branchPrices.invalid': 'Enter a whole amount in đồng, from 0 to {max}.',
+    'menu.branchPrices.saved': 'Branch prices of {name} saved.',
+    'menu.branchPrices.storePrice': 'Store price',
+    'menu.branchPrices.title': 'Branch prices: {name}',
+    'menu.branchPrices.useStore': 'Use the store price in {branch}',
+    'menu.category.addTo': 'Add an item to {name}',
+    'menu.category.count.one': '{count} item',
+    'menu.category.count.other': '{count} items',
+    'menu.category.delete': 'Delete category {name}',
+    'menu.category.edit': 'Edit category {name}',
+    'menu.category.empty': 'No items in this category yet.',
+    'menu.category.moveDown': 'Move {name} down',
+    'menu.category.moveUp': 'Move {name} up',
+    'menu.categoryForm.active': 'Show on the menu',
+    'menu.categoryForm.activeHint': 'Turn off to hide the category and every item in it from the menu.',
+    'menu.categoryForm.create': 'Create category',
+    'menu.categoryForm.createTitle': 'Add category',
+    'menu.categoryForm.created': 'Category {name} created.',
+    'menu.categoryForm.editTitle': 'Edit category {name}',
+    'menu.categoryForm.limit': 'A menu can have up to {limit} categories.',
+    'menu.categoryForm.name': 'Category name',
+    'menu.categoryForm.nameHint': 'e.g. Coffee, Milk tea, Mains.',
+    'menu.categoryForm.nameRequired': 'Enter a category name.',
+    'menu.categoryForm.saved': 'Category {name} saved.',
+    'menu.deleteCategory.blocked.one': 'This category still has {count} item, hidden ones included. Move it to another category before deleting.',
+    'menu.deleteCategory.blocked.other': 'This category still has {count} items, hidden ones included. Move them to another category before deleting.',
+    'menu.deleteCategory.confirm': 'Delete category',
+    'menu.deleteCategory.description': 'This cannot be undone.',
+    'menu.deleteCategory.done': 'Category {name} deleted.',
+    'menu.deleteCategory.title': 'Delete category {name}?',
+    'menu.description': 'Categories, items, prices and options shared by every branch. Staff and guests see the menu in this order.',
+    'menu.empty.description': 'Create categories (e.g. Coffee, Tea, Pastries), then add items to each one.',
+    'menu.empty.readOnly': 'No items yet. Staff who manage the whole store create the menu.',
+    'menu.empty.title': 'Your menu is empty',
+    'menu.groupForm.active': 'In use',
+    'menu.groupForm.activeHint': 'Turn off to hide the group from every item offering it.',
+    'menu.groupForm.addRow': 'Add option',
+    'menu.groupForm.create': 'Create group',
+    'menu.groupForm.createTitle': 'Add option group',
+    'menu.groupForm.created': 'Group {name} created.',
+    'menu.groupForm.duplicateNames': 'Options in a group need different names.',
+    'menu.groupForm.editTitle': 'Edit group {name}',
+    'menu.groupForm.limit': 'You can have up to {limit} option groups.',
+    'menu.groupForm.max': 'Pick at most',
+    'menu.groupForm.min': 'Pick at least',
+    'menu.groupForm.minAboveOptions': 'Only {count} options are in use — not enough to require {min}.',
+    'menu.groupForm.minHint': '0 = optional.',
+    'menu.groupForm.name': 'Group name',
+    'menu.groupForm.nameHint': 'Guests see this name when ordering, e.g. Size, Sugar, Toppings.',
+    'menu.groupForm.nameRequired': 'Enter a group name.',
+    'menu.groupForm.optionName': 'Option {index} name',
+    'menu.groupForm.optionPlaceholder': 'e.g. Large',
+    'menu.groupForm.optionPrice': 'Option {index} extra price',
+    'menu.groupForm.options': 'Options',
+    'menu.groupForm.optionsHint': 'The extra price is added to the item\'s price; leave 0 for no charge.',
+    'menu.groupForm.optionsRequired': 'Enter at least one option.',
+    'menu.groupForm.rangeInvalid': 'Enter numbers from 0 to {max}, with “at least” no greater than “at most”.',
+    'menu.groupForm.removeRow': 'Remove option {index}',
+    'menu.groupForm.rowNameRequired': 'Enter an option name.',
+    'menu.groupForm.rowPriceInvalid': 'Extra price from 0 to {max}.',
+    'menu.groupForm.rowsLimit': 'A group can have up to {limit} options.',
+    'menu.groupForm.saved': 'Group {name} saved.',
+    'menu.groupForm.summary': 'Guests see: {rule}',
+    'menu.groupForm.tooManyRequired': 'Some items offering this group would need too many choices. Lower the minimum.',
+    'menu.groups.addOption': 'Add option',
+    'menu.groups.addOptionTo': 'Add an option to {name}',
+    'menu.groups.edit': 'Edit group {name}',
+    'menu.groups.editOption': 'Edit option {name}',
+    'menu.groups.empty.description': 'Option groups let guests pick a size, sugar level, ice or toppings. Create a group once and offer it with many items.',
+    'menu.groups.empty.readOnly': 'No option groups yet.',
+    'menu.groups.empty.title': 'No option groups yet',
+    'menu.groups.extra': '+{price}',
+    'menu.groups.free': 'No extra charge',
+    'menu.groups.moveDown': 'Move {name} down',
+    'menu.groups.moveUp': 'Move {name} up',
+    'menu.groups.noOptions': 'No options in use in this group.',
+    'menu.groups.searchPlaceholder': 'Search groups or options',
+    'menu.groups.unused': 'Not offered with any item',
+    'menu.groups.usedBy.one': 'Offered with {count} item',
+    'menu.groups.usedBy.other': 'Offered with {count} items',
+    'menu.hidden': 'Hidden',
+    'menu.noResults': 'Nothing matches “{query}”.',
+    'menu.optionForm.active': 'In use',
+    'menu.optionForm.activeHint': 'Turn off to hide the option. If it has only run out for now, use the “Sold out” tab.',
+    'menu.optionForm.create': 'Add option',
+    'menu.optionForm.createTitle': 'Add an option to {group}',
+    'menu.optionForm.created': 'Option {name} added.',
+    'menu.optionForm.editTitle': 'Edit option {name}',
+    'menu.optionForm.lastActive': 'Can\'t hide it yet: the group would have fewer options than guests must pick. Lower the group\'s minimum first.',
+    'menu.optionForm.limit': 'A group can have up to {limit} options.',
+    'menu.optionForm.name': 'Option name',
+    'menu.optionForm.nameHint': 'e.g. Large, Less sugar, Pearls.',
+    'menu.optionForm.nameRequired': 'Enter an option name.',
+    'menu.optionForm.price': 'Extra price',
+    'menu.optionForm.priceHint': 'Leave 0 for no extra charge.',
+    'menu.optionForm.priceInvalid': 'Enter a whole amount in đồng, from 0 to {max}.',
+    'menu.optionForm.saved': 'Option {name} saved.',
+    'menu.product.branchPrices': 'Branch prices',
+    'menu.product.branchPricesOf': 'Branch prices of {name}',
+    'menu.product.edit': 'Edit {name}',
+    'menu.product.hiddenGroup': '{name} (hidden)',
+    'menu.product.moveDown': 'Move {name} down',
+    'menu.product.moveUp': 'Move {name} up',
+    'menu.product.ownPrices.one': 'Own price in {count} branch',
+    'menu.product.ownPrices.other': 'Own price in {count} branches',
+    'menu.productForm.active': 'On the menu',
+    'menu.productForm.activeHint': 'Turn off to take the item off every menu (order history is kept). If it has only run out for now, use the “Sold out” tab.',
+    'menu.productForm.category': 'Category',
+    'menu.productForm.create': 'Add item',
+    'menu.productForm.createTitle': 'Add item',
+    'menu.productForm.created': '{name} added.',
+    'menu.productForm.editTitle': 'Edit {name}',
+    'menu.productForm.groups': 'Option groups',
+    'menu.productForm.groupsCount': '{count} of {max} selected',
+    'menu.productForm.groupsHint': 'Choices guests make when ordering, e.g. Size, Sugar, Toppings. Shown in the order set on the “Options” tab.',
+    'menu.productForm.groupsNone': 'No option groups yet. Create them on the “Options” tab.',
+    'menu.productForm.groupsTooMany': 'An item can have up to {max} option groups.',
+    'menu.productForm.groupsTooManyRequired': 'The required groups picked need too many choices for one item. Remove a group.',
+    'menu.productForm.hiddenCategory': '{name} (hidden)',
+    'menu.productForm.limit': 'A menu can have up to {limit} items.',
+    'menu.productForm.name': 'Item name',
+    'menu.productForm.nameHint': 'Use the name guests and staff say, e.g. Iced milk coffee.',
+    'menu.productForm.nameRequired': 'Enter an item name.',
+    'menu.productForm.price': 'Price',
+    'menu.productForm.priceHint': 'The price in every branch. Branches can get their own price later.',
+    'menu.productForm.priceInvalid': 'Enter a whole amount in đồng, from 0 to {max}.',
+    'menu.productForm.saved': '{name} saved.',
+    'menu.readOnly': 'The menu is shared by every branch, so only staff who manage the whole store can change items and categories. You can still set your branches\' own prices and mark items sold out.',
+    'menu.rule.exactly': 'Required · pick {min}',
+    'menu.rule.optional': 'Optional · up to {max}',
+    'menu.rule.optionalOne': 'Optional · up to 1',
+    'menu.rule.range': 'Required · pick {min}–{max}',
+    'menu.searchPlaceholder': 'Search items or categories',
+    'menu.showHidden.one': 'Show {count} hidden entry',
+    'menu.showHidden.other': 'Show {count} hidden entries',
+    'menu.soldOut.available': '{name} available',
+    'menu.soldOut.blocked': 'Can\'t be ordered: a required option group has run out',
+    'menu.soldOut.count.one': '{count} sold out',
+    'menu.soldOut.count.other': '{count} sold out',
+    'menu.soldOut.description': 'Switch off items and options that have run out in this branch. Guests and staff can\'t order them until you switch them back on.',
+    'menu.soldOut.empty': 'This branch has no items on the menu.',
+    'menu.soldOut.filterAll': 'All',
+    'menu.soldOut.filterLabel': 'Show',
+    'menu.soldOut.filterSoldOut': 'Sold out',
+    'menu.soldOut.markedBack': '{name} is back on sale.',
+    'menu.soldOut.markedOut': '{name} marked sold out.',
+    'menu.soldOut.noBranch.action': 'Manage branches',
+    'menu.soldOut.noBranch.description': 'Sold-out items are set per branch, and none of the branches you manage is active.',
+    'menu.soldOut.noBranch.title': 'No active branch',
+    'menu.soldOut.none': 'Everything is available.',
+    'menu.soldOut.options': 'Options',
+    'menu.soldOut.out': 'Sold out',
+    'menu.soldOut.products': 'Items',
+    'menu.soldOut.refresh': 'Refresh',
+    'menu.soldOut.restoreAll': 'Put all back on sale',
+    'menu.soldOut.restoreConfirm.description': 'The items and options below can be ordered again at {branch} right away.',
+    'menu.soldOut.restoreConfirm.title.one': 'Put {count} sold-out entry back on sale?',
+    'menu.soldOut.restoreConfirm.title.other': 'Put {count} sold-out entries back on sale?',
+    'menu.soldOut.restored.one': '{count} entry is back on sale.',
+    'menu.soldOut.restored.other': '{count} entries are back on sale.',
+    'menu.soldOut.searchPlaceholder': 'Search items or options',
+    'menu.stats.categories.one': '{count} category',
+    'menu.stats.categories.other': '{count} categories',
+    'menu.stats.groups.one': '{count} option group',
+    'menu.stats.groups.other': '{count} option groups',
+    'menu.stats.products.one': '{count} item on the menu',
+    'menu.stats.products.other': '{count} items on the menu',
+    'menu.tabs.label': 'Menu sections',
+    'menu.tabs.options': 'Options',
+    'menu.tabs.products': 'Items & categories',
+    'menu.tabs.soldOut': 'Sold out',
+    'menu.title': 'Menu',
     'modules.core.description': 'Staff, branches, devices and general settings',
     'modules.core.name': 'Core',
     'modules.einvoice.description': 'Issue invoices via Viettel, VNPT, MISA…',
@@ -1160,6 +1533,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.sections.settings': 'Setup',
     'nav.shift': 'My shift',
     'nav.shifts': 'Shifts',
+    'nav.soldOut': 'Sold out',
     'nav.staff': 'Staff',
     'nav.tables': 'Tables',
     'nav.texts': 'Custom texts',
@@ -1657,6 +2031,8 @@ abstract final class T {
   static const String errorsBranchBusy = 'errors.branch_busy';
   static const String errorsBranchForbidden = 'errors.branch_forbidden';
   static const String errorsBranchNameTaken = 'errors.branch_name_taken';
+  static const String errorsCategoryNameTaken = 'errors.category_name_taken';
+  static const String errorsCategoryNotEmpty = 'errors.category_not_empty';
   static const String errorsConflict = 'errors.conflict';
   static const String errorsForbidden = 'errors.forbidden';
   static const String errorsIdempotencyConflict = 'errors.idempotency_conflict';
@@ -1671,8 +2047,11 @@ abstract final class T {
   static const String errorsModuleHasDependents = 'errors.module_has_dependents';
   static const String errorsModuleMissingDependencies = 'errors.module_missing_dependencies';
   static const String errorsNotFound = 'errors.not_found';
+  static const String errorsOptionGroupNameTaken = 'errors.option_group_name_taken';
+  static const String errorsOptionNameTaken = 'errors.option_name_taken';
   static const String errorsPayloadTooLarge = 'errors.payload_too_large';
   static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
+  static const String errorsProductNameTaken = 'errors.product_name_taken';
   static const String errorsRateLimited = 'errors.rate_limited';
   static const String errorsReauthRequired = 'errors.reauth_required';
   static const String errorsRoleHoldersOutOfReach = 'errors.role_holders_out_of_reach';
@@ -1827,6 +2206,187 @@ abstract final class T {
   static const String kitchenTicketAge = 'kitchen.ticketAge';
   static const String kitchenUndo = 'kitchen.undo';
   static const String kitchenUpdateFailed = 'kitchen.updateFailed';
+  static const String menuAddCategory = 'menu.addCategory';
+  static const String menuAddGroup = 'menu.addGroup';
+  static const String menuAddProduct = 'menu.addProduct';
+  static const String menuAllHidden = 'menu.allHidden';
+  static const String menuArrangeHint = 'menu.arrange.hint';
+  static const String menuArrangeSave = 'menu.arrange.save';
+  static const String menuArrangeSaved = 'menu.arrange.saved';
+  static const String menuArrangeStart = 'menu.arrange.start';
+  static const String menuBranchPricesDescription = 'menu.branchPrices.description';
+  static const String menuBranchPricesInvalid = 'menu.branchPrices.invalid';
+  static const String menuBranchPricesSaved = 'menu.branchPrices.saved';
+  static const String menuBranchPricesStorePrice = 'menu.branchPrices.storePrice';
+  static const String menuBranchPricesTitle = 'menu.branchPrices.title';
+  static const String menuBranchPricesUseStore = 'menu.branchPrices.useStore';
+  static const String menuCategoryAddTo = 'menu.category.addTo';
+  static const String menuCategoryCountOne = 'menu.category.count.one';
+  static const String menuCategoryCountOther = 'menu.category.count.other';
+  static const String menuCategoryDelete = 'menu.category.delete';
+  static const String menuCategoryEdit = 'menu.category.edit';
+  static const String menuCategoryEmpty = 'menu.category.empty';
+  static const String menuCategoryMoveDown = 'menu.category.moveDown';
+  static const String menuCategoryMoveUp = 'menu.category.moveUp';
+  static const String menuCategoryFormActive = 'menu.categoryForm.active';
+  static const String menuCategoryFormActiveHint = 'menu.categoryForm.activeHint';
+  static const String menuCategoryFormCreate = 'menu.categoryForm.create';
+  static const String menuCategoryFormCreateTitle = 'menu.categoryForm.createTitle';
+  static const String menuCategoryFormCreated = 'menu.categoryForm.created';
+  static const String menuCategoryFormEditTitle = 'menu.categoryForm.editTitle';
+  static const String menuCategoryFormLimit = 'menu.categoryForm.limit';
+  static const String menuCategoryFormName = 'menu.categoryForm.name';
+  static const String menuCategoryFormNameHint = 'menu.categoryForm.nameHint';
+  static const String menuCategoryFormNameRequired = 'menu.categoryForm.nameRequired';
+  static const String menuCategoryFormSaved = 'menu.categoryForm.saved';
+  static const String menuDeleteCategoryBlockedOne = 'menu.deleteCategory.blocked.one';
+  static const String menuDeleteCategoryBlockedOther = 'menu.deleteCategory.blocked.other';
+  static const String menuDeleteCategoryConfirm = 'menu.deleteCategory.confirm';
+  static const String menuDeleteCategoryDescription = 'menu.deleteCategory.description';
+  static const String menuDeleteCategoryDone = 'menu.deleteCategory.done';
+  static const String menuDeleteCategoryTitle = 'menu.deleteCategory.title';
+  static const String menuDescription = 'menu.description';
+  static const String menuEmptyDescription = 'menu.empty.description';
+  static const String menuEmptyReadOnly = 'menu.empty.readOnly';
+  static const String menuEmptyTitle = 'menu.empty.title';
+  static const String menuGroupFormActive = 'menu.groupForm.active';
+  static const String menuGroupFormActiveHint = 'menu.groupForm.activeHint';
+  static const String menuGroupFormAddRow = 'menu.groupForm.addRow';
+  static const String menuGroupFormCreate = 'menu.groupForm.create';
+  static const String menuGroupFormCreateTitle = 'menu.groupForm.createTitle';
+  static const String menuGroupFormCreated = 'menu.groupForm.created';
+  static const String menuGroupFormDuplicateNames = 'menu.groupForm.duplicateNames';
+  static const String menuGroupFormEditTitle = 'menu.groupForm.editTitle';
+  static const String menuGroupFormLimit = 'menu.groupForm.limit';
+  static const String menuGroupFormMax = 'menu.groupForm.max';
+  static const String menuGroupFormMin = 'menu.groupForm.min';
+  static const String menuGroupFormMinAboveOptions = 'menu.groupForm.minAboveOptions';
+  static const String menuGroupFormMinHint = 'menu.groupForm.minHint';
+  static const String menuGroupFormName = 'menu.groupForm.name';
+  static const String menuGroupFormNameHint = 'menu.groupForm.nameHint';
+  static const String menuGroupFormNameRequired = 'menu.groupForm.nameRequired';
+  static const String menuGroupFormOptionName = 'menu.groupForm.optionName';
+  static const String menuGroupFormOptionPlaceholder = 'menu.groupForm.optionPlaceholder';
+  static const String menuGroupFormOptionPrice = 'menu.groupForm.optionPrice';
+  static const String menuGroupFormOptions = 'menu.groupForm.options';
+  static const String menuGroupFormOptionsHint = 'menu.groupForm.optionsHint';
+  static const String menuGroupFormOptionsRequired = 'menu.groupForm.optionsRequired';
+  static const String menuGroupFormRangeInvalid = 'menu.groupForm.rangeInvalid';
+  static const String menuGroupFormRemoveRow = 'menu.groupForm.removeRow';
+  static const String menuGroupFormRowNameRequired = 'menu.groupForm.rowNameRequired';
+  static const String menuGroupFormRowPriceInvalid = 'menu.groupForm.rowPriceInvalid';
+  static const String menuGroupFormRowsLimit = 'menu.groupForm.rowsLimit';
+  static const String menuGroupFormSaved = 'menu.groupForm.saved';
+  static const String menuGroupFormSummary = 'menu.groupForm.summary';
+  static const String menuGroupFormTooManyRequired = 'menu.groupForm.tooManyRequired';
+  static const String menuGroupsAddOption = 'menu.groups.addOption';
+  static const String menuGroupsAddOptionTo = 'menu.groups.addOptionTo';
+  static const String menuGroupsEdit = 'menu.groups.edit';
+  static const String menuGroupsEditOption = 'menu.groups.editOption';
+  static const String menuGroupsEmptyDescription = 'menu.groups.empty.description';
+  static const String menuGroupsEmptyReadOnly = 'menu.groups.empty.readOnly';
+  static const String menuGroupsEmptyTitle = 'menu.groups.empty.title';
+  static const String menuGroupsExtra = 'menu.groups.extra';
+  static const String menuGroupsFree = 'menu.groups.free';
+  static const String menuGroupsMoveDown = 'menu.groups.moveDown';
+  static const String menuGroupsMoveUp = 'menu.groups.moveUp';
+  static const String menuGroupsNoOptions = 'menu.groups.noOptions';
+  static const String menuGroupsSearchPlaceholder = 'menu.groups.searchPlaceholder';
+  static const String menuGroupsUnused = 'menu.groups.unused';
+  static const String menuGroupsUsedByOne = 'menu.groups.usedBy.one';
+  static const String menuGroupsUsedByOther = 'menu.groups.usedBy.other';
+  static const String menuHidden = 'menu.hidden';
+  static const String menuNoResults = 'menu.noResults';
+  static const String menuOptionFormActive = 'menu.optionForm.active';
+  static const String menuOptionFormActiveHint = 'menu.optionForm.activeHint';
+  static const String menuOptionFormCreate = 'menu.optionForm.create';
+  static const String menuOptionFormCreateTitle = 'menu.optionForm.createTitle';
+  static const String menuOptionFormCreated = 'menu.optionForm.created';
+  static const String menuOptionFormEditTitle = 'menu.optionForm.editTitle';
+  static const String menuOptionFormLastActive = 'menu.optionForm.lastActive';
+  static const String menuOptionFormLimit = 'menu.optionForm.limit';
+  static const String menuOptionFormName = 'menu.optionForm.name';
+  static const String menuOptionFormNameHint = 'menu.optionForm.nameHint';
+  static const String menuOptionFormNameRequired = 'menu.optionForm.nameRequired';
+  static const String menuOptionFormPrice = 'menu.optionForm.price';
+  static const String menuOptionFormPriceHint = 'menu.optionForm.priceHint';
+  static const String menuOptionFormPriceInvalid = 'menu.optionForm.priceInvalid';
+  static const String menuOptionFormSaved = 'menu.optionForm.saved';
+  static const String menuProductBranchPrices = 'menu.product.branchPrices';
+  static const String menuProductBranchPricesOf = 'menu.product.branchPricesOf';
+  static const String menuProductEdit = 'menu.product.edit';
+  static const String menuProductHiddenGroup = 'menu.product.hiddenGroup';
+  static const String menuProductMoveDown = 'menu.product.moveDown';
+  static const String menuProductMoveUp = 'menu.product.moveUp';
+  static const String menuProductOwnPricesOne = 'menu.product.ownPrices.one';
+  static const String menuProductOwnPricesOther = 'menu.product.ownPrices.other';
+  static const String menuProductFormActive = 'menu.productForm.active';
+  static const String menuProductFormActiveHint = 'menu.productForm.activeHint';
+  static const String menuProductFormCategory = 'menu.productForm.category';
+  static const String menuProductFormCreate = 'menu.productForm.create';
+  static const String menuProductFormCreateTitle = 'menu.productForm.createTitle';
+  static const String menuProductFormCreated = 'menu.productForm.created';
+  static const String menuProductFormEditTitle = 'menu.productForm.editTitle';
+  static const String menuProductFormGroups = 'menu.productForm.groups';
+  static const String menuProductFormGroupsCount = 'menu.productForm.groupsCount';
+  static const String menuProductFormGroupsHint = 'menu.productForm.groupsHint';
+  static const String menuProductFormGroupsNone = 'menu.productForm.groupsNone';
+  static const String menuProductFormGroupsTooMany = 'menu.productForm.groupsTooMany';
+  static const String menuProductFormGroupsTooManyRequired = 'menu.productForm.groupsTooManyRequired';
+  static const String menuProductFormHiddenCategory = 'menu.productForm.hiddenCategory';
+  static const String menuProductFormLimit = 'menu.productForm.limit';
+  static const String menuProductFormName = 'menu.productForm.name';
+  static const String menuProductFormNameHint = 'menu.productForm.nameHint';
+  static const String menuProductFormNameRequired = 'menu.productForm.nameRequired';
+  static const String menuProductFormPrice = 'menu.productForm.price';
+  static const String menuProductFormPriceHint = 'menu.productForm.priceHint';
+  static const String menuProductFormPriceInvalid = 'menu.productForm.priceInvalid';
+  static const String menuProductFormSaved = 'menu.productForm.saved';
+  static const String menuReadOnly = 'menu.readOnly';
+  static const String menuRuleExactly = 'menu.rule.exactly';
+  static const String menuRuleOptional = 'menu.rule.optional';
+  static const String menuRuleOptionalOne = 'menu.rule.optionalOne';
+  static const String menuRuleRange = 'menu.rule.range';
+  static const String menuSearchPlaceholder = 'menu.searchPlaceholder';
+  static const String menuShowHiddenOne = 'menu.showHidden.one';
+  static const String menuShowHiddenOther = 'menu.showHidden.other';
+  static const String menuSoldOutAvailable = 'menu.soldOut.available';
+  static const String menuSoldOutBlocked = 'menu.soldOut.blocked';
+  static const String menuSoldOutCountOne = 'menu.soldOut.count.one';
+  static const String menuSoldOutCountOther = 'menu.soldOut.count.other';
+  static const String menuSoldOutDescription = 'menu.soldOut.description';
+  static const String menuSoldOutEmpty = 'menu.soldOut.empty';
+  static const String menuSoldOutFilterAll = 'menu.soldOut.filterAll';
+  static const String menuSoldOutFilterLabel = 'menu.soldOut.filterLabel';
+  static const String menuSoldOutFilterSoldOut = 'menu.soldOut.filterSoldOut';
+  static const String menuSoldOutMarkedBack = 'menu.soldOut.markedBack';
+  static const String menuSoldOutMarkedOut = 'menu.soldOut.markedOut';
+  static const String menuSoldOutNoBranchAction = 'menu.soldOut.noBranch.action';
+  static const String menuSoldOutNoBranchDescription = 'menu.soldOut.noBranch.description';
+  static const String menuSoldOutNoBranchTitle = 'menu.soldOut.noBranch.title';
+  static const String menuSoldOutNone = 'menu.soldOut.none';
+  static const String menuSoldOutOptions = 'menu.soldOut.options';
+  static const String menuSoldOutOut = 'menu.soldOut.out';
+  static const String menuSoldOutProducts = 'menu.soldOut.products';
+  static const String menuSoldOutRefresh = 'menu.soldOut.refresh';
+  static const String menuSoldOutRestoreAll = 'menu.soldOut.restoreAll';
+  static const String menuSoldOutRestoreConfirmDescription = 'menu.soldOut.restoreConfirm.description';
+  static const String menuSoldOutRestoreConfirmTitleOne = 'menu.soldOut.restoreConfirm.title.one';
+  static const String menuSoldOutRestoreConfirmTitleOther = 'menu.soldOut.restoreConfirm.title.other';
+  static const String menuSoldOutRestoredOne = 'menu.soldOut.restored.one';
+  static const String menuSoldOutRestoredOther = 'menu.soldOut.restored.other';
+  static const String menuSoldOutSearchPlaceholder = 'menu.soldOut.searchPlaceholder';
+  static const String menuStatsCategoriesOne = 'menu.stats.categories.one';
+  static const String menuStatsCategoriesOther = 'menu.stats.categories.other';
+  static const String menuStatsGroupsOne = 'menu.stats.groups.one';
+  static const String menuStatsGroupsOther = 'menu.stats.groups.other';
+  static const String menuStatsProductsOne = 'menu.stats.products.one';
+  static const String menuStatsProductsOther = 'menu.stats.products.other';
+  static const String menuTabsLabel = 'menu.tabs.label';
+  static const String menuTabsOptions = 'menu.tabs.options';
+  static const String menuTabsProducts = 'menu.tabs.products';
+  static const String menuTabsSoldOut = 'menu.tabs.soldOut';
+  static const String menuTitle = 'menu.title';
   static const String modulesCoreDescription = 'modules.core.description';
   static const String modulesCoreName = 'modules.core.name';
   static const String modulesEinvoiceDescription = 'modules.einvoice.description';
@@ -1900,6 +2460,7 @@ abstract final class T {
   static const String navSectionsSettings = 'nav.sections.settings';
   static const String navShift = 'nav.shift';
   static const String navShifts = 'nav.shifts';
+  static const String navSoldOut = 'nav.soldOut';
   static const String navStaff = 'nav.staff';
   static const String navTables = 'nav.tables';
   static const String navTexts = 'nav.texts';

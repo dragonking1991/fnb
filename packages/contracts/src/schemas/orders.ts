@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { plainText, uuidSchema } from './common.js';
+import { idList, plainText, uuidSchema } from './common.js';
 import type { TextOverrides } from './app-config.js';
+import type { MenuView } from './menu.js';
 
 export const branchParamsSchema = z.strictObject({ branchId: uuidSchema });
 
@@ -14,7 +15,12 @@ export const ORDER_LIMITS = {
   qrItemsMax: 30,
   qrQuantityMax: 20,
   noteMax: 140,
+  /** Options picked on one line, all groups together. */
+  optionsPerLine: 20,
 } as const;
+
+/** Options picked for a line, each once; the server checks they fit the product. */
+const lineOptionIdsSchema = idList(ORDER_LIMITS.optionsPerLine, 0);
 
 /**
  * Order lines carry NO price/total/status: the server prices every line from
@@ -24,6 +30,7 @@ export const orderItemInputSchema = z.strictObject({
   productId: uuidSchema,
   quantity: z.int().min(1).max(ORDER_LIMITS.quantityMax),
   note: plainText(ORDER_LIMITS.noteMax, 0).optional(),
+  optionIds: lineOptionIdsSchema.optional(),
 });
 
 export const createOrderRequestSchema = z.strictObject({
@@ -50,6 +57,16 @@ export type TableStatus = (typeof TABLE_STATUSES)[number];
 export const KITCHEN_STATUSES = ['pending', 'preparing', 'ready', 'served', 'voided'] as const;
 export type KitchenStatus = (typeof KITCHEN_STATUSES)[number];
 
+/** An option picked on a line: name and price as ordered. */
+export interface OrderItemOptionView {
+  readonly optionId: string;
+  readonly name: string;
+  /** Null on lines ordered before option groups existed. */
+  readonly groupName: string | null;
+  /** Added to the line's unit price. */
+  readonly priceVnd: number;
+}
+
 export interface OrderView {
   readonly id: string;
   readonly code: string;
@@ -63,10 +80,12 @@ export interface OrderView {
     readonly id: string;
     readonly productId: string;
     readonly name: string;
+    /** Product price; the line costs quantity × (unit price + option prices). */
     readonly unitPriceVnd: number;
     readonly quantity: number;
     readonly note: string | null;
     readonly kitchenStatus: KitchenStatus;
+    readonly options: readonly OrderItemOptionView[];
   }[];
 }
 
@@ -77,19 +96,6 @@ export interface TableView {
   readonly areaName: string | null;
   readonly seats: number;
   readonly status: TableStatus;
-}
-
-export interface MenuView {
-  readonly categories: readonly {
-    readonly id: string;
-    readonly name: string;
-    readonly products: readonly {
-      readonly id: string;
-      readonly name: string;
-      readonly priceVnd: number;
-      readonly available: boolean;
-    }[];
-  }[];
 }
 
 /** Customer QR ordering (public, anonymous). Tighter limits than staff. */
@@ -103,6 +109,7 @@ export const publicOrderRequestSchema = z.strictObject({
         productId: uuidSchema,
         quantity: z.int().min(1).max(ORDER_LIMITS.qrQuantityMax),
         note: plainText(ORDER_LIMITS.noteMax, 0).optional(),
+        optionIds: lineOptionIdsSchema.optional(),
       }),
     )
     .min(1)

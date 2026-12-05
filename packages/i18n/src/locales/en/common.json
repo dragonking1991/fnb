@@ -90,6 +90,7 @@
   "nav": {
     "dashboard": "Dashboard",
     "menu": "Menu",
+    "soldOut": "Sold out",
     "orders": "Orders",
     "tables": "Tables",
     "kitchen": "Kitchen & bar",
@@ -178,6 +179,11 @@
     "area_not_empty": "This area still has tables in use. Move them to another area or hide them first.",
     "table_name_taken": "This branch already has a table with this name.",
     "table_busy": "The table has guests or an unpaid order, so it can't be hidden yet.",
+    "category_name_taken": "The menu already has a category with this name.",
+    "category_not_empty": "The category still has items (hidden ones included). Move them to another category before deleting it.",
+    "product_name_taken": "The menu already has an item with this name.",
+    "option_group_name_taken": "An option group with this name already exists.",
+    "option_name_taken": "The group already has an option with this name.",
     "kitchen_move_not_allowed": "This item was just updated on another screen or can't move to that status. Reload the list.",
     "limit_reached": "The maximum allowed number has been reached."
   },

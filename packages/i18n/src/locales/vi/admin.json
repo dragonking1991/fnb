@@ -571,6 +571,247 @@
       "print": "In ngay"
     }
   },
+  "menu": {
+    "title": "Thực đơn",
+    "description": "Danh mục, món, giá và tuỳ chọn dùng chung cho mọi chi nhánh. Nhân viên và khách thấy thực đơn theo đúng thứ tự ở đây.",
+    "tabs": {
+      "label": "Các phần của thực đơn",
+      "products": "Món & danh mục",
+      "options": "Tuỳ chọn món",
+      "soldOut": "Hết món"
+    },
+    "readOnly": "Thực đơn dùng chung cho mọi chi nhánh nên chỉ người quản lý toàn cửa hàng mới sửa được món và danh mục. Bạn vẫn có thể đặt giá riêng cho chi nhánh của mình và báo hết món.",
+    "hidden": "Đã ẩn",
+    "searchPlaceholder": "Tìm món hoặc danh mục",
+    "noResults": "Không tìm thấy kết quả nào cho “{query}”.",
+    "allHidden": "Mọi mục ở đây đều đang ẩn. Bật công tắc hiện mục đã ẩn ở phía trên để xem.",
+    "showHidden": {
+      "one": "Hiện {count} mục đã ẩn",
+      "other": "Hiện {count} mục đã ẩn"
+    },
+    "stats": {
+      "categories": {
+        "one": "{count} danh mục",
+        "other": "{count} danh mục"
+      },
+      "products": {
+        "one": "{count} món đang bán",
+        "other": "{count} món đang bán"
+      },
+      "groups": {
+        "one": "{count} nhóm tuỳ chọn",
+        "other": "{count} nhóm tuỳ chọn"
+      }
+    },
+    "arrange": {
+      "start": "Sắp xếp",
+      "hint": "Dùng các nút mũi tên để đổi thứ tự, sau đó bấm “Lưu thứ tự”.",
+      "save": "Lưu thứ tự",
+      "saved": "Đã lưu thứ tự mới."
+    },
+    "addCategory": "Thêm danh mục",
+    "addProduct": "Thêm món",
+    "empty": {
+      "title": "Thực đơn đang trống",
+      "description": "Tạo danh mục (VD: Cà phê, Trà, Bánh ngọt) rồi thêm món vào từng danh mục.",
+      "readOnly": "Chưa có món nào. Người quản lý toàn cửa hàng sẽ tạo thực đơn."
+    },
+    "category": {
+      "count": {
+        "one": "{count} món",
+        "other": "{count} món"
+      },
+      "empty": "Chưa có món nào trong danh mục này.",
+      "addTo": "Thêm món vào {name}",
+      "edit": "Sửa danh mục {name}",
+      "delete": "Xoá danh mục {name}",
+      "moveUp": "Đưa {name} lên trên",
+      "moveDown": "Đưa {name} xuống dưới"
+    },
+    "product": {
+      "edit": "Sửa món {name}",
+      "branchPrices": "Giá chi nhánh",
+      "branchPricesOf": "Giá chi nhánh của {name}",
+      "ownPrices": {
+        "one": "Giá riêng ở {count} chi nhánh",
+        "other": "Giá riêng ở {count} chi nhánh"
+      },
+      "hiddenGroup": "{name} (đã ẩn)",
+      "moveUp": "Đưa {name} lên trên",
+      "moveDown": "Đưa {name} xuống dưới"
+    },
+    "categoryForm": {
+      "createTitle": "Thêm danh mục",
+      "editTitle": "Sửa danh mục {name}",
+      "name": "Tên danh mục",
+      "nameHint": "VD: Cà phê, Trà sữa, Món chính.",
+      "nameRequired": "Vui lòng nhập tên danh mục.",
+      "active": "Hiện trên thực đơn",
+      "activeHint": "Tắt để ẩn cả danh mục và các món bên trong khỏi thực đơn bán hàng.",
+      "create": "Tạo danh mục",
+      "created": "Đã tạo danh mục {name}.",
+      "saved": "Đã lưu danh mục {name}.",
+      "limit": "Thực đơn có tối đa {limit} danh mục."
+    },
+    "deleteCategory": {
+      "title": "Xoá danh mục {name}?",
+      "description": "Không thể hoàn tác thao tác này.",
+      "blocked": {
+        "one": "Danh mục còn {count} món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.",
+        "other": "Danh mục còn {count} món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá."
+      },
+      "confirm": "Xoá danh mục",
+      "done": "Đã xoá danh mục {name}."
+    },
+    "productForm": {
+      "createTitle": "Thêm món",
+      "editTitle": "Sửa món {name}",
+      "name": "Tên món",
+      "nameHint": "Đặt đúng như khách và nhân viên hay gọi, VD: Cà phê sữa đá.",
+      "nameRequired": "Vui lòng nhập tên món.",
+      "category": "Danh mục",
+      "hiddenCategory": "{name} (đã ẩn)",
+      "price": "Giá bán",
+      "priceHint": "Giá chung cho mọi chi nhánh. Có thể đặt giá riêng cho từng chi nhánh sau.",
+      "priceInvalid": "Nhập giá là số đồng chẵn, từ 0 đến {max}.",
+      "groups": "Nhóm tuỳ chọn",
+      "groupsHint": "Khách chọn thêm khi gọi món, VD: Size, Mức đường, Topping. Hiển thị theo thứ tự ở thẻ “Tuỳ chọn món”.",
+      "groupsNone": "Chưa có nhóm tuỳ chọn nào. Hãy tạo ở thẻ “Tuỳ chọn món”.",
+      "groupsCount": "Đã chọn {count}/{max}",
+      "groupsTooMany": "Mỗi món có tối đa {max} nhóm tuỳ chọn.",
+      "groupsTooManyRequired": "Các nhóm bắt buộc đã chọn cần quá nhiều lựa chọn cho một món. Hãy bỏ bớt nhóm.",
+      "active": "Đang bán",
+      "activeHint": "Tắt để gỡ món khỏi mọi thực đơn (lịch sử đơn vẫn giữ). Nếu món chỉ tạm hết, hãy dùng thẻ “Hết món”.",
+      "create": "Thêm món",
+      "created": "Đã thêm món {name}.",
+      "saved": "Đã lưu món {name}.",
+      "limit": "Thực đơn có tối đa {limit} món."
+    },
+    "branchPrices": {
+      "title": "Giá chi nhánh: {name}",
+      "description": "Giá chung: {price}. Để trống ô của chi nhánh nào thì chi nhánh đó bán theo giá chung.",
+      "storePrice": "Theo giá chung",
+      "useStore": "Dùng giá chung cho {branch}",
+      "invalid": "Nhập giá là số đồng chẵn, từ 0 đến {max}.",
+      "saved": "Đã lưu giá chi nhánh của {name}."
+    },
+    "rule": {
+      "optionalOne": "Không bắt buộc · tối đa 1",
+      "optional": "Không bắt buộc · tối đa {max}",
+      "exactly": "Bắt buộc · chọn {min}",
+      "range": "Bắt buộc · chọn {min}–{max}"
+    },
+    "addGroup": "Thêm nhóm tuỳ chọn",
+    "groups": {
+      "searchPlaceholder": "Tìm nhóm hoặc tuỳ chọn",
+      "empty": {
+        "title": "Chưa có nhóm tuỳ chọn",
+        "description": "Nhóm tuỳ chọn giúp khách chọn size, mức đường, đá hay topping. Tạo một lần rồi gắn vào nhiều món.",
+        "readOnly": "Chưa có nhóm tuỳ chọn nào."
+      },
+      "usedBy": {
+        "one": "Dùng cho {count} món",
+        "other": "Dùng cho {count} món"
+      },
+      "unused": "Chưa gắn vào món nào",
+      "free": "Không tính thêm",
+      "extra": "+{price}",
+      "noOptions": "Nhóm chưa có tuỳ chọn nào đang dùng.",
+      "edit": "Sửa nhóm {name}",
+      "addOption": "Thêm tuỳ chọn",
+      "addOptionTo": "Thêm tuỳ chọn vào {name}",
+      "editOption": "Sửa tuỳ chọn {name}",
+      "moveUp": "Đưa {name} lên trên",
+      "moveDown": "Đưa {name} xuống dưới"
+    },
+    "groupForm": {
+      "createTitle": "Thêm nhóm tuỳ chọn",
+      "editTitle": "Sửa nhóm {name}",
+      "name": "Tên nhóm",
+      "nameHint": "Khách sẽ thấy tên này khi gọi món, VD: Size, Mức đường, Topping.",
+      "nameRequired": "Vui lòng nhập tên nhóm.",
+      "min": "Phải chọn ít nhất",
+      "minHint": "0 = không bắt buộc.",
+      "max": "Được chọn tối đa",
+      "rangeInvalid": "Nhập số từ 0 đến {max}; số “ít nhất” không được lớn hơn “tối đa”.",
+      "summary": "Khách sẽ thấy: {rule}",
+      "minAboveOptions": "Nhóm chỉ có {count} tuỳ chọn đang dùng — chưa đủ để bắt khách chọn {min}.",
+      "tooManyRequired": "Một số món dùng nhóm này sẽ phải chọn quá nhiều tuỳ chọn. Hãy giảm số bắt buộc.",
+      "options": "Các tuỳ chọn",
+      "optionsHint": "Giá thêm được cộng vào giá món; để 0 nếu không tính thêm.",
+      "optionName": "Tên tuỳ chọn {index}",
+      "optionPrice": "Giá thêm của tuỳ chọn {index}",
+      "optionPlaceholder": "VD: Size L",
+      "addRow": "Thêm tuỳ chọn",
+      "removeRow": "Bỏ tuỳ chọn {index}",
+      "rowNameRequired": "Nhập tên tuỳ chọn.",
+      "rowPriceInvalid": "Giá thêm từ 0 đến {max}.",
+      "optionsRequired": "Nhập ít nhất một tuỳ chọn.",
+      "duplicateNames": "Các tuỳ chọn trong một nhóm phải khác tên nhau.",
+      "active": "Đang dùng",
+      "activeHint": "Tắt để ẩn cả nhóm khỏi các món đang gắn nhóm này.",
+      "create": "Tạo nhóm",
+      "created": "Đã tạo nhóm {name}.",
+      "saved": "Đã lưu nhóm {name}.",
+      "limit": "Có tối đa {limit} nhóm tuỳ chọn.",
+      "rowsLimit": "Mỗi nhóm có tối đa {limit} tuỳ chọn."
+    },
+    "optionForm": {
+      "createTitle": "Thêm tuỳ chọn vào {group}",
+      "editTitle": "Sửa tuỳ chọn {name}",
+      "name": "Tên tuỳ chọn",
+      "nameHint": "VD: Size L, Ít đường, Trân châu.",
+      "nameRequired": "Vui lòng nhập tên tuỳ chọn.",
+      "price": "Giá cộng thêm",
+      "priceHint": "Để 0 nếu không tính thêm tiền.",
+      "priceInvalid": "Nhập giá là số đồng chẵn, từ 0 đến {max}.",
+      "active": "Đang dùng",
+      "activeHint": "Tắt để ẩn tuỳ chọn. Nếu chỉ tạm hết, hãy dùng thẻ “Hết món”.",
+      "lastActive": "Chưa thể ẩn: nhóm sẽ còn ít tuỳ chọn hơn số khách bắt buộc phải chọn. Hãy giảm số bắt buộc của nhóm trước.",
+      "create": "Thêm tuỳ chọn",
+      "created": "Đã thêm tuỳ chọn {name}.",
+      "saved": "Đã lưu tuỳ chọn {name}.",
+      "limit": "Mỗi nhóm có tối đa {limit} tuỳ chọn."
+    },
+    "soldOut": {
+      "description": "Tắt món hoặc tuỳ chọn đã hết ở chi nhánh này. Khách và nhân viên sẽ không gọi được cho tới khi bạn bật bán lại.",
+      "refresh": "Tải lại",
+      "count": {
+        "one": "{count} mục đang hết",
+        "other": "{count} mục đang hết"
+      },
+      "none": "Mọi món đang bán bình thường.",
+      "searchPlaceholder": "Tìm món hoặc tuỳ chọn",
+      "filterLabel": "Hiển thị",
+      "filterAll": "Tất cả",
+      "filterSoldOut": "Đang hết",
+      "restoreAll": "Bán lại tất cả",
+      "restoreConfirm": {
+        "title": {
+          "one": "Mở bán lại {count} mục đang hết?",
+          "other": "Mở bán lại {count} mục đang hết?"
+        },
+        "description": "Các món và tuỳ chọn dưới đây sẽ gọi được trở lại ngay tại {branch}."
+      },
+      "restored": {
+        "one": "Đã mở bán lại {count} mục.",
+        "other": "Đã mở bán lại {count} mục."
+      },
+      "products": "Món",
+      "options": "Tuỳ chọn",
+      "available": "{name} còn bán",
+      "out": "Hết",
+      "blocked": "Không gọi được: nhóm tuỳ chọn bắt buộc đã hết",
+      "markedOut": "Đã báo hết {name}.",
+      "markedBack": "Đã mở bán lại {name}.",
+      "empty": "Chi nhánh này chưa có món nào đang bán.",
+      "noBranch": {
+        "title": "Chưa có chi nhánh đang hoạt động",
+        "description": "Món hết được báo theo từng chi nhánh, nhưng chưa có chi nhánh nào trong phạm vi của bạn đang hoạt động.",
+        "action": "Quản lý chi nhánh"
+      }
+    }
+  },
   "qrPrint": {
     "title": "In mã QR gọi món",
     "description": "Mỗi thẻ chứa mã QR riêng của một bàn. In khổ A4 (6 thẻ mỗi trang) rồi cắt theo đường viền nét đứt.",

@@ -181,10 +181,58 @@ export interface ProductsTable {
   category_id: string;
   name: string;
   price_vnd: number;
-  is_available: Generated<boolean>;
   is_active: Generated<boolean>;
   sort_order: Generated<number>;
   created_at: CreatedAt;
+}
+
+export interface ModifierGroupsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  name: string;
+  min_select: Generated<number>;
+  max_select: Generated<number>;
+  sort_order: Generated<number>;
+  is_active: Generated<boolean>;
+  created_at: CreatedAt;
+}
+
+export interface ModifiersTable {
+  id: Generated<string>;
+  tenant_id: string;
+  // An option never moves to another group (order history quotes it under its group).
+  group_id: ColumnType<string, string, never>;
+  name: string;
+  price_vnd: Generated<number>;
+  sort_order: Generated<number>;
+  is_active: Generated<boolean>;
+}
+
+/** Groups a product offers; they show in the groups' own (store-wide) order. */
+export interface ProductModifierGroupsTable {
+  tenant_id: string;
+  product_id: string;
+  group_id: string;
+}
+
+/** Branch overrides: a row only exists while it differs from the store default. */
+export interface BranchProductsTable {
+  tenant_id: string;
+  branch_id: string;
+  product_id: string;
+  price_vnd: number | null;
+  is_available: Generated<boolean>;
+  updated_at: Timestamp;
+  updated_by: string | null;
+}
+
+export interface BranchModifiersTable {
+  tenant_id: string;
+  branch_id: string;
+  modifier_id: string;
+  is_available: Generated<boolean>;
+  updated_at: Timestamp;
+  updated_by: string | null;
 }
 
 export interface OrderCountersTable {
@@ -226,8 +274,9 @@ export interface OrderItemsTable {
   branch_id: string;
   order_id: string;
   product_id: string;
-  name_snapshot: string;
-  unit_price_vnd: number;
+  // Copied from the catalog by a database trigger (read-only for the API).
+  name_snapshot: ColumnType<string, never, never>;
+  unit_price_vnd: ColumnType<number, never, never>;
   quantity: number;
   note: string | null;
   kitchen_status: Generated<'pending' | 'preparing' | 'ready' | 'served' | 'voided'>;
@@ -237,6 +286,19 @@ export interface OrderItemsTable {
   voided_by: string | null;
   void_reason: string | null;
   void_approved_by: string | null;
+}
+
+export interface OrderItemModifiersTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  order_item_id: string;
+  modifier_id: string;
+  // Copied from the catalog by a database trigger (read-only for the API).
+  name_snapshot: ColumnType<string, never, never>;
+  group_name_snapshot: ColumnType<string | null, never, never>;
+  price_vnd: ColumnType<number, never, never>;
+  quantity: ColumnType<number, never, never>;
 }
 
 export interface BankAccountsTable {
@@ -336,9 +398,15 @@ export interface DB {
   table_sessions: TableSessionsTable;
   menu_categories: MenuCategoriesTable;
   products: ProductsTable;
+  modifier_groups: ModifierGroupsTable;
+  modifiers: ModifiersTable;
+  product_modifier_groups: ProductModifierGroupsTable;
+  branch_products: BranchProductsTable;
+  branch_modifiers: BranchModifiersTable;
   order_counters: OrderCountersTable;
   orders: OrdersTable;
   order_items: OrderItemsTable;
+  order_item_modifiers: OrderItemModifiersTable;
   bank_accounts: BankAccountsTable;
   payment_webhook_endpoints: PaymentWebhookEndpointsTable;
   bank_transactions: BankTransactionsTable;

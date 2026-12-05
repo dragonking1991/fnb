@@ -22,6 +22,8 @@ import { PrincipalService } from './modules/auth/principal.service.js';
 import { StepUpService } from './modules/auth/step-up.service.js';
 import { TokenService } from './modules/auth/token.service.js';
 import { CatalogController } from './modules/catalog/catalog.controller.js';
+import { BranchMenuController, MenuController } from './modules/catalog/menu.controller.js';
+import { MenuService } from './modules/catalog/menu.service.js';
 import { BranchesService } from './modules/floor/branches.service.js';
 import { BranchesController, FloorController } from './modules/floor/floor.controller.js';
 import { FloorService } from './modules/floor/floor.service.js';
@@ -95,7 +97,11 @@ class StaffModule {}
 @Module({ controllers: [AppConfigController], providers: [TenantConfigService] })
 class AppConfigModule {}
 
-@Module({ controllers: [CatalogController] })
+/** Branch menus, tables, and menu management. */
+@Module({
+  controllers: [CatalogController, MenuController, BranchMenuController],
+  providers: [MenuService],
+})
 class CatalogModule {}
 
 /** Branches, areas, tables and table QR codes. */

@@ -67,7 +67,7 @@ describe('navigation & permissions', () => {
   it('builds a cashier POS menu without admin-only entries', () => {
     const perms = new Set<string>(DEFAULT_ROLE_PERMISSIONS.cashier);
     const nav = buildNavigation('pos', enabled, perms).map((n) => n.route);
-    expect(nav).toEqual(['/tables', '/orders', '/shift', '/settings']);
+    expect(nav).toEqual(['/tables', '/orders', '/sold-out', '/shift', '/settings']);
   });
 
   it('applies tenant sort overrides', () => {

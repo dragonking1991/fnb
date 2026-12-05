@@ -186,6 +186,34 @@ describe('realtime gateway', () => {
     expect(await progress).toEqual([update, update]);
   });
 
+  it('tells every screen to reload the menu, and branch staff about their sold-out items', async () => {
+    const [cashierToken, ownerToken] = await Promise.all([
+      tokenFor(app, shop.code, 'cashier'),
+      tokenFor(app, shop.code, 'owner'),
+    ]);
+    const cashier = connect({ token: cashierToken, surface: 'pos' });
+    expect(await outcome(cashier)).toBe('connected');
+    const owner = api(app, ownerToken);
+
+    const catalog = nextEvent(cashier, 'menu.changed');
+    const created = await owner.send('POST', '/v1/menu/categories', { name: 'Tea' });
+    expect(created.statusCode, created.body).toBe(201);
+    expect(await catalog).toEqual({});
+
+    const setEspresso = (branchIndex: number, available: boolean) =>
+      owner.send('PUT', `/v1/branches/${shop.branchIds[branchIndex]}/menu/availability`, {
+        items: [{ kind: 'product', id: shop.productIds.Espresso, available }],
+      });
+    const ownBranch = nextEvent(cashier, 'menu.changed');
+    expect((await setEspresso(0, false)).statusCode).toBe(200);
+    expect(await ownBranch).toEqual({ branchId: shop.branchIds[0] });
+
+    const otherBranch = nextEvent(cashier, 'menu.changed', 800);
+    expect((await setEspresso(1, false)).statusCode).toBe(200);
+    expect(await otherBranch).toBeNull();
+    await Promise.all([setEspresso(0, true), setEspresso(1, true)]);
+  });
+
   it('disconnects sockets of a session on logout', async () => {
     const token = await tokenFor(app, shop.code, 'manager');
     const socket = connect({ token, surface: 'admin' });

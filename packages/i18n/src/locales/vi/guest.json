@@ -20,6 +20,7 @@
     "table": "Bàn {table}",
     "menu": "Thực đơn",
     "add": "Thêm",
+    "inOrder": "Đã chọn {count}",
     "soldOut": "Hết món",
     "increase": "Tăng số lượng",
     "decrease": "Giảm số lượng",
@@ -56,7 +57,8 @@
       "tableNotOpen": "Bàn chưa được mở. Vui lòng gọi nhân viên để bắt đầu gọi món.",
       "tooMany": "Bạn đang có nhiều đơn chờ xác nhận. Vui lòng đợi nhân viên trong giây lát.",
       "soldOut": "Một số món vừa hết và đã được bỏ khỏi danh sách.",
-      "tooManyItems": "Mỗi lần gọi tối đa {count} món."
+      "tooManyItems": "Mỗi lần gọi tối đa {count} món.",
+      "optionsChanged": "Một số tuỳ chọn vừa hết hoặc đã thay đổi. Vui lòng chọn lại cho món được đánh dấu."
     },
     "landing": {
       "title": "Gọi món bằng mã QR",
@@ -66,6 +68,24 @@
     "viewCart": "Xem món đã chọn",
     "emptyMenu": "Thực đơn đang được cập nhật.",
     "noteLabel": "Ghi chú cho {name}",
+    "options": {
+      "label": "Tuỳ chọn",
+      "none": "Không chọn",
+      "soldOut": "Đã hết",
+      "quantity": "Số lượng",
+      "rule": {
+        "optionalOne": "Không bắt buộc · tối đa 1",
+        "optional": "Không bắt buộc · tối đa {max}",
+        "exactly": "Bắt buộc · chọn {min}",
+        "range": "Bắt buộc · chọn {min}–{max}"
+      },
+      "add": "Thêm",
+      "update": "Cập nhật",
+      "change": "Đổi tuỳ chọn cho {name}",
+      "noneChosen": "Chưa chọn tuỳ chọn",
+      "invalid": "Tuỳ chọn này vừa hết hoặc đã thay đổi — chạm để chọn lại.",
+      "empty": "Món này hiện không có tuỳ chọn."
+    },
     "busy": "Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút.",
     "card": {
       "scan": "Quét mã để xem thực đơn và gọi món"
@@ -79,7 +99,8 @@
       },
       "unsupported": "Trình duyệt này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.",
       "blocked": "Micro đang bị chặn. Hãy cho phép trang này dùng micro trong cài đặt trình duyệt, hoặc gõ món bên dưới.",
-      "privacy": "Trình duyệt chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của trình duyệt). Chỉ phần chữ được gửi đi để tìm món và không được lưu lại."
+      "privacy": "Trình duyệt chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của trình duyệt). Chỉ phần chữ được gửi đi để tìm món và không được lưu lại.",
+      "optionsHint": "Tuỳ chọn được chọn sẵn — bạn có thể đổi khi xem lại món đã chọn."
     }
   }
 }

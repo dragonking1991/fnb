@@ -571,6 +571,247 @@
       "print": "Print now"
     }
   },
+  "menu": {
+    "title": "Menu",
+    "description": "Categories, items, prices and options shared by every branch. Staff and guests see the menu in this order.",
+    "tabs": {
+      "label": "Menu sections",
+      "products": "Items & categories",
+      "options": "Options",
+      "soldOut": "Sold out"
+    },
+    "readOnly": "The menu is shared by every branch, so only staff who manage the whole store can change items and categories. You can still set your branches' own prices and mark items sold out.",
+    "hidden": "Hidden",
+    "searchPlaceholder": "Search items or categories",
+    "noResults": "Nothing matches “{query}”.",
+    "allHidden": "Everything here is hidden. Use the show-hidden switch above to see it.",
+    "showHidden": {
+      "one": "Show {count} hidden entry",
+      "other": "Show {count} hidden entries"
+    },
+    "stats": {
+      "categories": {
+        "one": "{count} category",
+        "other": "{count} categories"
+      },
+      "products": {
+        "one": "{count} item on the menu",
+        "other": "{count} items on the menu"
+      },
+      "groups": {
+        "one": "{count} option group",
+        "other": "{count} option groups"
+      }
+    },
+    "arrange": {
+      "start": "Arrange",
+      "hint": "Use the arrow buttons to change the order, then select “Save order”.",
+      "save": "Save order",
+      "saved": "New order saved."
+    },
+    "addCategory": "Add category",
+    "addProduct": "Add item",
+    "empty": {
+      "title": "Your menu is empty",
+      "description": "Create categories (e.g. Coffee, Tea, Pastries), then add items to each one.",
+      "readOnly": "No items yet. Staff who manage the whole store create the menu."
+    },
+    "category": {
+      "count": {
+        "one": "{count} item",
+        "other": "{count} items"
+      },
+      "empty": "No items in this category yet.",
+      "addTo": "Add an item to {name}",
+      "edit": "Edit category {name}",
+      "delete": "Delete category {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down"
+    },
+    "product": {
+      "edit": "Edit {name}",
+      "branchPrices": "Branch prices",
+      "branchPricesOf": "Branch prices of {name}",
+      "ownPrices": {
+        "one": "Own price in {count} branch",
+        "other": "Own price in {count} branches"
+      },
+      "hiddenGroup": "{name} (hidden)",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down"
+    },
+    "categoryForm": {
+      "createTitle": "Add category",
+      "editTitle": "Edit category {name}",
+      "name": "Category name",
+      "nameHint": "e.g. Coffee, Milk tea, Mains.",
+      "nameRequired": "Enter a category name.",
+      "active": "Show on the menu",
+      "activeHint": "Turn off to hide the category and every item in it from the menu.",
+      "create": "Create category",
+      "created": "Category {name} created.",
+      "saved": "Category {name} saved.",
+      "limit": "A menu can have up to {limit} categories."
+    },
+    "deleteCategory": {
+      "title": "Delete category {name}?",
+      "description": "This cannot be undone.",
+      "blocked": {
+        "one": "This category still has {count} item, hidden ones included. Move it to another category before deleting.",
+        "other": "This category still has {count} items, hidden ones included. Move them to another category before deleting."
+      },
+      "confirm": "Delete category",
+      "done": "Category {name} deleted."
+    },
+    "productForm": {
+      "createTitle": "Add item",
+      "editTitle": "Edit {name}",
+      "name": "Item name",
+      "nameHint": "Use the name guests and staff say, e.g. Iced milk coffee.",
+      "nameRequired": "Enter an item name.",
+      "category": "Category",
+      "hiddenCategory": "{name} (hidden)",
+      "price": "Price",
+      "priceHint": "The price in every branch. Branches can get their own price later.",
+      "priceInvalid": "Enter a whole amount in đồng, from 0 to {max}.",
+      "groups": "Option groups",
+      "groupsHint": "Choices guests make when ordering, e.g. Size, Sugar, Toppings. Shown in the order set on the “Options” tab.",
+      "groupsNone": "No option groups yet. Create them on the “Options” tab.",
+      "groupsCount": "{count} of {max} selected",
+      "groupsTooMany": "An item can have up to {max} option groups.",
+      "groupsTooManyRequired": "The required groups picked need too many choices for one item. Remove a group.",
+      "active": "On the menu",
+      "activeHint": "Turn off to take the item off every menu (order history is kept). If it has only run out for now, use the “Sold out” tab.",
+      "create": "Add item",
+      "created": "{name} added.",
+      "saved": "{name} saved.",
+      "limit": "A menu can have up to {limit} items."
+    },
+    "branchPrices": {
+      "title": "Branch prices: {name}",
+      "description": "Store price: {price}. Leave a branch empty to sell at the store price there.",
+      "storePrice": "Store price",
+      "useStore": "Use the store price in {branch}",
+      "invalid": "Enter a whole amount in đồng, from 0 to {max}.",
+      "saved": "Branch prices of {name} saved."
+    },
+    "rule": {
+      "optionalOne": "Optional · up to 1",
+      "optional": "Optional · up to {max}",
+      "exactly": "Required · pick {min}",
+      "range": "Required · pick {min}–{max}"
+    },
+    "addGroup": "Add option group",
+    "groups": {
+      "searchPlaceholder": "Search groups or options",
+      "empty": {
+        "title": "No option groups yet",
+        "description": "Option groups let guests pick a size, sugar level, ice or toppings. Create a group once and offer it with many items.",
+        "readOnly": "No option groups yet."
+      },
+      "usedBy": {
+        "one": "Offered with {count} item",
+        "other": "Offered with {count} items"
+      },
+      "unused": "Not offered with any item",
+      "free": "No extra charge",
+      "extra": "+{price}",
+      "noOptions": "No options in use in this group.",
+      "edit": "Edit group {name}",
+      "addOption": "Add option",
+      "addOptionTo": "Add an option to {name}",
+      "editOption": "Edit option {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down"
+    },
+    "groupForm": {
+      "createTitle": "Add option group",
+      "editTitle": "Edit group {name}",
+      "name": "Group name",
+      "nameHint": "Guests see this name when ordering, e.g. Size, Sugar, Toppings.",
+      "nameRequired": "Enter a group name.",
+      "min": "Pick at least",
+      "minHint": "0 = optional.",
+      "max": "Pick at most",
+      "rangeInvalid": "Enter numbers from 0 to {max}, with “at least” no greater than “at most”.",
+      "summary": "Guests see: {rule}",
+      "minAboveOptions": "Only {count} options are in use — not enough to require {min}.",
+      "tooManyRequired": "Some items offering this group would need too many choices. Lower the minimum.",
+      "options": "Options",
+      "optionsHint": "The extra price is added to the item's price; leave 0 for no charge.",
+      "optionName": "Option {index} name",
+      "optionPrice": "Option {index} extra price",
+      "optionPlaceholder": "e.g. Large",
+      "addRow": "Add option",
+      "removeRow": "Remove option {index}",
+      "rowNameRequired": "Enter an option name.",
+      "rowPriceInvalid": "Extra price from 0 to {max}.",
+      "optionsRequired": "Enter at least one option.",
+      "duplicateNames": "Options in a group need different names.",
+      "active": "In use",
+      "activeHint": "Turn off to hide the group from every item offering it.",
+      "create": "Create group",
+      "created": "Group {name} created.",
+      "saved": "Group {name} saved.",
+      "limit": "You can have up to {limit} option groups.",
+      "rowsLimit": "A group can have up to {limit} options."
+    },
+    "optionForm": {
+      "createTitle": "Add an option to {group}",
+      "editTitle": "Edit option {name}",
+      "name": "Option name",
+      "nameHint": "e.g. Large, Less sugar, Pearls.",
+      "nameRequired": "Enter an option name.",
+      "price": "Extra price",
+      "priceHint": "Leave 0 for no extra charge.",
+      "priceInvalid": "Enter a whole amount in đồng, from 0 to {max}.",
+      "active": "In use",
+      "activeHint": "Turn off to hide the option. If it has only run out for now, use the “Sold out” tab.",
+      "lastActive": "Can't hide it yet: the group would have fewer options than guests must pick. Lower the group's minimum first.",
+      "create": "Add option",
+      "created": "Option {name} added.",
+      "saved": "Option {name} saved.",
+      "limit": "A group can have up to {limit} options."
+    },
+    "soldOut": {
+      "description": "Switch off items and options that have run out in this branch. Guests and staff can't order them until you switch them back on.",
+      "refresh": "Refresh",
+      "count": {
+        "one": "{count} sold out",
+        "other": "{count} sold out"
+      },
+      "none": "Everything is available.",
+      "searchPlaceholder": "Search items or options",
+      "filterLabel": "Show",
+      "filterAll": "All",
+      "filterSoldOut": "Sold out",
+      "restoreAll": "Put all back on sale",
+      "restoreConfirm": {
+        "title": {
+          "one": "Put {count} sold-out entry back on sale?",
+          "other": "Put {count} sold-out entries back on sale?"
+        },
+        "description": "The items and options below can be ordered again at {branch} right away."
+      },
+      "restored": {
+        "one": "{count} entry is back on sale.",
+        "other": "{count} entries are back on sale."
+      },
+      "products": "Items",
+      "options": "Options",
+      "available": "{name} available",
+      "out": "Sold out",
+      "blocked": "Can't be ordered: a required option group has run out",
+      "markedOut": "{name} marked sold out.",
+      "markedBack": "{name} is back on sale.",
+      "empty": "This branch has no items on the menu.",
+      "noBranch": {
+        "title": "No active branch",
+        "description": "Sold-out items are set per branch, and none of the branches you manage is active.",
+        "action": "Manage branches"
+      }
+    }
+  },
   "qrPrint": {
     "title": "Print QR ordering codes",
     "description": "Each card carries the unique QR code of one table. Print on A4 (6 cards per page), then cut along the dashed lines.",

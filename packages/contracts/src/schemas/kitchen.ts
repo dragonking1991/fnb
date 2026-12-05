@@ -50,6 +50,11 @@ export interface KitchenItemView {
   readonly quantity: number;
   readonly note: string | null;
   readonly kitchenStatus: KitchenStatus;
+  /** Picked options in menu order ("Size: L", "Ít đá"). */
+  readonly options: readonly {
+    readonly name: string;
+    readonly groupName: string | null;
+  }[];
 }
 
 /** One order (a round) with the lines the kitchen still has to finish. */
