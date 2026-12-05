@@ -9,7 +9,7 @@ the **API**; the UI only reflects the result.
 | Module           | Tier     | Can disable     | Dependencies         | Navigation (surface:route)                                                                                                                  |
 | ---------------- | -------- | --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core`           | core     | no (foundation) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `menu`           | core     | no (foundation) | —                    | admin:/menu                                                                                                                                 |
+| `menu`           | core     | no (foundation) | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
 | `orders`         | core     | no (foundation) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
 | `tables`         | core     | yes             | orders               | admin, pos, waiter:/tables                                                                                                                  |
 | `payments`       | core     | no (foundation) | orders               | —                                                                                                                                           |
@@ -38,6 +38,15 @@ menu (also requires `qr_ordering` and the `guestVoice` setting), and the **Read 
 button / **Read new tickets aloud** switch on the kitchen screen. Disabling the module ⇒ the
 draft API returns `403 module_disabled`, these controls disappear, and a kitchen device that
 is reading stops at once. Details: [ADR 0008](adr/0008-voice-ordering.md).
+
+**Menu** (`menu`) is a foundation module: ordering, QR, voice and inventory all depend on it,
+so it cannot be disabled. The admin web page `/menu` (requires `menu.manage`) has three tabs:
+**Items & categories** and **Options** edit the shared menu, and **Sold out** (also requires
+`menu.toggle_availability`) marks items sold out per branch, within the user's branches. The
+app has a **Sold out** entry (`/sold-out`) in Cashier, Waiter and Kitchen & Bar modes, shown
+only with `menu.toggle_availability`: switch each item and each option of the current branch
+on or off, filter to "Sold out", and **Put all back on sale** (asks first). Menu limits
+(`MENU_LIMITS`) are checked by both the API and the DB.
 
 ## 2. Where modules are enforced
 

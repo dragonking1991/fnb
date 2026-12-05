@@ -36,6 +36,15 @@ final class SoldOutFailure extends OrderFailure {
   String describe(Translator t) => t(T.ordersSoldOutRemoved, {'items': names.join(', ')});
 }
 
+/// Options picked for some lines sold out or changed; nothing was sent. The
+/// review marks those lines.
+final class OptionsChangedFailure extends OrderFailure {
+  const OptionsChangedFailure();
+
+  @override
+  String describe(Translator t) => t(T.ordersOptionsChanged);
+}
+
 /// The table was removed from the floor plan meanwhile.
 final class TableGoneFailure extends OrderFailure {
   const TableGoneFailure();
@@ -88,6 +97,14 @@ typedef OrderTarget = ({String branchId, String tableId});
 
 const String _soldOutPrefix = 'product_unavailable:';
 
+/// What is wrong with the options of [line] on [menu] (see
+/// [Menu.checkOptionPicks]); empty when they are fine or the dish is gone
+/// (sold-out dishes are taken off on their own).
+List<String> optionProblems(Menu menu, CartLine line) {
+  final product = menu.product(line.productId);
+  return product == null ? const [] : menu.checkOptionPicks(product, line.optionIds);
+}
+
 class OrderDraftController extends Notifier<OrderDraft> {
   OrderDraftController(this.target);
 
@@ -101,22 +118,38 @@ class OrderDraftController extends Notifier<OrderDraft> {
   @override
   OrderDraft build() => const OrderDraft();
 
-  /// False when a new line would exceed [OrderLimits.itemsMax] (or a send is
+  /// Adds a dish; the same dish with the same options joins its line. False
+  /// when it would be a new line beyond [OrderLimits.itemsMax] (or a send is
   /// in flight).
-  bool setQuantity(String productId, String name, int quantity) {
+  bool addDish(NewLine line) {
     final draft = state;
     if (draft.sending) return false;
-    final cart = draft.cart.withQuantity(productId, name, quantity);
-    if (quantity > 0 && cart[productId] == null) return false;
+    final cart = draft.cart.add(line);
+    if (identical(cart, draft.cart)) return false;
     state = OrderDraft(cart: cart, voice: draft.voice);
     return true;
   }
 
-  void setNote(String productId, String note) {
+  /// New quantity for the line [key]; 0 or less removes it.
+  void setQuantity(String key, int quantity) {
+    final draft = state;
+    if (draft.sending) return;
+    state = OrderDraft(cart: draft.cart.withQuantity(key, quantity), voice: draft.voice);
+  }
+
+  /// Other options (and quantity) for the line [key]: it keeps its place, or
+  /// joins the line that already has them.
+  void changeOptions(String key, List<String> optionIds, int quantity) {
+    final draft = state;
+    if (draft.sending) return;
+    state = OrderDraft(cart: draft.cart.withOptions(key, optionIds, quantity), voice: draft.voice);
+  }
+
+  void setNote(String key, String note) {
     final draft = state;
     if (draft.sending) return;
     state = OrderDraft(
-      cart: draft.cart.withNote(productId, note),
+      cart: draft.cart.withNote(key, note),
       voice: draft.voice,
       failure: draft.failure,
     );
@@ -182,14 +215,17 @@ class OrderDraftController extends Notifier<OrderDraft> {
     );
   }
 
-  /// Moves the reviewed voice lines into the order: quantities add up and new
-  /// notes are appended. Returns the number of dishes added, or why none were.
+  /// Moves the reviewed voice lines into the order, with the default options
+  /// of each dish ([Menu.defaultOptionIds], changeable in the review):
+  /// quantities add up and new notes are appended. Returns the number of
+  /// dishes added, or why none were.
   ({int added, OrderFailure? failure}) addVoice(Menu menu) {
     final draft = state;
     if (draft.sending || draft.voice.isEmpty) return (added: 0, failure: null);
     final onMenu = [
       for (final line in draft.voice)
-        if (menu.isAvailable(line.product.productId)) line,
+        if (menu.product(line.product.productId) case final product? when product.available)
+          (line: line, product: product),
     ];
     if (onMenu.isEmpty) {
       return (
@@ -198,16 +234,16 @@ class OrderDraftController extends Notifier<OrderDraft> {
       );
     }
     final cart = draft.cart.plus([
-      for (final line in onMenu)
+      for (final (:line, :product) in onMenu)
         NewLine(
-          productId: line.product.productId,
+          productId: product.id,
           name: line.product.name,
           quantity: line.quantity,
           note: line.note,
+          optionIds: menu.defaultOptionIds(product) ?? const [],
         ),
     ]);
-    final added = {for (final line in onMenu) line.product.productId}
-        .fold(0, (sum, id) => sum + (cart[id]?.quantity ?? 0) - (draft.cart[id]?.quantity ?? 0));
+    final added = cart.count - draft.cart.count;
     if (added == 0) return (added: 0, failure: const LinesMaxFailure());
     state = OrderDraft(cart: cart);
     return (added: added, failure: null);
@@ -215,7 +251,8 @@ class OrderDraftController extends Notifier<OrderDraft> {
 
   /// Sends the order to the kitchen: its code (also in [OrderDraft.sentCode]),
   /// or null with the reason in [OrderDraft.failure]. Dishes sold out on
-  /// [menu] are taken off first.
+  /// [menu] are taken off first; lines whose options no longer fit [menu]
+  /// stop the send until they are chosen again.
   Future<String?> send(Menu menu) async {
     final draft = state;
     if (draft.sending || draft.cart.isEmpty) return null;
@@ -225,9 +262,17 @@ class OrderDraftController extends Notifier<OrderDraft> {
     ];
     if (gone.isNotEmpty) {
       state = OrderDraft(
-        cart: draft.cart.without(gone),
+        cart: draft.cart.withoutProducts(gone),
         voice: draft.voice,
-        failure: SoldOutFailure([for (final id in gone) draft.cart[id]!.name]),
+        failure: SoldOutFailure([for (final id in gone) draft.cart.nameOf(id)!]),
+      );
+      return null;
+    }
+    if (draft.cart.lines.any((entry) => optionProblems(menu, entry.value).isNotEmpty)) {
+      state = OrderDraft(
+        cart: draft.cart,
+        voice: draft.voice,
+        failure: const OptionsChangedFailure(),
       );
       return null;
     }
@@ -279,12 +324,18 @@ class OrderDraftController extends Notifier<OrderDraft> {
     if (soldOut.isNotEmpty) {
       ref.invalidate(menuProvider(target.branchId));
       return OrderDraft(
-        cart: draft.cart.without(soldOut),
+        cart: draft.cart.withoutProducts(soldOut),
         voice: draft.voice,
-        failure: SoldOutFailure([
-          for (final id in soldOut)
-            if (draft.cart[id] case final line?) line.name,
-        ]),
+        failure: SoldOutFailure([for (final id in soldOut) ?draft.cart.nameOf(id)]),
+      );
+    }
+    // Options sold out or changed meanwhile: the reloaded menu marks the lines.
+    if (problem.fieldErrors.any((message) => message.startsWith('option_'))) {
+      ref.invalidate(menuProvider(target.branchId));
+      return OrderDraft(
+        cart: draft.cart,
+        voice: draft.voice,
+        failure: const OptionsChangedFailure(),
       );
     }
     final failure = problem.fieldErrors.contains('table_not_found')

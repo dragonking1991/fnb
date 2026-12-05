@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fnb_mobile/core/auth/session.dart';
 import 'package:fnb_mobile/core/auth/token_store.dart';
 import 'package:fnb_mobile/core/config/app_config.dart';
+import 'package:fnb_mobile/core/i18n/translator.dart';
 import 'package:fnb_mobile/core/network/api_client.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
 import 'package:fnb_mobile/core/realtime/realtime_client.dart';
@@ -14,6 +15,7 @@ import 'package:fnb_mobile/core/theme/app_theme.dart';
 import 'package:fnb_mobile/features/kitchen/kitchen_screen.dart';
 import 'package:fnb_mobile/features/kitchen/kitchen_tickets.dart';
 import 'package:fnb_mobile/generated/modules.g.dart';
+import 'package:fnb_mobile/generated/order_rules.g.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,12 +32,20 @@ const _banhMi = '44444444-4444-4444-8444-444444444444';
 const _readAloud = 'Đọc to';
 const _undo = 'Hoàn tác';
 
-Map<String, Object?> _item(String id, String name, int quantity, String status, {String? note}) => {
+Map<String, Object?> _item(
+  String id,
+  String name,
+  int quantity,
+  String status, {
+  String? note,
+  List<Object?>? options,
+}) => {
   'id': id,
   'name': name,
   'quantity': quantity,
   'note': note,
   'kitchenStatus': status,
+  'options': ?options,
 };
 
 Map<String, Object?> _ticket(
@@ -71,7 +81,16 @@ List<Map<String, Object?>> _tickets() => [
     tableName: 'B1',
     age: const Duration(minutes: 12),
     items: [
-      _item(_pho, 'Phở bò', 2, 'pending', note: 'ít hành <nhiều rau>'),
+      _item(
+        _pho,
+        'Phở bò',
+        2,
+        'pending',
+        note: 'ít hành <nhiều rau>',
+        options: [
+          {'name': 'Tái', 'groupName': 'Kiểu bò'},
+        ],
+      ),
       _item(_tra, 'Trà đá', 1, 'preparing'),
     ],
   ),
@@ -323,6 +342,7 @@ void main() {
     await _open(tester, 'B1');
 
     expect(find.text('260514-0001'), findsOneWidget);
+    expect(find.text('Kiểu bò: Tái'), findsOneWidget);
     expect(find.text('Ghi chú: ít hành <nhiều rau>'), findsOneWidget);
     expect(find.text('Đang làm'), findsOneWidget);
 
@@ -330,7 +350,7 @@ void main() {
     await tester.pumpAndSettle();
     // Markup characters are not read: some engines would take them for SSML.
     expect(kitchen.speaker.spoken, [
-      ('Bàn B1. 2 Phở bò, ghi chú: ít hành nhiều rau. 1 Trà đá', 'vi-VN'),
+      ('Bàn B1. 2 Phở bò, Kiểu bò Tái, ghi chú: ít hành nhiều rau. 1 Trà đá', 'vi-VN'),
     ]);
 
     await tester.tap(find.text('Dừng đọc'));
@@ -603,6 +623,39 @@ void main() {
       }),
       throwsFormatException,
     );
+  });
+
+  test('options are grouped on the ticket and read out with their group', () {
+    Map<String, Object?> traSua(List<Object?> options) =>
+        _item(_tra, 'Trà sữa', 1, 'pending', note: 'ít ngọt', options: options);
+
+    final item = KitchenItem.fromJson(
+      traSua([
+        {'name': 'L', 'groupName': 'Size'},
+        {'name': 'Trân châu', 'groupName': 'Topping'},
+        {'name': 'Thạch', 'groupName': 'Topping'},
+        // Picked before option groups existed.
+        {'name': 'Ít đá', 'groupName': null},
+      ]),
+    );
+    expect(kitchenOptionsText(item.options), 'Size: L · Topping: Trân châu, Thạch · Ít đá');
+    expect(
+      kitchenSpeech(Translator('vi'), 'Bàn B1', [item]),
+      'Bàn B1. 1 Trà sữa, Size L, Topping Trân châu, Thạch, Ít đá, ghi chú: ít ngọt',
+    );
+
+    for (final bad in [
+      ['Size L'],
+      [
+        {'name': 1},
+      ],
+      [
+        {'name': 'L', 'groupName': 1},
+      ],
+      List.filled(OrderLimits.optionsPerLine + 1, {'name': 'L'}),
+    ]) {
+      expect(() => KitchenItem.fromJson(traSua(bad)), throwsFormatException);
+    }
   });
 
   test('the reading queue keeps the newest five and stops without a voice', () async {

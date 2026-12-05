@@ -804,6 +804,8 @@
       "blocked": "Can't be ordered: a required option group has run out",
       "markedOut": "{name} marked sold out.",
       "markedBack": "{name} is back on sale.",
+      "saveFailed": "Couldn't save the change. Check the connection and try again.",
+      "stale": "Couldn't refresh the menu; showing the last one loaded. Pull down to try again.",
       "empty": "This branch has no items on the menu.",
       "noBranch": {
         "title": "No active branch",

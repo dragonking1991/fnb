@@ -85,6 +85,28 @@ Voice ordering & kitchen screen (`voice_ordering`, `kitchen` modules):
   API refuses too). **Read new tickets aloud** exists only on devices in Kitchen & Bar mode
   and is switched on per device (off by default).
 
+Menu (`menu` module, `apps/api/src/modules/catalog`, tested in `apps/api/test/menu.int.test.ts`):
+
+- **One shared menu for the whole store** (`menu.manage`): categories, items, option groups
+  and their order are added/edited only by users allowed across **all branches**;
+  branch-limited users get `403 branch_forbidden`, and the DB trigger `require_store_wide`
+  still blocks it if API code is wrong. A category that still has items cannot be deleted;
+  items and options are never deleted but **hidden**, so past orders keep the name + price
+  they were ordered at.
+- **Branch prices** (`menu.manage`): branch managers set prices for the branches they cover;
+  any other branch ⇒ `403 branch_forbidden`.
+- **Sold out** (`menu.view` + `menu.toggle_availability`): per branch, only in allowed
+  branches (route `/v1/branches/:branchId/menu/availability`, RLS filters too). Cashiers and
+  Kitchen/Bar have this permission; waiters do not, so they never see the **Sold out** entry,
+  but they still see which items are sold out while ordering.
+- **Orders cannot include sold-out items**: the API checks the branch's menu before creating
+  an order (`422 validation_failed`: `product_unavailable`, `option_unavailable`,
+  `option_required`, `option_too_many`); the DB checks again and copies the name + price
+  itself, so a client can neither set prices nor order hidden/sold-out items.
+- **Audit & realtime**: every change is audited as `menu.*` (price edits record old → new);
+  open screens receive `menu.changed` and reload — store-wide for shared-menu edits, per branch
+  for branch prices and sold-out changes.
+
 ## 3. Permission matrix
 
 ⚠ = sensitive permission: the action is audited; money/inventory operations require a

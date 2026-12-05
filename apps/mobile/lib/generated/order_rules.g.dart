@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: packages/contracts/src/schemas/{orders,voice,kitchen}.ts
+// Source: packages/contracts/src/schemas/{orders,voice,kitchen,menu}.ts
 // Regenerate with `pnpm codegen` (CI runs `pnpm codegen:check`).
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -14,6 +14,18 @@ abstract final class OrderLimits {
   static const int qrQuantityMax = 20;
   static const int noteMax = 140;
   static const int optionsPerLine = 20;
+}
+
+/// Menu caps (`MENU_LIMITS`).
+abstract final class MenuLimits {
+  static const int categoriesPerTenant = 100;
+  static const int productsPerTenant = 1000;
+  static const int optionGroupsPerTenant = 100;
+  static const int optionsPerGroup = 30;
+  static const int optionGroupsPerProduct = 10;
+  static const int selectMax = 10;
+  static const int optionPriceMax = 100000000;
+  static const int itemsPerUpdate = 100;
 }
 
 /// Voice draft caps (`VOICE_LIMITS`).

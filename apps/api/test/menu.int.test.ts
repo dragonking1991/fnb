@@ -822,6 +822,8 @@ describe('branch settings', () => {
     expect((await asTenant(platform, s.tenantId, 'SELECT 1 FROM branch_products')).rowCount).toBe(
       0,
     );
+    // Saving what is already there changes nothing and is not audited.
+    ok(await owner.send('PUT', url, { prices: [{ branchId: main, priceVnd: 30_000 }] }));
 
     for (const prices of [
       [],
@@ -840,10 +842,22 @@ describe('branch settings', () => {
         })
       ).statusCode,
     ).toBe(404);
-    expect((await audits(s, 'menu.branch_prices_updated')).map((a) => a.actor_id)).toEqual([
-      s.userIds.owner,
-      s.userIds.manager,
-      s.userIds.owner,
+    const audited = { name: 'Espresso', storePriceVnd: 30_000 };
+    expect(
+      (await audits(s, 'menu.branch_prices_updated')).map((a) => [a.actor_id, a.data]),
+    ).toEqual([
+      [s.userIds.owner, { ...audited, changes: [{ branchId: second, from: null, to: 35_000 }] }],
+      [s.userIds.manager, { ...audited, changes: [{ branchId: main, from: null, to: 28_000 }] }],
+      [
+        s.userIds.owner,
+        {
+          ...audited,
+          changes: [
+            { branchId: main, from: 28_000, to: null },
+            { branchId: second, from: 35_000, to: null },
+          ],
+        },
+      ],
     ]);
   });
 

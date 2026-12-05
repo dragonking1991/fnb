@@ -16,7 +16,7 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
-import { useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useRef } from 'react';
 import { useI18n } from '@/components/i18n-provider';
 import { QuantityStepper } from '@/components/quantity-stepper';
 import { buttonStyles, cx } from '@/components/ui';
@@ -59,6 +59,7 @@ export function CartSheet({
   onNote,
   onOptions,
   onSubmit,
+  returnFocusRef,
 }: {
   open: boolean;
   items: readonly CartItem[];
@@ -73,10 +74,14 @@ export function CartSheet({
   onNote: (key: string, note: string) => void;
   onOptions: (key: string) => void;
   onSubmit: () => void;
+  /** Gets focus on close when the button that opened the sheet is gone (cart sent or emptied). */
+  returnFocusRef: RefObject<HTMLElement | null>;
 }) {
   const { t, locale } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
     const element = dialogRef.current;
@@ -96,11 +101,25 @@ export function CartSheet({
     if (invalid) document.getElementById(optionsButtonId(invalid.key))?.focus();
     onSubmit();
   };
+  // Going below 1 removes the line with its focused button: move focus first to what stays,
+  // the list, or Close when the last line goes.
+  const changeQuantity = (key: string, next: number) => {
+    if (next === 0) (items.length > 1 ? listRef : closeRef).current?.focus();
+    onQuantity(key, next);
+  };
+  // The native close event, after the browser tried to give focus back to the opener.
+  const handleClose = () => {
+    onClose();
+    const active = document.activeElement;
+    if (!active || active === document.body || dialogRef.current?.contains(active)) {
+      returnFocusRef.current?.focus();
+    }
+  };
 
   return (
     <dialog
       ref={dialogRef}
-      onClose={onClose}
+      onClose={handleClose}
       aria-labelledby="cart-title"
       className="mx-auto mt-auto mb-0 max-h-[88dvh] w-full max-w-2xl rounded-t-2xl border border-line bg-surface p-0 text-fg shadow-2xl sm:mb-auto sm:rounded-2xl"
     >
@@ -146,6 +165,7 @@ export function CartSheet({
               {t('qr.cart.title')}
             </h2>
             <button
+              ref={closeRef}
               type="button"
               onClick={onClose}
               aria-label={t('common.actions.close')}
@@ -165,7 +185,12 @@ export function CartSheet({
             {items.length === 0 ? (
               <p className="py-12 text-center text-fg-muted">{t('qr.cart.empty')}</p>
             ) : (
-              <ul className="divide-y divide-line">
+              <ul
+                ref={listRef}
+                tabIndex={-1}
+                aria-labelledby="cart-title"
+                className="divide-y divide-line focus:outline-none"
+              >
                 {items.map((item) => {
                   const { key, product, quantity, note, options } = item;
                   // Tells two lines of the same dish apart for screen readers.
@@ -185,7 +210,7 @@ export function CartSheet({
                         <QuantityStepper
                           name={name}
                           quantity={quantity}
-                          onChange={(next) => onQuantity(key, next)}
+                          onChange={(next) => changeQuantity(key, next)}
                         />
                       </div>
                       {product.optionGroupIds.length > 0 || item.optionIds.length > 0 ? (

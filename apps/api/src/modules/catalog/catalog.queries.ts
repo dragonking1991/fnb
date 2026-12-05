@@ -169,7 +169,9 @@ export async function readMenu(
     const list = productsByCategory.get(c.id);
     return list ? [{ id: c.id, name: c.name, products: list.map(productView) }] : [];
   });
-  const offered = new Set(categoryViews.flatMap((c) => c.products.flatMap((p) => p.optionGroupIds)));
+  const offered = new Set(
+    categoryViews.flatMap((c) => c.products.flatMap((p) => p.optionGroupIds)),
+  );
   return {
     categories: categoryViews,
     optionGroups: groups.filter((g) => offered.has(g.id)).map((g) => groupStates.get(g.id)!.view),

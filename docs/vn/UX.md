@@ -121,9 +121,56 @@ trong component.
    mạng rồi có lại ⇒ tự tải lại; tải lỗi ⇒ giữ dữ liệu cũ trên màn kèm cảnh báo, kéo xuống để
    thử lại.
 
-## 6. Ảnh chụp tham chiếu
+## 6. Thực đơn, tuỳ chọn & hết món
+
+**Chọn tuỳ chọn** (sheet giống nhau trên app nhân viên và web khách):
+
+1. Món có tuỳ chọn ⇒ chạm là mở sheet; món không có tuỳ chọn vẫn thêm bằng một chạm. Mỗi nhóm
+   ghi quy tắc bằng chữ ("Bắt buộc · chọn 1", "Không bắt buộc · tối đa 3"). Nhóm chọn một dùng
+   nút radio (nhóm không bắt buộc có thêm "Không chọn"); nhóm chọn nhiều dùng ô đánh dấu, đủ
+   tối đa thì các ô còn lại bị khoá.
+2. Nhóm bắt buộc được **chọn sẵn** các tuỳ chọn còn bán đầu tiên (đủ số tối thiểu), nên món
+   quen vẫn chỉ cần bấm **Thêm**; tuỳ chọn đã hết mang nhãn **Đã hết** và không chọn được.
+3. Giá cộng thêm hiện cạnh từng tuỳ chọn (+5.000 ₫); nút cuối sheet luôn có **tổng tiền theo
+   lựa chọn và số lượng**, chiếm trọn bề ngang — nhãn có thể rút gọn, giá thì không bị cắt.
+4. Chưa đúng quy tắc ⇒ chỉ báo sau khi bấm Thêm (không đỏ ngay khi mở), ngay tại nhóm cần sửa
+   (icon + chữ), và đưa người dùng tới nhóm đầu tiên cần sửa (app cuộn tới, web chuyển focus).
+5. Cùng món + cùng tuỳ chọn ⇒ gộp một dòng; dòng ghi các tuỳ chọn đã chọn, chạm để **Đổi tuỳ
+   chọn**. Tuỳ chọn vừa hết hoặc bị đổi ⇒ dòng được đánh dấu "chạm để chọn lại" và chưa gửi
+   được cho tới khi chọn lại.
+
+**Báo hết món** (tab Hết món của web quản trị và màn Hết món của app — cùng một cách làm):
+
+1. Mỗi món và mỗi tuỳ chọn (xếp theo nhóm) có một công tắc; tìm theo tên không cần dấu; lọc
+   **Tất cả / Đang hết**; đầu trang đếm số mục đang hết.
+2. Công tắc đổi **ngay khi chạm**; việc lưu chạy nền, lần lượt đúng thứ tự đã chạm. Lưu lỗi ⇒
+   công tắc tự trở lại như cũ và báo "Chưa lưu được thay đổi…"; server từ chối ⇒ hiện lý do và
+   tải lại thực đơn.
+3. Đang lọc "Đang hết" mà bật bán lại một mục ⇒ mục đó **vẫn nằm yên** tới khi đổi bộ lọc, để
+   danh sách không nhảy dưới ngón tay và bấm nhầm thì sửa được ngay.
+4. Món còn bán nhưng nhóm tuỳ chọn bắt buộc đã hết sạch ⇒ cảnh báo "Không gọi được: nhóm tuỳ
+   chọn bắt buộc đã hết", vì khách vẫn không gọi được món đó.
+5. **Bán lại tất cả** luôn hỏi lại, liệt kê đúng các món/tuỳ chọn sẽ mở bán (tuỳ chọn kèm tên
+   nhóm, vd. "L · Size"); bấm Huỷ thì không gửi gì.
+6. Mỗi thay đổi có thông báo ngắn kèm icon ("Đã báo hết Phở bò." / "Đã mở bán lại Phở bò.").
+   App tự tải lại khi nhận `menu.changed` hoặc khi có mạng trở lại; tải lỗi ⇒ giữ dữ liệu cũ
+   kèm cảnh báo, kéo xuống để thử lại. Web quản trị có nút **Tải lại**.
+
+**Sửa thực đơn** (web quản trị):
+
+- Người không phụ trách mọi chi nhánh thấy ghi chú giải thích vì sao chỉ được xem — thực đơn
+  dùng chung cho cả quán — và việc họ vẫn làm được (giá chi nhánh, báo hết).
+- Sắp xếp danh mục, món, nhóm, tuỳ chọn bằng nút mũi tên có nhãn (không kéo thả), chỉ lưu khi
+  bấm **Lưu thứ tự**. Mục đã ẩn được giấu mặc định, có công tắc "Hiện {count} mục đã ẩn".
+- Danh mục còn món (kể cả món ẩn) không xoá được và được nói rõ cách làm (chuyển món sang danh
+  mục khác trước). Giá chi nhánh để trống = bán theo giá chung.
+
+## 7. Ảnh chụp tham chiếu
 
 Đăng nhập, Tổng quan, Tính năng (bật/tắt kèm giải thích phụ thuộc), Tuỳ chỉnh văn bản
 (chặn HTML ngay tại dòng), trang gọi món QR (sáng/tối, vi/en, bottom sheet, xác nhận đơn,
 gọi món bằng giọng nói) đã được kiểm tra trên trình duyệt ở cả hai theme và hai ngôn ngữ.
 Màn bếp của app được kiểm tra ở kích thước điện thoại và tablet, sáng/tối, cỡ chữ 130% và 200%.
+Thực đơn admin (ba tab, báo hết rồi bán lại một tuỳ chọn) và bảng tuỳ chọn của khách (tuỳ chọn
+đã hết bị khoá, chọn sẵn, tổng tiền trên nút, đổi tuỳ chọn từ giỏ) được kiểm tra ở cả hai theme
+và hai ngôn ngữ.

@@ -1,5 +1,6 @@
 import '../core/modules/module_registry.dart';
 import '../features/kitchen/kitchen_screen.dart';
+import '../features/menu/sold_out_screen.dart';
 import '../features/settings/printers_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/tables/tables_screen.dart';
@@ -10,6 +11,7 @@ import '../features/tables/tables_screen.dart';
 final ScreenRegistry kScreenRegistry = ScreenRegistry({
   '/tables': (_) => const TablesScreen(),
   '/kitchen': (_) => const KitchenScreen(),
+  '/sold-out': (_) => const SoldOutScreen(),
   '/printers': (_) => const PrintersScreen(),
   '/settings': (_) => const SettingsScreen(),
 });

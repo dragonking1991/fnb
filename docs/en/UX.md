@@ -133,9 +133,65 @@ hard-coded colors in components.
    aloud); after the network drops and returns ⇒ automatic reload; failed load ⇒ the last data
    stays on screen with a warning, pull down to retry.
 
-## 6. Reference screenshots
+## 6. Menu, options & sold out
+
+**Picking options** (the same sheet in the staff app and on the guest web):
+
+1. An item with options opens a sheet when tapped; an item without options is still added in
+   one tap. Each group states its rule in words ("Required · pick 1", "Optional · up to 3").
+   Pick-one groups use radio buttons (optional groups add "None"); pick-many groups use
+   checkboxes, and once the maximum is reached the remaining boxes are locked.
+2. Required groups **come preselected** with their first options on sale (as many as the
+   minimum), so a usual order is still just **Add**; sold-out options are tagged **Sold out**
+   and cannot be picked.
+3. Extra prices show next to each option (+5,000 ₫); the button at the bottom of the sheet
+   always shows the **total for the picks and quantity**, spanning the full width — the label
+   may shorten, the price is never cut off.
+4. Rules not met ⇒ shown only after Add is pressed (nothing is red when the sheet opens), right
+   at the group to fix (icon + text), and the user is taken to the first group to fix (the app
+   scrolls to it, the web moves focus there).
+5. The same item + the same options ⇒ one line; the line lists the chosen options, tap it to
+   **Change options**. An option that just ran out or changed ⇒ the line is flagged "tap to
+   choose again" and cannot be sent until it is picked again.
+
+**Marking sold out** (the admin web's Sold out tab and the app's Sold out screen work the same
+way):
+
+1. Every item and every option (listed by group) has a switch; search by name without
+   diacritics; filter **All / Sold out**; the header counts what is sold out.
+2. A switch flips **as soon as it is tapped**; saving runs in the background, one change after
+   another in the order they were made. A failed save ⇒ the switch flips back and "Couldn't
+   save the change…" is shown; a change the server refuses ⇒ the reason is shown and the menu
+   reloads.
+3. While filtering to "Sold out", an entry put back on sale **stays where it is** until the
+   filter changes, so the list never jumps under the finger and a mis-tap can be undone at once.
+4. An item that is on sale but whose required option group has run out entirely is flagged
+   "Can't be ordered: a required option group has run out", because guests still cannot order
+   it.
+5. **Put all back on sale** always asks first, listing exactly the items/options that will come
+   back (options with their group, e.g. "L · Size"); Cancel sends nothing.
+6. Every change gets a short message with an icon ("Phở bò marked sold out." / "Phở bò is back
+   on sale."). The app reloads on `menu.changed` and when the network returns; a failed load ⇒
+   the last data stays with a warning, pull down to retry. The admin web has a **Refresh**
+   button.
+
+**Editing the menu** (admin web):
+
+- Users who do not cover every branch see a note explaining why they can only look — the menu
+  is shared by the whole store — and what they can still do (branch prices, sold out).
+- Categories, items, groups and options are reordered with labelled arrow buttons (no
+  drag-and-drop) and saved only on **Save order**. Hidden entries are tucked away by default
+  behind a "Show {count} hidden entries" switch.
+- A category that still has items (hidden ones included) cannot be deleted, and the message
+  says what to do (move them to another category first). An empty branch price = sell at the
+  store price.
+
+## 7. Reference screenshots
 
 Login, Dashboard, Modules (toggle with dependency explanations), Custom text (HTML blocked
 inline), and guest QR ordering (light/dark, vi/en, bottom sheet, order confirmation, voice
 ordering) have been checked in a browser in both themes and locales. The app's kitchen screen
-has been checked at phone and tablet sizes, light/dark, at 130% and 200% text size.
+has been checked at phone and tablet sizes, light/dark, at 130% and 200% text size. The admin
+menu (all three tabs, marking an option sold out and back on sale) and the guest option sheet
+(sold-out options locked, preselection, total on the button, changing options from the cart)
+have been checked in both themes and locales.

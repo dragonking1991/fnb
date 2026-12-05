@@ -9,7 +9,7 @@ giao diện chỉ phản ánh lại.
 | Module           | Gói      | Tắt được    | Phụ thuộc            | Điều hướng (surface:route)                                                                                                                  |
 | ---------------- | -------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core`           | core     | không (lõi) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `menu`           | core     | không (lõi) | —                    | admin:/menu                                                                                                                                 |
+| `menu`           | core     | không (lõi) | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
 | `orders`         | core     | không (lõi) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
 | `tables`         | core     | có          | orders               | admin, pos, waiter:/tables                                                                                                                  |
 | `payments`       | core     | không (lõi) | orders               | —                                                                                                                                           |
@@ -36,6 +36,14 @@ micro trong màn gọi món của app (cần `order.create`), trên menu QR củ
 `qr_ordering` và cấu hình `guestVoice`), và nút **Đọc to** / công tắc **Tự đọc phiếu mới** ở
 màn bếp. Tắt module ⇒ API dựng đơn nháp trả `403 module_disabled`, các nút này biến mất, bếp
 đang đọc thì dừng ngay. Chi tiết: [ADR 0008](adr/0008-voice-ordering.md).
+
+**Thực đơn** (`menu`) là module lõi: gọi món, QR, giọng nói, kho đều dựa vào nên không tắt
+được. Web quản trị `/menu` (cần `menu.manage`) có ba tab: **Món & danh mục** và **Tuỳ chọn
+món** để sửa thực đơn chung, **Hết món** (thêm `menu.toggle_availability`) để báo hết theo từng chi nhánh trong
+phạm vi được phép. App có mục **Hết món** (`/sold-out`) ở chế độ Thu ngân, Phục vụ và Bếp &
+Bar, chỉ hiện với ai có `menu.toggle_availability`: bật/tắt từng món và từng tuỳ chọn của chi
+nhánh đang dùng, lọc "Đang hết", **Bán lại tất cả** (hỏi lại trước). Giới hạn của thực đơn
+(`MENU_LIMITS`) do API và DB cùng kiểm.
 
 ## 2. Module được thực thi ở đâu
 

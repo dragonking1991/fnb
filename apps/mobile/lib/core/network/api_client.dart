@@ -42,6 +42,8 @@ class ApiClient {
 
   Future<Object?> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
 
+  Future<Object?> put(String path, {Object? body}) => _send('PUT', path, body: body);
+
   /// Current access token, refreshed first when it expires within a minute.
   Future<String?> freshAccessToken() async {
     final session = await tokens.read();

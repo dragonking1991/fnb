@@ -804,6 +804,8 @@
       "blocked": "Không gọi được: nhóm tuỳ chọn bắt buộc đã hết",
       "markedOut": "Đã báo hết {name}.",
       "markedBack": "Đã mở bán lại {name}.",
+      "saveFailed": "Chưa lưu được thay đổi. Kiểm tra kết nối rồi thử lại.",
+      "stale": "Chưa tải lại được thực đơn, đang hiện dữ liệu cũ. Kéo xuống để thử lại.",
       "empty": "Chi nhánh này chưa có món nào đang bán.",
       "noBranch": {
         "title": "Chưa có chi nhánh đang hoạt động",

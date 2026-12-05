@@ -479,13 +479,38 @@ class _VoiceOrderSheetState extends ConsumerState<VoiceOrderSheet> {
                             _VoiceLineRow(
                               key: ValueKey(line.key),
                               line: line,
-                              priceVnd: menu?.product(line.product.productId)?.priceVnd ?? 0,
+                              preset: _presetOf(menu, line.product.productId),
                               target: widget.target,
                             ),
                           ],
                         ],
                       ),
                     ),
+                    if (lines.any(
+                      (line) => menu?.product(line.product.productId)?.hasOptions ?? false,
+                    )) ...[
+                      const SizedBox(height: FnbSpacing.s2),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: Icon(
+                              LucideIcons.slidersHorizontal,
+                              size: 14,
+                              color: palette.fgMuted,
+                            ),
+                          ),
+                          const SizedBox(width: FnbSpacing.s2),
+                          Expanded(
+                            child: Text(
+                              t(T.ordersVoiceOptionsHint),
+                              style: TextStyle(color: palette.fgMuted, fontSize: FnbTypeScale.xs),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ],
                   const SizedBox(height: FnbSpacing.s4),
                   Row(
@@ -609,17 +634,28 @@ class _MicButton extends StatelessWidget {
   }
 }
 
+/// What a dictated dish goes into the order with: its default options
+/// ([Menu.defaultOptionIds], changed in the review) and the price that makes.
+({int priceVnd, List<String> options}) _presetOf(Menu? menu, String productId) {
+  final product = menu?.product(productId);
+  if (menu == null || product == null) return (priceVnd: 0, options: const []);
+  final optionIds = menu.defaultOptionIds(product) ?? const <String>[];
+  return (
+    priceVnd: menu.unitPrice(product, optionIds),
+    options: [
+      for (final (:option, group: _) in menu.pickedOptions(product, optionIds)) option.name,
+    ],
+  );
+}
+
 /// A dictated line under review: quantity, dish (alternatives), note.
 class _VoiceLineRow extends ConsumerStatefulWidget {
-  const _VoiceLineRow({
-    required this.line,
-    required this.priceVnd,
-    required this.target,
-    super.key,
-  });
+  const _VoiceLineRow({required this.line, required this.preset, required this.target, super.key});
 
   final VoiceLine line;
-  final int priceVnd;
+
+  /// Unit price and names of the options the dish will be added with.
+  final ({int priceVnd, List<String> options}) preset;
   final OrderTarget target;
 
   @override
@@ -662,13 +698,32 @@ class _VoiceLineRowState extends ConsumerState<_VoiceLineRow> {
                   children: [
                     Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
                     Text(
-                      formatVnd(t.locale, widget.priceVnd * line.quantity),
+                      formatVnd(t.locale, widget.preset.priceVnd * line.quantity),
                       style: TextStyle(
                         color: palette.fgMuted,
                         fontSize: FnbTypeScale.sm,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
+                    if (widget.preset.options case final options when options.isNotEmpty)
+                      Row(
+                        children: [
+                          Icon(LucideIcons.slidersHorizontal, size: 14, color: palette.fgMuted),
+                          const SizedBox(width: FnbSpacing.s1),
+                          Expanded(
+                            child: Semantics(
+                              label: '${t(T.ordersOptionsLabel)}: ${options.join(', ')}',
+                              excludeSemantics: true,
+                              child: Text(
+                                options.join(', '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: palette.fgMuted, fontSize: FnbTypeScale.xs),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),

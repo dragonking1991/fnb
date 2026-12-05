@@ -17,14 +17,19 @@ import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
 import '../tables/tables_screen.dart';
 import 'menu.dart';
+import 'option_sheet.dart';
 import 'order_cart.dart';
 import 'order_draft.dart';
 import 'voice_order_sheet.dart';
 
-/// Subtotal of the dishes still on the menu (the API prices the order itself).
+/// Subtotal of the dishes still on the menu, options included (the API prices
+/// the order itself).
 int subtotalOf(OrderCart cart, Menu menu) => cart.lines.fold(0, (sum, entry) {
-  final product = menu.product(entry.key);
-  return product != null && product.available ? sum + product.priceVnd * entry.value.quantity : sum;
+  final line = entry.value;
+  final product = menu.product(line.productId);
+  return product != null && product.available
+      ? sum + menu.unitPrice(product, line.optionIds) * line.quantity
+      : sum;
 });
 
 /// Staff order taking for one table: pick from the menu (or dictate), review,
@@ -341,7 +346,7 @@ class _MenuBody extends ConsumerWidget {
                           ),
                         ),
                         for (final product in section.products)
-                          _ProductRow(product: product, target: target),
+                          _ProductRow(product: product, menu: menu, target: target),
                       ],
                     ],
                   ),
@@ -352,24 +357,41 @@ class _MenuBody extends ConsumerWidget {
   }
 }
 
+/// A dish on the menu. Without options: a stepper on its single line. With
+/// options: every tap opens the picker (each set of options is its own line,
+/// changed in the review) and the row shows how many are already ordered.
 class _ProductRow extends ConsumerWidget {
-  const _ProductRow({required this.product, required this.target});
+  const _ProductRow({required this.product, required this.menu, required this.target});
 
   final MenuProduct product;
+  final Menu menu;
   final OrderTarget target;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translatorProvider);
     final palette = context.palette;
+    final options = product.hasOptions;
     final quantity = ref.watch(
-      orderDraftProvider(target).select((draft) => draft.cart[product.id]?.quantity ?? 0),
+      orderDraftProvider(target).select(
+        (draft) => options
+            ? draft.cart.quantityOf(product.id)
+            : draft.cart[lineKey(product.id, const [])]?.quantity ?? 0,
+      ),
     );
     final sending = ref.watch(orderDraftProvider(target).select((draft) => draft.sending));
     final controller = ref.read(orderDraftProvider(target).notifier);
+    final groupNames = [for (final group in menu.groupsOf(product)) group.name];
 
     void change(int next) {
-      if (!controller.setQuantity(product.id, product.name, next) && next > quantity) {
+      if (quantity > 0) {
+        controller.setQuantity(lineKey(product.id, const []), next);
+        return;
+      }
+      final added = controller.addDish(
+        NewLine(productId: product.id, name: product.name, quantity: next),
+      );
+      if (!added) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
@@ -377,6 +399,16 @@ class _ProductRow extends ConsumerWidget {
           );
       }
     }
+
+    void pick() => unawaited(
+      showOptionSheet(
+        context,
+        target: target,
+        menu: menu,
+        product: product,
+        optionIds: menu.defaultOptionIds(product) ?? const [],
+      ),
+    );
 
     final orderable = product.available && !sending;
     final Widget trailing;
@@ -386,9 +418,9 @@ class _ProductRow extends ConsumerWidget {
         icon: LucideIcons.ban,
         label: t(T.ordersSoldOut),
       );
-    } else if (quantity == 0) {
+    } else if (options || quantity == 0) {
       trailing = IconButton.filledTonal(
-        onPressed: orderable ? () => change(1) : null,
+        onPressed: orderable ? (options ? pick : () => change(1)) : null,
         tooltip: t(T.ordersIncrease, {'name': product.name}),
         constraints: const BoxConstraints.tightFor(
           width: FnbTouchTarget.comfortable,
@@ -404,8 +436,17 @@ class _ProductRow extends ConsumerWidget {
       );
     }
 
+    final VoidCallback? onTap;
+    if (!orderable) {
+      onTap = null;
+    } else if (options) {
+      onTap = pick;
+    } else {
+      onTap = quantity < OrderLimits.quantityMax ? () => change(quantity + 1) : null;
+    }
+
     return InkWell(
-      onTap: orderable && quantity < OrderLimits.quantityMax ? () => change(quantity + 1) : null,
+      onTap: onTap,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: FnbTouchTarget.pos + FnbSpacing.s2),
         child: Padding(
@@ -425,13 +466,51 @@ class _ProductRow extends ConsumerWidget {
                         color: product.available ? palette.fg : palette.fgMuted,
                       ),
                     ),
-                    Text(
-                      formatVnd(t.locale, product.priceVnd),
-                      style: TextStyle(
-                        color: palette.fgMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
+                    Wrap(
+                      spacing: FnbSpacing.s2,
+                      runSpacing: FnbSpacing.s1,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Text(
+                          formatVnd(t.locale, product.priceVnd),
+                          style: TextStyle(
+                            color: palette.fgMuted,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                        if (options && quantity > 0)
+                          StatusBadge(
+                            tone: FnbTone.primary,
+                            icon: LucideIcons.check,
+                            label: t(T.ordersOptionsInOrder, {'count': quantity}),
+                          ),
+                      ],
                     ),
+                    if (groupNames.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Row(
+                          children: [
+                            Icon(LucideIcons.slidersHorizontal, size: 14, color: palette.fgMuted),
+                            const SizedBox(width: FnbSpacing.s1),
+                            Expanded(
+                              child: Semantics(
+                                label: '${t(T.ordersOptionsLabel)}: ${groupNames.join(', ')}',
+                                excludeSemantics: true,
+                                child: Text(
+                                  groupNames.join(' · '),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: palette.fgMuted,
+                                    fontSize: FnbTypeScale.xs,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
@@ -581,18 +660,16 @@ class _ReviewSheet extends ConsumerWidget {
                           style: TextStyle(color: palette.fgMuted),
                         ),
                       ),
-                    for (final MapEntry(key: productId, value: line) in lines)
+                    for (final MapEntry(key: lineKey, value: line) in lines)
                       _ReviewLine(
-                        key: ValueKey(productId),
-                        productId: productId,
-                        name: line.name,
-                        quantity: line.quantity,
-                        note: line.note,
-                        product: menu?.product(productId),
+                        key: ValueKey(lineKey),
+                        target: target,
+                        lineKey: lineKey,
+                        line: line,
+                        menu: menu,
                         enabled: !draft.sending,
-                        onQuantity: (quantity) =>
-                            controller.setQuantity(productId, line.name, quantity),
-                        onNote: (note) => controller.setNote(productId, note),
+                        onQuantity: (quantity) => controller.setQuantity(lineKey, quantity),
+                        onNote: (note) => controller.setNote(lineKey, note),
                       ),
                   ],
                 ),
@@ -657,24 +734,22 @@ class _ReviewSheet extends ConsumerWidget {
 
 class _ReviewLine extends ConsumerStatefulWidget {
   const _ReviewLine({
-    required this.productId,
-    required this.name,
-    required this.quantity,
-    required this.note,
-    required this.product,
+    required this.target,
+    required this.lineKey,
+    required this.line,
+    required this.menu,
     required this.enabled,
     required this.onQuantity,
     required this.onNote,
     super.key,
   });
 
-  final String productId;
-  final String name;
-  final int quantity;
-  final String note;
+  final OrderTarget target;
+  final String lineKey;
+  final CartLine line;
 
-  /// Null or unavailable: the dish left the menu or sold out.
-  final MenuProduct? product;
+  /// Null while the menu loads.
+  final Menu? menu;
   final bool enabled;
   final ValueChanged<int> onQuantity;
   final ValueChanged<String> onNote;
@@ -684,7 +759,20 @@ class _ReviewLine extends ConsumerStatefulWidget {
 }
 
 class _ReviewLineState extends ConsumerState<_ReviewLine> {
-  late final _note = TextEditingController(text: widget.note);
+  late final _note = TextEditingController(text: widget.line.note);
+
+  @override
+  void didUpdateWidget(_ReviewLine oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Another line joined this one (same options now): show the joined note.
+    final note = widget.line.note;
+    if (note != oldWidget.line.note && note != _note.text) {
+      _note.value = TextEditingValue(
+        text: note,
+        selection: TextSelection.collapsed(offset: note.length),
+      );
+    }
+  }
 
   @override
   void dispose() {
@@ -692,12 +780,29 @@ class _ReviewLineState extends ConsumerState<_ReviewLine> {
     super.dispose();
   }
 
+  void _changeOptions(Menu menu, MenuProduct product) => unawaited(
+    showOptionSheet(
+      context,
+      target: widget.target,
+      menu: menu,
+      product: product,
+      lineKey: widget.lineKey,
+      optionIds: widget.line.optionIds,
+      quantity: widget.line.quantity,
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(translatorProvider);
     final palette = context.palette;
-    final product = widget.product;
+    final line = widget.line;
+    final menu = widget.menu;
+    final product = menu?.product(line.productId);
     final available = product != null && product.available;
+    final price = menu != null && product != null && product.available
+        ? menu.unitPrice(product, line.optionIds) * line.quantity
+        : null;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: FnbSpacing.s3),
       child: Column(
@@ -710,15 +815,15 @@ class _ReviewLineState extends ConsumerState<_ReviewLine> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget.name,
+                      line.name,
                       style: TextStyle(
                         fontWeight: FontWeight.w600,
                         color: available ? palette.fg : palette.fgMuted,
                       ),
                     ),
-                    if (available)
+                    if (price != null)
                       Text(
-                        formatVnd(t.locale, product.priceVnd * widget.quantity),
+                        formatVnd(t.locale, price),
                         style: TextStyle(
                           color: palette.fgMuted,
                           fontFeatures: const [FontFeature.tabularFigures()],
@@ -738,12 +843,25 @@ class _ReviewLineState extends ConsumerState<_ReviewLine> {
               ),
               const SizedBox(width: FnbSpacing.s2),
               QuantityStepper(
-                name: widget.name,
-                quantity: widget.quantity,
+                name: line.name,
+                quantity: line.quantity,
                 onChanged: widget.enabled ? widget.onQuantity : null,
               ),
             ],
           ),
+          if (menu != null &&
+              product != null &&
+              (product.hasOptions || line.optionIds.isNotEmpty)) ...[
+            const SizedBox(height: FnbSpacing.s2),
+            _LineOptions(
+              name: line.name,
+              picked: menu.pickedOptions(product, line.optionIds),
+              invalid: product.available && optionProblems(menu, line).isNotEmpty,
+              onTap: widget.enabled && product.available
+                  ? () => _changeOptions(menu, product)
+                  : null,
+            ),
+          ],
           const SizedBox(height: FnbSpacing.s2),
           TextField(
             controller: _note,
@@ -754,12 +872,127 @@ class _ReviewLineState extends ConsumerState<_ReviewLine> {
             decoration: InputDecoration(
               isDense: true,
               counterText: '',
-              labelText: t(T.ordersNoteFor, {'name': widget.name}),
+              labelText: t(T.ordersNoteFor, {'name': line.name}),
               hintText: t(T.ordersNotePlaceholder),
               prefixIcon: const Icon(LucideIcons.stickyNote, size: 18),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The options of a review line, as a button that reopens the picker; marked
+/// when they have to be chosen again (sold out or changed on the menu).
+class _LineOptions extends ConsumerWidget {
+  const _LineOptions({
+    required this.name,
+    required this.picked,
+    required this.invalid,
+    required this.onTap,
+  });
+
+  final String name;
+  final List<PickedOption> picked;
+  final bool invalid;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translatorProvider);
+    final palette = context.palette;
+    final foreground = invalid ? palette.onWarningSoft : palette.fgMuted;
+    final summary = picked.isEmpty
+        ? t(T.ordersOptionsNoneChosen)
+        : picked.map((picked) => picked.option.name).join(', ');
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      label: [
+        '${t(T.ordersOptionsChange, {'name': name})}: $summary',
+        if (invalid) t(T.ordersOptionsInvalid),
+      ].join('. '),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: invalid ? palette.warningSoft : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(FnbRadii.lg),
+          side: BorderSide(color: invalid ? palette.warning : palette.line),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: FnbTouchTarget.comfortable),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: FnbSpacing.s3,
+                vertical: FnbSpacing.s2,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(LucideIcons.slidersHorizontal, size: 16, color: foreground),
+                      const SizedBox(width: FnbSpacing.s2),
+                      Expanded(
+                        child: Text.rich(
+                          TextSpan(
+                            children: picked.isEmpty
+                                ? [TextSpan(text: summary)]
+                                : [
+                                    for (final (index, (:option, group: _)) in picked.indexed) ...[
+                                      if (index > 0) const TextSpan(text: ', '),
+                                      TextSpan(
+                                        text: option.name,
+                                        style: option.available
+                                            ? null
+                                            : const TextStyle(
+                                                decoration: TextDecoration.lineThrough,
+                                              ),
+                                      ),
+                                    ],
+                                  ],
+                          ),
+                          style: TextStyle(color: foreground, fontSize: FnbTypeScale.sm),
+                        ),
+                      ),
+                      const SizedBox(width: FnbSpacing.s2),
+                      Icon(LucideIcons.chevronRight, size: 16, color: foreground),
+                    ],
+                  ),
+                  if (invalid) ...[
+                    const SizedBox(height: FnbSpacing.s1),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(LucideIcons.triangleAlert, size: 14, color: foreground),
+                        ),
+                        const SizedBox(width: FnbSpacing.s2),
+                        Expanded(
+                          child: Text(
+                            t(T.ordersOptionsInvalid),
+                            style: TextStyle(
+                              color: foreground,
+                              fontSize: FnbTypeScale.xs,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

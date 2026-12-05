@@ -131,6 +131,49 @@ Observations (not exploitable):
   and the queue is dropped; widget test "readings stop with the branch they were for"
   (`apps/mobile/test/kitchen_test.dart`).
 
+### Menu review (Sprint 1.4, 2026-12-05)
+
+Scope: migration `0009_menu`, the menu API (categories, items, option groups, branch prices,
+sold out), options when creating/editing orders, the public QR menu, `menu.changed` realtime,
+the admin `/menu` server actions, the option sheet on order-web, and the app's Sold out screen
+and option sheet. **No exploitable vulnerabilities were found.** Checked:
+
+- **Data isolation (0009):** the 4 new tables (`modifier_groups`, `product_modifier_groups`,
+  `branch_products`, `branch_modifiers`) all have RLS, the two `branch_*` tables scoped by
+  branch; foreign keys include `tenant_id`, so ids from another store cannot be linked; the
+  runtime role may only update the columns it needs (column-level GRANTs).
+- **Access:** editing the menu needs `menu.manage` and store-wide scope — checked by the API
+  and again by the `require_store_wide` trigger (a missing session setting still counts as not
+  store-wide); branch prices check every `branchId` with `canAccessBranch`; sold-out needs
+  `menu.toggle_availability` and a branch in scope. Marking sold out only writes
+  `is_available` and pricing only writes `price_vnd`, so neither permission can change the
+  other's data.
+- **Client prices are never trusted:** clients send only ids, quantity and note; DB triggers
+  copy names/prices on insert and refuse hidden, sold-out or unrelated items/options; group
+  min/max rules are re-checked at commit, so a menu change between the API check and the write
+  cannot be exploited; duplicate options are dropped by the schema and blocked by a unique
+  index.
+- **QR guests:** the token is validated before use; guests only see items that are not hidden
+  in the table's branch (sold-out items/options show as "Sold out" and cannot be picked), at
+  that branch's prices, with no cost data; guests have no realtime connection.
+- **Realtime:** `menu.changed` only carries `{}` (the store's room) or `{branchId}` (that
+  branch's staff room).
+- **Display & read-aloud:** React/Flutter escape text; item, option and note text is cleaned
+  and `<`, `>` are stripped before the kitchen screen reads it aloud.
+- **SQL & mass assignment:** parameterised queries, the one dynamic table name comes from a
+  fixed list; inserts/updates name each column; strict schemas bounded by `MENU_LIMITS`.
+
+Observations:
+
+- The guest ordering page does not receive live menu updates yet: guests may see a stale
+  state until they reload, but the DB still refuses the order on submit
+  (`422 validation_failed`: `product_unavailable` / `option_unavailable`), so it cannot be
+  bypassed — a UX item (EXTENSIONS: live QR menu).
+- **Fixed:** the `menu.branch_prices_updated` audit used to record only the new prices. It now
+  records `changes: [{ branchId, from, to }]` (null = the store price) like item price edits,
+  and a save that changes nothing is neither audited nor broadcast as `menu.changed`;
+  integration test "prices products per branch…" (`apps/api/test/menu.int.test.ts`).
+
 ## 5. Remaining roadmap items
 
 Device enrollment (per-device keys), signing offline events, two-step verification for

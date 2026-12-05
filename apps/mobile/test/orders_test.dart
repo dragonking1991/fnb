@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fnb_mobile/core/auth/session.dart';
 import 'package:fnb_mobile/core/auth/token_store.dart';
 import 'package:fnb_mobile/core/config/app_config.dart';
+import 'package:fnb_mobile/core/format/money.dart';
 import 'package:fnb_mobile/core/network/api_client.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
 import 'package:fnb_mobile/core/realtime/realtime_client.dart';
@@ -13,6 +14,7 @@ import 'package:fnb_mobile/core/speech/speech_input.dart';
 import 'package:fnb_mobile/core/speech/speech_reading.dart';
 import 'package:fnb_mobile/core/theme/app_theme.dart';
 import 'package:fnb_mobile/features/orders/menu.dart';
+import 'package:fnb_mobile/features/orders/order_cart.dart';
 import 'package:fnb_mobile/features/orders/order_composer_screen.dart';
 import 'package:fnb_mobile/features/orders/order_draft.dart';
 import 'package:fnb_mobile/features/orders/voice_draft.dart';
@@ -26,27 +28,78 @@ const _table = '7a2d3c4e-5f60-4718-9a2b-3c4d5e6f7a8b';
 const _pho = '11111111-1111-4111-8111-111111111111';
 const _tra = '22222222-2222-4222-8222-222222222222';
 const _cafe = '33333333-3333-4333-8333-333333333333';
+const _traSua = '44444444-4444-4444-8444-444444444444';
+const _size = 'c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1';
+const _topping = 'c2c2c2c2-c2c2-4c2c-8c2c-c2c2c2c2c2c2';
+const _sizeM = 'd1d1d1d1-d1d1-4d1d-8d1d-d1d1d1d1d1d1';
+const _sizeL = 'd2d2d2d2-d2d2-4d2d-8d2d-d2d2d2d2d2d2';
+const _pearl = 'e1e1e1e1-e1e1-4e1e-8e1e-e1e1e1e1e1e1';
+const _jelly = 'e2e2e2e2-e2e2-4e2e-8e2e-e2e2e2e2e2e2';
+const _pudding = 'e3e3e3e3-e3e3-4e3e-8e3e-e3e3e3e3e3e3';
 const OrderTarget _target = (branchId: _branch, tableId: _table);
 
-Map<String, Object?> _menuJson({bool phoAvailable = true}) => {
-  'categories': [
-    {
-      'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-      'name': 'Món chính',
-      'products': [
-        {'id': _pho, 'name': 'Phở bò', 'priceVnd': 55000, 'available': phoAvailable},
+/// With [options], Trà sữa joins the drinks: a size (M or L, required) and up
+/// to two toppings. The options in [optionsOut] are sold out.
+Map<String, Object?> _menuJson({
+  bool phoAvailable = true,
+  bool options = false,
+  Set<String> optionsOut = const {_pudding},
+}) {
+  Map<String, Object?> option(String id, String name, int price) => {
+    'id': id,
+    'name': name,
+    'priceVnd': price,
+    'available': !optionsOut.contains(id),
+  };
+  return {
+    'categories': [
+      {
+        'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+        'name': 'Món chính',
+        'products': [
+          {'id': _pho, 'name': 'Phở bò', 'priceVnd': 55000, 'available': phoAvailable},
+        ],
+      },
+      {
+        'id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+        'name': 'Đồ uống',
+        'products': [
+          {'id': _tra, 'name': 'Trà đá', 'priceVnd': 5000, 'available': true},
+          {'id': _cafe, 'name': 'Cà phê sữa', 'priceVnd': 29000, 'available': false},
+          if (options)
+            {
+              'id': _traSua,
+              'name': 'Trà sữa',
+              'priceVnd': 30000,
+              'available': !optionsOut.containsAll([_sizeM, _sizeL]),
+              'optionGroupIds': [_size, _topping],
+            },
+        ],
+      },
+    ],
+    if (options)
+      'optionGroups': [
+        {
+          'id': _size,
+          'name': 'Size',
+          'minSelect': 1,
+          'maxSelect': 1,
+          'options': [option(_sizeM, 'M', 0), option(_sizeL, 'L', 5000)],
+        },
+        {
+          'id': _topping,
+          'name': 'Topping',
+          'minSelect': 0,
+          'maxSelect': 2,
+          'options': [
+            option(_pearl, 'Trân châu', 5000),
+            option(_jelly, 'Thạch', 4000),
+            option(_pudding, 'Pudding', 6000),
+          ],
+        },
       ],
-    },
-    {
-      'id': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-      'name': 'Đồ uống',
-      'products': [
-        {'id': _tra, 'name': 'Trà đá', 'priceVnd': 5000, 'available': true},
-        {'id': _cafe, 'name': 'Cà phê sữa', 'priceVnd': 29000, 'available': false},
-      ],
-    },
-  ],
-};
+  };
+}
 
 http.Response _json(int status, Object body) =>
     http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json'});
@@ -222,13 +275,13 @@ void main() {
     );
     final menu = Menu.fromJson(_menuJson());
     final drafts = container.read(orderDraftProvider(_target).notifier)
-      ..setQuantity(_pho, 'Phở bò', 2)
+      ..addDish(const NewLine(productId: _pho, name: 'Phở bò', quantity: 2))
       ..setNote(_pho, '  ít hành ');
 
     expect(await drafts.send(menu), isNull);
     expect(container.read(orderDraftProvider(_target)).failure, isA<OfflineFailure>());
     expect(await drafts.send(menu), isNull);
-    drafts.setQuantity(_tra, 'Trà đá', 1);
+    drafts.addDish(const NewLine(productId: _tra, name: 'Trà đá', quantity: 1));
     online = true;
     expect(await drafts.send(menu), '260514-0001');
 
@@ -266,8 +319,8 @@ void main() {
     container.listen(menuProvider(_branch), (_, _) {});
     await container.read(menuProvider(_branch).future);
     final drafts = container.read(orderDraftProvider(_target).notifier)
-      ..setQuantity(_pho, 'Phở bò', 1)
-      ..setQuantity(_tra, 'Trà đá', 2);
+      ..addDish(const NewLine(productId: _pho, name: 'Phở bò', quantity: 1))
+      ..addDish(const NewLine(productId: _tra, name: 'Trà đá', quantity: 2));
 
     // The phone's menu still showed it as available.
     expect(await drafts.send(Menu.fromJson(_menuJson())), isNull);
@@ -281,9 +334,9 @@ void main() {
 
   test('reviewed voice lines add up with the order; sold-out ones are left out', () {
     final container = _container(MockClient((_) async => _json(500, {})));
-    final menu = Menu.fromJson(_menuJson());
+    final menu = Menu.fromJson(_menuJson(options: true));
     final drafts = container.read(orderDraftProvider(_target).notifier)
-      ..setQuantity(_pho, 'Phở bò', 1)
+      ..addDish(const NewLine(productId: _pho, name: 'Phở bò', quantity: 1))
       ..setNote(_pho, 'ít hành');
 
     drafts.appendVoice(
@@ -291,6 +344,7 @@ void main() {
         _heard(_pho, 'Phở bò', 2, note: 'không rau'),
         _heard(_cafe, 'Cà phê sữa', 1),
         _heard(_tra, 'Trà đá', 3, low: true),
+        _heard(_traSua, 'Trà sữa', 1),
       ],
       unsure: false,
       menu: menu,
@@ -298,15 +352,154 @@ void main() {
     final voice = container.read(orderDraftProvider(_target)).voice;
     expect(
       [for (final line in voice) (line.product.name, line.check)],
-      [('Phở bò', false), ('Trà đá', true)],
+      [('Phở bò', false), ('Trà đá', true), ('Trà sữa', false)],
     );
 
-    expect(drafts.addVoice(menu).added, 5);
+    expect(drafts.addVoice(menu).added, 6);
     final draft = container.read(orderDraftProvider(_target));
     expect(draft.voice, isEmpty);
     expect(draft.cart[_pho]?.quantity, 3);
     expect(draft.cart[_pho]?.note, 'ít hành; không rau');
     expect(draft.cart[_tra]?.quantity, 3);
+    // Speech names the dish only: it comes with the size every Trà sữa needs.
+    expect(draft.cart[lineKey(_traSua, [_sizeM])]?.quantity, 1);
+  });
+
+  test('option picks are checked as the API does, priced, and preset for voice', () {
+    final menu = Menu.fromJson(_menuJson(options: true));
+    final traSua = menu.product(_traSua)!;
+
+    expect(menu.checkOptionPicks(traSua, [_jelly, _sizeL, _pearl]), isEmpty);
+    expect(menu.checkOptionPicks(traSua, const []), ['option_required:$_size']);
+    expect(menu.checkOptionPicks(traSua, [_sizeM, _sizeL]), ['option_too_many:$_size']);
+    // Sold out, or not an option of this dish.
+    expect(menu.checkOptionPicks(traSua, [_sizeM, _pudding, _pho]), [
+      'option_unavailable:$_pudding',
+      'option_unavailable:$_pho',
+    ]);
+    expect(menu.unitPrice(traSua, [_sizeL, _pearl, _jelly]), 44000);
+
+    List<String>? defaults(Set<String> out) {
+      final menu = Menu.fromJson(_menuJson(options: true, optionsOut: out));
+      return menu.defaultOptionIds(menu.product(_traSua)!);
+    }
+
+    expect(defaults(const {}), [_sizeM]);
+    expect(defaults(const {_sizeM}), [_sizeL]);
+    expect(defaults(const {_sizeM, _sizeL}), isNull);
+
+    final json = _menuJson(options: true);
+    final size = (json['optionGroups']! as List<Object?>).first! as Map<String, Object?>;
+    Map<String, Object?> withSize(Map<String, Object?> change) => {
+      ...json,
+      'optionGroups': [
+        {...size, ...change},
+      ],
+    };
+    Map<String, Object?> sizeOption(Map<String, Object?> change) => {
+      'id': _sizeL,
+      'name': 'L',
+      'priceVnd': 5000,
+      'available': true,
+      ...change,
+    };
+    for (final bad in [
+      withSize({'minSelect': 2}),
+      withSize({'minSelect': 0, 'maxSelect': 0}),
+      withSize({
+        'options': [
+          sizeOption({'id': '../x'}),
+        ],
+      }),
+      withSize({
+        'options': [
+          sizeOption({'priceVnd': -1}),
+        ],
+      }),
+      {...json, 'optionGroups': 'Size'},
+    ]) {
+      expect(() => Menu.fromJson(bad), throwsFormatException);
+    }
+  });
+
+  test('the same dish with the same options is one line, whatever order they were picked in', () {
+    final large = lineKey(_traSua, [_sizeL, _pearl]);
+    final medium = lineKey(_traSua, [_sizeM]);
+    var cart = OrderCart.empty
+        .add(
+          const NewLine(
+            productId: _traSua,
+            name: 'Trà sữa',
+            quantity: 1,
+            optionIds: [_pearl, _sizeL],
+          ),
+        )
+        .add(
+          const NewLine(
+            productId: _traSua,
+            name: 'Trà sữa',
+            quantity: 2,
+            optionIds: [_sizeL, _pearl, _pearl],
+          ),
+        )
+        .add(const NewLine(productId: _traSua, name: 'Trà sữa', quantity: 1, optionIds: [_sizeM]));
+
+    expect(
+      [for (final MapEntry(:key, :value) in cart.lines) (key, value.quantity)],
+      [(large, 3), (medium, 1)],
+    );
+    expect(cart.quantityOf(_traSua), 4);
+    // Options that could not be sent leave the order as it was.
+    expect(
+      cart.add(
+        const NewLine(productId: _traSua, name: 'Trà sữa', quantity: 1, optionIds: ['../x']),
+      ),
+      same(cart),
+    );
+
+    // Given the options of the large line, the medium one joins it.
+    cart = cart.withOptions(medium, [_pearl, _sizeL], 2);
+    expect(cart.keys, [large]);
+    expect(cart.toRequestItems(), [
+      {
+        'productId': _traSua,
+        'quantity': 5,
+        'optionIds': [_sizeL, _pearl],
+      },
+    ]);
+  });
+
+  test('a line whose options ran out holds the send until they are chosen again', () async {
+    final sent = <Object?>[];
+    final container = _container(
+      MockClient((request) async {
+        sent.add(jsonDecode(request.body));
+        return _json(201, {'id': 'o1', 'code': '260514-0001'});
+      }),
+    );
+    final drafts = container.read(orderDraftProvider(_target).notifier)
+      ..addDish(
+        const NewLine(productId: _traSua, name: 'Trà sữa', quantity: 1, optionIds: [_sizeL]),
+      );
+
+    // L ran out after it was picked, and the menu on the phone knows.
+    final menu = Menu.fromJson(_menuJson(options: true, optionsOut: {_sizeL}));
+    expect(await drafts.send(menu), isNull);
+    expect(sent, isEmpty);
+    expect(container.read(orderDraftProvider(_target)).failure, isA<OptionsChangedFailure>());
+
+    drafts.changeOptions(lineKey(_traSua, [_sizeL]), [_sizeM], 1);
+    expect(await drafts.send(menu), '260514-0001');
+    expect(sent.single, {
+      'tableId': _table,
+      'items': [
+        {
+          'productId': _traSua,
+          'quantity': 1,
+          'optionIds': [_sizeM],
+        },
+      ],
+    });
   });
 
   test('voice drafts from the API are checked before use', () {
@@ -380,6 +573,90 @@ void main() {
       'items': [
         {'productId': _pho, 'quantity': 2, 'note': 'ít hành'},
         {'productId': _tra, 'quantity': 1},
+      ],
+    });
+  });
+
+  testWidgets('options are picked in a sheet, and picked again when they run out meanwhile', (
+    tester,
+  ) async {
+    var optionsOut = {_pudding};
+    var menuLoads = 0;
+    final sent = <Object?>[];
+    await _openComposer(
+      tester,
+      MockClient((request) async {
+        if (request.method == 'GET') {
+          menuLoads++;
+          return _json(200, _menuJson(options: true, optionsOut: optionsOut));
+        }
+        final body = jsonDecode(request.body) as Map<String, Object?>;
+        sent.add(body);
+        final picked = jsonEncode(body['items']);
+        if (optionsOut.any(picked.contains)) {
+          return _json(422, {
+            'code': 'validation_failed',
+            'errors': [
+              {'path': 'items', 'message': 'option_unavailable:$_sizeL'},
+            ],
+          });
+        }
+        return _json(201, {'id': 'o8', 'code': '260514-0008'});
+      }),
+    );
+    String total(int vnd) => ' · ${formatVnd('vi', vnd)}';
+
+    // The required size starts on the first one left.
+    await tester.tap(find.byTooltip('Thêm một Trà sữa'));
+    await tester.pumpAndSettle();
+    expect(find.text(total(30000)), findsOneWidget);
+    await tester.tap(find.text('L'));
+    await tester.tap(find.text('Trân châu'));
+    await tester.tap(find.text('Thạch'));
+    await tester.pump();
+    expect(find.text(total(44000)), findsOneWidget);
+    final pudding = find.widgetWithText(CheckboxListTile, 'Pudding');
+    expect(tester.widget<CheckboxListTile>(pudding).onChanged, isNull);
+    await tester.tap(find.text('Thêm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã chọn 1'), findsOneWidget);
+
+    // L runs out before the order goes: the API refuses it and the menu reloads.
+    optionsOut = {_pudding, _sizeL};
+    await tester.tap(find.text('1 món'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gửi bếp'));
+    await tester.pumpAndSettle();
+    expect(menuLoads, 2);
+    expect(
+      find.text('Một số tuỳ chọn vừa hết hoặc đã thay đổi. Hãy chọn lại cho món được đánh dấu.'),
+      findsOneWidget,
+    );
+
+    // The line reopens without L; the toppings are kept, the size must be picked.
+    await tester.tap(find.text('Tuỳ chọn này vừa hết hoặc đã thay đổi — chạm để chọn lại.'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã hết'), findsNWidgets(2));
+    expect(find.text(total(39000)), findsOneWidget);
+    await tester.tap(find.text('Cập nhật'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cập nhật'), findsOneWidget);
+    await tester.tap(find.text('M'));
+    await tester.tap(find.text('Cập nhật'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cập nhật'), findsNothing);
+
+    await tester.tap(find.text('Gửi bếp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã gửi bếp đơn 260514-0008'), findsOneWidget);
+    expect(sent.last, {
+      'tableId': _table,
+      'items': [
+        {
+          'productId': _traSua,
+          'quantity': 1,
+          'optionIds': [_sizeM, _pearl, _jelly],
+        },
       ],
     });
   });

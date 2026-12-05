@@ -82,6 +82,20 @@
     "soldOutRemoved": "Just sold out, removed from the order: {items}",
     "tableGone": "This table is no longer on the floor plan. Go back and pick another table.",
     "linesMax": "One order holds up to {count} different dishes.",
+    "optionsChanged": "Some options just sold out or changed. Choose again for the marked items.",
+    "options": {
+      "label": "Options",
+      "none": "None",
+      "soldOut": "Sold out",
+      "quantity": "Quantity",
+      "add": "Add",
+      "update": "Update",
+      "change": "Change options for {name}",
+      "noneChosen": "No options chosen",
+      "invalid": "These options sold out or changed — tap to choose again.",
+      "inOrder": "{count} in the order",
+      "empty": "This dish has no options right now."
+    },
     "voice": {
       "addToOrder": "Add to order",
       "added": {
@@ -91,7 +105,8 @@
       "unsupported": "This device can't take voice input — you can type the order below.",
       "blocked": "The app can't use the microphone. Allow it in the phone's settings, or type below.",
       "failed": "Voice input isn't working right now. Try again, or type below.",
-      "privacy": "The phone turns speech into text (it may use its maker's online service). Only the text is sent to find dishes, and it isn't kept."
+      "privacy": "The phone turns speech into text (it may use its maker's online service). Only the text is sent to find dishes, and it isn't kept.",
+      "optionsHint": "Options are preselected — you can change them when you review the order."
     }
   },
   "kitchen": {
@@ -128,7 +143,8 @@
       "table": "Table {table}",
       "takeaway": "Takeaway order {code}",
       "item": "{quantity} {name}",
-      "note": "note: {note}"
+      "note": "note: {note}",
+      "option": "{group} {option}"
     }
   },
   "shifts": {

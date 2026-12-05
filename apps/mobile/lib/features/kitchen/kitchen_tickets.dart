@@ -14,6 +14,10 @@ import '../../core/text/plain_text.dart';
 import '../../generated/i18n.g.dart';
 import '../../generated/order_rules.g.dart';
 
+/// An option picked on a kitchen line ("Size L", "Ít đá"). [groupName] is
+/// null on lines ordered before option groups existed.
+typedef KitchenOption = ({String name, String? groupName});
+
 /// One line of a kitchen ticket (`KitchenItemView`).
 class KitchenItem {
   const KitchenItem({
@@ -22,9 +26,11 @@ class KitchenItem {
     required this.quantity,
     required this.status,
     this.note,
+    this.options = const [],
   });
 
-  /// Defensive parsing: unexpected shapes throw [FormatException].
+  /// Defensive parsing: unexpected shapes throw [FormatException]. `options`
+  /// may be missing (an API from before them).
   factory KitchenItem.fromJson(Object? json) {
     if (json is! Map<String, Object?>) throw const FormatException('kitchen item');
     final id = json['id'];
@@ -32,6 +38,7 @@ class KitchenItem {
     final quantity = json['quantity'];
     final note = json['note'];
     final status = json['kitchenStatus'];
+    final options = json['options'] ?? const <Object?>[];
     if (id is! String ||
         !isUuid(id) ||
         name is! String ||
@@ -39,7 +46,9 @@ class KitchenItem {
         quantity < 1 ||
         status is! String ||
         !kKitchenTransitions.containsKey(status) ||
-        (note != null && note is! String)) {
+        (note != null && note is! String) ||
+        options is! List<Object?> ||
+        options.length > OrderLimits.optionsPerLine) {
       throw const FormatException('kitchen item fields');
     }
     final cleanNote = note is String ? sanitizePlainText(note) : '';
@@ -49,6 +58,7 @@ class KitchenItem {
       quantity: quantity,
       status: status,
       note: cleanNote.isEmpty ? null : cleanNote,
+      options: List.unmodifiable(options.map(_option)),
     );
   }
 
@@ -58,6 +68,9 @@ class KitchenItem {
   final String status;
   final String? note;
 
+  /// Picked options, in menu order.
+  final List<KitchenOption> options;
+
   /// Still to cook; ready lines only wait to be served.
   bool get toCook => status == 'pending' || status == 'preparing';
 
@@ -65,6 +78,38 @@ class KitchenItem {
   String? get nextStatus =>
       const {'pending': 'preparing', 'preparing': 'ready', 'ready': 'served'}[status];
 }
+
+KitchenOption _option(Object? json) {
+  if (json is! Map<String, Object?>) throw const FormatException('kitchen option');
+  final name = json['name'];
+  final groupName = json['groupName'];
+  if (name is! String || (groupName != null && groupName is! String)) {
+    throw const FormatException('kitchen option fields');
+  }
+  final group = groupName is String ? sanitizePlainText(groupName) : '';
+  return (name: sanitizePlainText(name), groupName: group.isEmpty ? null : group);
+}
+
+/// Options of a line with those of one group together (they come in menu
+/// order): "Topping: Trân châu, Thạch" rather than the group twice.
+List<({String? group, List<String> names})> groupKitchenOptions(List<KitchenOption> options) {
+  final groups = <({String? group, List<String> names})>[];
+  for (final (:name, :groupName) in options) {
+    final last = groups.lastOrNull;
+    if (last != null && groupName != null && last.group == groupName) {
+      last.names.add(name);
+    } else {
+      groups.add((group: groupName, names: [name]));
+    }
+  }
+  return groups;
+}
+
+/// "Size: L · Topping: Trân châu, Thạch", for the ticket.
+String kitchenOptionsText(List<KitchenOption> options) => [
+  for (final (:group, :names) in groupKitchenOptions(options))
+    group == null ? names.join(', ') : '$group: ${names.join(', ')}',
+].join(' · ');
 
 /// One round (an order) with the lines the kitchen still has to finish
 /// (`KitchenTicketView`, also the `kitchen.ticket` realtime payload).
@@ -256,7 +301,9 @@ final RegExp _spaces = RegExp(r'\s+');
 // Some Android engines parse SSML: names and notes must not become markup.
 String _speakable(String text) => text.replaceAll(_markup, ' ').replaceAll(_spaces, ' ').trim();
 
-/// What the kitchen hears: "Bàn B1. 2 Phở bò, ghi chú: ít hành. 1 Trà đá".
+/// What the kitchen hears: "Bàn B1. 2 Phở bò, ghi chú: ít hành. 1 Trà sữa,
+/// Size L, Topping Trân châu, Thạch". Options are read with their group (the
+/// name alone often means nothing: "L", "Ít").
 String kitchenSpeech(Translator t, String label, Iterable<KitchenItem> items) {
   final parts = [_speakable(label)];
   for (final item in items) {
@@ -264,6 +311,13 @@ String kitchenSpeech(Translator t, String label, Iterable<KitchenItem> items) {
     parts.add(
       [
         t(T.kitchenSpeechItem, {'quantity': item.quantity, 'name': _speakable(item.name)}),
+        for (final (:group, :names) in groupKitchenOptions(item.options))
+          group == null
+              ? _speakable(names.join(', '))
+              : t(T.kitchenSpeechOption, {
+                  'group': _speakable(group),
+                  'option': _speakable(names.join(', ')),
+                }),
         if (note.isNotEmpty) t(T.kitchenSpeechNote, {'note': note}),
       ].join(', '),
     );

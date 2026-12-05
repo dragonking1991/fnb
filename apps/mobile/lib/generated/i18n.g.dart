@@ -341,6 +341,7 @@ const Map<String, Map<String, String>> kMessages = {
     'kitchen.readAloud': 'Đọc to',
     'kitchen.speech.item': '{quantity} {name}',
     'kitchen.speech.note': 'ghi chú: {note}',
+    'kitchen.speech.option': '{group} {option}',
     'kitchen.speech.table': 'Bàn {table}',
     'kitchen.speech.takeaway': 'Đơn mang về {code}',
     'kitchen.stale': 'Chưa tải lại được phiếu, đang hiện dữ liệu cũ. Kéo xuống để thử lại.',
@@ -524,7 +525,9 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.soldOut.restoreConfirm.title.other': 'Mở bán lại {count} mục đang hết?',
     'menu.soldOut.restored.one': 'Đã mở bán lại {count} mục.',
     'menu.soldOut.restored.other': 'Đã mở bán lại {count} mục.',
+    'menu.soldOut.saveFailed': 'Chưa lưu được thay đổi. Kiểm tra kết nối rồi thử lại.',
     'menu.soldOut.searchPlaceholder': 'Tìm món hoặc tuỳ chọn',
+    'menu.soldOut.stale': 'Chưa tải lại được thực đơn, đang hiện dữ liệu cũ. Kéo xuống để thử lại.',
     'menu.stats.categories.one': '{count} danh mục',
     'menu.stats.categories.other': '{count} danh mục',
     'menu.stats.groups.one': '{count} nhóm tuỳ chọn',
@@ -632,6 +635,18 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.noResults': 'Không có món nào khớp “{query}”.',
     'orders.noteFor': 'Ghi chú cho {name}',
     'orders.notePlaceholder': 'VD: ít đá, không hành',
+    'orders.options.add': 'Thêm',
+    'orders.options.change': 'Đổi tuỳ chọn cho {name}',
+    'orders.options.empty': 'Món này hiện không có tuỳ chọn.',
+    'orders.options.inOrder': 'Đã chọn {count}',
+    'orders.options.invalid': 'Tuỳ chọn này vừa hết hoặc đã thay đổi — chạm để chọn lại.',
+    'orders.options.label': 'Tuỳ chọn',
+    'orders.options.none': 'Không chọn',
+    'orders.options.noneChosen': 'Chưa chọn tuỳ chọn',
+    'orders.options.quantity': 'Số lượng',
+    'orders.options.soldOut': 'Đã hết',
+    'orders.options.update': 'Cập nhật',
+    'orders.optionsChanged': 'Một số tuỳ chọn vừa hết hoặc đã thay đổi. Hãy chọn lại cho món được đánh dấu.',
     'orders.removeLine': 'Bỏ {name}',
     'orders.requiresApproval': 'Cần quản lý duyệt',
     'orders.review': 'Xem lại & gửi',
@@ -655,6 +670,7 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.added.other': 'Đã thêm {count} món',
     'orders.voice.blocked': 'Ứng dụng chưa được dùng micro. Hãy cho phép trong cài đặt của điện thoại, hoặc gõ món bên dưới.',
     'orders.voice.failed': 'Chưa nhận được giọng nói lúc này. Hãy thử lại, hoặc gõ món bên dưới.',
+    'orders.voice.optionsHint': 'Tuỳ chọn được chọn sẵn — có thể đổi khi xem lại đơn.',
     'orders.voice.privacy': 'Điện thoại chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của hãng). Chỉ phần chữ được gửi lên để tìm món và không được lưu lại.',
     'orders.voice.unsupported': 'Thiết bị này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
     'orders.voidItem': 'Huỷ món',
@@ -753,10 +769,12 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.decrease': 'Giảm số lượng',
     'qr.emptyMenu': 'Thực đơn đang được cập nhật.',
     'qr.error': 'Không gửi được đơn. Vui lòng thử lại hoặc gọi nhân viên.',
+    'qr.failure.optionsChanged': 'Một số tuỳ chọn vừa hết hoặc đã thay đổi. Vui lòng chọn lại cho món được đánh dấu.',
     'qr.failure.soldOut': 'Một số món vừa hết và đã được bỏ khỏi danh sách.',
     'qr.failure.tableNotOpen': 'Bàn chưa được mở. Vui lòng gọi nhân viên để bắt đầu gọi món.',
     'qr.failure.tooMany': 'Bạn đang có nhiều đơn chờ xác nhận. Vui lòng đợi nhân viên trong giây lát.',
     'qr.failure.tooManyItems': 'Mỗi lần gọi tối đa {count} món.',
+    'qr.inOrder': 'Đã chọn {count}',
     'qr.increase': 'Tăng số lượng',
     'qr.invalidLink.description': 'Vui lòng nhờ nhân viên hỗ trợ hoặc quét lại mã trên bàn.',
     'qr.invalidLink.title': 'Mã QR không hợp lệ',
@@ -764,6 +782,20 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.landing.title': 'Gọi món bằng mã QR',
     'qr.menu': 'Thực đơn',
     'qr.noteLabel': 'Ghi chú cho {name}',
+    'qr.options.add': 'Thêm',
+    'qr.options.change': 'Đổi tuỳ chọn cho {name}',
+    'qr.options.empty': 'Món này hiện không có tuỳ chọn.',
+    'qr.options.invalid': 'Tuỳ chọn này vừa hết hoặc đã thay đổi — chạm để chọn lại.',
+    'qr.options.label': 'Tuỳ chọn',
+    'qr.options.none': 'Không chọn',
+    'qr.options.noneChosen': 'Chưa chọn tuỳ chọn',
+    'qr.options.quantity': 'Số lượng',
+    'qr.options.rule.exactly': 'Bắt buộc · chọn {min}',
+    'qr.options.rule.optional': 'Không bắt buộc · tối đa {max}',
+    'qr.options.rule.optionalOne': 'Không bắt buộc · tối đa 1',
+    'qr.options.rule.range': 'Bắt buộc · chọn {min}–{max}',
+    'qr.options.soldOut': 'Đã hết',
+    'qr.options.update': 'Cập nhật',
     'qr.priceNote': 'Giá cuối cùng do quán xác nhận khi nhận đơn.',
     'qr.soldOut': 'Hết món',
     'qr.submit': 'Gửi gọi món',
@@ -783,6 +815,7 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.voice.added.other': 'Đã thêm {count} món',
     'qr.voice.blocked': 'Micro đang bị chặn. Hãy cho phép trang này dùng micro trong cài đặt trình duyệt, hoặc gõ món bên dưới.',
     'qr.voice.open': 'Nói để gọi món',
+    'qr.voice.optionsHint': 'Tuỳ chọn được chọn sẵn — bạn có thể đổi khi xem lại món đã chọn.',
     'qr.voice.privacy': 'Trình duyệt chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của trình duyệt). Chỉ phần chữ được gửi đi để tìm món và không được lưu lại.',
     'qr.voice.unsupported': 'Trình duyệt này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
     'qrPrint.back': 'Về sơ đồ bàn',
@@ -1265,6 +1298,7 @@ const Map<String, Map<String, String>> kMessages = {
     'kitchen.readAloud': 'Read aloud',
     'kitchen.speech.item': '{quantity} {name}',
     'kitchen.speech.note': 'note: {note}',
+    'kitchen.speech.option': '{group} {option}',
     'kitchen.speech.table': 'Table {table}',
     'kitchen.speech.takeaway': 'Takeaway order {code}',
     'kitchen.stale': 'Couldn\'t refresh tickets; showing the last ones loaded. Pull down to try again.',
@@ -1448,7 +1482,9 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.soldOut.restoreConfirm.title.other': 'Put {count} sold-out entries back on sale?',
     'menu.soldOut.restored.one': '{count} entry is back on sale.',
     'menu.soldOut.restored.other': '{count} entries are back on sale.',
+    'menu.soldOut.saveFailed': 'Couldn\'t save the change. Check the connection and try again.',
     'menu.soldOut.searchPlaceholder': 'Search items or options',
+    'menu.soldOut.stale': 'Couldn\'t refresh the menu; showing the last one loaded. Pull down to try again.',
     'menu.stats.categories.one': '{count} category',
     'menu.stats.categories.other': '{count} categories',
     'menu.stats.groups.one': '{count} option group',
@@ -1556,6 +1592,18 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.noResults': 'No dishes match “{query}”.',
     'orders.noteFor': 'Note for {name}',
     'orders.notePlaceholder': 'e.g. less ice, no onions',
+    'orders.options.add': 'Add',
+    'orders.options.change': 'Change options for {name}',
+    'orders.options.empty': 'This dish has no options right now.',
+    'orders.options.inOrder': '{count} in the order',
+    'orders.options.invalid': 'These options sold out or changed — tap to choose again.',
+    'orders.options.label': 'Options',
+    'orders.options.none': 'None',
+    'orders.options.noneChosen': 'No options chosen',
+    'orders.options.quantity': 'Quantity',
+    'orders.options.soldOut': 'Sold out',
+    'orders.options.update': 'Update',
+    'orders.optionsChanged': 'Some options just sold out or changed. Choose again for the marked items.',
     'orders.removeLine': 'Remove {name}',
     'orders.requiresApproval': 'Requires manager approval',
     'orders.review': 'Review & send',
@@ -1579,6 +1627,7 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.added.other': 'Added {count} items',
     'orders.voice.blocked': 'The app can\'t use the microphone. Allow it in the phone\'s settings, or type below.',
     'orders.voice.failed': 'Voice input isn\'t working right now. Try again, or type below.',
+    'orders.voice.optionsHint': 'Options are preselected — you can change them when you review the order.',
     'orders.voice.privacy': 'The phone turns speech into text (it may use its maker\'s online service). Only the text is sent to find dishes, and it isn\'t kept.',
     'orders.voice.unsupported': 'This device can\'t take voice input — you can type the order below.',
     'orders.voidItem': 'Void item',
@@ -1677,10 +1726,12 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.decrease': 'Decrease quantity',
     'qr.emptyMenu': 'The menu is being updated.',
     'qr.error': 'Could not send your order. Please try again or call staff.',
+    'qr.failure.optionsChanged': 'Some options just sold out or changed. Please choose again for the marked items.',
     'qr.failure.soldOut': 'Some items just sold out and were removed from your order.',
     'qr.failure.tableNotOpen': 'This table isn\'t open yet. Please ask staff to start your order.',
     'qr.failure.tooMany': 'You have several orders waiting for confirmation. Please wait for staff.',
     'qr.failure.tooManyItems': 'You can order at most {count} at a time.',
+    'qr.inOrder': '{count} in your order',
     'qr.increase': 'Increase quantity',
     'qr.invalidLink.description': 'Please ask staff for help or scan the code on your table again.',
     'qr.invalidLink.title': 'This QR code is not valid',
@@ -1688,6 +1739,20 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.landing.title': 'Order with a QR code',
     'qr.menu': 'Menu',
     'qr.noteLabel': 'Note for {name}',
+    'qr.options.add': 'Add',
+    'qr.options.change': 'Change options for {name}',
+    'qr.options.empty': 'This dish has no options right now.',
+    'qr.options.invalid': 'These options sold out or changed — tap to choose again.',
+    'qr.options.label': 'Options',
+    'qr.options.none': 'None',
+    'qr.options.noneChosen': 'No options chosen',
+    'qr.options.quantity': 'Quantity',
+    'qr.options.rule.exactly': 'Required · pick {min}',
+    'qr.options.rule.optional': 'Optional · up to {max}',
+    'qr.options.rule.optionalOne': 'Optional · up to 1',
+    'qr.options.rule.range': 'Required · pick {min}–{max}',
+    'qr.options.soldOut': 'Sold out',
+    'qr.options.update': 'Update',
     'qr.priceNote': 'Final prices are confirmed by the restaurant.',
     'qr.soldOut': 'Sold out',
     'qr.submit': 'Send order',
@@ -1707,6 +1772,7 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.voice.added.other': 'Added {count} dishes',
     'qr.voice.blocked': 'The microphone is blocked. Allow it for this page in your browser settings, or type below.',
     'qr.voice.open': 'Speak your order',
+    'qr.voice.optionsHint': 'Options are preselected — you can change them when you review your order.',
     'qr.voice.privacy': 'Your browser turns speech into text (it may use its maker\'s online service). Only the text is sent to find your dishes, and it isn\'t kept.',
     'qr.voice.unsupported': 'This browser can\'t take voice input — you can type your order below.',
     'qrPrint.back': 'Back to floor plan',
@@ -2192,6 +2258,7 @@ abstract final class T {
   static const String kitchenReadAloud = 'kitchen.readAloud';
   static const String kitchenSpeechItem = 'kitchen.speech.item';
   static const String kitchenSpeechNote = 'kitchen.speech.note';
+  static const String kitchenSpeechOption = 'kitchen.speech.option';
   static const String kitchenSpeechTable = 'kitchen.speech.table';
   static const String kitchenSpeechTakeaway = 'kitchen.speech.takeaway';
   static const String kitchenStale = 'kitchen.stale';
@@ -2375,7 +2442,9 @@ abstract final class T {
   static const String menuSoldOutRestoreConfirmTitleOther = 'menu.soldOut.restoreConfirm.title.other';
   static const String menuSoldOutRestoredOne = 'menu.soldOut.restored.one';
   static const String menuSoldOutRestoredOther = 'menu.soldOut.restored.other';
+  static const String menuSoldOutSaveFailed = 'menu.soldOut.saveFailed';
   static const String menuSoldOutSearchPlaceholder = 'menu.soldOut.searchPlaceholder';
+  static const String menuSoldOutStale = 'menu.soldOut.stale';
   static const String menuStatsCategoriesOne = 'menu.stats.categories.one';
   static const String menuStatsCategoriesOther = 'menu.stats.categories.other';
   static const String menuStatsGroupsOne = 'menu.stats.groups.one';
@@ -2483,6 +2552,18 @@ abstract final class T {
   static const String ordersNoResults = 'orders.noResults';
   static const String ordersNoteFor = 'orders.noteFor';
   static const String ordersNotePlaceholder = 'orders.notePlaceholder';
+  static const String ordersOptionsAdd = 'orders.options.add';
+  static const String ordersOptionsChange = 'orders.options.change';
+  static const String ordersOptionsEmpty = 'orders.options.empty';
+  static const String ordersOptionsInOrder = 'orders.options.inOrder';
+  static const String ordersOptionsInvalid = 'orders.options.invalid';
+  static const String ordersOptionsLabel = 'orders.options.label';
+  static const String ordersOptionsNone = 'orders.options.none';
+  static const String ordersOptionsNoneChosen = 'orders.options.noneChosen';
+  static const String ordersOptionsQuantity = 'orders.options.quantity';
+  static const String ordersOptionsSoldOut = 'orders.options.soldOut';
+  static const String ordersOptionsUpdate = 'orders.options.update';
+  static const String ordersOptionsChanged = 'orders.optionsChanged';
   static const String ordersRemoveLine = 'orders.removeLine';
   static const String ordersRequiresApproval = 'orders.requiresApproval';
   static const String ordersReview = 'orders.review';
@@ -2506,6 +2587,7 @@ abstract final class T {
   static const String ordersVoiceAddedOther = 'orders.voice.added.other';
   static const String ordersVoiceBlocked = 'orders.voice.blocked';
   static const String ordersVoiceFailed = 'orders.voice.failed';
+  static const String ordersVoiceOptionsHint = 'orders.voice.optionsHint';
   static const String ordersVoicePrivacy = 'orders.voice.privacy';
   static const String ordersVoiceUnsupported = 'orders.voice.unsupported';
   static const String ordersVoidItem = 'orders.voidItem';
@@ -2604,10 +2686,12 @@ abstract final class T {
   static const String qrDecrease = 'qr.decrease';
   static const String qrEmptyMenu = 'qr.emptyMenu';
   static const String qrError = 'qr.error';
+  static const String qrFailureOptionsChanged = 'qr.failure.optionsChanged';
   static const String qrFailureSoldOut = 'qr.failure.soldOut';
   static const String qrFailureTableNotOpen = 'qr.failure.tableNotOpen';
   static const String qrFailureTooMany = 'qr.failure.tooMany';
   static const String qrFailureTooManyItems = 'qr.failure.tooManyItems';
+  static const String qrInOrder = 'qr.inOrder';
   static const String qrIncrease = 'qr.increase';
   static const String qrInvalidLinkDescription = 'qr.invalidLink.description';
   static const String qrInvalidLinkTitle = 'qr.invalidLink.title';
@@ -2615,6 +2699,20 @@ abstract final class T {
   static const String qrLandingTitle = 'qr.landing.title';
   static const String qrMenu = 'qr.menu';
   static const String qrNoteLabel = 'qr.noteLabel';
+  static const String qrOptionsAdd = 'qr.options.add';
+  static const String qrOptionsChange = 'qr.options.change';
+  static const String qrOptionsEmpty = 'qr.options.empty';
+  static const String qrOptionsInvalid = 'qr.options.invalid';
+  static const String qrOptionsLabel = 'qr.options.label';
+  static const String qrOptionsNone = 'qr.options.none';
+  static const String qrOptionsNoneChosen = 'qr.options.noneChosen';
+  static const String qrOptionsQuantity = 'qr.options.quantity';
+  static const String qrOptionsRuleExactly = 'qr.options.rule.exactly';
+  static const String qrOptionsRuleOptional = 'qr.options.rule.optional';
+  static const String qrOptionsRuleOptionalOne = 'qr.options.rule.optionalOne';
+  static const String qrOptionsRuleRange = 'qr.options.rule.range';
+  static const String qrOptionsSoldOut = 'qr.options.soldOut';
+  static const String qrOptionsUpdate = 'qr.options.update';
   static const String qrPriceNote = 'qr.priceNote';
   static const String qrSoldOut = 'qr.soldOut';
   static const String qrSubmit = 'qr.submit';
@@ -2634,6 +2732,7 @@ abstract final class T {
   static const String qrVoiceAddedOther = 'qr.voice.added.other';
   static const String qrVoiceBlocked = 'qr.voice.blocked';
   static const String qrVoiceOpen = 'qr.voice.open';
+  static const String qrVoiceOptionsHint = 'qr.voice.optionsHint';
   static const String qrVoicePrivacy = 'qr.voice.privacy';
   static const String qrVoiceUnsupported = 'qr.voice.unsupported';
   static const String qrPrintBack = 'qrPrint.back';

@@ -74,6 +74,27 @@ Gọi món bằng giọng nói & màn bếp (module `voice_ordering`, `kitchen`)
   chối). **Tự đọc phiếu mới** chỉ có trên thiết bị ở chế độ Bếp & Bar và do từng máy tự bật
   (mặc định tắt).
 
+Thực đơn (module `menu`, `apps/api/src/modules/catalog`, test `apps/api/test/menu.int.test.ts`):
+
+- **Một thực đơn chung cho cả quán** (`menu.manage`): danh mục, món, nhóm tuỳ chọn và thứ tự
+  chỉ do người được phép ở **tất cả chi nhánh** thêm/sửa; người bị giới hạn chi nhánh nhận
+  `403 branch_forbidden`, và trigger DB `require_store_wide` vẫn chặn nếu code API sai. Danh
+  mục còn món thì không xoá được; món và tuỳ chọn không xoá mà **ẩn**, đơn cũ vẫn giữ tên + giá
+  lúc gọi.
+- **Giá riêng chi nhánh** (`menu.manage`): quản lý chi nhánh đặt giá cho chi nhánh mình phụ
+  trách; chi nhánh khác ⇒ `403 branch_forbidden`.
+- **Báo hết món** (`menu.view` + `menu.toggle_availability`): theo từng chi nhánh, chỉ trong
+  chi nhánh được phép (route `/v1/branches/:branchId/menu/availability`, RLS lọc thêm). Thu
+  ngân và Bếp/Bar có quyền này; Phục vụ không có nên không thấy mục **Hết món**, nhưng vẫn thấy
+  món nào đang hết khi gọi món.
+- **Đơn không lọt món đã hết**: API kiểm thực đơn của chi nhánh trước khi tạo đơn
+  (`422 validation_failed`: `product_unavailable`, `option_unavailable`, `option_required`,
+  `option_too_many`); DB kiểm lại và tự chép tên + giá, nên client không tự đặt giá hay gọi
+  món đã ẩn/hết được.
+- **Audit & realtime**: mọi thay đổi ghi audit `menu.*` (sửa giá ghi giá cũ → mới); các màn
+  đang mở nhận `menu.changed` để tải lại — cả quán khi sửa thực đơn chung, từng chi nhánh khi
+  đổi giá riêng hay báo hết.
+
 ## 3. Ma trận quyền
 
 ⚠ = quyền nhạy cảm: hành động ghi audit; các thao tác tiền/kho cần **người duyệt khác

@@ -156,7 +156,13 @@ export class OrdersService {
         ? []
         : await trx
             .selectFrom('order_item_modifiers')
-            .select(['order_item_id', 'modifier_id', 'name_snapshot', 'group_name_snapshot', 'price_vnd'])
+            .select([
+              'order_item_id',
+              'modifier_id',
+              'name_snapshot',
+              'group_name_snapshot',
+              'price_vnd',
+            ])
             .where(
               'order_item_id',
               'in',
@@ -182,14 +188,12 @@ export class OrdersService {
         quantity: i.quantity,
         note: i.note,
         kitchenStatus: i.kitchen_status,
-        options: (optionsByLine.get(i.id) ?? []).map(
-          (o): OrderItemOptionView => ({
-            optionId: o.modifier_id,
-            name: o.name_snapshot,
-            groupName: o.group_name_snapshot,
-            priceVnd: o.price_vnd,
-          }),
-        ),
+        options: (optionsByLine.get(i.id) ?? []).map((o): OrderItemOptionView => ({
+          optionId: o.modifier_id,
+          name: o.name_snapshot,
+          groupName: o.group_name_snapshot,
+          priceVnd: o.price_vnd,
+        })),
       })),
     };
   }

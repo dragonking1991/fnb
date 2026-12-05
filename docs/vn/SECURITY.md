@@ -121,6 +121,46 @@ Ghi nhận (không khai thác được):
   tới 5 phiếu đang chờ của chi nhánh cũ. Nay dừng đọc và bỏ hàng chờ; test widget "readings stop
   with the branch they were for" (`apps/mobile/test/kitchen_test.dart`).
 
+### Rà soát thực đơn (Sprint 1.4, 2026-12-05)
+
+Phạm vi: migration `0009_menu`, API thực đơn (danh mục, món, nhóm tuỳ chọn, giá theo chi nhánh,
+hết món), tuỳ chọn khi tạo/sửa đơn, thực đơn QR công khai, realtime `menu.changed`, server action
+`/menu` của admin, bảng tuỳ chọn trên order-web, màn Hết món và bảng tuỳ chọn trên app. **Không
+tìm thấy lỗ hổng khai thác được.** Đã kiểm:
+
+- **Cô lập dữ liệu (0009):** 4 bảng mới (`modifier_groups`, `product_modifier_groups`,
+  `branch_products`, `branch_modifiers`) đều bật RLS, hai bảng `branch_*` giới hạn theo chi nhánh;
+  khoá ngoại kèm `tenant_id` nên không gắn được id của quán khác; role runtime chỉ được sửa đúng
+  các cột cần (GRANT theo cột).
+- **Quyền:** sửa thực đơn cần `menu.manage` và phạm vi toàn quán — API kiểm, trigger
+  `require_store_wide` kiểm lại (thiếu biến phiên vẫn coi là không toàn quán); giá chi nhánh kiểm
+  từng `branchId` bằng `canAccessBranch`; hết món cần `menu.toggle_availability` và chi nhánh
+  trong phạm vi. Báo hết chỉ ghi `is_available`, đặt giá chỉ ghi `price_vnd` — quyền này không
+  sửa được dữ liệu của quyền kia.
+- **Không tin giá từ client:** client chỉ gửi id, số lượng, ghi chú; trigger DB chép tên/giá lúc
+  insert và từ chối món/tuỳ chọn đang ẩn, đã hết hoặc không thuộc món; quy tắc tối thiểu/tối đa
+  của nhóm kiểm lại khi commit, nên thực đơn đổi giữa lúc API kiểm và lúc ghi cũng không lách
+  được; tuỳ chọn trùng bị schema bỏ và index unique chặn.
+- **Khách QR:** token được kiểm trước khi dùng; khách chỉ thấy món không bị ẩn của chi nhánh có
+  bàn đó (món/tuỳ chọn đã hết hiện là "Đã hết", không chọn được), đúng giá của chi nhánh đó, không
+  có giá vốn; khách không có kết nối realtime.
+- **Realtime:** `menu.changed` chỉ mang `{}` (phòng của quán) hoặc `{branchId}` (phòng nhân viên
+  của chi nhánh đó).
+- **Hiển thị & đọc to:** React/Flutter tự escape văn bản; tên món, tuỳ chọn, ghi chú được làm sạch
+  và bỏ `<`, `>` trước khi màn bếp đọc to.
+- **SQL & mass assignment:** query tham số hoá, tên bảng động chỉ lấy từ danh sách cố định;
+  insert/update liệt kê từng cột; schema strict, giới hạn `MENU_LIMITS`.
+
+Ghi nhận:
+
+- Trang gọi món của khách chưa nhận realtime thực đơn: khách có thể thấy trạng thái cũ tới khi tải
+  lại, nhưng DB vẫn từ chối khi gửi (`422 validation_failed`: `product_unavailable` /
+  `option_unavailable`) nên không lách được — là việc UX (EXTENSIONS: Web QR tự cập nhật).
+- **Đã sửa:** audit `menu.branch_prices_updated` trước chỉ ghi giá mới. Nay ghi
+  `changes: [{ branchId, from, to }]` (null = theo giá quán) giống sửa giá món, và lần lưu không
+  đổi gì thì không ghi audit, không phát `menu.changed`; test tích hợp "prices products per
+  branch…" (`apps/api/test/menu.int.test.ts`).
+
 ## 5. Còn lại theo lộ trình
 
 Ghép thiết bị (khoá riêng/thiết bị), ký sự kiện offline, xác minh 2 bước khi đổi STK nhận

@@ -82,6 +82,20 @@
     "soldOutRemoved": "Vừa hết món, đã bỏ khỏi đơn: {items}",
     "tableGone": "Bàn này không còn trên sơ đồ. Hãy quay lại chọn bàn khác.",
     "linesMax": "Mỗi đơn tối đa {count} món khác nhau.",
+    "optionsChanged": "Một số tuỳ chọn vừa hết hoặc đã thay đổi. Hãy chọn lại cho món được đánh dấu.",
+    "options": {
+      "label": "Tuỳ chọn",
+      "none": "Không chọn",
+      "soldOut": "Đã hết",
+      "quantity": "Số lượng",
+      "add": "Thêm",
+      "update": "Cập nhật",
+      "change": "Đổi tuỳ chọn cho {name}",
+      "noneChosen": "Chưa chọn tuỳ chọn",
+      "invalid": "Tuỳ chọn này vừa hết hoặc đã thay đổi — chạm để chọn lại.",
+      "inOrder": "Đã chọn {count}",
+      "empty": "Món này hiện không có tuỳ chọn."
+    },
     "voice": {
       "addToOrder": "Thêm vào đơn",
       "added": {
@@ -91,7 +105,8 @@
       "unsupported": "Thiết bị này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.",
       "blocked": "Ứng dụng chưa được dùng micro. Hãy cho phép trong cài đặt của điện thoại, hoặc gõ món bên dưới.",
       "failed": "Chưa nhận được giọng nói lúc này. Hãy thử lại, hoặc gõ món bên dưới.",
-      "privacy": "Điện thoại chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của hãng). Chỉ phần chữ được gửi lên để tìm món và không được lưu lại."
+      "privacy": "Điện thoại chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của hãng). Chỉ phần chữ được gửi lên để tìm món và không được lưu lại.",
+      "optionsHint": "Tuỳ chọn được chọn sẵn — có thể đổi khi xem lại đơn."
     }
   },
   "kitchen": {
@@ -128,7 +143,8 @@
       "table": "Bàn {table}",
       "takeaway": "Đơn mang về {code}",
       "item": "{quantity} {name}",
-      "note": "ghi chú: {note}"
+      "note": "ghi chú: {note}",
+      "option": "{group} {option}"
     }
   },
   "shifts": {

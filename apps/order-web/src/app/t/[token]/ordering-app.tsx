@@ -13,7 +13,7 @@ import {
 import { formatVnd, pluralKey, type ThemePreference, type Translate } from '@fnb/web-kit';
 import { Check, Mic, Plus, ShoppingBag, SlidersHorizontal, UtensilsCrossed } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
 import { placeOrderAction, type PlaceOrderResult } from '@/app/actions';
 import { useI18n } from '@/components/i18n-provider';
 import { PreferenceBar } from '@/components/preference-bar';
@@ -85,6 +85,7 @@ export function OrderingApp({
   const [picker, setPicker] = useState<OptionTarget | null>(null);
   // A changed line gets a new key: its options button is focused once the picker closes.
   const refocusRef = useRef<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [accepted, setAccepted] = useState<PublicOrderAccepted | null>(null);
@@ -277,7 +278,11 @@ export function OrderingApp({
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 pt-3 pb-2">
           <div className="min-w-0 flex-1">
             <p className="truncate text-xs font-medium text-fg-muted">{menu.branchName}</p>
-            <h1 className="truncate text-lg font-bold">
+            <h1
+              ref={headingRef}
+              tabIndex={-1}
+              className="truncate text-lg font-bold focus:outline-none"
+            >
               {t('qr.table', { table: menu.tableName })}
             </h1>
           </div>
@@ -372,14 +377,21 @@ export function OrderingApp({
               <button
                 type="button"
                 onClick={() => setSheetOpen(true)}
-                className={cx(buttonStyles.primary, 'flex min-w-0 flex-1 justify-between')}
+                className={cx(buttonStyles.primary, 'flex min-w-0 flex-1')}
               >
-                <span className="inline-flex items-center gap-2">
+                <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap">
                   <ShoppingBag aria-hidden className="size-5" />
                   {countLabel}
                 </span>
-                <span className="truncate tabular-nums">
-                  {t('qr.viewCart')} · {formatVnd(locale, subtotal)}
+                {/* The total never gives way. The label shows whole or not at all: laid out
+                    after the total, it wraps onto a clipped second line when it does not fit
+                    (DOM order still reads label, then total). ml-auto, since cx does not merge
+                    classes and the base justify-center would win over a justify-between. */}
+                <span className="ml-auto flex h-6 min-w-0 flex-row-reverse flex-wrap gap-x-1 overflow-hidden">
+                  <span className="whitespace-nowrap">{t('qr.viewCart')} ·</span>
+                  <span className="order-first whitespace-nowrap tabular-nums">
+                    {formatVnd(locale, subtotal)}
+                  </span>
                 </span>
               </button>
             ) : null}
@@ -413,6 +425,7 @@ export function OrderingApp({
         onNote={changeNote}
         onOptions={openLineOptions}
         onSubmit={submit}
+        returnFocusRef={headingRef}
       />
       <OptionSheet target={picker} groups={groups} onSave={saveOptions} onClose={closePicker} />
     </>
@@ -443,8 +456,19 @@ function ProductRow({
   onChange: (quantity: number) => void;
 }) {
   const { t, locale } = useI18n();
+  const controlRef = useRef<HTMLDivElement>(null);
+  // Set by this row's "Add" and its "−" to 0: the pressed button is swapped out, focus follows.
+  const swappedRef = useRef(false);
   const groupNames = product.optionGroupIds.flatMap((id) => groups.get(id)?.name ?? []);
   const hasOptions = product.optionGroupIds.length > 0;
+  const showStepper = !hasOptions && quantity > 0;
+  useEffect(() => {
+    if (!swappedRef.current) return;
+    swappedRef.current = false;
+    // The last button: "+" of the new stepper, or "Add" again.
+    const buttons = controlRef.current?.querySelectorAll('button') ?? [];
+    buttons[buttons.length - 1]?.focus();
+  }, [showStepper]);
   return (
     <li className="flex min-h-16 items-center gap-3 py-3">
       <div className="min-w-0 flex-1">
@@ -468,25 +492,37 @@ function ProductRow({
           </p>
         ) : null}
       </div>
-      {!product.available ? (
-        <span className="shrink-0 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-fg-muted">
-          {t('qr.soldOut')}
-        </span>
-      ) : !hasOptions && quantity > 0 ? (
-        <QuantityStepper name={product.name} quantity={quantity} onChange={onChange} />
-      ) : (
-        <button
-          type="button"
-          disabled={!hasOptions && !canAdd}
-          onClick={onAdd}
-          aria-haspopup={hasOptions ? 'dialog' : undefined}
-          aria-label={`${t('qr.add')}: ${product.name}`}
-          className={cx(buttonStyles.soft, 'shrink-0')}
-        >
-          <Plus aria-hidden className="size-4" />
-          {t('qr.add')}
-        </button>
-      )}
+      <div ref={controlRef} className="flex shrink-0">
+        {!product.available ? (
+          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-semibold text-fg-muted">
+            {t('qr.soldOut')}
+          </span>
+        ) : showStepper ? (
+          <QuantityStepper
+            name={product.name}
+            quantity={quantity}
+            onChange={(next) => {
+              swappedRef.current = next === 0;
+              onChange(next);
+            }}
+          />
+        ) : (
+          <button
+            type="button"
+            disabled={!hasOptions && !canAdd}
+            onClick={() => {
+              swappedRef.current = !hasOptions;
+              onAdd();
+            }}
+            aria-haspopup={hasOptions ? 'dialog' : undefined}
+            aria-label={`${t('qr.add')}: ${product.name}`}
+            className={buttonStyles.soft}
+          >
+            <Plus aria-hidden className="size-4" />
+            {t('qr.add')}
+          </button>
+        )}
+      </div>
     </li>
   );
 }

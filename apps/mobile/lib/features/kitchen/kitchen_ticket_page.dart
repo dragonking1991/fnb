@@ -385,6 +385,10 @@ class _ItemRow extends ConsumerWidget {
                     item.name,
                     style: const TextStyle(fontSize: FnbTypeScale.lg, fontWeight: FontWeight.w600),
                   ),
+                  if (item.options.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    _ItemOptions(item.options),
+                  ],
                   const SizedBox(height: FnbSpacing.s1),
                   KitchenStatusBadge(item.status),
                 ],
@@ -421,6 +425,40 @@ class _ItemRow extends ConsumerWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// The options of a line, as large as the cook needs: "Size: L · Đường: Ít".
+class _ItemOptions extends ConsumerWidget {
+  const _ItemOptions(this.options);
+
+  final List<KitchenOption> options;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translatorProvider);
+    final palette = context.palette;
+    final text = kitchenOptionsText(options);
+    return Semantics(
+      label: '${t(T.ordersOptionsLabel)}: $text',
+      excludeSemantics: true,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Icon(LucideIcons.slidersHorizontal, size: 16, color: palette.primary),
+          ),
+          const SizedBox(width: FnbSpacing.s2),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontSize: FnbTypeScale.md, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

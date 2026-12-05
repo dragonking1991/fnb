@@ -342,48 +342,70 @@ export class MenuService {
     const branchIds = input.prices.map((p) => p.branchId);
     if (!branchIds.every((id) => canAccessBranch(principal, id)))
       throw ApiError.forbidden('branch_forbidden');
-    const view = await this.db.withTenant(contextOf(principal), async (trx) => {
+    const { view, changed } = await this.db.withTenant(contextOf(principal), async (trx) => {
       const product = await trx
         .selectFrom('products')
         .select(['id', 'name', 'price_vnd'])
         .where('id', '=', productId)
         .executeTakeFirst();
       if (!product) throw ApiError.notFound();
-      const stamp = { updated_at: new Date(), updated_by: principal.userId };
-      await trx
-        .insertInto('branch_products')
-        .values(
-          input.prices.map((p) => ({
-            tenant_id: principal.tenantId,
-            branch_id: p.branchId,
-            product_id: productId,
-            price_vnd: p.priceVnd === product.price_vnd ? null : p.priceVnd,
-            ...stamp,
-          })),
-        )
-        .onConflict((oc) =>
-          oc.columns(['tenant_id', 'branch_id', 'product_id']).doUpdateSet((eb) => ({
-            price_vnd: eb.ref('excluded.price_vnd'),
-            updated_at: eb.ref('excluded.updated_at'),
-            updated_by: eb.ref('excluded.updated_by'),
-          })),
-        )
-        .execute();
-      await trx
-        .deleteFrom('branch_products')
+      const current = await trx
+        .selectFrom('branch_products')
+        .select(['branch_id', 'price_vnd'])
         .where('product_id', '=', productId)
         .where('branch_id', 'in', branchIds)
-        .where('price_vnd', 'is', null)
-        .where('is_available', '=', true)
         .execute();
-      await this.record(trx, principal, meta, 'menu.branch_prices_updated', {
-        entityType: 'product',
-        entityId: productId,
-        data: { name: product.name, storePriceVnd: product.price_vnd, prices: input.prices },
+      const before = new Map(current.map((row) => [row.branch_id, row.price_vnd]));
+      // null on either side = the store price.
+      const changes = input.prices.flatMap(({ branchId, priceVnd }) => {
+        const from = before.get(branchId) ?? null;
+        const to = priceVnd === product.price_vnd ? null : priceVnd;
+        return from === to ? [] : [{ branchId, from, to }];
       });
-      return loadMenuAdmin(trx, principal);
+      if (changes.length > 0) {
+        const stamp = { updated_at: new Date(), updated_by: principal.userId };
+        await trx
+          .insertInto('branch_products')
+          .values(
+            changes.map((c) => ({
+              tenant_id: principal.tenantId,
+              branch_id: c.branchId,
+              product_id: productId,
+              price_vnd: c.to,
+              ...stamp,
+            })),
+          )
+          .onConflict((oc) =>
+            oc.columns(['tenant_id', 'branch_id', 'product_id']).doUpdateSet((eb) => ({
+              price_vnd: eb.ref('excluded.price_vnd'),
+              updated_at: eb.ref('excluded.updated_at'),
+              updated_by: eb.ref('excluded.updated_by'),
+            })),
+          )
+          .execute();
+        await trx
+          .deleteFrom('branch_products')
+          .where('product_id', '=', productId)
+          .where(
+            'branch_id',
+            'in',
+            changes.map((c) => c.branchId),
+          )
+          .where('price_vnd', 'is', null)
+          .where('is_available', '=', true)
+          .execute();
+        await this.record(trx, principal, meta, 'menu.branch_prices_updated', {
+          entityType: 'product',
+          entityId: productId,
+          data: { name: product.name, storePriceVnd: product.price_vnd, changes },
+        });
+      }
+      return {
+        view: await loadMenuAdmin(trx, principal),
+        changed: changes.map((c) => c.branchId),
+      };
     });
-    for (const branchId of branchIds) {
+    for (const branchId of changed) {
       this.realtime.emit(rooms.branchStaff(principal.tenantId, branchId), 'menu.changed', {
         branchId,
       });
@@ -429,7 +451,12 @@ export class MenuService {
         await trx
           .insertInto('branch_products')
           .values(
-            soldOutProducts.map((id) => ({ ...keys, product_id: id, is_available: false, ...stamp })),
+            soldOutProducts.map((id) => ({
+              ...keys,
+              product_id: id,
+              is_available: false,
+              ...stamp,
+            })),
           )
           .onConflict((oc) =>
             oc
@@ -459,7 +486,12 @@ export class MenuService {
         await trx
           .insertInto('branch_modifiers')
           .values(
-            soldOutOptions.map((id) => ({ ...keys, modifier_id: id, is_available: false, ...stamp })),
+            soldOutOptions.map((id) => ({
+              ...keys,
+              modifier_id: id,
+              is_available: false,
+              ...stamp,
+            })),
           )
           .onConflict((oc) =>
             oc
@@ -699,9 +731,14 @@ export class MenuService {
     });
   }
 
-  reorder(principal: Principal, input: ReorderMenuRequest, meta: ClientMeta): Promise<MenuAdminView> {
+  reorder(
+    principal: Principal,
+    input: ReorderMenuRequest,
+    meta: ClientMeta,
+  ): Promise<MenuAdminView> {
     return this.change(principal, async (trx) => {
-      if (input.categoryIds) await reposition(trx, 'menu_categories', input.categoryIds, 'categoryIds');
+      if (input.categoryIds)
+        await reposition(trx, 'menu_categories', input.categoryIds, 'categoryIds');
       if (input.productIds) await reposition(trx, 'products', input.productIds, 'productIds');
       if (input.optionGroupIds)
         await reposition(trx, 'modifier_groups', input.optionGroupIds, 'optionGroupIds');

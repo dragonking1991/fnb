@@ -3,6 +3,7 @@ import {
   KITCHEN_SETTABLE_STATUSES,
   KITCHEN_STATUSES,
   KITCHEN_TRANSITIONS,
+  MENU_LIMITS,
   MODULE_CATALOG,
   MODULE_KEYS,
   ORDER_LIMITS,
@@ -28,10 +29,12 @@ export function generateOrderRules(): string {
   const transitions = KITCHEN_STATUSES.map(
     (from) => `  ${dartString(from)}: ${list(KITCHEN_TRANSITIONS[from])},`,
   ).join('\n');
-  return `${HEADER('packages/contracts/src/schemas/{orders,voice,kitchen}.ts')}
+  return `${HEADER('packages/contracts/src/schemas/{orders,voice,kitchen,menu}.ts')}
 // The API enforces these; the app applies them first only to explain.
 
 ${limitsClass('OrderLimits', 'Order line caps (`ORDER_LIMITS`).', ORDER_LIMITS)}
+
+${limitsClass('MenuLimits', 'Menu caps (`MENU_LIMITS`).', MENU_LIMITS)}
 
 ${limitsClass('VoiceLimits', 'Voice draft caps (`VOICE_LIMITS`).', VOICE_LIMITS)}
 
