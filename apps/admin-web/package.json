@@ -15,7 +15,7 @@
     "@fnb/design-tokens": "workspace:*",
     "@fnb/i18n": "workspace:*",
     "@fnb/web-kit": "workspace:*",
-    "lucide-react": "^1.0.0",
+    "lucide-react": "^1.84.0",
     "next": "^16.4.0",
     "qr": "^0.7.2",
     "react": "^19.3.0",
