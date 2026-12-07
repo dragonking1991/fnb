@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/auth/device_identity.dart';
 import '../../core/config/app_config.dart';
+import '../../core/i18n/translator.dart';
 import '../../core/preferences/preferences.dart';
 import '../../core/theme/app_theme.dart';
 import '../../generated/design_tokens.g.dart';
@@ -27,6 +30,51 @@ class SurfacePickerScreen extends ConsumerWidget {
     final t = ref.watch(translatorProvider);
     final current = ref.watch(preferencesProvider.select((p) => p.surface));
     final palette = context.palette;
+    return ref
+        .watch(deviceIdentityProvider)
+        .when(
+          data: (identity) {
+            final surfaces = switch (identity?.kind) {
+              'pos' => [AppSurface.pos],
+              'waiter' => [AppSurface.waiter],
+              'kds' => [AppSurface.kds],
+              'owner' => [AppSurface.owner],
+              _ => const <AppSurface>[],
+            };
+            if (surfaces.isEmpty) {
+              return Scaffold(
+                body: SafeArea(
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(t(T.deviceEnrollRequired)),
+                        const SizedBox(height: FnbSpacing.s3),
+                        TextButton(
+                          onPressed: () => context.go('/login'),
+                          child: Text(t(T.deviceEnrollBack)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }
+            return _buildPicker(context, ref, t, palette, current, surfaces);
+          },
+          loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+          error: (_, _) => Scaffold(body: Center(child: Text(t(T.errorsInternalError)))),
+        );
+  }
+
+  Widget _buildPicker(
+    BuildContext context,
+    WidgetRef ref,
+    Translator t,
+    FnbPalette palette,
+    AppSurface? current,
+    List<AppSurface> surfaces,
+  ) {
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -45,7 +93,7 @@ class SurfacePickerScreen extends ConsumerWidget {
                   const SizedBox(height: FnbSpacing.s1),
                   Text(t(T.posChooseSurfaceHint), style: TextStyle(color: palette.fgMuted)),
                   const SizedBox(height: FnbSpacing.s6),
-                  for (final surface in kDeviceSurfaces) ...[
+                  for (final surface in surfaces) ...[
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(

@@ -186,7 +186,18 @@ way):
   says what to do (move them to another category first). An empty branch price = sell at the
   store price.
 
-## 7. Reference screenshots
+## 7. Device enrollment
+
+- Admin web `/devices`: choose a branch, name and role; the 10-digit code appears once with its
+  10-minute expiry. Revocation asks for confirmation and explains that the device is signed out
+  immediately.
+- The app has a separate **Activate this device** sign-in flow: enter the restaurant code and
+  activation code; errors do not reveal the code's state. The per-device key is stored in
+  Keychain/Keystore, not preferences.
+- After sign-in, the device can select only the surface matching its registered role; the API
+  enforces both surface and branch, rather than relying on hidden UI choices.
+
+## 8. Reference screenshots
 
 Login, Dashboard, Modules (toggle with dependency explanations), Custom text (HTML blocked
 inline), and guest QR ordering (light/dark, vi/en, bottom sheet, order confirmation, voice

@@ -6,6 +6,8 @@ export const ERROR_CODES = [
   'validation_failed',
   'unauthenticated',
   'invalid_credentials',
+  'invalid_enrollment',
+  'device_surface_forbidden',
   'token_expired',
   'token_revoked',
   'forbidden',

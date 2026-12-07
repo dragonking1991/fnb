@@ -165,7 +165,16 @@ trong component.
 - Danh mục còn món (kể cả món ẩn) không xoá được và được nói rõ cách làm (chuyển món sang danh
   mục khác trước). Giá chi nhánh để trống = bán theo giá chung.
 
-## 7. Ảnh chụp tham chiếu
+## 7. Ghép thiết bị
+
+- Web quản trị `/devices`: chọn chi nhánh, tên và vai trò; mã 10 số hiện đúng một lần, kèm giờ
+  hết hạn 10 phút. Hộp xác nhận trước khi thu hồi cho biết thiết bị sẽ bị đăng xuất ngay.
+- App đăng nhập có luồng **Kích hoạt thiết bị** riêng: nhập mã quán + mã kích hoạt, báo lỗi
+  không tiết lộ trạng thái mã; khoá riêng lưu trong Keychain/Keystore, không trong preferences.
+- Sau khi đăng nhập, chỉ surface đúng với vai trò thiết bị được phép chọn; API cũng kiểm tra
+  surface và chi nhánh, không chỉ ẩn lựa chọn ở giao diện.
+
+## 8. Ảnh chụp tham chiếu
 
 Đăng nhập, Tổng quan, Tính năng (bật/tắt kèm giải thích phụ thuộc), Tuỳ chỉnh văn bản
 (chặn HTML ngay tại dòng), trang gọi món QR (sáng/tối, vi/en, bottom sheet, xác nhận đơn,

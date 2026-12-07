@@ -16,6 +16,7 @@ import { endpointSecretAad } from '../src/modules/payments/secrets.js';
 
 export const PASSWORD = 'integration-Passw0rd!';
 export const ENCRYPTION_KEY = randomBytes(32).toString('base64');
+const WEB_BFF_LOGIN_SECRET = randomBytes(32).toString('base64url');
 
 export function testConfig(): AppConfig {
   return loadConfig({
@@ -25,6 +26,7 @@ export function testConfig(): AppConfig {
     DATABASE_POOL_MAX: '5',
     REDIS_URL: inject('redisUrl'),
     JWT_ACCESS_SECRET: randomBytes(48).toString('base64url'),
+    WEB_BFF_LOGIN_SECRET,
     SECRETS_ENCRYPTION_KEY: ENCRYPTION_KEY,
     CORS_ORIGINS: 'http://localhost:3000',
     TRUST_PROXY: 'false',
@@ -132,8 +134,9 @@ export async function login(
 ) {
   const res = await app.inject({
     method: 'POST',
-    url: '/v1/auth/login',
+    url: '/v1/auth/web-login',
     remoteAddress: randomIp(),
+    headers: { 'x-fnb-web-login': WEB_BFF_LOGIN_SECRET },
     payload: { tenantCode, username, password },
   });
   return { status: res.statusCode, body: res.json<Record<string, string>>() };

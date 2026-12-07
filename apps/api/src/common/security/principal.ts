@@ -1,4 +1,4 @@
-import type { ModuleKey, PermissionKey, Plan } from '@fnb/contracts';
+import type { DeviceKind, ModuleKey, PermissionKey, Plan } from '@fnb/contracts';
 import type { TenantContext } from '../../infra/database/database.js';
 
 /** Authenticated staff member, rebuilt from the database on every request. */
@@ -12,6 +12,8 @@ export interface Principal {
   readonly username: string;
   readonly displayName: string;
   readonly sessionId: string;
+  readonly deviceKind: DeviceKind | null;
+  readonly deviceBranchId: string | null;
   readonly roles: readonly string[];
   /** Effective permissions: granted AND owned by an enabled module. */
   readonly permissions: ReadonlySet<PermissionKey>;

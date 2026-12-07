@@ -24,6 +24,7 @@ export const configSchema = z.object({
   DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(20),
   REDIS_URL: z.url({ protocol: /^rediss?$/ }),
   JWT_ACCESS_SECRET: secretBytes(32, 'base64url'),
+  WEB_BFF_LOGIN_SECRET: secretBytes(32, 'base64url'),
   JWT_ISSUER: z.string().min(1).default('fnb-api'),
   JWT_AUDIENCE: z.string().min(1).default('fnb-clients'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).max(3600).default(900),

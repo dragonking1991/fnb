@@ -45,16 +45,16 @@ App: `cd apps/mobile && flutter run --dart-define=API_URL=http://10.0.2.2:4000`
 
 | Tài liệu                                                | Nội dung                                                                 |
 | ------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [docs/ROADMAP.md](docs/ROADMAP.md)                      | **Kế hoạch chi tiết**: giai đoạn, sprint, nghiệm thu, Definition of Done |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)            | Kiến trúc, cấu trúc monorepo, luồng chính, triển khai                    |
-| [docs/ROLES.md](docs/ROLES.md)                          | Vai trò × thiết bị × quyền                                               |
-| [docs/MODULES.md](docs/MODULES.md)                      | Bật/tắt module, cấu hình, thêm module mới, tuỳ chỉnh văn bản             |
-| [docs/SECURITY.md](docs/SECURITY.md)                    | Mô hình mối đe doạ, biện pháp, checklist production                      |
-| [docs/DATABASE.md](docs/DATABASE.md)                    | Vai trò DB, RLS, bất biến tiền, mẫu bảng mới                             |
-| [docs/UX.md](docs/UX.md) · [docs/I18N.md](docs/I18N.md) | Hệ thiết kế, sáng/tối, a11y · đa ngôn ngữ                                |
-| [docs/CONVENTIONS.md](docs/CONVENTIONS.md)              | Quy ước code TS/Dart/SQL, git                                            |
-| [docs/EXTENSIONS.md](docs/EXTENSIONS.md)                | Hướng mở rộng đáng làm, xếp ưu tiên                                      |
-| [docs/adr/](docs/adr)                                   | Các quyết định kiến trúc                                                 |
+| [docs/en/ROADMAP.md](docs/en/ROADMAP.md)                      | **Kế hoạch chi tiết**: giai đoạn, sprint, nghiệm thu, Definition of Done |
+| [docs/en/ARCHITECTURE.md](docs/en/ARCHITECTURE.md)            | Kiến trúc, cấu trúc monorepo, luồng chính, triển khai                    |
+| [docs/en/ROLES.md](docs/en/ROLES.md)                          | Vai trò × thiết bị × quyền                                               |
+| [docs/en/MODULES.md](docs/en/MODULES.md)                      | Bật/tắt module, cấu hình, thêm module mới, tuỳ chỉnh văn bản             |
+| [docs/en/SECURITY.md](docs/en/SECURITY.md)                    | Mô hình mối đe doạ, biện pháp, checklist production                      |
+| [docs/en/DATABASE.md](docs/en/DATABASE.md)                    | Vai trò DB, RLS, bất biến tiền, mẫu bảng mới                             |
+| [docs/en/UX.md](docs/en/UX.md) · [docs/en/I18N.md](docs/en/I18N.md) | Hệ thiết kế, sáng/tối, a11y · đa ngôn ngữ                                |
+| [docs/en/CONVENTIONS.md](docs/en/CONVENTIONS.md)              | Quy ước code TS/Dart/SQL, git                                            |
+| [docs/en/EXTENSIONS.md](docs/en/EXTENSIONS.md)                | Hướng mở rộng đáng làm, xếp ưu tiên                                      |
+| [docs/en/adr/](docs/en/adr)                                   | Các quyết định kiến trúc                                                 |
 | [English documentation](docs/en/README.md)              | English versions of the documentation and ADRs                           |
 
 Ý tưởng ban đầu: [note.md](note.md).

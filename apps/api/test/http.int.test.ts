@@ -85,7 +85,13 @@ describe('authentication', () => {
         url: '/v1/auth/login',
         remoteAddress: attacker,
         headers: { authorization: `Bearer forged-${i}` },
-        payload: { tenantCode: 'no-such-shop', username: `guess${i}`, password: 'x' },
+        payload: {
+          tenantCode: 'no-such-shop',
+          username: `guess${i}`,
+          password: 'x',
+          deviceId: '00000000-0000-4000-8000-000000000001',
+          deviceSecret: 'A'.repeat(43),
+        },
       });
       statuses.push(res.statusCode);
     }

@@ -174,9 +174,20 @@ Observations:
   and a save that changes nothing is neither audited nor broadcast as `menu.changed`;
   integration test "prices products per branch…" (`apps/api/test/menu.int.test.ts`).
 
+### Device enrollment (1.5)
+
+- Ten-digit activation codes are HMAC-SHA-256 hashed, single-use, and expire after 10 minutes.
+  The endpoint is limited to 5 attempts/minute per IP and 60/minute per tenant to reduce
+  distributed guessing.
+- A random 256-bit device key is returned only during activation; the server stores its
+  SHA-256 hash and the app stores it in Keychain/Keystore. App login requires the device ID
+  and key; sessions are bound to their branch and surface, and revocation invalidates sessions
+  and disconnects realtime.
+- Web login uses a separate BFF endpoint protected by a 256-bit secret shared only between the
+  API and admin-web servers.
+
 ## 5. Remaining roadmap items
 
-Device enrollment (per-device keys), signing offline events, two-step verification for
-payout-account changes, owner MFA, principal caching (currently reloaded from DB every
-request — secure but costly), and per-tenant rate limits. See
-[ROADMAP.md](ROADMAP.md) and [EXTENSIONS.md](EXTENSIONS.md).
+Signing offline events, two-step verification for payout-account changes, owner MFA, principal
+caching (currently reloaded from DB every request — secure but costly), and per-tenant rate
+limits. See [ROADMAP.md](ROADMAP.md) and [EXTENSIONS.md](EXTENSIONS.md).

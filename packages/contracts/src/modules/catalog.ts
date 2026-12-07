@@ -108,6 +108,14 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       },
       {
         surface: 'admin',
+        route: '/devices',
+        labelKey: 'nav.devices',
+        icon: 'settings',
+        requires: 'device.manage',
+        order: 815,
+      },
+      {
+        surface: 'admin',
         route: '/settings/modules',
         labelKey: 'nav.modules',
         icon: 'puzzle',

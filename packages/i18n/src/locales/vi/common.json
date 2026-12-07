@@ -104,6 +104,7 @@
     "printers": "Máy in",
     "staff": "Nhân viên",
     "branches": "Chi nhánh",
+    "devices": "Thiết bị",
     "modules": "Tính năng",
     "texts": "Tuỳ chỉnh văn bản",
     "bankAccounts": "Tài khoản nhận tiền",
@@ -140,10 +141,27 @@
       "confirm": "Xác nhận"
     }
   },
+  "device": {
+    "enroll": {
+      "action": "Kích hoạt thiết bị",
+      "title": "Kích hoạt thiết bị",
+      "description": "Nhập mã quán và mã kích hoạt 10 chữ số do quản lý cung cấp.",
+      "tenantCode": "Mã quán",
+      "code": "Mã kích hoạt 10 chữ số",
+      "submit": "Kích hoạt",
+      "required": "Hãy kích hoạt thiết bị trước khi đăng nhập.",
+      "invalid": "Mã không hợp lệ, đã hết hạn hoặc đã được sử dụng.",
+      "unavailable": "Không thể kích hoạt thiết bị. Kiểm tra kết nối rồi thử lại.",
+      "success": "Thiết bị đã được kích hoạt. Hãy đăng nhập bằng tài khoản nhân viên.",
+      "back": "Quay lại đăng nhập"
+    }
+  },
   "errors": {
     "validation_failed": "Một số trường chưa hợp lệ.",
     "unauthenticated": "Vui lòng đăng nhập.",
     "invalid_credentials": "Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.",
+    "invalid_enrollment": "Mã không hợp lệ, đã hết hạn hoặc đã được sử dụng.",
+    "device_surface_forbidden": "Thiết bị này được đăng ký cho vai trò khác.",
     "token_expired": "Phiên đăng nhập đã hết hạn.",
     "token_revoked": "Bạn đã bị đăng xuất khỏi thiết bị này.",
     "forbidden": "Bạn không có quyền thực hiện thao tác này.",

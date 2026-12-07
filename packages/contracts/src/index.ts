@@ -8,6 +8,7 @@ export * from './modules/catalog.js';
 export * from './modules/resolve.js';
 export * from './schemas/common.js';
 export * from './schemas/auth.js';
+export * from './schemas/devices.js';
 export * from './schemas/app-config.js';
 export * from './schemas/orders.js';
 export * from './schemas/menu.js';

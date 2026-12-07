@@ -104,6 +104,7 @@
     "printers": "Printers",
     "staff": "Staff",
     "branches": "Branches",
+    "devices": "Devices",
     "modules": "Features",
     "texts": "Custom texts",
     "bankAccounts": "Payout accounts",
@@ -140,10 +141,27 @@
       "confirm": "Confirm"
     }
   },
+  "device": {
+    "enroll": {
+      "action": "Activate this device",
+      "title": "Activate device",
+      "description": "Enter the restaurant code and the 10-digit code provided by a manager.",
+      "tenantCode": "Restaurant code",
+      "code": "10-digit activation code",
+      "submit": "Activate",
+      "required": "Activate this device before signing in.",
+      "invalid": "That code is invalid, expired or already used.",
+      "unavailable": "Could not activate the device. Check your connection and try again.",
+      "success": "Device activated. Sign in with your staff account.",
+      "back": "Back to sign in"
+    }
+  },
   "errors": {
     "validation_failed": "Some fields are invalid.",
     "unauthenticated": "Please sign in.",
     "invalid_credentials": "Store code, username or password is incorrect.",
+    "invalid_enrollment": "That code is invalid, expired or already used.",
+    "device_surface_forbidden": "This device is registered for a different role.",
     "token_expired": "Your session has expired.",
     "token_revoked": "You were signed out of this device.",
     "forbidden": "You don't have permission to do this.",

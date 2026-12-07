@@ -44,6 +44,8 @@ import { RolesService } from './modules/staff/roles.service.js';
 import { RolesController, StaffController } from './modules/staff/staff.controller.js';
 import { StaffService } from './modules/staff/staff.service.js';
 import { VoiceController } from './modules/voice/voice.controller.js';
+import { DevicesController } from './modules/devices/devices.controller.js';
+import { DevicesService } from './modules/devices/devices.service.js';
 
 /** Infrastructure shared by every feature module. */
 @Global()
@@ -86,6 +88,9 @@ class HealthModule {}
   exports: [LoginLockout, StepUpService],
 })
 class AuthModule {}
+
+@Module({ controllers: [DevicesController], providers: [DevicesService] })
+class DevicesModule {}
 
 @Module({
   imports: [AuthModule],
@@ -142,6 +147,7 @@ class KitchenModule {}
 export const FEATURE_MODULES = [
   HealthModule,
   AuthModule,
+  DevicesModule,
   AppConfigModule,
   StaffModule,
   CatalogModule,

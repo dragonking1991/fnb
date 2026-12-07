@@ -80,6 +80,22 @@ export interface AuthSessionsTable {
   revoke_reason: 'logout' | 'reuse_detected' | 'admin' | 'password_changed' | null;
 }
 
+export interface DevicesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  name: string;
+  kind: 'pos' | 'waiter' | 'kds' | 'hub' | 'owner';
+  status: Generated<'pending' | 'active' | 'revoked'>;
+  public_key: Buffer | null;
+  enrollment_code_hash: Buffer | null;
+  enrollment_expires_at: Timestamp | null;
+  device_secret_hash: Buffer | null;
+  enrolled_at: Timestamp | null;
+  revoked_at: Timestamp | null;
+  created_at: CreatedAt;
+}
+
 export interface RefreshTokensTable {
   id: Generated<string>;
   tenant_id: string;
@@ -388,6 +404,7 @@ export interface DB {
   user_roles: UserRolesTable;
   user_branches: UserBranchesTable;
   auth_sessions: AuthSessionsTable;
+  devices: DevicesTable;
   refresh_tokens: RefreshTokensTable;
   tenant_modules: TenantModulesTable;
   tenant_texts: TenantTextsTable;

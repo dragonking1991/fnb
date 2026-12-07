@@ -47,6 +47,43 @@
     "qr_ordering": {
       "name": "QR table ordering",
       "description": "Guests order from their phone, staff confirm",
+      "devices": {
+        "title": "Devices",
+        "description": "Activate staff phones and tablets with a one-time code. Revoking a device ends its sessions immediately.",
+        "add": "Add device",
+        "empty": "No devices registered yet.",
+        "branch": "Branch",
+        "name": "Device name",
+        "kind": {
+          "label": "Device role",
+          "pos": "Point of sale",
+          "waiter": "Waiter",
+          "kds": "Kitchen display",
+          "owner": "Owner"
+        },
+        "status": {
+          "pending": "Waiting for activation",
+          "active": "Active",
+          "revoked": "Revoked"
+        },
+        "createdAt": "Created {time}",
+        "enrolledAt": "Activated {time}",
+        "revoke": "Revoke device",
+        "revokeTitle": "Revoke device?",
+        "revokeDescription": "{name} will be signed out immediately and must be activated again.",
+        "revoked": "Device revoked; its sessions have ended.",
+        "create": {
+          "title": "Register a device",
+          "description": "Choose its branch and role. The activation code is shown once and expires in 10 minutes.",
+          "submit": "Create activation code"
+        },
+        "code": {
+          "title": "Activation code — show this once",
+          "hint": "Enter this code on the device with the restaurant code. The code cannot be viewed again.",
+          "expires": "Expires at {time}",
+          "dismiss": "Hide code"
+        }
+      },
       "settings": {
         "autoConfirm": "Confirm guest orders automatically (straight to the kitchen)",
         "requireStaffOpenedSession": "Only accept orders once staff have opened the table"

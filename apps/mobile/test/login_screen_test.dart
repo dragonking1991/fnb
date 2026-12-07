@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fnb_mobile/core/auth/device_identity.dart';
 import 'package:fnb_mobile/core/auth/session.dart';
 import 'package:fnb_mobile/core/auth/token_store.dart';
 import 'package:fnb_mobile/core/network/api_client.dart';
@@ -26,14 +27,25 @@ Widget _app({
   required Brightness brightness,
   required http.Client client,
   TokenStore? store,
+  DeviceIdentityStore? identityStore,
 }) {
   final tokens = store ?? MemoryTokenStore();
+  final device =
+      identityStore ??
+      MemoryDeviceIdentityStore(
+        const DeviceIdentity(
+          id: '00000000-0000-4000-8000-000000000001',
+          secret: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
+          kind: 'pos',
+        ),
+      );
   return ProviderScope(
     overrides: [
       preferencesProvider.overrideWith(
         () => _FixedPreferences(Preferences(themeMode: ThemeMode.system, locale: locale)),
       ),
       tokenStoreProvider.overrideWithValue(tokens),
+      deviceIdentityStoreProvider.overrideWithValue(device),
       apiClientProvider.overrideWithValue(
         ApiClient(baseUrl: Uri.parse('http://api.test/'), tokens: tokens, httpClient: client),
       ),
@@ -97,6 +109,8 @@ void main() {
         'tenantCode': 'demo',
         'username': 'cashier',
         'password': 'secret-pass',
+        'deviceId': '00000000-0000-4000-8000-000000000001',
+        'deviceSecret': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
       });
       return http.Response(
         jsonEncode({
@@ -114,5 +128,24 @@ void main() {
     );
     await _fillAndSubmit(tester);
     expect((await store.read())?.refreshToken, 'rt');
+  });
+
+  testWidgets('requires device enrollment before calling the login API', (tester) async {
+    var calls = 0;
+    final client = MockClient((_) async {
+      calls++;
+      return http.Response('{}', 500);
+    });
+    await tester.pumpWidget(
+      _app(
+        locale: 'en',
+        brightness: Brightness.light,
+        client: client,
+        identityStore: MemoryDeviceIdentityStore(),
+      ),
+    );
+    await _fillAndSubmit(tester);
+    expect(calls, 0);
+    expect(find.text('Activate this device before signing in.'), findsOneWidget);
   });
 }

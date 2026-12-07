@@ -13,14 +13,25 @@ import {
 export const REFRESH_TOKEN_PATTERN =
   /^rt1\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[A-Za-z0-9_-]{43}$/;
 
-export const loginRequestSchema = z.strictObject({
+const loginCredentialsSchema = z.strictObject({
   tenantCode: tenantCodeSchema,
   username: usernameSchema,
   // Existing passwords are only bounded (hash-DoS); policy applies on change.
   password: z.string().min(1).max(128),
-  deviceId: uuidSchema.optional(),
+});
+
+export const loginRequestSchema = loginCredentialsSchema.extend({
+  deviceId: uuidSchema,
+  deviceSecret: z
+    .string()
+    .min(43)
+    .max(43)
+    .regex(/^[A-Za-z0-9_-]+$/),
 });
 export type LoginRequest = z.infer<typeof loginRequestSchema>;
+
+export const webLoginRequestSchema = loginCredentialsSchema;
+export type WebLoginRequest = z.infer<typeof webLoginRequestSchema>;
 
 /** Self-service change; every other session of the user is signed out. */
 export const changePasswordRequestSchema = z

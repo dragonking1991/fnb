@@ -161,8 +161,18 @@ Ghi nhận:
   đổi gì thì không ghi audit, không phát `menu.changed`; test tích hợp "prices products per
   branch…" (`apps/api/test/menu.int.test.ts`).
 
+### Ghép thiết bị (1.5)
+
+- Mã kích hoạt 10 chữ số được HMAC-SHA-256, chỉ dùng một lần, hết hạn sau 10 phút; endpoint
+  giới hạn 5 lần/phút theo IP và 60 lần/phút theo tenant để giảm dò mã phân tán.
+- Khoá thiết bị ngẫu nhiên 256-bit chỉ trả về khi kích hoạt; server lưu SHA-256, app lưu trong
+  Keychain/Keystore. API bắt buộc ID + khoá khi đăng nhập app, ràng buộc phiên vào chi nhánh và
+  surface; thu hồi vô hiệu hoá phiên và ngắt realtime.
+- Đăng nhập web được tách sang endpoint BFF có secret 256-bit dùng chung giữa API và admin-web,
+  chỉ cấu hình ở máy chủ.
+
 ## 5. Còn lại theo lộ trình
 
-Ghép thiết bị (khoá riêng/thiết bị), ký sự kiện offline, xác minh 2 bước khi đổi STK nhận
-tiền, MFA cho owner, cache principal (hiện tải lại từ DB mỗi request — an toàn nhưng tốn),
-giới hạn tốc độ theo tenant. Xem [ROADMAP.md](ROADMAP.md) và [EXTENSIONS.md](EXTENSIONS.md).
+Ký sự kiện offline, xác minh 2 bước khi đổi STK nhận tiền, MFA cho owner, cache principal (hiện
+tải lại từ DB mỗi request — an toàn nhưng tốn), giới hạn tốc độ theo tenant. Xem
+[ROADMAP.md](ROADMAP.md) và [EXTENSIONS.md](EXTENSIONS.md).

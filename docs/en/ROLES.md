@@ -107,6 +107,17 @@ Menu (`menu` module, `apps/api/src/modules/catalog`, tested in `apps/api/test/me
   open screens receive `menu.changed` and reload — store-wide for shared-menu edits, per branch
   for branch prices and sold-out changes.
 
+## Device enrollment and management
+
+- `device.manage` can create activation codes on `/devices`, list devices in the user's
+  permitted branches and revoke them. A 10-digit code is HMAC-SHA-256 hashed, shown once and
+  expires after 10 minutes; attempts are limited per IP and tenant. Each app stores its own
+  random key in Keychain/Keystore.
+- App login sends the device ID and key; the API creates a session only for an active device.
+  Each session is restricted to the registered branch and surface; revocation ends its sessions
+  and realtime connections immediately. Direct app login requires device credentials; web
+  sign-in uses a separate BFF endpoint protected by a shared server-side secret.
+
 ## 3. Permission matrix
 
 ⚠ = sensitive permission: the action is audited; money/inventory operations require a

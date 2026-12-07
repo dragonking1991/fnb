@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../env.dart';
 import '../network/api_client.dart';
 import '../network/api_problem.dart';
+import 'device_identity.dart';
 import 'token_store.dart';
 
 sealed class SessionState {
@@ -20,7 +21,7 @@ final class SignedOut extends SessionState {
   final bool expired;
 }
 
-enum LoginFailure { invalid, rateLimited, unavailable }
+enum LoginFailure { invalid, rateLimited, unavailable, deviceNotEnrolled }
 
 final tokenStoreProvider = Provider<TokenStore>((ref) => SecureTokenStore());
 
@@ -37,8 +38,15 @@ final sessionProvider = AsyncNotifierProvider<SessionController, SessionState>(
 
 class SessionController extends AsyncNotifier<SessionState> {
   @override
-  Future<SessionState> build() async =>
-      await ref.read(tokenStoreProvider).read() == null ? const SignedOut() : const SignedIn();
+  Future<SessionState> build() async {
+    final tokens = ref.read(tokenStoreProvider);
+    if (await tokens.read() == null) return const SignedOut();
+    if (await ref.read(deviceIdentityStoreProvider).read() == null) {
+      await tokens.clear();
+      return const SignedOut();
+    }
+    return const SignedIn();
+  }
 
   Future<LoginFailure?> login({
     required String tenantCode,
@@ -46,11 +54,19 @@ class SessionController extends AsyncNotifier<SessionState> {
     required String password,
   }) async {
     try {
+      final device = await ref.read(deviceIdentityStoreProvider).read();
+      if (device == null) return LoginFailure.deviceNotEnrolled;
       final json = await ref
           .read(apiClientProvider)
           .post(
             '/v1/auth/login',
-            body: {'tenantCode': tenantCode, 'username': username, 'password': password},
+            body: {
+              'tenantCode': tenantCode,
+              'username': username,
+              'password': password,
+              'deviceId': device.id,
+              'deviceSecret': device.secret,
+            },
             authenticated: false,
           );
       await ref.read(tokenStoreProvider).write(StoredSession.fromJson(json));

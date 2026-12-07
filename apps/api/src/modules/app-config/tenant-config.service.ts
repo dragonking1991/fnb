@@ -7,6 +7,7 @@ import {
   isEntitled,
   parseModuleSettings,
   type AppConfig,
+  type DeviceKind,
   type Locale,
   type ModuleAdminView,
   type ModuleKey,
@@ -43,6 +44,15 @@ export class TenantConfigService {
 
   /** Everything a client needs to render its surface for this user. */
   appConfig(principal: Principal, surface: Surface): Promise<AppConfig> {
+    const surfaceByDevice: Record<DeviceKind, Surface | null> = {
+      pos: 'pos',
+      waiter: 'waiter',
+      kds: 'kds',
+      owner: 'owner',
+      hub: null,
+    };
+    if (principal.deviceKind && surfaceByDevice[principal.deviceKind] !== surface)
+      throw ApiError.forbidden('device_surface_forbidden');
     return this.db.withTenant(contextOf(principal), async (trx) => {
       const modules = await loadModuleState(trx, principal.plan);
       const branches = await trx

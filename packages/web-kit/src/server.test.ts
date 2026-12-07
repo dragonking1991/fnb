@@ -35,6 +35,7 @@ describe('callApi', () => {
     vi.stubGlobal('fetch', fetchMock);
     const error = await callApi('http://api', '/v1/orders?x=1', {
       token: 'abc',
+      headers: { 'x-fnb-web-login': 'bff-secret', authorization: 'overridden' },
       forwardedFor: { 'x-forwarded-for': '203.0.113.7' },
     }).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiProblem);
@@ -42,6 +43,7 @@ describe('callApi', () => {
     const init = (fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1];
     expect(init.headers).toMatchObject({
       authorization: 'Bearer abc',
+      'x-fnb-web-login': 'bff-secret',
       'x-forwarded-for': '203.0.113.7',
     });
     expect(init.redirect).toBe('error');

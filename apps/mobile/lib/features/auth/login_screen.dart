@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -67,6 +68,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       LoginFailure.invalid => t(T.authLoginInvalid),
       LoginFailure.rateLimited => t(T.authLoginRateLimited),
       LoginFailure.unavailable => t(T.errorsInternalError),
+      LoginFailure.deviceNotEnrolled => t(T.deviceEnrollRequired),
       null => expired ? t(T.authSessionExpired) : null,
     };
     String? required(String? value) =>
@@ -160,6 +162,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
                             : Text(t(T.authLoginSubmit)),
+                      ),
+                      const SizedBox(height: FnbSpacing.s2),
+                      TextButton.icon(
+                        onPressed: _busy ? null : () => context.push('/enroll'),
+                        icon: const Icon(LucideIcons.smartphone),
+                        label: Text(t(T.deviceEnrollAction)),
                       ),
                     ],
                   ),

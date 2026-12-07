@@ -47,7 +47,11 @@ export class PrincipalService {
             j.onRef('u.tenant_id', '=', 's.tenant_id').onRef('u.id', '=', 's.user_id'),
           )
           .innerJoin('tenants as t', 't.id', 's.tenant_id')
+          .leftJoin('devices as d', (j) =>
+            j.onRef('d.tenant_id', '=', 's.tenant_id').onRef('d.id', '=', 's.device_id'),
+          )
           .select([
+            's.device_id',
             's.revoked_at',
             's.expires_at',
             'u.username',
@@ -59,6 +63,9 @@ export class PrincipalService {
             't.plan',
             't.status as tenant_status',
             't.config_version',
+            'd.kind as device_kind',
+            'd.branch_id as device_branch_id',
+            'd.status as device_status',
           ])
           .where('s.id', '=', claims.sessionId)
           .where('s.user_id', '=', claims.userId)
@@ -68,7 +75,8 @@ export class PrincipalService {
           !row ||
           row.revoked_at !== null ||
           row.expires_at.getTime() <= Date.now() ||
-          row.user_status !== 'active'
+          row.user_status !== 'active' ||
+          (row.device_id !== null && row.device_status !== 'active')
         ) {
           throw ApiError.unauthenticated('token_revoked');
         }
@@ -99,7 +107,9 @@ export class PrincipalService {
               .execute();
 
         const modules = await loadModuleState(trx, row.plan);
-        const branchIds = branchRows.map((b) => b.id);
+        const branchIds = branchRows
+          .map((b) => b.id)
+          .filter((id) => row.device_branch_id === null || id === row.device_branch_id);
         const granted = grants.flatMap((g) =>
           g.permission && isPermissionKey(g.permission) ? [g.permission] : [],
         );
@@ -113,11 +123,13 @@ export class PrincipalService {
           username: row.username,
           displayName: row.display_name,
           sessionId: claims.sessionId,
+          deviceKind: row.device_kind,
+          deviceBranchId: row.device_branch_id,
           roles: [...new Set(grants.map((g) => g.key))],
           permissions: effectivePermissions(granted, modules.enabled),
           grantedPermissions: new Set<PermissionKey>(granted),
           enabledModules: modules.enabled,
-          branchScope: row.all_branches ? '*' : branchIds,
+          branchScope: row.device_branch_id ? branchIds : row.all_branches ? '*' : branchIds,
           branchIds,
           accessTokenExpiresAt: claims.expiresAt,
         } satisfies Principal;

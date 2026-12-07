@@ -170,6 +170,17 @@ const Map<String, Map<String, String>> kMessages = {
     'dashboard.sampleData': 'Dữ liệu mẫu — kết nối module Báo cáo để xem số liệu thực.',
     'dashboard.title': 'Tổng quan',
     'dashboard.today': 'Hôm nay',
+    'device.enroll.action': 'Kích hoạt thiết bị',
+    'device.enroll.back': 'Quay lại đăng nhập',
+    'device.enroll.code': 'Mã kích hoạt 10 chữ số',
+    'device.enroll.description': 'Nhập mã quán và mã kích hoạt 10 chữ số do quản lý cung cấp.',
+    'device.enroll.invalid': 'Mã không hợp lệ, đã hết hạn hoặc đã được sử dụng.',
+    'device.enroll.required': 'Hãy kích hoạt thiết bị trước khi đăng nhập.',
+    'device.enroll.submit': 'Kích hoạt',
+    'device.enroll.success': 'Thiết bị đã được kích hoạt. Hãy đăng nhập bằng tài khoản nhân viên.',
+    'device.enroll.tenantCode': 'Mã quán',
+    'device.enroll.title': 'Kích hoạt thiết bị',
+    'device.enroll.unavailable': 'Không thể kích hoạt thiết bị. Kiểm tra kết nối rồi thử lại.',
     'deviceSettings.about': 'Thông tin ứng dụng',
     'deviceSettings.appearance': 'Giao diện',
     'deviceSettings.language': 'Ngôn ngữ',
@@ -183,10 +194,12 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.category_name_taken': 'Thực đơn đã có danh mục cùng tên.',
     'errors.category_not_empty': 'Danh mục vẫn còn món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
     'errors.conflict': 'Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.',
+    'errors.device_surface_forbidden': 'Thiết bị này được đăng ký cho vai trò khác.',
     'errors.forbidden': 'Bạn không có quyền thực hiện thao tác này.',
     'errors.idempotency_conflict': 'Yêu cầu này đã được xử lý.',
     'errors.internal_error': 'Hệ thống gặp sự cố. Vui lòng thử lại.',
     'errors.invalid_credentials': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
+    'errors.invalid_enrollment': 'Mã không hợp lệ, đã hết hạn hoặc đã được sử dụng.',
     'errors.kitchen_move_not_allowed': 'Món vừa được cập nhật ở máy khác hoặc không thể chuyển sang trạng thái này. Hãy tải lại danh sách.',
     'errors.last_branch': 'Quán phải luôn còn ít nhất một chi nhánh đang hoạt động.',
     'errors.last_owner': 'Quán phải luôn còn ít nhất một chủ quán đang hoạt động.',
@@ -578,6 +591,33 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.description': 'In phiếu bếp và hoá đơn qua máy in LAN',
     'modules.printing.name': 'In ấn',
     'modules.qr_ordering.description': 'Khách tự gọi món bằng điện thoại, nhân viên xác nhận',
+    'modules.qr_ordering.devices.add': 'Thêm thiết bị',
+    'modules.qr_ordering.devices.branch': 'Chi nhánh',
+    'modules.qr_ordering.devices.code.dismiss': 'Ẩn mã',
+    'modules.qr_ordering.devices.code.expires': 'Hết hạn lúc {time}',
+    'modules.qr_ordering.devices.code.hint': 'Nhập mã này trên thiết bị cùng mã quán. Không thể xem lại mã sau khi đóng.',
+    'modules.qr_ordering.devices.code.title': 'Mã kích hoạt — chỉ hiển thị một lần',
+    'modules.qr_ordering.devices.create.description': 'Chọn chi nhánh và vai trò. Mã kích hoạt chỉ hiển thị một lần và hết hạn sau 10 phút.',
+    'modules.qr_ordering.devices.create.submit': 'Tạo mã kích hoạt',
+    'modules.qr_ordering.devices.create.title': 'Đăng ký thiết bị',
+    'modules.qr_ordering.devices.createdAt': 'Tạo lúc {time}',
+    'modules.qr_ordering.devices.description': 'Kích hoạt điện thoại và máy tính bảng của nhân viên bằng mã dùng một lần. Thu hồi thiết bị sẽ kết thúc phiên ngay lập tức.',
+    'modules.qr_ordering.devices.empty': 'Chưa có thiết bị nào.',
+    'modules.qr_ordering.devices.enrolledAt': 'Kích hoạt lúc {time}',
+    'modules.qr_ordering.devices.kind.kds': 'Màn hình bếp',
+    'modules.qr_ordering.devices.kind.label': 'Vai trò thiết bị',
+    'modules.qr_ordering.devices.kind.owner': 'Chủ quán',
+    'modules.qr_ordering.devices.kind.pos': 'Thu ngân',
+    'modules.qr_ordering.devices.kind.waiter': 'Phục vụ',
+    'modules.qr_ordering.devices.name': 'Tên thiết bị',
+    'modules.qr_ordering.devices.revoke': 'Thu hồi thiết bị',
+    'modules.qr_ordering.devices.revokeDescription': '{name} sẽ bị đăng xuất ngay lập tức và cần kích hoạt lại.',
+    'modules.qr_ordering.devices.revokeTitle': 'Thu hồi thiết bị?',
+    'modules.qr_ordering.devices.revoked': 'Đã thu hồi thiết bị và kết thúc các phiên.',
+    'modules.qr_ordering.devices.status.active': 'Đang hoạt động',
+    'modules.qr_ordering.devices.status.pending': 'Đang chờ kích hoạt',
+    'modules.qr_ordering.devices.status.revoked': 'Đã thu hồi',
+    'modules.qr_ordering.devices.title': 'Thiết bị',
     'modules.qr_ordering.name': 'Gọi món QR tại bàn',
     'modules.qr_ordering.settings.autoConfirm': 'Tự xác nhận đơn của khách (gửi thẳng xuống bếp)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Chỉ nhận đơn khi nhân viên đã mở bàn',
@@ -597,6 +637,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.branches': 'Chi nhánh',
     'nav.dashboard': 'Tổng quan',
     'nav.deviceSettings': 'Cài đặt',
+    'nav.devices': 'Thiết bị',
     'nav.einvoices': 'Hoá đơn điện tử',
     'nav.inventory': 'Kho',
     'nav.kitchen': 'Bếp & Bar',
@@ -1127,6 +1168,17 @@ const Map<String, Map<String, String>> kMessages = {
     'dashboard.sampleData': 'Sample data — connect the Reports module to see live numbers.',
     'dashboard.title': 'Dashboard',
     'dashboard.today': 'Today',
+    'device.enroll.action': 'Activate this device',
+    'device.enroll.back': 'Back to sign in',
+    'device.enroll.code': '10-digit activation code',
+    'device.enroll.description': 'Enter the restaurant code and the 10-digit code provided by a manager.',
+    'device.enroll.invalid': 'That code is invalid, expired or already used.',
+    'device.enroll.required': 'Activate this device before signing in.',
+    'device.enroll.submit': 'Activate',
+    'device.enroll.success': 'Device activated. Sign in with your staff account.',
+    'device.enroll.tenantCode': 'Restaurant code',
+    'device.enroll.title': 'Activate device',
+    'device.enroll.unavailable': 'Could not activate the device. Check your connection and try again.',
     'deviceSettings.about': 'About',
     'deviceSettings.appearance': 'Appearance',
     'deviceSettings.language': 'Language',
@@ -1140,10 +1192,12 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.category_name_taken': 'The menu already has a category with this name.',
     'errors.category_not_empty': 'The category still has items (hidden ones included). Move them to another category before deleting it.',
     'errors.conflict': 'Someone else just changed this. Reload and try again.',
+    'errors.device_surface_forbidden': 'This device is registered for a different role.',
     'errors.forbidden': 'You don\'t have permission to do this.',
     'errors.idempotency_conflict': 'This request was already processed.',
     'errors.internal_error': 'Something went wrong on our side. Please try again.',
     'errors.invalid_credentials': 'Store code, username or password is incorrect.',
+    'errors.invalid_enrollment': 'That code is invalid, expired or already used.',
     'errors.kitchen_move_not_allowed': 'This item was just updated on another screen or can\'t move to that status. Reload the list.',
     'errors.last_branch': 'The store must always keep at least one active branch.',
     'errors.last_owner': 'The business must always keep at least one active owner.',
@@ -1535,6 +1589,33 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.description': 'Kitchen tickets and receipts on LAN printers',
     'modules.printing.name': 'Printing',
     'modules.qr_ordering.description': 'Guests order from their phone, staff confirm',
+    'modules.qr_ordering.devices.add': 'Add device',
+    'modules.qr_ordering.devices.branch': 'Branch',
+    'modules.qr_ordering.devices.code.dismiss': 'Hide code',
+    'modules.qr_ordering.devices.code.expires': 'Expires at {time}',
+    'modules.qr_ordering.devices.code.hint': 'Enter this code on the device with the restaurant code. The code cannot be viewed again.',
+    'modules.qr_ordering.devices.code.title': 'Activation code — show this once',
+    'modules.qr_ordering.devices.create.description': 'Choose its branch and role. The activation code is shown once and expires in 10 minutes.',
+    'modules.qr_ordering.devices.create.submit': 'Create activation code',
+    'modules.qr_ordering.devices.create.title': 'Register a device',
+    'modules.qr_ordering.devices.createdAt': 'Created {time}',
+    'modules.qr_ordering.devices.description': 'Activate staff phones and tablets with a one-time code. Revoking a device ends its sessions immediately.',
+    'modules.qr_ordering.devices.empty': 'No devices registered yet.',
+    'modules.qr_ordering.devices.enrolledAt': 'Activated {time}',
+    'modules.qr_ordering.devices.kind.kds': 'Kitchen display',
+    'modules.qr_ordering.devices.kind.label': 'Device role',
+    'modules.qr_ordering.devices.kind.owner': 'Owner',
+    'modules.qr_ordering.devices.kind.pos': 'Point of sale',
+    'modules.qr_ordering.devices.kind.waiter': 'Waiter',
+    'modules.qr_ordering.devices.name': 'Device name',
+    'modules.qr_ordering.devices.revoke': 'Revoke device',
+    'modules.qr_ordering.devices.revokeDescription': '{name} will be signed out immediately and must be activated again.',
+    'modules.qr_ordering.devices.revokeTitle': 'Revoke device?',
+    'modules.qr_ordering.devices.revoked': 'Device revoked; its sessions have ended.',
+    'modules.qr_ordering.devices.status.active': 'Active',
+    'modules.qr_ordering.devices.status.pending': 'Waiting for activation',
+    'modules.qr_ordering.devices.status.revoked': 'Revoked',
+    'modules.qr_ordering.devices.title': 'Devices',
     'modules.qr_ordering.name': 'QR table ordering',
     'modules.qr_ordering.settings.autoConfirm': 'Confirm guest orders automatically (straight to the kitchen)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Only accept orders once staff have opened the table',
@@ -1554,6 +1635,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.branches': 'Branches',
     'nav.dashboard': 'Dashboard',
     'nav.deviceSettings': 'Settings',
+    'nav.devices': 'Devices',
     'nav.einvoices': 'E-invoices',
     'nav.inventory': 'Inventory',
     'nav.kitchen': 'Kitchen & bar',
@@ -2087,6 +2169,17 @@ abstract final class T {
   static const String dashboardSampleData = 'dashboard.sampleData';
   static const String dashboardTitle = 'dashboard.title';
   static const String dashboardToday = 'dashboard.today';
+  static const String deviceEnrollAction = 'device.enroll.action';
+  static const String deviceEnrollBack = 'device.enroll.back';
+  static const String deviceEnrollCode = 'device.enroll.code';
+  static const String deviceEnrollDescription = 'device.enroll.description';
+  static const String deviceEnrollInvalid = 'device.enroll.invalid';
+  static const String deviceEnrollRequired = 'device.enroll.required';
+  static const String deviceEnrollSubmit = 'device.enroll.submit';
+  static const String deviceEnrollSuccess = 'device.enroll.success';
+  static const String deviceEnrollTenantCode = 'device.enroll.tenantCode';
+  static const String deviceEnrollTitle = 'device.enroll.title';
+  static const String deviceEnrollUnavailable = 'device.enroll.unavailable';
   static const String deviceSettingsAbout = 'deviceSettings.about';
   static const String deviceSettingsAppearance = 'deviceSettings.appearance';
   static const String deviceSettingsLanguage = 'deviceSettings.language';
@@ -2100,10 +2193,12 @@ abstract final class T {
   static const String errorsCategoryNameTaken = 'errors.category_name_taken';
   static const String errorsCategoryNotEmpty = 'errors.category_not_empty';
   static const String errorsConflict = 'errors.conflict';
+  static const String errorsDeviceSurfaceForbidden = 'errors.device_surface_forbidden';
   static const String errorsForbidden = 'errors.forbidden';
   static const String errorsIdempotencyConflict = 'errors.idempotency_conflict';
   static const String errorsInternalError = 'errors.internal_error';
   static const String errorsInvalidCredentials = 'errors.invalid_credentials';
+  static const String errorsInvalidEnrollment = 'errors.invalid_enrollment';
   static const String errorsKitchenMoveNotAllowed = 'errors.kitchen_move_not_allowed';
   static const String errorsLastBranch = 'errors.last_branch';
   static const String errorsLastOwner = 'errors.last_owner';
@@ -2495,6 +2590,33 @@ abstract final class T {
   static const String modulesPrintingDescription = 'modules.printing.description';
   static const String modulesPrintingName = 'modules.printing.name';
   static const String modulesQrOrderingDescription = 'modules.qr_ordering.description';
+  static const String modulesQrOrderingDevicesAdd = 'modules.qr_ordering.devices.add';
+  static const String modulesQrOrderingDevicesBranch = 'modules.qr_ordering.devices.branch';
+  static const String modulesQrOrderingDevicesCodeDismiss = 'modules.qr_ordering.devices.code.dismiss';
+  static const String modulesQrOrderingDevicesCodeExpires = 'modules.qr_ordering.devices.code.expires';
+  static const String modulesQrOrderingDevicesCodeHint = 'modules.qr_ordering.devices.code.hint';
+  static const String modulesQrOrderingDevicesCodeTitle = 'modules.qr_ordering.devices.code.title';
+  static const String modulesQrOrderingDevicesCreateDescription = 'modules.qr_ordering.devices.create.description';
+  static const String modulesQrOrderingDevicesCreateSubmit = 'modules.qr_ordering.devices.create.submit';
+  static const String modulesQrOrderingDevicesCreateTitle = 'modules.qr_ordering.devices.create.title';
+  static const String modulesQrOrderingDevicesCreatedAt = 'modules.qr_ordering.devices.createdAt';
+  static const String modulesQrOrderingDevicesDescription = 'modules.qr_ordering.devices.description';
+  static const String modulesQrOrderingDevicesEmpty = 'modules.qr_ordering.devices.empty';
+  static const String modulesQrOrderingDevicesEnrolledAt = 'modules.qr_ordering.devices.enrolledAt';
+  static const String modulesQrOrderingDevicesKindKds = 'modules.qr_ordering.devices.kind.kds';
+  static const String modulesQrOrderingDevicesKindLabel = 'modules.qr_ordering.devices.kind.label';
+  static const String modulesQrOrderingDevicesKindOwner = 'modules.qr_ordering.devices.kind.owner';
+  static const String modulesQrOrderingDevicesKindPos = 'modules.qr_ordering.devices.kind.pos';
+  static const String modulesQrOrderingDevicesKindWaiter = 'modules.qr_ordering.devices.kind.waiter';
+  static const String modulesQrOrderingDevicesName = 'modules.qr_ordering.devices.name';
+  static const String modulesQrOrderingDevicesRevoke = 'modules.qr_ordering.devices.revoke';
+  static const String modulesQrOrderingDevicesRevokeDescription = 'modules.qr_ordering.devices.revokeDescription';
+  static const String modulesQrOrderingDevicesRevokeTitle = 'modules.qr_ordering.devices.revokeTitle';
+  static const String modulesQrOrderingDevicesRevoked = 'modules.qr_ordering.devices.revoked';
+  static const String modulesQrOrderingDevicesStatusActive = 'modules.qr_ordering.devices.status.active';
+  static const String modulesQrOrderingDevicesStatusPending = 'modules.qr_ordering.devices.status.pending';
+  static const String modulesQrOrderingDevicesStatusRevoked = 'modules.qr_ordering.devices.status.revoked';
+  static const String modulesQrOrderingDevicesTitle = 'modules.qr_ordering.devices.title';
   static const String modulesQrOrderingName = 'modules.qr_ordering.name';
   static const String modulesQrOrderingSettingsAutoConfirm = 'modules.qr_ordering.settings.autoConfirm';
   static const String modulesQrOrderingSettingsRequireStaffOpenedSession = 'modules.qr_ordering.settings.requireStaffOpenedSession';
@@ -2514,6 +2636,7 @@ abstract final class T {
   static const String navBranches = 'nav.branches';
   static const String navDashboard = 'nav.dashboard';
   static const String navDeviceSettings = 'nav.deviceSettings';
+  static const String navDevices = 'nav.devices';
   static const String navEinvoices = 'nav.einvoices';
   static const String navInventory = 'nav.inventory';
   static const String navKitchen = 'nav.kitchen';

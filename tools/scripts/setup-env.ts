@@ -2,7 +2,7 @@
 // Usage: pnpm setup:env [--force]
 // Never commit the generated files (.gitignore covers them); only *.example.
 import { randomBytes } from 'node:crypto';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -10,6 +10,21 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const force = process.argv.includes('--force');
 
 const hex = (bytes: number): string => randomBytes(bytes).toString('hex');
+const apiEnvPath = join(root, 'apps/api/.env');
+const adminEnvPath = join(root, 'apps/admin-web/.env.local');
+
+const existingWebBffSecret = (path: string): string | null => {
+  if (!existsSync(path)) return null;
+  const match = /^WEB_BFF_LOGIN_SECRET=(.*)$/m.exec(readFileSync(path, 'utf8'));
+  return match?.[1]?.trim() || null;
+};
+
+const apiWebBffSecret = force ? null : existingWebBffSecret(apiEnvPath);
+const adminWebBffSecret = force ? null : existingWebBffSecret(adminEnvPath);
+if (apiWebBffSecret && adminWebBffSecret && apiWebBffSecret !== adminWebBffSecret)
+  throw new Error('WEB_BFF_LOGIN_SECRET must match in apps/api/.env and apps/admin-web/.env.local');
+const webBffLoginSecret =
+  apiWebBffSecret ?? adminWebBffSecret ?? randomBytes(32).toString('base64url');
 
 const pgPort = '55432';
 const redisPort = '56379';
@@ -41,6 +56,7 @@ const files: Record<string, Record<string, string>> = {
     PLATFORM_DATABASE_URL: pg('fnb_platform', secrets.FNB_PLATFORM_PASSWORD),
     REDIS_URL: redisUrl,
     JWT_ACCESS_SECRET: randomBytes(48).toString('base64url'),
+    WEB_BFF_LOGIN_SECRET: webBffLoginSecret,
     JWT_ISSUER: 'fnb-api',
     JWT_AUDIENCE: 'fnb-clients',
     SECRETS_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
@@ -54,6 +70,7 @@ const files: Record<string, Record<string, string>> = {
   },
   'apps/admin-web/.env.local': {
     API_URL: 'http://127.0.0.1:4000',
+    WEB_BFF_LOGIN_SECRET: webBffLoginSecret,
     APP_ORIGIN: 'http://localhost:3000',
     ORDER_WEB_ORIGIN: 'http://localhost:3001',
   },
@@ -66,6 +83,21 @@ const files: Record<string, Record<string, string>> = {
 for (const [relative, values] of Object.entries(files)) {
   const target = join(root, relative);
   if (existsSync(target) && !force) {
+    if (relative === 'apps/api/.env' || relative === 'apps/admin-web/.env.local') {
+      const current = readFileSync(target, 'utf8');
+      const found = /^WEB_BFF_LOGIN_SECRET=(.*)$/m.exec(current);
+      if (!found || !found[1]?.trim()) {
+        const updated = found
+          ? current.replace(
+              /^WEB_BFF_LOGIN_SECRET=.*$/m,
+              `WEB_BFF_LOGIN_SECRET=${webBffLoginSecret}`,
+            )
+          : `${current.trimEnd()}\nWEB_BFF_LOGIN_SECRET=${webBffLoginSecret}\n`;
+        writeFileSync(target, updated, { mode: 0o600 });
+        console.log(`update ${relative} (added shared BFF secret)`);
+        continue;
+      }
+    }
     console.log(`skip  ${relative} (exists; use --force to regenerate)`);
     continue;
   }

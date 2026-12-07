@@ -7,17 +7,18 @@ import '../core/auth/session.dart';
 import '../core/preferences/preferences.dart';
 import '../features/auth/login_screen.dart';
 import '../features/orders/order_composer_screen.dart';
+import '../features/setup/device_enrollment_screen.dart';
 import '../features/setup/surface_picker_screen.dart';
 import '../features/shell/app_shell.dart';
 import 'screens.dart';
 
-const _publicRoutes = {'/splash', '/login', '/setup'};
+const _publicRoutes = {'/splash', '/login', '/enroll', '/setup'};
 
 /// Navigation guard (UX only: the API authorises every request itself):
 /// restoring → splash, signed out → login, no device mode → setup.
 String? guardRoute(SessionState? session, Preferences prefs, String location) {
   if (session == null) return location == '/splash' ? null : '/splash';
-  if (session is SignedOut) return location == '/login' ? null : '/login';
+  if (session is SignedOut) return location == '/login' || location == '/enroll' ? null : '/login';
   if (prefs.surface == null) return location == '/setup' ? null : '/setup';
   return _publicRoutes.contains(location) ? '/home' : null;
 }
@@ -43,6 +44,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, _) => const Scaffold(body: Center(child: CircularProgressIndicator())),
       ),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/enroll', builder: (_, _) => const DeviceEnrollmentScreen()),
       GoRoute(path: '/setup', builder: (_, _) => const SurfacePickerScreen()),
       // Above the sections: takes the whole screen (the composer checks access).
       GoRoute(

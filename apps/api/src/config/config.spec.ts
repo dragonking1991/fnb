@@ -5,6 +5,7 @@ const valid = {
   DATABASE_URL: 'postgres://fnb_app:x@127.0.0.1:5432/fnb',
   REDIS_URL: 'redis://default:x@127.0.0.1:6379',
   JWT_ACCESS_SECRET: Buffer.alloc(48, 1).toString('base64url'),
+  WEB_BFF_LOGIN_SECRET: Buffer.alloc(32, 3).toString('base64url'),
   SECRETS_ENCRYPTION_KEY: Buffer.alloc(32, 2).toString('base64'),
   CORS_ORIGINS: 'http://localhost:3000',
 };
@@ -16,6 +17,9 @@ describe('configuration', () => {
 
   it('rejects weak secrets and wildcard CORS without echoing values', () => {
     expect(() => loadConfig({ ...valid, JWT_ACCESS_SECRET: 'short' })).toThrow(/JWT_ACCESS_SECRET/);
+    expect(() => loadConfig({ ...valid, WEB_BFF_LOGIN_SECRET: 'short' })).toThrow(
+      /WEB_BFF_LOGIN_SECRET/,
+    );
     expect(() => loadConfig({ ...valid, CORS_ORIGINS: '*' })).toThrow(/CORS_ORIGINS/);
     try {
       loadConfig({ ...valid, JWT_ACCESS_SECRET: 'super-secret-but-short' });

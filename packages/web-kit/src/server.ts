@@ -22,6 +22,8 @@ export interface ApiRequest {
   readonly body?: unknown;
   /** Bearer access token (staff apps); omitted for public endpoints. */
   readonly token?: string;
+  /** Additional server-side headers; authentication and proxy headers take precedence. */
+  readonly headers?: Readonly<Record<string, string>>;
   /** Output of `forwardedForHeader` for the current request. */
   readonly forwardedFor?: Readonly<Record<string, string>>;
   readonly timeoutMs?: number;
@@ -42,6 +44,7 @@ export async function callApi<T>(
   const res = await fetch(`${baseUrl}${path}`, {
     method: request.method ?? 'GET',
     headers: {
+      ...request.headers,
       accept: 'application/json',
       ...(request.body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(request.token ? { authorization: `Bearer ${request.token}` } : {}),

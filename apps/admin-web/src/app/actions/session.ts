@@ -1,6 +1,6 @@
 'use server';
 
-import { loginRequestSchema, type AuthTokens } from '@fnb/contracts';
+import { webLoginRequestSchema, type AuthTokens } from '@fnb/contracts';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ApiProblem, apiFetch } from '@/lib/api';
@@ -18,7 +18,7 @@ const field = (form: FormData, name: string): string => {
 };
 
 export async function loginAction(_: LoginState, form: FormData): Promise<LoginState> {
-  const parsed = loginRequestSchema.safeParse({
+  const parsed = webLoginRequestSchema.safeParse({
     tenantCode: field(form, 'tenantCode'),
     username: field(form, 'username'),
     password: field(form, 'password'),
@@ -29,13 +29,16 @@ export async function loginAction(_: LoginState, form: FormData): Promise<LoginS
     username: field(form, 'username').slice(0, 40),
   };
   if (!parsed.success) return { error: 'invalid', ...echo };
+  const webLoginSecret = process.env.WEB_BFF_LOGIN_SECRET;
+  if (!webLoginSecret) return { error: 'unavailable', ...echo };
 
   let tokens: AuthTokens;
   try {
-    tokens = await apiFetch<AuthTokens>('/v1/auth/login', {
+    tokens = await apiFetch<AuthTokens>('/v1/auth/web-login', {
       method: 'POST',
       body: parsed.data,
       token: '',
+      headers: { 'x-fnb-web-login': webLoginSecret },
     });
   } catch (err) {
     if (err instanceof ApiProblem && err.status === 429) return { error: 'rate_limited', ...echo };

@@ -1,23 +1,31 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Inject, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
+import { timingSafeEqual } from 'node:crypto';
 import {
   changePasswordRequestSchema,
   loginRequestSchema,
   refreshRequestSchema,
+  webLoginRequestSchema,
   type AuthTokens,
   type ChangePasswordRequest,
   type LoginRequest,
   type MeResponse,
   type RefreshRequest,
+  type WebLoginRequest,
 } from '@fnb/contracts';
+import { ApiError } from '../../common/http/api-error.js';
 import { Authenticated, Public } from '../../common/security/access.js';
 import type { Principal } from '../../common/security/principal.js';
 import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
+import { APP_CONFIG, type AppConfig } from '../../config/config.js';
 import { AuthService, type ClientMeta } from './auth.service.js';
 
 @Controller('v1/auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+  ) {}
 
   @Post('login')
   @Public()
@@ -27,6 +35,22 @@ export class AuthController {
     @Body({ schema: loginRequestSchema }) body: LoginRequest,
     @Client() client: ClientMeta,
   ): Promise<AuthTokens> {
+    return this.auth.login(body, client);
+  }
+
+  @Post('web-login')
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  webLogin(
+    @Headers('x-fnb-web-login') proof: string | undefined,
+    @Body({ schema: webLoginRequestSchema }) body: WebLoginRequest,
+    @Client() client: ClientMeta,
+  ): Promise<AuthTokens> {
+    const supplied = Buffer.from(proof ?? '');
+    const expected = Buffer.from(this.config.WEB_BFF_LOGIN_SECRET);
+    if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected))
+      throw ApiError.unauthenticated('invalid_credentials');
     return this.auth.login(body, client);
   }
 

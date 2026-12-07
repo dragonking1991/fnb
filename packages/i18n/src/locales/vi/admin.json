@@ -47,6 +47,43 @@
     "qr_ordering": {
       "name": "Gọi món QR tại bàn",
       "description": "Khách tự gọi món bằng điện thoại, nhân viên xác nhận",
+      "devices": {
+        "title": "Thiết bị",
+        "description": "Kích hoạt điện thoại và máy tính bảng của nhân viên bằng mã dùng một lần. Thu hồi thiết bị sẽ kết thúc phiên ngay lập tức.",
+        "add": "Thêm thiết bị",
+        "empty": "Chưa có thiết bị nào.",
+        "branch": "Chi nhánh",
+        "name": "Tên thiết bị",
+        "kind": {
+          "label": "Vai trò thiết bị",
+          "pos": "Thu ngân",
+          "waiter": "Phục vụ",
+          "kds": "Màn hình bếp",
+          "owner": "Chủ quán"
+        },
+        "status": {
+          "pending": "Đang chờ kích hoạt",
+          "active": "Đang hoạt động",
+          "revoked": "Đã thu hồi"
+        },
+        "createdAt": "Tạo lúc {time}",
+        "enrolledAt": "Kích hoạt lúc {time}",
+        "revoke": "Thu hồi thiết bị",
+        "revokeTitle": "Thu hồi thiết bị?",
+        "revokeDescription": "{name} sẽ bị đăng xuất ngay lập tức và cần kích hoạt lại.",
+        "revoked": "Đã thu hồi thiết bị và kết thúc các phiên.",
+        "create": {
+          "title": "Đăng ký thiết bị",
+          "description": "Chọn chi nhánh và vai trò. Mã kích hoạt chỉ hiển thị một lần và hết hạn sau 10 phút.",
+          "submit": "Tạo mã kích hoạt"
+        },
+        "code": {
+          "title": "Mã kích hoạt — chỉ hiển thị một lần",
+          "hint": "Nhập mã này trên thiết bị cùng mã quán. Không thể xem lại mã sau khi đóng.",
+          "expires": "Hết hạn lúc {time}",
+          "dismiss": "Ẩn mã"
+        }
+      },
       "settings": {
         "autoConfirm": "Tự xác nhận đơn của khách (gửi thẳng xuống bếp)",
         "requireStaffOpenedSession": "Chỉ nhận đơn khi nhân viên đã mở bàn"

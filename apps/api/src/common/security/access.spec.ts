@@ -35,6 +35,8 @@ const PUBLIC_ROUTES = new Set([
   'HealthController.ready',
   'AuthController.login',
   'AuthController.refresh',
+  'AuthController.webLogin',
+  'DevicesController.enroll',
   'WebhooksController.receive',
   'PublicQrController.menu',
   'PublicQrController.order',

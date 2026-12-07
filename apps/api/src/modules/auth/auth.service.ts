@@ -1,8 +1,16 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { AuthTokens, ChangePasswordRequest, LoginRequest, MeResponse } from '@fnb/contracts';
+import type {
+  AuthTokens,
+  ChangePasswordRequest,
+  LoginRequest,
+  MeResponse,
+  WebLoginRequest,
+} from '@fnb/contracts';
 import { sql } from 'kysely';
+import { timingSafeEqual } from 'node:crypto';
 import { APP_CONFIG, type AppConfig } from '../../config/config.js';
 import { ApiError } from '../../common/http/api-error.js';
+import { sha256 } from '../../common/security/crypto.js';
 import type { Principal } from '../../common/security/principal.js';
 import { Database, type Tx } from '../../infra/database/database.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -32,10 +40,12 @@ export class AuthService {
     private readonly realtime: RealtimeService,
   ) {}
 
-  async login(input: LoginRequest, meta: ClientMeta): Promise<AuthTokens> {
+  async login(input: LoginRequest | WebLoginRequest, meta: ClientMeta): Promise<AuthTokens> {
     const retryAfter = await this.lockout.reserveAttempt(input.tenantCode, input.username);
     if (retryAfter > 0) throw new ApiError(429, 'rate_limited', { meta: { retryAfter } });
 
+    const deviceId = 'deviceId' in input ? input.deviceId : null;
+    const deviceSecret = 'deviceSecret' in input ? input.deviceSecret : null;
     const tenant = await this.db.lookup(async (db) => {
       const { rows } = await sql<{ tenant_id: string; status: string }>`
         SELECT tenant_id, status FROM app.resolve_tenant(${input.tenantCode})`.execute(db);
@@ -70,13 +80,32 @@ export class AuthService {
           });
           return null;
         }
-        const tokens = await this.startSession(
-          trx,
-          tenant.tenant_id,
-          user.id,
-          input.deviceId ?? null,
-          meta,
-        );
+        if (deviceId && deviceSecret) {
+          const device = await trx
+            .selectFrom('devices')
+            .select(['status', 'device_secret_hash'])
+            .where('id', '=', deviceId)
+            .executeTakeFirst();
+          const expected = device?.device_secret_hash;
+          const presented = sha256(deviceSecret);
+          if (
+            device?.status !== 'active' ||
+            !expected ||
+            expected.length !== presented.length ||
+            !timingSafeEqual(expected, presented)
+          ) {
+            await this.audit.record(trx, tenant.tenant_id, {
+              action: 'auth.login_failed',
+              actorType: 'user',
+              actorId: user.id,
+              data: { reason: 'invalid_device' },
+              ip: meta.ip,
+              requestId: meta.requestId,
+            });
+            return null;
+          }
+        }
+        const tokens = await this.startSession(trx, tenant.tenant_id, user.id, deviceId, meta);
         await this.audit.record(trx, tenant.tenant_id, {
           action: 'auth.login',
           actorType: 'user',
@@ -104,15 +133,27 @@ export class AuthService {
           .innerJoin('users as u', (j) =>
             j.onRef('u.tenant_id', '=', 's.tenant_id').onRef('u.id', '=', 's.user_id'),
           )
-          .select(['s.id', 's.user_id', 's.revoked_at', 's.expires_at', 's.device_id', 'u.status'])
+          .leftJoin('devices as d', (j) =>
+            j.onRef('d.tenant_id', '=', 's.tenant_id').onRef('d.id', '=', 's.device_id'),
+          )
+          .select([
+            's.id',
+            's.user_id',
+            's.revoked_at',
+            's.expires_at',
+            's.device_id',
+            'u.status',
+            'd.status as device_status',
+          ])
           .where('s.id', '=', parsed.sessionId)
-          .forUpdate()
+          .forUpdate('s')
           .executeTakeFirst();
         if (
           !session ||
           session.revoked_at ||
           session.expires_at.getTime() <= Date.now() ||
-          session.status !== 'active'
+          session.status !== 'active' ||
+          (session.device_id !== null && session.device_status !== 'active')
         ) {
           return { kind: 'revoked' as const };
         }

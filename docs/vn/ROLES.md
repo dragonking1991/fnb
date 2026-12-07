@@ -95,6 +95,17 @@ Thực đơn (module `menu`, `apps/api/src/modules/catalog`, test `apps/api/test
   đang mở nhận `menu.changed` để tải lại — cả quán khi sửa thực đơn chung, từng chi nhánh khi
   đổi giá riêng hay báo hết.
 
+## Ghép và quản lý thiết bị
+
+- `device.manage` cho phép tạo mã kích hoạt ở `/devices`, xem thiết bị trong các chi nhánh
+  được phép và thu hồi thiết bị. Mã 10 số được HMAC-SHA-256, chỉ hiện một lần và hết hạn sau
+  10 phút; số lần thử được giới hạn theo IP và theo quán. Thiết bị nhận khoá ngẫu nhiên riêng,
+  lưu trong Keychain/Keystore.
+- Đăng nhập app gửi ID + khoá thiết bị; API chỉ lập phiên nếu thiết bị đang hoạt động. Mỗi
+  phiên bị giới hạn vào chi nhánh và surface đã đăng ký; thu hồi sẽ kết thúc phiên và kết nối
+  realtime ngay. Đăng nhập app trực tiếp bắt buộc có thông tin thiết bị; web dùng endpoint BFF
+  riêng được bảo vệ bằng secret chỉ lưu ở máy chủ.
+
 ## 3. Ma trận quyền
 
 ⚠ = quyền nhạy cảm: hành động ghi audit; các thao tác tiền/kho cần **người duyệt khác
