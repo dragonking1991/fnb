@@ -1,5 +1,9 @@
 import { Body, Controller, Param, Post } from '@nestjs/common';
-import { createPaymentIntentRequestSchema, type PaymentIntentView } from '@fnb/contracts';
+import {
+  bankNameOf,
+  createPaymentIntentRequestSchema,
+  type PaymentIntentView,
+} from '@fnb/contracts';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
 import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
@@ -63,11 +67,13 @@ export class PaymentIntentsController {
         id: string;
         code: string;
         amount_vnd: number;
+        order_version: number;
         expires_at: Date;
       }): PaymentIntentView => ({
         id: intent.id,
         code: intent.code,
         amountVnd: intent.amount_vnd,
+        orderVersion: intent.order_version,
         expiresAt: intent.expires_at.toISOString(),
         qrPayload: buildVietQrPayload({
           bankBin: account.bank_bin,
@@ -77,6 +83,7 @@ export class PaymentIntentsController {
         }),
         bank: {
           bin: account.bank_bin,
+          name: bankNameOf(account.bank_bin),
           accountNumber: account.account_number,
           accountName: account.account_name,
         },
@@ -117,7 +124,7 @@ export class PaymentIntentsController {
           expires_at: new Date(Date.now() + ttlMinutes * 60_000),
           created_by: principal.userId,
         })
-        .returning(['id', 'code', 'amount_vnd', 'expires_at'])
+        .returning(['id', 'code', 'amount_vnd', 'order_version', 'expires_at'])
         .executeTakeFirstOrThrow();
       if (order.status === 'open') {
         await trx

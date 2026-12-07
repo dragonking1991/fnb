@@ -21,6 +21,7 @@ import '../kitchen/kitchen_tickets.dart';
 import '../orders/order_cart.dart';
 import 'table_bill.dart';
 import 'tables_screen.dart';
+import 'vietqr_sheet.dart';
 
 const _roundBadges = <String, (FnbTone, IconData)>{
   'open': (FnbTone.info, LucideIcons.utensilsCrossed),
@@ -372,6 +373,16 @@ class _BillFooter extends ConsumerWidget {
     if (paid.tableReleased) context.pop();
   }
 
+  Future<void> _vietQr(BuildContext context, Translator t) async {
+    final paid = await _openSheet<int>(context, VietQrSheet(target: target, bill: bill));
+    if (paid == null || !context.mounted) return;
+    _toast(
+      context,
+      LucideIcons.circleCheck,
+      t(T.vietqrPaid, {'amount': formatVnd(t.locale, paid)}),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translatorProvider);
@@ -380,6 +391,10 @@ class _BillFooter extends ConsumerWidget {
     final canOrder = config.can(Perm.orderCreate) && config.can(Perm.menuView);
     final canDiscount = payable && config.can(Perm.orderUpdate);
     final canPay = bill.dueVnd > 0 && config.can(Perm.paymentCollect) && config.can(Perm.shiftOpen);
+    final canVietQr =
+        config.modules.contains('vietqr') &&
+        config.can(Perm.paymentCollect) &&
+        vietQrRounds(bill).isNotEmpty;
     return Material(
       color: palette.surface,
       elevation: 8,
@@ -421,12 +436,28 @@ class _BillFooter extends ConsumerWidget {
                       ),
                   ],
                 ),
-              if (canPay) ...[
+              if (canPay || canVietQr) ...[
                 const SizedBox(height: FnbSpacing.s2),
-                FilledButton.icon(
-                  onPressed: () => unawaited(_pay(context, t)),
-                  icon: const Icon(LucideIcons.wallet),
-                  label: Text(t(T.billPayAction)),
+                Row(
+                  children: [
+                    if (canPay)
+                      Expanded(
+                        child: FilledButton.icon(
+                          onPressed: () => unawaited(_pay(context, t)),
+                          icon: const Icon(LucideIcons.wallet),
+                          label: Text(t(T.billPayAction)),
+                        ),
+                      ),
+                    if (canPay && canVietQr) const SizedBox(width: FnbSpacing.s2),
+                    if (canVietQr)
+                      Expanded(
+                        child: FilledButton.tonalIcon(
+                          onPressed: () => unawaited(_vietQr(context, t)),
+                          icon: const Icon(LucideIcons.qrCode),
+                          label: Text(t(T.vietqrAction)),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ],

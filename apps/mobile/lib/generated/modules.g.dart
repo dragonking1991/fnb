@@ -200,6 +200,9 @@ const List<ModuleDef> kModuleCatalog = [
     descriptionKey: 'modules.vietqr.description',
     nav: [
       NavEntryDef(surface: AppSurface.admin, route: '/settings/bank-accounts', labelKey: 'nav.bankAccounts', icon: 'landmark', requires: 'payout_account.manage', order: 930),
+      NavEntryDef(surface: AppSurface.admin, route: '/payments/review', labelKey: 'nav.paymentReview', icon: 'inbox', requires: 'payment.confirm_manual_transfer', order: 250),
+      NavEntryDef(surface: AppSurface.pos, route: '/payout-accounts', labelKey: 'nav.bankAccounts', icon: 'landmark', requires: 'payout_account.manage', order: 930),
+      NavEntryDef(surface: AppSurface.owner, route: '/payout-accounts', labelKey: 'nav.bankAccounts', icon: 'landmark', requires: 'payout_account.manage', order: 930),
     ],
   ),
   ModuleDef(

@@ -57,6 +57,7 @@ export const ERROR_CODES = [
   'payout_account_exists',
   'payout_request_expired',
   'device_approval_required',
+  'print_job_claimed',
   'limit_reached',
   'not_found',
   'conflict',

@@ -317,7 +317,12 @@ export class TableOpsController {
           },
           emit: parts.map((p) => ({
             event: 'payment.succeeded',
-            payload: { branchId: params.branchId, orderId: p.orderId, amountVnd: p.amountVnd },
+            payload: {
+              branchId: params.branchId,
+              orderId: p.orderId,
+              amountVnd: p.amountVnd,
+              method: body.method,
+            },
           })),
         };
       },

@@ -255,5 +255,41 @@
       "remaining": "Còn lại {amount}",
       "released": "Đã thanh toán đủ — bàn đã trống."
     }
+  },
+  "vietqr": {
+    "action": "VietQR",
+    "title": "VietQR · {table}",
+    "pickRound": "Khách thanh toán lượt nào?",
+    "roundDue": "Lượt {code} · {amount}",
+    "hint": "Đưa khách quét mã này. Mã có sẵn đúng số tiền và tự xác nhận khi tiền về.",
+    "qrLabel": "Mã VietQR {amount}",
+    "bank": "Ngân hàng",
+    "accountNumber": "Số tài khoản",
+    "accountName": "Chủ tài khoản",
+    "content": "Nội dung chuyển khoản",
+    "copy": "Sao chép {field}",
+    "copied": "Đã sao chép {field}",
+    "expiresIn": "Hết hạn sau {time}",
+    "waiting": "Đang chờ tiền về…",
+    "offline": "Mất kết nối — xác nhận sẽ hiện khi app kết nối lại.",
+    "expired": "Mã đã hết hạn. Tạo mã mới trước khi khách chuyển khoản.",
+    "changed": "Lượt đã thay đổi sau khi tạo mã. Tạo mã mới đúng số tiền mới.",
+    "closed": "Lượt này không còn mở — đã được thanh toán hoặc chuyển đi. Kiểm tra hoá đơn trước khi thu tiếp.",
+    "lateNote": "Nếu khách đã chuyển, khoản tiền sẽ vào hàng chờ duyệt — đừng thu lại lần nữa.",
+    "renew": "Tạo mã mới",
+    "paid": "Đã nhận {amount} qua chuyển khoản",
+    "noAccount": "Chưa có tài khoản nhận tiền nào đang hoạt động. Chủ quán thêm ở mục Tài khoản nhận tiền.",
+    "failed": "Không tạo được mã. Kiểm tra kết nối rồi thử lại.",
+    "approval": {
+      "intro": "Trước khi duyệt, hãy đối chiếu từng yêu cầu với người đã tạo. Duyệt cần mật khẩu của bạn trên thiết bị đã đăng ký này.",
+      "empty": "Chưa có tài khoản nhận tiền. Thêm trên trang quản trị.",
+      "approve": "Duyệt",
+      "title": "Duyệt tài khoản nhận tiền này?",
+      "check": "So ngân hàng, số tài khoản và chủ tài khoản với ứng dụng ngân hàng của bạn. Chỉ duyệt khi chính bạn tạo yêu cầu hoặc đã xác nhận trực tiếp.",
+      "password": "Mật khẩu của bạn",
+      "approved": "Đã duyệt — tài khoản được dùng từ {time}",
+      "disabled": "Đã tắt tài khoản",
+      "disableTitle": "Tắt tài khoản nhận tiền này?"
+    }
   }
 }

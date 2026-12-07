@@ -16,7 +16,7 @@ export async function loadMenuAdmin(trx: Tx, principal: Principal): Promise<Menu
   const categories = (
     await trx
       .selectFrom('menu_categories')
-      .select(['id', 'name', 'is_active', 'sort_order'])
+      .select(['id', 'name', 'is_active', 'sort_order', 'station'])
       .execute()
   ).sort(byPosition);
   const products = await trx
@@ -79,6 +79,7 @@ export async function loadMenuAdmin(trx: Tx, principal: Principal): Promise<Menu
       id: c.id,
       name: c.name,
       isActive: c.is_active,
+      station: c.station,
       productCount: productsByCategory.get(c.id)?.length ?? 0,
     })),
     products: products

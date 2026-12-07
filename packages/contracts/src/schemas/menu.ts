@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { hasNoDuplicates, idList, plainText, uuidSchema, vndSchema } from './common.js';
 import { FLOOR_LIMITS, nameKey } from './floor.js';
+import { PRINT_STATIONS, type PrintStation } from './printing.js';
 
 /**
  * Caps per tenant (abuse and accident guard). The database enforces the same
@@ -38,11 +39,18 @@ export const optionParamsSchema = z.strictObject({ groupId: uuidSchema, optionId
 // Catalog administration (shared by every branch)
 // ---------------------------------------------------------------------------
 
-export const createCategoryRequestSchema = z.strictObject({ name: categoryNameSchema });
+export const createCategoryRequestSchema = z.strictObject({
+  name: categoryNameSchema,
+  station: z.enum(PRINT_STATIONS).default('kitchen'),
+});
 export type CreateCategoryRequest = z.infer<typeof createCategoryRequestSchema>;
 
 export const updateCategoryRequestSchema = z
-  .strictObject({ name: categoryNameSchema.optional(), isActive: z.boolean().optional() })
+  .strictObject({
+    name: categoryNameSchema.optional(),
+    isActive: z.boolean().optional(),
+    station: z.enum(PRINT_STATIONS).optional(),
+  })
   .refine(hasChanges, 'empty_update');
 export type UpdateCategoryRequest = z.infer<typeof updateCategoryRequestSchema>;
 
@@ -219,6 +227,8 @@ export interface MenuAdminCategoryView {
   readonly id: string;
   readonly name: string;
   readonly isActive: boolean;
+  /** Which printer its dishes' ticket lines go to. */
+  readonly station: PrintStation;
   /** Products filed under it, hidden ones included (only empty categories can be deleted). */
   readonly productCount: number;
 }

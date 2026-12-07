@@ -2,6 +2,7 @@ import '../core/modules/module_registry.dart';
 import '../features/kitchen/kitchen_screen.dart';
 import '../features/menu/sold_out_screen.dart';
 import '../features/orders/qr_requests_screen.dart';
+import '../features/settings/payout_accounts_screen.dart';
 import '../features/settings/printers_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/shifts/shift_screen.dart';
@@ -17,5 +18,6 @@ final ScreenRegistry kScreenRegistry = ScreenRegistry({
   '/kitchen': (_) => const KitchenScreen(),
   '/sold-out': (_) => const SoldOutScreen(),
   '/printers': (_) => const PrintersScreen(),
+  '/payout-accounts': (_) => const PayoutAccountsScreen(),
   '/settings': (_) => const SettingsScreen(),
 });

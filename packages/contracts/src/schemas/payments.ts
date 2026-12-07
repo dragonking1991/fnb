@@ -16,11 +16,15 @@ export interface PaymentIntentView {
   readonly id: string;
   readonly code: string;
   readonly amountVnd: number;
+  /** Order version the amount was taken from; a newer version makes the code stale. */
+  readonly orderVersion: number;
   readonly expiresAt: string;
   /** EMVCo/NAPAS VietQR payload, rendered as a QR image by the client. */
   readonly qrPayload: string;
   readonly bank: {
     readonly bin: string;
+    /** Display name of a common VietQR bank; null for any other BIN. */
+    readonly name: string | null;
     readonly accountNumber: string;
     readonly accountName: string;
   };

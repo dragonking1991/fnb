@@ -144,7 +144,8 @@ export class PayoutAccountsService {
     await this.stepUp.confirm(principal, password, meta);
     const view = await this.db.withTenant(contextOf(principal), async (trx) => {
       const account = await this.lock(trx, id);
-      if (account.status !== 'pending') throw ApiError.conflict('conflict', 'not awaiting approval');
+      if (account.status !== 'pending')
+        throw ApiError.conflict('conflict', 'not awaiting approval');
       if (payoutState(account, Date.now()) === 'expired')
         throw ApiError.conflict('payout_request_expired');
       const device = await trx
@@ -313,7 +314,9 @@ export class PayoutAccountsService {
         createdBy: r.created_by_name,
         approveBefore:
           r.status === 'pending'
-            ? new Date(r.created_at.getTime() + PAYOUT_ACCOUNT_RULES.approvalHours * HOUR).toISOString()
+            ? new Date(
+                r.created_at.getTime() + PAYOUT_ACCOUNT_RULES.approvalHours * HOUR,
+              ).toISOString()
             : null,
         verifiedAt: r.verified_at?.toISOString() ?? null,
         verifiedBy: r.verified_by_name,

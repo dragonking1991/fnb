@@ -11,9 +11,11 @@ import 'package:fnb_mobile/core/realtime/realtime_client.dart';
 import 'package:fnb_mobile/core/theme/app_theme.dart';
 import 'package:fnb_mobile/features/tables/table_bill.dart';
 import 'package:fnb_mobile/features/tables/table_bill_screen.dart';
+import 'package:fnb_mobile/features/tables/vietqr_sheet.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 const _branch = '11111111-1111-4111-8111-111111111111';
 const _table = '22222222-2222-4222-8222-222222222222';
@@ -51,9 +53,9 @@ Map<String, Object?> _line(
   'options': options,
 };
 
-/// Round 1 (open, v2): 2 × Latte (L +5k) and a voided Espresso.
+/// Round 1 (open, v[version]): 2 × Latte (L +5k) and a voided Espresso.
 /// Round 2: a guest's QR order still awaiting confirmation (not billed).
-Map<String, Object?> _bill() => {
+Map<String, Object?> _bill({int version = 2}) => {
   'table': {'id': _table, 'name': 'T1', 'status': 'occupied'},
   'orders': [
     {
@@ -65,7 +67,7 @@ Map<String, Object?> _bill() => {
       'discountVnd': 0,
       'totalVnd': 100000,
       'paidVnd': 0,
-      'version': 2,
+      'version': version,
       'createdAt': '2025-01-01T00:00:00Z',
       'items': [
         _line(
@@ -108,6 +110,9 @@ Future<ProviderContainer> _pump(
   required Set<String> permissions,
   required http.Response Function(_Post post) onPost,
   void Function()? onBill,
+  Map<String, Object?> Function()? bill,
+  Set<String> modules = const {'tables'},
+  RealtimeClient? realtime,
 }) async {
   tester.view
     ..physicalSize = const Size(1080, 2400)
@@ -117,7 +122,7 @@ Future<ProviderContainer> _pump(
     if (request.method == 'GET') {
       expect(request.url.path, _billPath);
       onBill?.call();
-      return http.Response(jsonEncode(_bill()), 200);
+      return http.Response(jsonEncode((bill ?? _bill)()), 200);
     }
     return onPost((
       path: request.url.path,
@@ -128,7 +133,7 @@ Future<ProviderContainer> _pump(
   final container = ProviderContainer(
     overrides: [
       preferencesProvider.overrideWith(_English.new),
-      realtimeProvider.overrideWithValue(null),
+      realtimeProvider.overrideWithValue(realtime),
       appConfigProvider.overrideWith(
         (_) async => AppConfig(
           industryKey: 'fnb',
@@ -137,7 +142,7 @@ Future<ProviderContainer> _pump(
           roles: const [],
           permissions: permissions,
           branches: const [Branch(id: _branch, name: 'Main')],
-          modules: const {'tables'},
+          modules: modules,
           nav: const [],
           textOverrides: const {},
           configVersion: '1',
@@ -177,6 +182,35 @@ const _cashier = {
   'payment.collect',
   'shift.open',
 };
+
+const _payload =
+    '00020101021238570010A00000072701270006970436011300123456789010208QRIBFTTA'
+    '53037045406100000';
+
+Map<String, Object?> _intent({int version = 2, String code = 'FNBK7Q2M9X4TA'}) => {
+  'id': 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'code': code,
+  'amountVnd': 100000,
+  'orderVersion': version,
+  'expiresAt': DateTime.now().toUtc().add(const Duration(minutes: 10)).toIso8601String(),
+  'qrPayload': _payload,
+  'bank': {
+    'bin': '970436',
+    'name': 'Vietcombank',
+    'accountNumber': '0011223344',
+    'accountName': 'CONG TY FNB',
+  },
+};
+
+RealtimeClient _realtime() {
+  final realtime = RealtimeClient(
+    baseUrl: Uri.parse('http://api.test'),
+    surface: 'pos',
+    accessToken: () async => null,
+  );
+  addTearDown(realtime.dispose);
+  return realtime;
+}
 
 void main() {
   test('the snapshot names payable rounds only; options count in each unit', () {
@@ -218,6 +252,7 @@ void main() {
     expect(find.text('Round A001'), findsOneWidget);
     expect(find.textContaining('Voided · Wrong dish'), findsOneWidget);
     expect(find.textContaining('awaiting confirmation'), findsOneWidget);
+    expect(find.text('VietQR'), findsNothing, reason: 'the vietqr module is off');
 
     await tester.tap(find.widgetWithText(FilledButton, 'Take payment'));
     await tester.pumpAndSettle();
@@ -305,6 +340,142 @@ void main() {
     expect(loads, 2);
   });
 
+  test('a VietQR intent is checked field by field before it is shown', () {
+    final intent = PaymentIntent.fromJson(_intent());
+    expect(intent.bankName, 'Vietcombank');
+    expect(intent.orderVersion, 2);
+    for (final broken in [
+      {..._intent(), 'qrPayload': '$_payload\n'},
+      {..._intent(), 'code': 'fnb-1'},
+      {..._intent(), 'amountVnd': 0},
+      {
+        ..._intent(),
+        'bank': {'bin': '970436', 'accountNumber': '00-11', 'accountName': 'X'},
+      },
+    ]) {
+      expect(() => PaymentIntent.fromJson(broken), throwsFormatException);
+    }
+  });
+
+  test('a code goes stale when its round changes amount or leaves the bill', () {
+    final intent = PaymentIntent.fromJson(_intent());
+    expect(freshnessOf(intent, _round, TableBill.fromJson(_bill())), IntentFreshness.fresh);
+    expect(
+      freshnessOf(intent, _round, TableBill.fromJson(_bill(version: 3))),
+      IntentFreshness.changed,
+    );
+    expect(freshnessOf(intent, _qrRound, TableBill.fromJson(_bill())), IntentFreshness.closed);
+    final now = DateTime.utc(2025);
+    expect(formatCountdown(now, now.add(const Duration(minutes: 9, seconds: 5))), '09:05');
+    expect(formatCountdown(now, now.subtract(const Duration(seconds: 1))), '00:00');
+  });
+
+  testWidgets('VietQR shows the exact code and closes only on the bank confirmation', (
+    tester,
+  ) async {
+    final realtime = _realtime();
+    final posts = <_Post>[];
+    await _pump(
+      tester,
+      permissions: _cashier,
+      modules: const {'tables', 'vietqr'},
+      realtime: realtime,
+      onPost: (post) {
+        posts.add(post);
+        return http.Response(jsonEncode(_intent()), 201);
+      },
+    );
+    await tester.tap(find.text('VietQR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(posts.single.path, '/v1/branches/$_branch/orders/$_round/payment-intents');
+    expect(posts.single.body, isEmpty);
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.text('FNBK7Q2M9X4TA'), findsOneWidget);
+    expect(find.text('0011223344'), findsOneWidget);
+    expect(find.textContaining('Expires in 09:'), findsOneWidget);
+
+    // A cash tender on the same round elsewhere is not this transfer.
+    realtime.debugReceive(
+      const RealtimeEvent('payment.succeeded', {
+        'branchId': _branch,
+        'orderId': _round,
+        'amountVnd': 100000,
+        'method': 'cash',
+      }),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(QrImageView), findsOneWidget);
+
+    realtime.debugReceive(
+      const RealtimeEvent('payment.succeeded', {
+        'branchId': _branch,
+        'orderId': _round,
+        'amountVnd': 100000,
+        'method': 'bank_transfer',
+      }),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(QrImageView), findsNothing);
+    expect(find.text('Received ₫100,000 by transfer'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Received ₫100,000 by transfer'), findsOneWidget);
+    expect(posts, hasLength(1));
+  });
+
+  testWidgets('a VietQR code for an outdated amount is hidden until renewed', (tester) async {
+    var version = 2;
+    final posts = <_Post>[];
+    await _pump(
+      tester,
+      permissions: _cashier,
+      modules: const {'tables', 'vietqr'},
+      bill: () => _bill(version: version),
+      onPost: (post) {
+        posts.add(post);
+        final intent = _intent(version: version);
+        // An item lands right after the first code is issued.
+        version = 3;
+        return http.Response(jsonEncode(intent), 201);
+      },
+    );
+    await tester.tap(find.text('VietQR'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(QrImageView), findsNothing);
+    expect(find.textContaining('The round changed'), findsOneWidget);
+    expect(find.textContaining('review queue'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'New code'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(posts, hasLength(2));
+    expect(find.byType(QrImageView), findsOneWidget);
+  });
+
+  testWidgets('VietQR without a live payout account explains what to do', (tester) async {
+    await _pump(
+      tester,
+      permissions: _cashier,
+      modules: const {'tables', 'vietqr'},
+      onPost: (_) => http.Response(
+        jsonEncode({
+          'code': 'validation_failed',
+          'errors': [
+            {'path': 'bankAccountId', 'message': 'no_active_payout_account'},
+          ],
+        }),
+        422,
+      ),
+    );
+    await tester.tap(find.text('VietQR'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No payout account is live yet'), findsOneWidget);
+    expect(find.byType(QrImageView), findsNothing);
+  });
+
   testWidgets('a waiter can order more but not take payment, split or move', (tester) async {
     await _pump(
       tester,
@@ -313,6 +484,7 @@ void main() {
     );
     expect(find.widgetWithText(OutlinedButton, 'Order more'), findsOneWidget);
     expect(find.widgetWithText(FilledButton, 'Take payment'), findsNothing);
+    expect(find.text('VietQR'), findsNothing);
     expect(find.text('Split bill'), findsNothing);
     expect(find.byTooltip('More actions'), findsNothing);
   });

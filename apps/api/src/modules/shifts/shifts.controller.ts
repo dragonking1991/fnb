@@ -278,6 +278,7 @@ export class CashPaymentsController {
           branchId: params.branchId,
           orderId: params.orderId,
           amountVnd: result.payment.amountVnd,
+          method: 'cash',
         },
       );
     return result.payment;

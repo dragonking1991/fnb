@@ -360,7 +360,11 @@ describe('VietQR settlement via signed webhooks', () => {
       {},
     );
     const intent = intentRes.json<{ code: string; amountVnd: number; qrPayload: string }>();
-    expect(intent).toMatchObject({ amountVnd: 90_000 });
+    expect(intent).toMatchObject({
+      amountVnd: 90_000,
+      orderVersion: expect.any(Number),
+      bank: { bin: '970436', name: 'Vietcombank' },
+    });
     const acct = a.accountNumber;
 
     expect(

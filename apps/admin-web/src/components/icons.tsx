@@ -6,6 +6,7 @@ import {
   ChefHat,
   Clock,
   FileText,
+  Inbox,
   Landmark,
   Languages,
   LayoutDashboard,
@@ -51,6 +52,7 @@ export const ICONS: Record<IconName, LucideIcon> = {
   'scroll-text': ScrollText,
   mic: Mic,
   ban: Ban,
+  inbox: Inbox,
 };
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {

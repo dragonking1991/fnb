@@ -27,7 +27,8 @@ export type IconName =
   | 'shield'
   | 'scroll-text'
   | 'mic'
-  | 'ban';
+  | 'ban'
+  | 'inbox';
 
 export interface NavEntry {
   readonly surface: Surface;
@@ -352,6 +353,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     settings: z.strictObject({
       paperWidthMm: z.union([z.literal(58), z.literal(80)]).default(80),
       printKitchenTicketOnSend: z.boolean().default(true),
+      printReceiptOnPayment: z.boolean().default(true),
     }),
   }),
   def({
@@ -383,6 +385,30 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       {
         surface: 'admin',
         route: '/settings/bank-accounts',
+        labelKey: 'nav.bankAccounts',
+        icon: 'landmark',
+        requires: 'payout_account.manage',
+        order: 930,
+      },
+      {
+        surface: 'admin',
+        route: '/payments/review',
+        labelKey: 'nav.paymentReview',
+        icon: 'inbox',
+        requires: 'payment.confirm_manual_transfer',
+        order: 250,
+      },
+      {
+        surface: 'pos',
+        route: '/payout-accounts',
+        labelKey: 'nav.bankAccounts',
+        icon: 'landmark',
+        requires: 'payout_account.manage',
+        order: 930,
+      },
+      {
+        surface: 'owner',
+        route: '/payout-accounts',
         labelKey: 'nav.bankAccounts',
         icon: 'landmark',
         requires: 'payout_account.manage',

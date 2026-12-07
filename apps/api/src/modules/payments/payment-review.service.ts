@@ -37,7 +37,11 @@ interface ReviewRow {
 
 interface Resolution {
   readonly view: PaymentReviewResolvedView;
-  readonly paid?: { readonly branchId: string; readonly amountVnd: number; readonly closed: boolean };
+  readonly paid?: {
+    readonly branchId: string;
+    readonly amountVnd: number;
+    readonly closed: boolean;
+  };
 }
 
 /**
@@ -273,6 +277,7 @@ export class PaymentReviewService {
         branchId: paid.branchId,
         orderId: view.orderId,
         amountVnd: paid.amountVnd,
+        method: 'bank_transfer',
       });
       if (paid.closed) {
         this.realtime.emit(rooms.branchPrintHub(t, paid.branchId), 'print.job', {
@@ -310,7 +315,9 @@ export class PaymentReviewService {
   /** Branch-limited reviewers see transfers of their own QR codes, or with no code. */
   private visible(principal: Principal, row: ReviewRow): boolean {
     return (
-      principal.branchScope === '*' || row.payment_intent_id === null || row.intent_order_id !== null
+      principal.branchScope === '*' ||
+      row.payment_intent_id === null ||
+      row.intent_order_id !== null
     );
   }
 

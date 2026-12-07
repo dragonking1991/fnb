@@ -60,43 +60,6 @@
     "qr_ordering": {
       "name": "QR table ordering",
       "description": "Guests order from their phone, staff confirm",
-      "devices": {
-        "title": "Devices",
-        "description": "Activate staff phones and tablets with a one-time code. Revoking a device ends its sessions immediately.",
-        "add": "Add device",
-        "empty": "No devices registered yet.",
-        "branch": "Branch",
-        "name": "Device name",
-        "kind": {
-          "label": "Device role",
-          "pos": "Point of sale",
-          "waiter": "Waiter",
-          "kds": "Kitchen display",
-          "owner": "Owner"
-        },
-        "status": {
-          "pending": "Waiting for activation",
-          "active": "Active",
-          "revoked": "Revoked"
-        },
-        "createdAt": "Created {time}",
-        "enrolledAt": "Activated {time}",
-        "revoke": "Revoke device",
-        "revokeTitle": "Revoke device?",
-        "revokeDescription": "{name} will be signed out immediately and must be activated again.",
-        "revoked": "Device revoked; its sessions have ended.",
-        "create": {
-          "title": "Register a device",
-          "description": "Choose its branch and role. The activation code is shown once and expires in 10 minutes.",
-          "submit": "Create activation code"
-        },
-        "code": {
-          "title": "Activation code — show this once",
-          "hint": "Enter this code on the device with the restaurant code. The code cannot be viewed again.",
-          "expires": "Expires at {time}",
-          "dismiss": "Hide code"
-        }
-      },
       "settings": {
         "autoConfirm": "Confirm guest orders automatically (straight to the kitchen)",
         "requireStaffOpenedSession": "Only accept orders once staff have opened the table"
@@ -1014,6 +977,143 @@
       "guest": "QR guest",
       "platform": "Platform admin",
       "unknown": "Removed staff member"
+    }
+  },
+  "devices": {
+    "title": "Devices",
+    "description": "Activate staff phones and tablets with a one-time code. Revoking a device ends its sessions immediately.",
+    "add": "Add device",
+    "empty": "No devices registered yet.",
+    "branch": "Branch",
+    "name": "Device name",
+    "kind": {
+      "label": "Device role",
+      "pos": "Point of sale",
+      "waiter": "Waiter",
+      "kds": "Kitchen display",
+      "owner": "Owner"
+    },
+    "status": {
+      "pending": "Waiting for activation",
+      "active": "Active",
+      "revoked": "Revoked"
+    },
+    "createdAt": "Created {time}",
+    "enrolledAt": "Activated {time}",
+    "revoke": "Revoke device",
+    "revokeTitle": "Revoke device?",
+    "revokeDescription": "{name} will be signed out immediately and must be activated again.",
+    "revoked": "Device revoked; its sessions have ended.",
+    "create": {
+      "title": "Register a device",
+      "description": "Choose its branch and role. The activation code is shown once and expires in 10 minutes.",
+      "submit": "Create activation code"
+    },
+    "code": {
+      "title": "Activation code — show this once",
+      "hint": "Enter this code on the device with the restaurant code. The code cannot be viewed again.",
+      "expires": "Expires at {time}",
+      "dismiss": "Hide code"
+    }
+  },
+  "paymentReview": {
+    "title": "Transfers to review",
+    "description": "Money that reached the account but could not be matched to an order automatically. Book it onto the right order or set it aside — every decision is final and audited.",
+    "refresh": "Refresh",
+    "empty": "No transfers need review.",
+    "received": "Received {time}",
+    "account": "Acct ••{tail}",
+    "content": "Transfer message",
+    "noContent": "(no message)",
+    "suggestion": "Suggested: {table} · {branch} — {balance} still due",
+    "suggestionExact": "Matches the amount due exactly",
+    "noTable": "Takeaway",
+    "bookSuggested": "Book to suggested order",
+    "book": "Book to an order…",
+    "dismiss": "Set aside",
+    "booked": "Booked {amount} to {table}.",
+    "bookedPaid": "Booked {amount} to {table} — the order is fully paid.",
+    "dismissed": "Transfer set aside.",
+    "reason": {
+      "amount_mismatch": "Wrong amount",
+      "no_code": "No payment code",
+      "intent_not_found": "Unknown code",
+      "intent_not_pending": "Code already used or cancelled",
+      "intent_expired": "Code expired",
+      "order_not_payable": "Order no longer awaiting payment",
+      "order_changed": "Order changed after the code was issued",
+      "account_mismatch": "Wrong receiving account",
+      "unknown": "Needs checking"
+    },
+    "match": {
+      "title": "Book transfer to an order",
+      "description": "Pick an unpaid order in your branches. Only orders with at least {amount} still due are listed.",
+      "loading": "Loading orders…",
+      "none": "No order fits. Check the amount or set this transfer aside.",
+      "remaining": "{balance} due of {total}",
+      "exact": "Exact",
+      "opened": "Opened {time}",
+      "accountWarning": "The money went to a different account than the one on the QR code. Check your bank statement before booking it.",
+      "submit": "Book to order"
+    },
+    "dismissDialog": {
+      "title": "Set transfer aside",
+      "description": "The transfer will not be booked to any order. This cannot be undone.",
+      "reason": "Reason",
+      "note": "Note (optional)",
+      "submit": "Set aside",
+      "reasons": {
+        "not_a_sale": "Not a sale",
+        "refunded": "Refunded to the guest",
+        "duplicate": "Duplicate of a booked payment",
+        "other": "Other reason"
+      }
+    }
+  },
+  "payoutAccounts": {
+    "title": "Payout accounts",
+    "description": "Bank accounts that receive VietQR payments. Changing them needs an owner’s approval on a registered device plus a 24-hour wait, so nobody can quietly redirect your money.",
+    "add": "Add account",
+    "empty": "No payout account yet. Guests cannot pay by VietQR.",
+    "steps": {
+      "title": "How a safe account change works",
+      "request": "File the request here with your password.",
+      "approve": "Within 24 hours, open the POS or owner app on a registered device, go to “Payout accounts” and approve it with your password.",
+      "cooling": "After approval the account waits another 24 hours before QR codes use it. Every step notifies all owners and is audited."
+    },
+    "state": {
+      "awaiting_device": "Awaiting device approval",
+      "cooling_off": "Activating soon",
+      "live": "Live",
+      "expired": "Request expired",
+      "disabled": "Disabled"
+    },
+    "inUse": "Used for QR codes",
+    "requested": "Requested by {name} at {time}",
+    "approveBefore": "Approve before {time}",
+    "verified": "Approved by {name} on {device} at {time}",
+    "activatesAt": "In use from {time}",
+    "disabledInfo": "Disabled by {name} at {time}",
+    "someone": "unknown",
+    "disable": "Disable account",
+    "cancelRequest": "Cancel request",
+    "created": "Request filed. Approve it on a POS or owner device within 24 hours.",
+    "disabledNotice": "Account disabled.",
+    "form": {
+      "title": "Add payout account",
+      "description": "Enter the details exactly as your banking app shows them. The holder name is stored in capitals without accents.",
+      "bank": "Bank",
+      "otherBank": "Other bank (enter BIN)",
+      "bin": "Bank BIN (6 digits)",
+      "accountNumber": "Account number",
+      "accountName": "Account holder",
+      "preview": "Shown as: {name}",
+      "submit": "File request"
+    },
+    "disableDialog": {
+      "title": "Disable account {account}?",
+      "description": "New VietQR codes will stop using this account. Using it again needs a new request and approval.",
+      "lastLive": "This is the only live account — guests cannot pay by VietQR until a new one is live."
     }
   }
 }

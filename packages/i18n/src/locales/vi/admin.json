@@ -60,43 +60,6 @@
     "qr_ordering": {
       "name": "Gọi món QR tại bàn",
       "description": "Khách tự gọi món bằng điện thoại, nhân viên xác nhận",
-      "devices": {
-        "title": "Thiết bị",
-        "description": "Kích hoạt điện thoại và máy tính bảng của nhân viên bằng mã dùng một lần. Thu hồi thiết bị sẽ kết thúc phiên ngay lập tức.",
-        "add": "Thêm thiết bị",
-        "empty": "Chưa có thiết bị nào.",
-        "branch": "Chi nhánh",
-        "name": "Tên thiết bị",
-        "kind": {
-          "label": "Vai trò thiết bị",
-          "pos": "Thu ngân",
-          "waiter": "Phục vụ",
-          "kds": "Màn hình bếp",
-          "owner": "Chủ quán"
-        },
-        "status": {
-          "pending": "Đang chờ kích hoạt",
-          "active": "Đang hoạt động",
-          "revoked": "Đã thu hồi"
-        },
-        "createdAt": "Tạo lúc {time}",
-        "enrolledAt": "Kích hoạt lúc {time}",
-        "revoke": "Thu hồi thiết bị",
-        "revokeTitle": "Thu hồi thiết bị?",
-        "revokeDescription": "{name} sẽ bị đăng xuất ngay lập tức và cần kích hoạt lại.",
-        "revoked": "Đã thu hồi thiết bị và kết thúc các phiên.",
-        "create": {
-          "title": "Đăng ký thiết bị",
-          "description": "Chọn chi nhánh và vai trò. Mã kích hoạt chỉ hiển thị một lần và hết hạn sau 10 phút.",
-          "submit": "Tạo mã kích hoạt"
-        },
-        "code": {
-          "title": "Mã kích hoạt — chỉ hiển thị một lần",
-          "hint": "Nhập mã này trên thiết bị cùng mã quán. Không thể xem lại mã sau khi đóng.",
-          "expires": "Hết hạn lúc {time}",
-          "dismiss": "Ẩn mã"
-        }
-      },
       "settings": {
         "autoConfirm": "Tự xác nhận đơn của khách (gửi thẳng xuống bếp)",
         "requireStaffOpenedSession": "Chỉ nhận đơn khi nhân viên đã mở bàn"
@@ -1014,6 +977,143 @@
       "guest": "Khách gọi món QR",
       "platform": "Quản trị nền tảng",
       "unknown": "Nhân viên đã bị xoá"
+    }
+  },
+  "devices": {
+    "title": "Thiết bị",
+    "description": "Kích hoạt điện thoại và máy tính bảng của nhân viên bằng mã dùng một lần. Thu hồi thiết bị sẽ kết thúc phiên ngay lập tức.",
+    "add": "Thêm thiết bị",
+    "empty": "Chưa có thiết bị nào.",
+    "branch": "Chi nhánh",
+    "name": "Tên thiết bị",
+    "kind": {
+      "label": "Vai trò thiết bị",
+      "pos": "Thu ngân",
+      "waiter": "Phục vụ",
+      "kds": "Màn hình bếp",
+      "owner": "Chủ quán"
+    },
+    "status": {
+      "pending": "Đang chờ kích hoạt",
+      "active": "Đang hoạt động",
+      "revoked": "Đã thu hồi"
+    },
+    "createdAt": "Tạo lúc {time}",
+    "enrolledAt": "Kích hoạt lúc {time}",
+    "revoke": "Thu hồi thiết bị",
+    "revokeTitle": "Thu hồi thiết bị?",
+    "revokeDescription": "{name} sẽ bị đăng xuất ngay lập tức và cần kích hoạt lại.",
+    "revoked": "Đã thu hồi thiết bị và kết thúc các phiên.",
+    "create": {
+      "title": "Đăng ký thiết bị",
+      "description": "Chọn chi nhánh và vai trò. Mã kích hoạt chỉ hiển thị một lần và hết hạn sau 10 phút.",
+      "submit": "Tạo mã kích hoạt"
+    },
+    "code": {
+      "title": "Mã kích hoạt — chỉ hiển thị một lần",
+      "hint": "Nhập mã này trên thiết bị cùng mã quán. Không thể xem lại mã sau khi đóng.",
+      "expires": "Hết hạn lúc {time}",
+      "dismiss": "Ẩn mã"
+    }
+  },
+  "paymentReview": {
+    "title": "Chuyển khoản cần xử lý",
+    "description": "Tiền đã vào tài khoản nhưng hệ thống không tự khớp được với đơn. Ghi vào đúng đơn hoặc đánh dấu bỏ qua — mỗi quyết định là cuối cùng và được ghi nhật ký.",
+    "refresh": "Tải lại",
+    "empty": "Không có chuyển khoản nào cần xử lý.",
+    "received": "Nhận lúc {time}",
+    "account": "TK ••{tail}",
+    "content": "Nội dung chuyển khoản",
+    "noContent": "(không có nội dung)",
+    "suggestion": "Gợi ý: {table} · {branch} — còn phải thu {balance}",
+    "suggestionExact": "Khớp đúng số còn phải thu",
+    "noTable": "Mang đi",
+    "bookSuggested": "Ghi vào đơn gợi ý",
+    "book": "Ghi vào đơn…",
+    "dismiss": "Bỏ qua",
+    "booked": "Đã ghi {amount} vào {table}.",
+    "bookedPaid": "Đã ghi {amount} vào {table} — đơn đã thanh toán đủ.",
+    "dismissed": "Đã đánh dấu bỏ qua.",
+    "reason": {
+      "amount_mismatch": "Sai số tiền",
+      "no_code": "Thiếu mã thanh toán",
+      "intent_not_found": "Mã không tồn tại",
+      "intent_not_pending": "Mã đã dùng hoặc đã huỷ",
+      "intent_expired": "Mã đã hết hạn",
+      "order_not_payable": "Đơn không còn chờ thu",
+      "order_changed": "Đơn đã thay đổi sau khi tạo mã",
+      "account_mismatch": "Sai tài khoản nhận",
+      "unknown": "Cần kiểm tra"
+    },
+    "match": {
+      "title": "Ghi chuyển khoản vào đơn",
+      "description": "Chọn đơn đang chờ thu ở chi nhánh của bạn. Chỉ hiện các đơn còn phải thu từ {amount} trở lên.",
+      "loading": "Đang tải danh sách đơn…",
+      "none": "Không có đơn nào phù hợp. Kiểm tra lại số tiền hoặc bỏ qua giao dịch này.",
+      "remaining": "Còn phải thu {balance} / {total}",
+      "exact": "Khớp đúng",
+      "opened": "Mở lúc {time}",
+      "accountWarning": "Tiền được chuyển vào tài khoản khác với tài khoản trên mã QR. Hãy kiểm tra sao kê ngân hàng trước khi ghi.",
+      "submit": "Ghi vào đơn"
+    },
+    "dismissDialog": {
+      "title": "Bỏ qua chuyển khoản",
+      "description": "Giao dịch sẽ không được ghi vào đơn nào. Không thể hoàn tác.",
+      "reason": "Lý do",
+      "note": "Ghi chú (không bắt buộc)",
+      "submit": "Bỏ qua giao dịch",
+      "reasons": {
+        "not_a_sale": "Không phải tiền bán hàng",
+        "refunded": "Đã hoàn tiền cho khách",
+        "duplicate": "Trùng với khoản đã ghi",
+        "other": "Lý do khác"
+      }
+    }
+  },
+  "payoutAccounts": {
+    "title": "Tài khoản nhận tiền",
+    "description": "Tài khoản ngân hàng nhận tiền qua mã VietQR. Đổi tài khoản cần chủ quán xác nhận trên thiết bị đã đăng ký và chờ 24 giờ, để kẻ gian không thể chuyển hướng dòng tiền.",
+    "add": "Thêm tài khoản",
+    "empty": "Chưa có tài khoản nhận tiền. Khách chưa thể thanh toán bằng VietQR.",
+    "steps": {
+      "title": "Quy trình đổi tài khoản an toàn",
+      "request": "Gửi yêu cầu tại đây bằng mật khẩu của bạn.",
+      "approve": "Trong 24 giờ, mở ứng dụng thu ngân (POS) hoặc ứng dụng chủ quán trên thiết bị đã đăng ký, vào “Tài khoản nhận tiền” và duyệt bằng mật khẩu.",
+      "cooling": "Sau khi duyệt, tài khoản chờ thêm 24 giờ rồi mới được dùng cho mã QR. Mọi bước đều được báo cho các chủ quán và ghi nhật ký."
+    },
+    "state": {
+      "awaiting_device": "Chờ duyệt trên thiết bị",
+      "cooling_off": "Chờ kích hoạt",
+      "live": "Đang hoạt động",
+      "expired": "Yêu cầu hết hạn",
+      "disabled": "Đã tắt"
+    },
+    "inUse": "Đang dùng cho mã QR",
+    "requested": "Yêu cầu bởi {name} lúc {time}",
+    "approveBefore": "Cần duyệt trước {time}",
+    "verified": "Duyệt bởi {name} trên {device} lúc {time}",
+    "activatesAt": "Bắt đầu dùng từ {time}",
+    "disabledInfo": "Tắt bởi {name} lúc {time}",
+    "someone": "không rõ",
+    "disable": "Tắt tài khoản",
+    "cancelRequest": "Huỷ yêu cầu",
+    "created": "Đã gửi yêu cầu. Hãy duyệt trên thiết bị POS hoặc ứng dụng chủ quán trong 24 giờ.",
+    "disabledNotice": "Đã tắt tài khoản.",
+    "form": {
+      "title": "Thêm tài khoản nhận tiền",
+      "description": "Nhập đúng thông tin như trên ứng dụng ngân hàng. Tên chủ tài khoản được viết hoa, bỏ dấu.",
+      "bank": "Ngân hàng",
+      "otherBank": "Ngân hàng khác (nhập mã BIN)",
+      "bin": "Mã BIN ngân hàng (6 số)",
+      "accountNumber": "Số tài khoản",
+      "accountName": "Tên chủ tài khoản",
+      "preview": "Sẽ hiển thị: {name}",
+      "submit": "Gửi yêu cầu"
+    },
+    "disableDialog": {
+      "title": "Tắt tài khoản {account}?",
+      "description": "Mã VietQR mới sẽ không dùng tài khoản này nữa. Muốn dùng lại phải gửi yêu cầu và duyệt lại từ đầu.",
+      "lastLive": "Đây là tài khoản duy nhất đang hoạt động — khách sẽ không thanh toán VietQR được cho tới khi có tài khoản mới."
     }
   }
 }

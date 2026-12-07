@@ -1,5 +1,5 @@
 import type { ColumnType, Generated } from 'kysely';
-import type { IndustryKey, ModuleKey, Plan } from '@fnb/contracts';
+import type { IndustryKey, ModuleKey, Plan, PrintJobKind, PrintStation } from '@fnb/contracts';
 
 /** Kysely table types for the tables the API touches (see db/migrations). */
 type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -190,6 +190,7 @@ export interface MenuCategoriesTable {
   name: string;
   sort_order: Generated<number>;
   is_active: Generated<boolean>;
+  station: Generated<PrintStation>;
 }
 
 export interface ProductsTable {
@@ -430,6 +431,20 @@ export interface ShiftsTable {
   expected_cash_vnd: ColumnType<number | null, never, never>;
 }
 
+export interface PrintJobsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  kind: PrintJobKind;
+  order_ids: string[];
+  copy: Generated<number>;
+  requested_by: string | null;
+  claimed_by: string | null;
+  claimed_device_id: string | null;
+  claimed_at: Timestamp | null;
+  created_at: CreatedAt;
+}
+
 export interface DB {
   tenants: TenantsTable;
   branches: BranchesTable;
@@ -466,4 +481,5 @@ export interface DB {
   payment_intents: PaymentIntentsTable;
   payments: PaymentsTable;
   shifts: ShiftsTable;
+  print_jobs: PrintJobsTable;
 }

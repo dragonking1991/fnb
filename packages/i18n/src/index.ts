@@ -53,9 +53,17 @@ export const MESSAGE_KEYS: ReadonlySet<string> = new Set(FLAT_MESSAGES.vi.keys()
 
 /**
  * Texts tenants may NOT override: sign-in, error and payment wording are
- * classic phishing targets ("transfer to account …").
+ * classic phishing targets ("transfer to account …"), and the VietQR, review
+ * and payout-account screens guard where the money goes (H2).
  */
-export const LOCKED_KEY_PREFIXES = ['auth.', 'errors.', 'payments.'] as const;
+export const LOCKED_KEY_PREFIXES = [
+  'auth.',
+  'errors.',
+  'payments.',
+  'vietqr.',
+  'paymentReview.',
+  'payoutAccounts.',
+] as const;
 
 export function isLockedKey(key: string): boolean {
   return LOCKED_KEY_PREFIXES.some((prefix) => key.startsWith(prefix));

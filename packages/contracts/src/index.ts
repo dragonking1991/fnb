@@ -24,3 +24,4 @@ export * from './schemas/audit.js';
 export * from './schemas/table-bill.js';
 export * from './schemas/payment-review.js';
 export * from './schemas/payout-accounts.js';
+export * from './schemas/printing.js';

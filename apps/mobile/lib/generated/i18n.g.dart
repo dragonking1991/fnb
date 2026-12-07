@@ -9,7 +9,7 @@ const List<String> kSupportedLocales = ['vi', 'en'];
 const String kDefaultLocale = 'vi';
 
 /// Keys tenants may not override (sign-in, errors, payments: anti-phishing).
-const List<String> kLockedKeyPrefixes = ['auth.', 'errors.', 'payments.'];
+const List<String> kLockedKeyPrefixes = ['auth.', 'errors.', 'payments.', 'vietqr.', 'paymentReview.', 'payoutAccounts.'];
 const int kMaxOverrideLength = 200;
 
 /// Keys shown to customers on the QR pages; they may not carry payment details.
@@ -337,6 +337,33 @@ const Map<String, Map<String, String>> kMessages = {
     'deviceSettings.language': 'Ngôn ngữ',
     'deviceSettings.title': 'Cài đặt thiết bị',
     'deviceSettings.version': 'Phiên bản {version}',
+    'devices.add': 'Thêm thiết bị',
+    'devices.branch': 'Chi nhánh',
+    'devices.code.dismiss': 'Ẩn mã',
+    'devices.code.expires': 'Hết hạn lúc {time}',
+    'devices.code.hint': 'Nhập mã này trên thiết bị cùng mã quán. Không thể xem lại mã sau khi đóng.',
+    'devices.code.title': 'Mã kích hoạt — chỉ hiển thị một lần',
+    'devices.create.description': 'Chọn chi nhánh và vai trò. Mã kích hoạt chỉ hiển thị một lần và hết hạn sau 10 phút.',
+    'devices.create.submit': 'Tạo mã kích hoạt',
+    'devices.create.title': 'Đăng ký thiết bị',
+    'devices.createdAt': 'Tạo lúc {time}',
+    'devices.description': 'Kích hoạt điện thoại và máy tính bảng của nhân viên bằng mã dùng một lần. Thu hồi thiết bị sẽ kết thúc phiên ngay lập tức.',
+    'devices.empty': 'Chưa có thiết bị nào.',
+    'devices.enrolledAt': 'Kích hoạt lúc {time}',
+    'devices.kind.kds': 'Màn hình bếp',
+    'devices.kind.label': 'Vai trò thiết bị',
+    'devices.kind.owner': 'Chủ quán',
+    'devices.kind.pos': 'Thu ngân',
+    'devices.kind.waiter': 'Phục vụ',
+    'devices.name': 'Tên thiết bị',
+    'devices.revoke': 'Thu hồi thiết bị',
+    'devices.revokeDescription': '{name} sẽ bị đăng xuất ngay lập tức và cần kích hoạt lại.',
+    'devices.revokeTitle': 'Thu hồi thiết bị?',
+    'devices.revoked': 'Đã thu hồi thiết bị và kết thúc các phiên.',
+    'devices.status.active': 'Đang hoạt động',
+    'devices.status.pending': 'Đang chờ kích hoạt',
+    'devices.status.revoked': 'Đã thu hồi',
+    'devices.title': 'Thiết bị',
     'errors.amount_exceeds_due': 'Số tiền vượt quá số còn phải trả.',
     'errors.approval_invalid': 'Tên đăng nhập hoặc mật khẩu của người duyệt không đúng.',
     'errors.approval_not_allowed': 'Người duyệt không có quyền này ở chi nhánh hiện tại.',
@@ -350,6 +377,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.category_name_taken': 'Thực đơn đã có danh mục cùng tên.',
     'errors.category_not_empty': 'Danh mục vẫn còn món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
     'errors.conflict': 'Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.',
+    'errors.device_approval_required': 'Hãy duyệt trên một thiết bị đã ghép (POS hoặc app chủ quán), khác thiết bị đã gửi yêu cầu.',
     'errors.device_surface_forbidden': 'Thiết bị này được đăng ký cho vai trò khác.',
     'errors.discount_too_large': 'Giảm giá vượt quá số tiền của hoá đơn. Hãy chỉnh lại hoặc bỏ giảm giá trước.',
     'errors.forbidden': 'Bạn không có quyền thực hiện thao tác này.',
@@ -369,12 +397,15 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.option_group_name_taken': 'Đã có nhóm tuỳ chọn cùng tên.',
     'errors.option_name_taken': 'Nhóm đã có tuỳ chọn cùng tên.',
     'errors.payload_too_large': 'Dữ liệu gửi lên quá lớn.',
+    'errors.payout_account_exists': 'Tài khoản này đã có trong danh sách.',
+    'errors.payout_request_expired': 'Yêu cầu đã quá hạn duyệt. Hãy tạo lại yêu cầu mới.',
     'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
     'errors.product_name_taken': 'Thực đơn đã có món cùng tên.',
     'errors.qr_round_pending': 'Bàn còn đơn QR chờ xác nhận. Hãy xác nhận hoặc từ chối đơn đó trước.',
     'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
     'errors.reauth_required': 'Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này.',
     'errors.refund_required': 'Phần này đã được thu tiền nên không huỷ được. Hãy hoàn tiền thay vì huỷ món.',
+    'errors.review_settled': 'Giao dịch này đã được xử lý.',
     'errors.role_holders_out_of_reach': 'Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn).',
     'errors.role_in_use': 'Vai trò đang được gán cho nhân viên, hãy gỡ trước khi xoá.',
     'errors.role_name_taken': 'Đã có vai trò cùng tên, hãy đặt tên khác để tránh nhầm lẫn.',
@@ -753,33 +784,6 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.description': 'In phiếu bếp và hoá đơn qua máy in LAN',
     'modules.printing.name': 'In ấn',
     'modules.qr_ordering.description': 'Khách tự gọi món bằng điện thoại, nhân viên xác nhận',
-    'modules.qr_ordering.devices.add': 'Thêm thiết bị',
-    'modules.qr_ordering.devices.branch': 'Chi nhánh',
-    'modules.qr_ordering.devices.code.dismiss': 'Ẩn mã',
-    'modules.qr_ordering.devices.code.expires': 'Hết hạn lúc {time}',
-    'modules.qr_ordering.devices.code.hint': 'Nhập mã này trên thiết bị cùng mã quán. Không thể xem lại mã sau khi đóng.',
-    'modules.qr_ordering.devices.code.title': 'Mã kích hoạt — chỉ hiển thị một lần',
-    'modules.qr_ordering.devices.create.description': 'Chọn chi nhánh và vai trò. Mã kích hoạt chỉ hiển thị một lần và hết hạn sau 10 phút.',
-    'modules.qr_ordering.devices.create.submit': 'Tạo mã kích hoạt',
-    'modules.qr_ordering.devices.create.title': 'Đăng ký thiết bị',
-    'modules.qr_ordering.devices.createdAt': 'Tạo lúc {time}',
-    'modules.qr_ordering.devices.description': 'Kích hoạt điện thoại và máy tính bảng của nhân viên bằng mã dùng một lần. Thu hồi thiết bị sẽ kết thúc phiên ngay lập tức.',
-    'modules.qr_ordering.devices.empty': 'Chưa có thiết bị nào.',
-    'modules.qr_ordering.devices.enrolledAt': 'Kích hoạt lúc {time}',
-    'modules.qr_ordering.devices.kind.kds': 'Màn hình bếp',
-    'modules.qr_ordering.devices.kind.label': 'Vai trò thiết bị',
-    'modules.qr_ordering.devices.kind.owner': 'Chủ quán',
-    'modules.qr_ordering.devices.kind.pos': 'Thu ngân',
-    'modules.qr_ordering.devices.kind.waiter': 'Phục vụ',
-    'modules.qr_ordering.devices.name': 'Tên thiết bị',
-    'modules.qr_ordering.devices.revoke': 'Thu hồi thiết bị',
-    'modules.qr_ordering.devices.revokeDescription': '{name} sẽ bị đăng xuất ngay lập tức và cần kích hoạt lại.',
-    'modules.qr_ordering.devices.revokeTitle': 'Thu hồi thiết bị?',
-    'modules.qr_ordering.devices.revoked': 'Đã thu hồi thiết bị và kết thúc các phiên.',
-    'modules.qr_ordering.devices.status.active': 'Đang hoạt động',
-    'modules.qr_ordering.devices.status.pending': 'Đang chờ kích hoạt',
-    'modules.qr_ordering.devices.status.revoked': 'Đã thu hồi',
-    'modules.qr_ordering.devices.title': 'Thiết bị',
     'modules.qr_ordering.name': 'Gọi món QR tại bàn',
     'modules.qr_ordering.settings.autoConfirm': 'Tự xác nhận đơn của khách (gửi thẳng xuống bếp)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Chỉ nhận đơn khi nhân viên đã mở bàn',
@@ -806,6 +810,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.menu': 'Thực đơn',
     'nav.modules': 'Tính năng',
     'nav.orders': 'Đơn hàng',
+    'nav.paymentReview': 'Chuyển khoản cần xử lý',
     'nav.printers': 'Máy in',
     'nav.qrOrdering': 'Gọi món QR',
     'nav.qrRequests': 'Yêu cầu từ QR',
@@ -883,6 +888,50 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.unsupported': 'Thiết bị này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
     'orders.voidItem': 'Huỷ món',
     'orders.voidReason': 'Lý do huỷ',
+    'paymentReview.account': 'TK ••{tail}',
+    'paymentReview.book': 'Ghi vào đơn…',
+    'paymentReview.bookSuggested': 'Ghi vào đơn gợi ý',
+    'paymentReview.booked': 'Đã ghi {amount} vào {table}.',
+    'paymentReview.bookedPaid': 'Đã ghi {amount} vào {table} — đơn đã thanh toán đủ.',
+    'paymentReview.content': 'Nội dung chuyển khoản',
+    'paymentReview.description': 'Tiền đã vào tài khoản nhưng hệ thống không tự khớp được với đơn. Ghi vào đúng đơn hoặc đánh dấu bỏ qua — mỗi quyết định là cuối cùng và được ghi nhật ký.',
+    'paymentReview.dismiss': 'Bỏ qua',
+    'paymentReview.dismissDialog.description': 'Giao dịch sẽ không được ghi vào đơn nào. Không thể hoàn tác.',
+    'paymentReview.dismissDialog.note': 'Ghi chú (không bắt buộc)',
+    'paymentReview.dismissDialog.reason': 'Lý do',
+    'paymentReview.dismissDialog.reasons.duplicate': 'Trùng với khoản đã ghi',
+    'paymentReview.dismissDialog.reasons.not_a_sale': 'Không phải tiền bán hàng',
+    'paymentReview.dismissDialog.reasons.other': 'Lý do khác',
+    'paymentReview.dismissDialog.reasons.refunded': 'Đã hoàn tiền cho khách',
+    'paymentReview.dismissDialog.submit': 'Bỏ qua giao dịch',
+    'paymentReview.dismissDialog.title': 'Bỏ qua chuyển khoản',
+    'paymentReview.dismissed': 'Đã đánh dấu bỏ qua.',
+    'paymentReview.empty': 'Không có chuyển khoản nào cần xử lý.',
+    'paymentReview.match.accountWarning': 'Tiền được chuyển vào tài khoản khác với tài khoản trên mã QR. Hãy kiểm tra sao kê ngân hàng trước khi ghi.',
+    'paymentReview.match.description': 'Chọn đơn đang chờ thu ở chi nhánh của bạn. Chỉ hiện các đơn còn phải thu từ {amount} trở lên.',
+    'paymentReview.match.exact': 'Khớp đúng',
+    'paymentReview.match.loading': 'Đang tải danh sách đơn…',
+    'paymentReview.match.none': 'Không có đơn nào phù hợp. Kiểm tra lại số tiền hoặc bỏ qua giao dịch này.',
+    'paymentReview.match.opened': 'Mở lúc {time}',
+    'paymentReview.match.remaining': 'Còn phải thu {balance} / {total}',
+    'paymentReview.match.submit': 'Ghi vào đơn',
+    'paymentReview.match.title': 'Ghi chuyển khoản vào đơn',
+    'paymentReview.noContent': '(không có nội dung)',
+    'paymentReview.noTable': 'Mang đi',
+    'paymentReview.reason.account_mismatch': 'Sai tài khoản nhận',
+    'paymentReview.reason.amount_mismatch': 'Sai số tiền',
+    'paymentReview.reason.intent_expired': 'Mã đã hết hạn',
+    'paymentReview.reason.intent_not_found': 'Mã không tồn tại',
+    'paymentReview.reason.intent_not_pending': 'Mã đã dùng hoặc đã huỷ',
+    'paymentReview.reason.no_code': 'Thiếu mã thanh toán',
+    'paymentReview.reason.order_changed': 'Đơn đã thay đổi sau khi tạo mã',
+    'paymentReview.reason.order_not_payable': 'Đơn không còn chờ thu',
+    'paymentReview.reason.unknown': 'Cần kiểm tra',
+    'paymentReview.received': 'Nhận lúc {time}',
+    'paymentReview.refresh': 'Tải lại',
+    'paymentReview.suggestion': 'Gợi ý: {table} · {branch} — còn phải thu {balance}',
+    'paymentReview.suggestionExact': 'Khớp đúng số còn phải thu',
+    'paymentReview.title': 'Chuyển khoản cần xử lý',
     'payments.method.bank_transfer': 'Chuyển khoản',
     'payments.method.card': 'Thẻ',
     'payments.method.cash': 'Tiền mặt',
@@ -893,6 +942,42 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.vietqr.scanToPay': 'Quét mã để thanh toán {amount}',
     'payments.vietqr.success': 'Đã nhận tiền',
     'payments.vietqr.waiting': 'Đang chờ ngân hàng xác nhận…',
+    'payoutAccounts.activatesAt': 'Bắt đầu dùng từ {time}',
+    'payoutAccounts.add': 'Thêm tài khoản',
+    'payoutAccounts.approveBefore': 'Cần duyệt trước {time}',
+    'payoutAccounts.cancelRequest': 'Huỷ yêu cầu',
+    'payoutAccounts.created': 'Đã gửi yêu cầu. Hãy duyệt trên thiết bị POS hoặc ứng dụng chủ quán trong 24 giờ.',
+    'payoutAccounts.description': 'Tài khoản ngân hàng nhận tiền qua mã VietQR. Đổi tài khoản cần chủ quán xác nhận trên thiết bị đã đăng ký và chờ 24 giờ, để kẻ gian không thể chuyển hướng dòng tiền.',
+    'payoutAccounts.disable': 'Tắt tài khoản',
+    'payoutAccounts.disableDialog.description': 'Mã VietQR mới sẽ không dùng tài khoản này nữa. Muốn dùng lại phải gửi yêu cầu và duyệt lại từ đầu.',
+    'payoutAccounts.disableDialog.lastLive': 'Đây là tài khoản duy nhất đang hoạt động — khách sẽ không thanh toán VietQR được cho tới khi có tài khoản mới.',
+    'payoutAccounts.disableDialog.title': 'Tắt tài khoản {account}?',
+    'payoutAccounts.disabledInfo': 'Tắt bởi {name} lúc {time}',
+    'payoutAccounts.disabledNotice': 'Đã tắt tài khoản.',
+    'payoutAccounts.empty': 'Chưa có tài khoản nhận tiền. Khách chưa thể thanh toán bằng VietQR.',
+    'payoutAccounts.form.accountName': 'Tên chủ tài khoản',
+    'payoutAccounts.form.accountNumber': 'Số tài khoản',
+    'payoutAccounts.form.bank': 'Ngân hàng',
+    'payoutAccounts.form.bin': 'Mã BIN ngân hàng (6 số)',
+    'payoutAccounts.form.description': 'Nhập đúng thông tin như trên ứng dụng ngân hàng. Tên chủ tài khoản được viết hoa, bỏ dấu.',
+    'payoutAccounts.form.otherBank': 'Ngân hàng khác (nhập mã BIN)',
+    'payoutAccounts.form.preview': 'Sẽ hiển thị: {name}',
+    'payoutAccounts.form.submit': 'Gửi yêu cầu',
+    'payoutAccounts.form.title': 'Thêm tài khoản nhận tiền',
+    'payoutAccounts.inUse': 'Đang dùng cho mã QR',
+    'payoutAccounts.requested': 'Yêu cầu bởi {name} lúc {time}',
+    'payoutAccounts.someone': 'không rõ',
+    'payoutAccounts.state.awaiting_device': 'Chờ duyệt trên thiết bị',
+    'payoutAccounts.state.cooling_off': 'Chờ kích hoạt',
+    'payoutAccounts.state.disabled': 'Đã tắt',
+    'payoutAccounts.state.expired': 'Yêu cầu hết hạn',
+    'payoutAccounts.state.live': 'Đang hoạt động',
+    'payoutAccounts.steps.approve': 'Trong 24 giờ, mở ứng dụng thu ngân (POS) hoặc ứng dụng chủ quán trên thiết bị đã đăng ký, vào “Tài khoản nhận tiền” và duyệt bằng mật khẩu.',
+    'payoutAccounts.steps.cooling': 'Sau khi duyệt, tài khoản chờ thêm 24 giờ rồi mới được dùng cho mã QR. Mọi bước đều được báo cho các chủ quán và ghi nhật ký.',
+    'payoutAccounts.steps.request': 'Gửi yêu cầu tại đây bằng mật khẩu của bạn.',
+    'payoutAccounts.steps.title': 'Quy trình đổi tài khoản an toàn',
+    'payoutAccounts.title': 'Tài khoản nhận tiền',
+    'payoutAccounts.verified': 'Duyệt bởi {name} trên {device} lúc {time}',
     'permissions.audit.view': 'Xem nhật ký hoạt động',
     'permissions.branch.manage': 'Quản lý chi nhánh',
     'permissions.cash_voucher.approve': 'Duyệt phiếu thu/chi',
@@ -1203,6 +1288,38 @@ const Map<String, Map<String, String>> kMessages = {
     'terms.resource': 'Tài nguyên',
     'terms.site': 'Cơ sở',
     'terms.staff': 'Nhân viên',
+    'vietqr.accountName': 'Chủ tài khoản',
+    'vietqr.accountNumber': 'Số tài khoản',
+    'vietqr.action': 'VietQR',
+    'vietqr.approval.approve': 'Duyệt',
+    'vietqr.approval.approved': 'Đã duyệt — tài khoản được dùng từ {time}',
+    'vietqr.approval.check': 'So ngân hàng, số tài khoản và chủ tài khoản với ứng dụng ngân hàng của bạn. Chỉ duyệt khi chính bạn tạo yêu cầu hoặc đã xác nhận trực tiếp.',
+    'vietqr.approval.disableTitle': 'Tắt tài khoản nhận tiền này?',
+    'vietqr.approval.disabled': 'Đã tắt tài khoản',
+    'vietqr.approval.empty': 'Chưa có tài khoản nhận tiền. Thêm trên trang quản trị.',
+    'vietqr.approval.intro': 'Trước khi duyệt, hãy đối chiếu từng yêu cầu với người đã tạo. Duyệt cần mật khẩu của bạn trên thiết bị đã đăng ký này.',
+    'vietqr.approval.password': 'Mật khẩu của bạn',
+    'vietqr.approval.title': 'Duyệt tài khoản nhận tiền này?',
+    'vietqr.bank': 'Ngân hàng',
+    'vietqr.changed': 'Lượt đã thay đổi sau khi tạo mã. Tạo mã mới đúng số tiền mới.',
+    'vietqr.closed': 'Lượt này không còn mở — đã được thanh toán hoặc chuyển đi. Kiểm tra hoá đơn trước khi thu tiếp.',
+    'vietqr.content': 'Nội dung chuyển khoản',
+    'vietqr.copied': 'Đã sao chép {field}',
+    'vietqr.copy': 'Sao chép {field}',
+    'vietqr.expired': 'Mã đã hết hạn. Tạo mã mới trước khi khách chuyển khoản.',
+    'vietqr.expiresIn': 'Hết hạn sau {time}',
+    'vietqr.failed': 'Không tạo được mã. Kiểm tra kết nối rồi thử lại.',
+    'vietqr.hint': 'Đưa khách quét mã này. Mã có sẵn đúng số tiền và tự xác nhận khi tiền về.',
+    'vietqr.lateNote': 'Nếu khách đã chuyển, khoản tiền sẽ vào hàng chờ duyệt — đừng thu lại lần nữa.',
+    'vietqr.noAccount': 'Chưa có tài khoản nhận tiền nào đang hoạt động. Chủ quán thêm ở mục Tài khoản nhận tiền.',
+    'vietqr.offline': 'Mất kết nối — xác nhận sẽ hiện khi app kết nối lại.',
+    'vietqr.paid': 'Đã nhận {amount} qua chuyển khoản',
+    'vietqr.pickRound': 'Khách thanh toán lượt nào?',
+    'vietqr.qrLabel': 'Mã VietQR {amount}',
+    'vietqr.renew': 'Tạo mã mới',
+    'vietqr.roundDue': 'Lượt {code} · {amount}',
+    'vietqr.title': 'VietQR · {table}',
+    'vietqr.waiting': 'Đang chờ tiền về…',
   },
   'en': {
     'account.description': 'Your sign-in details and security.',
@@ -1521,6 +1638,33 @@ const Map<String, Map<String, String>> kMessages = {
     'deviceSettings.language': 'Language',
     'deviceSettings.title': 'Device settings',
     'deviceSettings.version': 'Version {version}',
+    'devices.add': 'Add device',
+    'devices.branch': 'Branch',
+    'devices.code.dismiss': 'Hide code',
+    'devices.code.expires': 'Expires at {time}',
+    'devices.code.hint': 'Enter this code on the device with the restaurant code. The code cannot be viewed again.',
+    'devices.code.title': 'Activation code — show this once',
+    'devices.create.description': 'Choose its branch and role. The activation code is shown once and expires in 10 minutes.',
+    'devices.create.submit': 'Create activation code',
+    'devices.create.title': 'Register a device',
+    'devices.createdAt': 'Created {time}',
+    'devices.description': 'Activate staff phones and tablets with a one-time code. Revoking a device ends its sessions immediately.',
+    'devices.empty': 'No devices registered yet.',
+    'devices.enrolledAt': 'Activated {time}',
+    'devices.kind.kds': 'Kitchen display',
+    'devices.kind.label': 'Device role',
+    'devices.kind.owner': 'Owner',
+    'devices.kind.pos': 'Point of sale',
+    'devices.kind.waiter': 'Waiter',
+    'devices.name': 'Device name',
+    'devices.revoke': 'Revoke device',
+    'devices.revokeDescription': '{name} will be signed out immediately and must be activated again.',
+    'devices.revokeTitle': 'Revoke device?',
+    'devices.revoked': 'Device revoked; its sessions have ended.',
+    'devices.status.active': 'Active',
+    'devices.status.pending': 'Waiting for activation',
+    'devices.status.revoked': 'Revoked',
+    'devices.title': 'Devices',
     'errors.amount_exceeds_due': 'The amount is more than what is still owed.',
     'errors.approval_invalid': 'The approver’s username or password is incorrect.',
     'errors.approval_not_allowed': 'The approver does not have this permission at this branch.',
@@ -1534,6 +1678,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.category_name_taken': 'The menu already has a category with this name.',
     'errors.category_not_empty': 'The category still has items (hidden ones included). Move them to another category before deleting it.',
     'errors.conflict': 'Someone else just changed this. Reload and try again.',
+    'errors.device_approval_required': 'Approve on an enrolled device (POS or owner app) other than the one that sent the request.',
     'errors.device_surface_forbidden': 'This device is registered for a different role.',
     'errors.discount_too_large': 'The discount is larger than the bill. Adjust or remove the discount first.',
     'errors.forbidden': 'You don\'t have permission to do this.',
@@ -1553,12 +1698,15 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.option_group_name_taken': 'An option group with this name already exists.',
     'errors.option_name_taken': 'The group already has an option with this name.',
     'errors.payload_too_large': 'The request is too large.',
+    'errors.payout_account_exists': 'This account is already on the list.',
+    'errors.payout_request_expired': 'The approval window has passed. Create a new request.',
     'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
     'errors.product_name_taken': 'The menu already has an item with this name.',
     'errors.qr_round_pending': 'The table has a QR order waiting for confirmation. Confirm or reject it first.',
     'errors.rate_limited': 'Too many requests. Please slow down.',
     'errors.reauth_required': 'Enter your password correctly to confirm this sensitive action.',
     'errors.refund_required': 'This part has already been paid, so it cannot be voided. Refund it instead.',
+    'errors.review_settled': 'This transfer has already been handled.',
     'errors.role_holders_out_of_reach': 'This role is held by people outside your authority (other branches or more rights).',
     'errors.role_in_use': 'This role is assigned to staff; unassign it before deleting.',
     'errors.role_name_taken': 'A role with this name already exists — choose another to avoid confusion.',
@@ -1937,33 +2085,6 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.description': 'Kitchen tickets and receipts on LAN printers',
     'modules.printing.name': 'Printing',
     'modules.qr_ordering.description': 'Guests order from their phone, staff confirm',
-    'modules.qr_ordering.devices.add': 'Add device',
-    'modules.qr_ordering.devices.branch': 'Branch',
-    'modules.qr_ordering.devices.code.dismiss': 'Hide code',
-    'modules.qr_ordering.devices.code.expires': 'Expires at {time}',
-    'modules.qr_ordering.devices.code.hint': 'Enter this code on the device with the restaurant code. The code cannot be viewed again.',
-    'modules.qr_ordering.devices.code.title': 'Activation code — show this once',
-    'modules.qr_ordering.devices.create.description': 'Choose its branch and role. The activation code is shown once and expires in 10 minutes.',
-    'modules.qr_ordering.devices.create.submit': 'Create activation code',
-    'modules.qr_ordering.devices.create.title': 'Register a device',
-    'modules.qr_ordering.devices.createdAt': 'Created {time}',
-    'modules.qr_ordering.devices.description': 'Activate staff phones and tablets with a one-time code. Revoking a device ends its sessions immediately.',
-    'modules.qr_ordering.devices.empty': 'No devices registered yet.',
-    'modules.qr_ordering.devices.enrolledAt': 'Activated {time}',
-    'modules.qr_ordering.devices.kind.kds': 'Kitchen display',
-    'modules.qr_ordering.devices.kind.label': 'Device role',
-    'modules.qr_ordering.devices.kind.owner': 'Owner',
-    'modules.qr_ordering.devices.kind.pos': 'Point of sale',
-    'modules.qr_ordering.devices.kind.waiter': 'Waiter',
-    'modules.qr_ordering.devices.name': 'Device name',
-    'modules.qr_ordering.devices.revoke': 'Revoke device',
-    'modules.qr_ordering.devices.revokeDescription': '{name} will be signed out immediately and must be activated again.',
-    'modules.qr_ordering.devices.revokeTitle': 'Revoke device?',
-    'modules.qr_ordering.devices.revoked': 'Device revoked; its sessions have ended.',
-    'modules.qr_ordering.devices.status.active': 'Active',
-    'modules.qr_ordering.devices.status.pending': 'Waiting for activation',
-    'modules.qr_ordering.devices.status.revoked': 'Revoked',
-    'modules.qr_ordering.devices.title': 'Devices',
     'modules.qr_ordering.name': 'QR table ordering',
     'modules.qr_ordering.settings.autoConfirm': 'Confirm guest orders automatically (straight to the kitchen)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Only accept orders once staff have opened the table',
@@ -1990,6 +2111,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.menu': 'Menu',
     'nav.modules': 'Features',
     'nav.orders': 'Orders',
+    'nav.paymentReview': 'Transfers to review',
     'nav.printers': 'Printers',
     'nav.qrOrdering': 'QR ordering',
     'nav.qrRequests': 'QR requests',
@@ -2067,6 +2189,50 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.unsupported': 'This device can\'t take voice input — you can type the order below.',
     'orders.voidItem': 'Void item',
     'orders.voidReason': 'Void reason',
+    'paymentReview.account': 'Acct ••{tail}',
+    'paymentReview.book': 'Book to an order…',
+    'paymentReview.bookSuggested': 'Book to suggested order',
+    'paymentReview.booked': 'Booked {amount} to {table}.',
+    'paymentReview.bookedPaid': 'Booked {amount} to {table} — the order is fully paid.',
+    'paymentReview.content': 'Transfer message',
+    'paymentReview.description': 'Money that reached the account but could not be matched to an order automatically. Book it onto the right order or set it aside — every decision is final and audited.',
+    'paymentReview.dismiss': 'Set aside',
+    'paymentReview.dismissDialog.description': 'The transfer will not be booked to any order. This cannot be undone.',
+    'paymentReview.dismissDialog.note': 'Note (optional)',
+    'paymentReview.dismissDialog.reason': 'Reason',
+    'paymentReview.dismissDialog.reasons.duplicate': 'Duplicate of a booked payment',
+    'paymentReview.dismissDialog.reasons.not_a_sale': 'Not a sale',
+    'paymentReview.dismissDialog.reasons.other': 'Other reason',
+    'paymentReview.dismissDialog.reasons.refunded': 'Refunded to the guest',
+    'paymentReview.dismissDialog.submit': 'Set aside',
+    'paymentReview.dismissDialog.title': 'Set transfer aside',
+    'paymentReview.dismissed': 'Transfer set aside.',
+    'paymentReview.empty': 'No transfers need review.',
+    'paymentReview.match.accountWarning': 'The money went to a different account than the one on the QR code. Check your bank statement before booking it.',
+    'paymentReview.match.description': 'Pick an unpaid order in your branches. Only orders with at least {amount} still due are listed.',
+    'paymentReview.match.exact': 'Exact',
+    'paymentReview.match.loading': 'Loading orders…',
+    'paymentReview.match.none': 'No order fits. Check the amount or set this transfer aside.',
+    'paymentReview.match.opened': 'Opened {time}',
+    'paymentReview.match.remaining': '{balance} due of {total}',
+    'paymentReview.match.submit': 'Book to order',
+    'paymentReview.match.title': 'Book transfer to an order',
+    'paymentReview.noContent': '(no message)',
+    'paymentReview.noTable': 'Takeaway',
+    'paymentReview.reason.account_mismatch': 'Wrong receiving account',
+    'paymentReview.reason.amount_mismatch': 'Wrong amount',
+    'paymentReview.reason.intent_expired': 'Code expired',
+    'paymentReview.reason.intent_not_found': 'Unknown code',
+    'paymentReview.reason.intent_not_pending': 'Code already used or cancelled',
+    'paymentReview.reason.no_code': 'No payment code',
+    'paymentReview.reason.order_changed': 'Order changed after the code was issued',
+    'paymentReview.reason.order_not_payable': 'Order no longer awaiting payment',
+    'paymentReview.reason.unknown': 'Needs checking',
+    'paymentReview.received': 'Received {time}',
+    'paymentReview.refresh': 'Refresh',
+    'paymentReview.suggestion': 'Suggested: {table} · {branch} — {balance} still due',
+    'paymentReview.suggestionExact': 'Matches the amount due exactly',
+    'paymentReview.title': 'Transfers to review',
     'payments.method.bank_transfer': 'Bank transfer',
     'payments.method.card': 'Card',
     'payments.method.cash': 'Cash',
@@ -2077,6 +2243,42 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.vietqr.scanToPay': 'Scan to pay {amount}',
     'payments.vietqr.success': 'Payment received',
     'payments.vietqr.waiting': 'Waiting for bank confirmation…',
+    'payoutAccounts.activatesAt': 'In use from {time}',
+    'payoutAccounts.add': 'Add account',
+    'payoutAccounts.approveBefore': 'Approve before {time}',
+    'payoutAccounts.cancelRequest': 'Cancel request',
+    'payoutAccounts.created': 'Request filed. Approve it on a POS or owner device within 24 hours.',
+    'payoutAccounts.description': 'Bank accounts that receive VietQR payments. Changing them needs an owner’s approval on a registered device plus a 24-hour wait, so nobody can quietly redirect your money.',
+    'payoutAccounts.disable': 'Disable account',
+    'payoutAccounts.disableDialog.description': 'New VietQR codes will stop using this account. Using it again needs a new request and approval.',
+    'payoutAccounts.disableDialog.lastLive': 'This is the only live account — guests cannot pay by VietQR until a new one is live.',
+    'payoutAccounts.disableDialog.title': 'Disable account {account}?',
+    'payoutAccounts.disabledInfo': 'Disabled by {name} at {time}',
+    'payoutAccounts.disabledNotice': 'Account disabled.',
+    'payoutAccounts.empty': 'No payout account yet. Guests cannot pay by VietQR.',
+    'payoutAccounts.form.accountName': 'Account holder',
+    'payoutAccounts.form.accountNumber': 'Account number',
+    'payoutAccounts.form.bank': 'Bank',
+    'payoutAccounts.form.bin': 'Bank BIN (6 digits)',
+    'payoutAccounts.form.description': 'Enter the details exactly as your banking app shows them. The holder name is stored in capitals without accents.',
+    'payoutAccounts.form.otherBank': 'Other bank (enter BIN)',
+    'payoutAccounts.form.preview': 'Shown as: {name}',
+    'payoutAccounts.form.submit': 'File request',
+    'payoutAccounts.form.title': 'Add payout account',
+    'payoutAccounts.inUse': 'Used for QR codes',
+    'payoutAccounts.requested': 'Requested by {name} at {time}',
+    'payoutAccounts.someone': 'unknown',
+    'payoutAccounts.state.awaiting_device': 'Awaiting device approval',
+    'payoutAccounts.state.cooling_off': 'Activating soon',
+    'payoutAccounts.state.disabled': 'Disabled',
+    'payoutAccounts.state.expired': 'Request expired',
+    'payoutAccounts.state.live': 'Live',
+    'payoutAccounts.steps.approve': 'Within 24 hours, open the POS or owner app on a registered device, go to “Payout accounts” and approve it with your password.',
+    'payoutAccounts.steps.cooling': 'After approval the account waits another 24 hours before QR codes use it. Every step notifies all owners and is audited.',
+    'payoutAccounts.steps.request': 'File the request here with your password.',
+    'payoutAccounts.steps.title': 'How a safe account change works',
+    'payoutAccounts.title': 'Payout accounts',
+    'payoutAccounts.verified': 'Approved by {name} on {device} at {time}',
     'permissions.audit.view': 'View activity log',
     'permissions.branch.manage': 'Manage branches',
     'permissions.cash_voucher.approve': 'Approve cash vouchers',
@@ -2387,6 +2589,38 @@ const Map<String, Map<String, String>> kMessages = {
     'terms.resource': 'Resource',
     'terms.site': 'Location',
     'terms.staff': 'Staff',
+    'vietqr.accountName': 'Account holder',
+    'vietqr.accountNumber': 'Account number',
+    'vietqr.action': 'VietQR',
+    'vietqr.approval.approve': 'Approve',
+    'vietqr.approval.approved': 'Approved — the account is used from {time}',
+    'vietqr.approval.check': 'Compare the bank, account number and holder with your own banking app. Approve only if you filed this request yourself or confirmed it in person.',
+    'vietqr.approval.disableTitle': 'Disable this payout account?',
+    'vietqr.approval.disabled': 'Account disabled',
+    'vietqr.approval.empty': 'No payout account yet. Add one on the admin website.',
+    'vietqr.approval.intro': 'Before approving, check each request with the person who filed it. Approval needs your password on this registered device.',
+    'vietqr.approval.password': 'Your password',
+    'vietqr.approval.title': 'Approve this payout account?',
+    'vietqr.bank': 'Bank',
+    'vietqr.changed': 'The round changed after this code was made. Make a new code for the new amount.',
+    'vietqr.closed': 'This round is no longer open — it was paid or moved. Check the bill before collecting again.',
+    'vietqr.content': 'Transfer note',
+    'vietqr.copied': '{field} copied',
+    'vietqr.copy': 'Copy {field}',
+    'vietqr.expired': 'This code has expired. Make a new one before the guest transfers.',
+    'vietqr.expiresIn': 'Expires in {time}',
+    'vietqr.failed': 'Could not create the code. Check the connection and try again.',
+    'vietqr.hint': 'Let the guest scan this code. It carries the exact amount and confirms itself when the money arrives.',
+    'vietqr.lateNote': 'If the guest already transferred, the money goes to the review queue — do not collect it again.',
+    'vietqr.noAccount': 'No payout account is live yet. The owner adds one under Payout accounts.',
+    'vietqr.offline': 'Connection lost — the confirmation appears once the app reconnects.',
+    'vietqr.paid': 'Received {amount} by transfer',
+    'vietqr.pickRound': 'Which round is the guest paying?',
+    'vietqr.qrLabel': 'VietQR code for {amount}',
+    'vietqr.renew': 'New code',
+    'vietqr.roundDue': 'Round {code} · {amount}',
+    'vietqr.title': 'VietQR · {table}',
+    'vietqr.waiting': 'Waiting for the transfer…',
   },
 };
 
@@ -2802,6 +3036,33 @@ abstract final class T {
   static const String deviceSettingsLanguage = 'deviceSettings.language';
   static const String deviceSettingsTitle = 'deviceSettings.title';
   static const String deviceSettingsVersion = 'deviceSettings.version';
+  static const String devicesAdd = 'devices.add';
+  static const String devicesBranch = 'devices.branch';
+  static const String devicesCodeDismiss = 'devices.code.dismiss';
+  static const String devicesCodeExpires = 'devices.code.expires';
+  static const String devicesCodeHint = 'devices.code.hint';
+  static const String devicesCodeTitle = 'devices.code.title';
+  static const String devicesCreateDescription = 'devices.create.description';
+  static const String devicesCreateSubmit = 'devices.create.submit';
+  static const String devicesCreateTitle = 'devices.create.title';
+  static const String devicesCreatedAt = 'devices.createdAt';
+  static const String devicesDescription = 'devices.description';
+  static const String devicesEmpty = 'devices.empty';
+  static const String devicesEnrolledAt = 'devices.enrolledAt';
+  static const String devicesKindKds = 'devices.kind.kds';
+  static const String devicesKindLabel = 'devices.kind.label';
+  static const String devicesKindOwner = 'devices.kind.owner';
+  static const String devicesKindPos = 'devices.kind.pos';
+  static const String devicesKindWaiter = 'devices.kind.waiter';
+  static const String devicesName = 'devices.name';
+  static const String devicesRevoke = 'devices.revoke';
+  static const String devicesRevokeDescription = 'devices.revokeDescription';
+  static const String devicesRevokeTitle = 'devices.revokeTitle';
+  static const String devicesRevoked = 'devices.revoked';
+  static const String devicesStatusActive = 'devices.status.active';
+  static const String devicesStatusPending = 'devices.status.pending';
+  static const String devicesStatusRevoked = 'devices.status.revoked';
+  static const String devicesTitle = 'devices.title';
   static const String errorsAmountExceedsDue = 'errors.amount_exceeds_due';
   static const String errorsApprovalInvalid = 'errors.approval_invalid';
   static const String errorsApprovalNotAllowed = 'errors.approval_not_allowed';
@@ -2815,6 +3076,7 @@ abstract final class T {
   static const String errorsCategoryNameTaken = 'errors.category_name_taken';
   static const String errorsCategoryNotEmpty = 'errors.category_not_empty';
   static const String errorsConflict = 'errors.conflict';
+  static const String errorsDeviceApprovalRequired = 'errors.device_approval_required';
   static const String errorsDeviceSurfaceForbidden = 'errors.device_surface_forbidden';
   static const String errorsDiscountTooLarge = 'errors.discount_too_large';
   static const String errorsForbidden = 'errors.forbidden';
@@ -2834,12 +3096,15 @@ abstract final class T {
   static const String errorsOptionGroupNameTaken = 'errors.option_group_name_taken';
   static const String errorsOptionNameTaken = 'errors.option_name_taken';
   static const String errorsPayloadTooLarge = 'errors.payload_too_large';
+  static const String errorsPayoutAccountExists = 'errors.payout_account_exists';
+  static const String errorsPayoutRequestExpired = 'errors.payout_request_expired';
   static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
   static const String errorsProductNameTaken = 'errors.product_name_taken';
   static const String errorsQrRoundPending = 'errors.qr_round_pending';
   static const String errorsRateLimited = 'errors.rate_limited';
   static const String errorsReauthRequired = 'errors.reauth_required';
   static const String errorsRefundRequired = 'errors.refund_required';
+  static const String errorsReviewSettled = 'errors.review_settled';
   static const String errorsRoleHoldersOutOfReach = 'errors.role_holders_out_of_reach';
   static const String errorsRoleInUse = 'errors.role_in_use';
   static const String errorsRoleNameTaken = 'errors.role_name_taken';
@@ -3218,33 +3483,6 @@ abstract final class T {
   static const String modulesPrintingDescription = 'modules.printing.description';
   static const String modulesPrintingName = 'modules.printing.name';
   static const String modulesQrOrderingDescription = 'modules.qr_ordering.description';
-  static const String modulesQrOrderingDevicesAdd = 'modules.qr_ordering.devices.add';
-  static const String modulesQrOrderingDevicesBranch = 'modules.qr_ordering.devices.branch';
-  static const String modulesQrOrderingDevicesCodeDismiss = 'modules.qr_ordering.devices.code.dismiss';
-  static const String modulesQrOrderingDevicesCodeExpires = 'modules.qr_ordering.devices.code.expires';
-  static const String modulesQrOrderingDevicesCodeHint = 'modules.qr_ordering.devices.code.hint';
-  static const String modulesQrOrderingDevicesCodeTitle = 'modules.qr_ordering.devices.code.title';
-  static const String modulesQrOrderingDevicesCreateDescription = 'modules.qr_ordering.devices.create.description';
-  static const String modulesQrOrderingDevicesCreateSubmit = 'modules.qr_ordering.devices.create.submit';
-  static const String modulesQrOrderingDevicesCreateTitle = 'modules.qr_ordering.devices.create.title';
-  static const String modulesQrOrderingDevicesCreatedAt = 'modules.qr_ordering.devices.createdAt';
-  static const String modulesQrOrderingDevicesDescription = 'modules.qr_ordering.devices.description';
-  static const String modulesQrOrderingDevicesEmpty = 'modules.qr_ordering.devices.empty';
-  static const String modulesQrOrderingDevicesEnrolledAt = 'modules.qr_ordering.devices.enrolledAt';
-  static const String modulesQrOrderingDevicesKindKds = 'modules.qr_ordering.devices.kind.kds';
-  static const String modulesQrOrderingDevicesKindLabel = 'modules.qr_ordering.devices.kind.label';
-  static const String modulesQrOrderingDevicesKindOwner = 'modules.qr_ordering.devices.kind.owner';
-  static const String modulesQrOrderingDevicesKindPos = 'modules.qr_ordering.devices.kind.pos';
-  static const String modulesQrOrderingDevicesKindWaiter = 'modules.qr_ordering.devices.kind.waiter';
-  static const String modulesQrOrderingDevicesName = 'modules.qr_ordering.devices.name';
-  static const String modulesQrOrderingDevicesRevoke = 'modules.qr_ordering.devices.revoke';
-  static const String modulesQrOrderingDevicesRevokeDescription = 'modules.qr_ordering.devices.revokeDescription';
-  static const String modulesQrOrderingDevicesRevokeTitle = 'modules.qr_ordering.devices.revokeTitle';
-  static const String modulesQrOrderingDevicesRevoked = 'modules.qr_ordering.devices.revoked';
-  static const String modulesQrOrderingDevicesStatusActive = 'modules.qr_ordering.devices.status.active';
-  static const String modulesQrOrderingDevicesStatusPending = 'modules.qr_ordering.devices.status.pending';
-  static const String modulesQrOrderingDevicesStatusRevoked = 'modules.qr_ordering.devices.status.revoked';
-  static const String modulesQrOrderingDevicesTitle = 'modules.qr_ordering.devices.title';
   static const String modulesQrOrderingName = 'modules.qr_ordering.name';
   static const String modulesQrOrderingSettingsAutoConfirm = 'modules.qr_ordering.settings.autoConfirm';
   static const String modulesQrOrderingSettingsRequireStaffOpenedSession = 'modules.qr_ordering.settings.requireStaffOpenedSession';
@@ -3271,6 +3509,7 @@ abstract final class T {
   static const String navMenu = 'nav.menu';
   static const String navModules = 'nav.modules';
   static const String navOrders = 'nav.orders';
+  static const String navPaymentReview = 'nav.paymentReview';
   static const String navPrinters = 'nav.printers';
   static const String navQrOrdering = 'nav.qrOrdering';
   static const String navQrRequests = 'nav.qrRequests';
@@ -3348,6 +3587,50 @@ abstract final class T {
   static const String ordersVoiceUnsupported = 'orders.voice.unsupported';
   static const String ordersVoidItem = 'orders.voidItem';
   static const String ordersVoidReason = 'orders.voidReason';
+  static const String paymentReviewAccount = 'paymentReview.account';
+  static const String paymentReviewBook = 'paymentReview.book';
+  static const String paymentReviewBookSuggested = 'paymentReview.bookSuggested';
+  static const String paymentReviewBooked = 'paymentReview.booked';
+  static const String paymentReviewBookedPaid = 'paymentReview.bookedPaid';
+  static const String paymentReviewContent = 'paymentReview.content';
+  static const String paymentReviewDescription = 'paymentReview.description';
+  static const String paymentReviewDismiss = 'paymentReview.dismiss';
+  static const String paymentReviewDismissDialogDescription = 'paymentReview.dismissDialog.description';
+  static const String paymentReviewDismissDialogNote = 'paymentReview.dismissDialog.note';
+  static const String paymentReviewDismissDialogReason = 'paymentReview.dismissDialog.reason';
+  static const String paymentReviewDismissDialogReasonsDuplicate = 'paymentReview.dismissDialog.reasons.duplicate';
+  static const String paymentReviewDismissDialogReasonsNotASale = 'paymentReview.dismissDialog.reasons.not_a_sale';
+  static const String paymentReviewDismissDialogReasonsOther = 'paymentReview.dismissDialog.reasons.other';
+  static const String paymentReviewDismissDialogReasonsRefunded = 'paymentReview.dismissDialog.reasons.refunded';
+  static const String paymentReviewDismissDialogSubmit = 'paymentReview.dismissDialog.submit';
+  static const String paymentReviewDismissDialogTitle = 'paymentReview.dismissDialog.title';
+  static const String paymentReviewDismissed = 'paymentReview.dismissed';
+  static const String paymentReviewEmpty = 'paymentReview.empty';
+  static const String paymentReviewMatchAccountWarning = 'paymentReview.match.accountWarning';
+  static const String paymentReviewMatchDescription = 'paymentReview.match.description';
+  static const String paymentReviewMatchExact = 'paymentReview.match.exact';
+  static const String paymentReviewMatchLoading = 'paymentReview.match.loading';
+  static const String paymentReviewMatchNone = 'paymentReview.match.none';
+  static const String paymentReviewMatchOpened = 'paymentReview.match.opened';
+  static const String paymentReviewMatchRemaining = 'paymentReview.match.remaining';
+  static const String paymentReviewMatchSubmit = 'paymentReview.match.submit';
+  static const String paymentReviewMatchTitle = 'paymentReview.match.title';
+  static const String paymentReviewNoContent = 'paymentReview.noContent';
+  static const String paymentReviewNoTable = 'paymentReview.noTable';
+  static const String paymentReviewReasonAccountMismatch = 'paymentReview.reason.account_mismatch';
+  static const String paymentReviewReasonAmountMismatch = 'paymentReview.reason.amount_mismatch';
+  static const String paymentReviewReasonIntentExpired = 'paymentReview.reason.intent_expired';
+  static const String paymentReviewReasonIntentNotFound = 'paymentReview.reason.intent_not_found';
+  static const String paymentReviewReasonIntentNotPending = 'paymentReview.reason.intent_not_pending';
+  static const String paymentReviewReasonNoCode = 'paymentReview.reason.no_code';
+  static const String paymentReviewReasonOrderChanged = 'paymentReview.reason.order_changed';
+  static const String paymentReviewReasonOrderNotPayable = 'paymentReview.reason.order_not_payable';
+  static const String paymentReviewReasonUnknown = 'paymentReview.reason.unknown';
+  static const String paymentReviewReceived = 'paymentReview.received';
+  static const String paymentReviewRefresh = 'paymentReview.refresh';
+  static const String paymentReviewSuggestion = 'paymentReview.suggestion';
+  static const String paymentReviewSuggestionExact = 'paymentReview.suggestionExact';
+  static const String paymentReviewTitle = 'paymentReview.title';
   static const String paymentsMethodBankTransfer = 'payments.method.bank_transfer';
   static const String paymentsMethodCard = 'payments.method.card';
   static const String paymentsMethodCash = 'payments.method.cash';
@@ -3358,6 +3641,42 @@ abstract final class T {
   static const String paymentsVietqrScanToPay = 'payments.vietqr.scanToPay';
   static const String paymentsVietqrSuccess = 'payments.vietqr.success';
   static const String paymentsVietqrWaiting = 'payments.vietqr.waiting';
+  static const String payoutAccountsActivatesAt = 'payoutAccounts.activatesAt';
+  static const String payoutAccountsAdd = 'payoutAccounts.add';
+  static const String payoutAccountsApproveBefore = 'payoutAccounts.approveBefore';
+  static const String payoutAccountsCancelRequest = 'payoutAccounts.cancelRequest';
+  static const String payoutAccountsCreated = 'payoutAccounts.created';
+  static const String payoutAccountsDescription = 'payoutAccounts.description';
+  static const String payoutAccountsDisable = 'payoutAccounts.disable';
+  static const String payoutAccountsDisableDialogDescription = 'payoutAccounts.disableDialog.description';
+  static const String payoutAccountsDisableDialogLastLive = 'payoutAccounts.disableDialog.lastLive';
+  static const String payoutAccountsDisableDialogTitle = 'payoutAccounts.disableDialog.title';
+  static const String payoutAccountsDisabledInfo = 'payoutAccounts.disabledInfo';
+  static const String payoutAccountsDisabledNotice = 'payoutAccounts.disabledNotice';
+  static const String payoutAccountsEmpty = 'payoutAccounts.empty';
+  static const String payoutAccountsFormAccountName = 'payoutAccounts.form.accountName';
+  static const String payoutAccountsFormAccountNumber = 'payoutAccounts.form.accountNumber';
+  static const String payoutAccountsFormBank = 'payoutAccounts.form.bank';
+  static const String payoutAccountsFormBin = 'payoutAccounts.form.bin';
+  static const String payoutAccountsFormDescription = 'payoutAccounts.form.description';
+  static const String payoutAccountsFormOtherBank = 'payoutAccounts.form.otherBank';
+  static const String payoutAccountsFormPreview = 'payoutAccounts.form.preview';
+  static const String payoutAccountsFormSubmit = 'payoutAccounts.form.submit';
+  static const String payoutAccountsFormTitle = 'payoutAccounts.form.title';
+  static const String payoutAccountsInUse = 'payoutAccounts.inUse';
+  static const String payoutAccountsRequested = 'payoutAccounts.requested';
+  static const String payoutAccountsSomeone = 'payoutAccounts.someone';
+  static const String payoutAccountsStateAwaitingDevice = 'payoutAccounts.state.awaiting_device';
+  static const String payoutAccountsStateCoolingOff = 'payoutAccounts.state.cooling_off';
+  static const String payoutAccountsStateDisabled = 'payoutAccounts.state.disabled';
+  static const String payoutAccountsStateExpired = 'payoutAccounts.state.expired';
+  static const String payoutAccountsStateLive = 'payoutAccounts.state.live';
+  static const String payoutAccountsStepsApprove = 'payoutAccounts.steps.approve';
+  static const String payoutAccountsStepsCooling = 'payoutAccounts.steps.cooling';
+  static const String payoutAccountsStepsRequest = 'payoutAccounts.steps.request';
+  static const String payoutAccountsStepsTitle = 'payoutAccounts.steps.title';
+  static const String payoutAccountsTitle = 'payoutAccounts.title';
+  static const String payoutAccountsVerified = 'payoutAccounts.verified';
   static const String permissionsAuditView = 'permissions.audit.view';
   static const String permissionsBranchManage = 'permissions.branch.manage';
   static const String permissionsCashVoucherApprove = 'permissions.cash_voucher.approve';
@@ -3668,4 +3987,36 @@ abstract final class T {
   static const String termsResource = 'terms.resource';
   static const String termsSite = 'terms.site';
   static const String termsStaff = 'terms.staff';
+  static const String vietqrAccountName = 'vietqr.accountName';
+  static const String vietqrAccountNumber = 'vietqr.accountNumber';
+  static const String vietqrAction = 'vietqr.action';
+  static const String vietqrApprovalApprove = 'vietqr.approval.approve';
+  static const String vietqrApprovalApproved = 'vietqr.approval.approved';
+  static const String vietqrApprovalCheck = 'vietqr.approval.check';
+  static const String vietqrApprovalDisableTitle = 'vietqr.approval.disableTitle';
+  static const String vietqrApprovalDisabled = 'vietqr.approval.disabled';
+  static const String vietqrApprovalEmpty = 'vietqr.approval.empty';
+  static const String vietqrApprovalIntro = 'vietqr.approval.intro';
+  static const String vietqrApprovalPassword = 'vietqr.approval.password';
+  static const String vietqrApprovalTitle = 'vietqr.approval.title';
+  static const String vietqrBank = 'vietqr.bank';
+  static const String vietqrChanged = 'vietqr.changed';
+  static const String vietqrClosed = 'vietqr.closed';
+  static const String vietqrContent = 'vietqr.content';
+  static const String vietqrCopied = 'vietqr.copied';
+  static const String vietqrCopy = 'vietqr.copy';
+  static const String vietqrExpired = 'vietqr.expired';
+  static const String vietqrExpiresIn = 'vietqr.expiresIn';
+  static const String vietqrFailed = 'vietqr.failed';
+  static const String vietqrHint = 'vietqr.hint';
+  static const String vietqrLateNote = 'vietqr.lateNote';
+  static const String vietqrNoAccount = 'vietqr.noAccount';
+  static const String vietqrOffline = 'vietqr.offline';
+  static const String vietqrPaid = 'vietqr.paid';
+  static const String vietqrPickRound = 'vietqr.pickRound';
+  static const String vietqrQrLabel = 'vietqr.qrLabel';
+  static const String vietqrRenew = 'vietqr.renew';
+  static const String vietqrRoundDue = 'vietqr.roundDue';
+  static const String vietqrTitle = 'vietqr.title';
+  static const String vietqrWaiting = 'vietqr.waiting';
 }

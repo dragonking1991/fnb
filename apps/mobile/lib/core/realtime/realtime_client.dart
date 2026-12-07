@@ -33,6 +33,7 @@ const List<String> kRealtimeEvents = [
   'print.job',
   'floor.changed',
   'menu.changed',
+  'payout_account.changed',
 ];
 
 /// Server-push only. The API assigns rooms from the access token and the

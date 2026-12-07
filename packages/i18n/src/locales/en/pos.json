@@ -255,5 +255,41 @@
       "remaining": "Remaining {amount}",
       "released": "Fully paid — the table is free."
     }
+  },
+  "vietqr": {
+    "action": "VietQR",
+    "title": "VietQR · {table}",
+    "pickRound": "Which round is the guest paying?",
+    "roundDue": "Round {code} · {amount}",
+    "hint": "Let the guest scan this code. It carries the exact amount and confirms itself when the money arrives.",
+    "qrLabel": "VietQR code for {amount}",
+    "bank": "Bank",
+    "accountNumber": "Account number",
+    "accountName": "Account holder",
+    "content": "Transfer note",
+    "copy": "Copy {field}",
+    "copied": "{field} copied",
+    "expiresIn": "Expires in {time}",
+    "waiting": "Waiting for the transfer…",
+    "offline": "Connection lost — the confirmation appears once the app reconnects.",
+    "expired": "This code has expired. Make a new one before the guest transfers.",
+    "changed": "The round changed after this code was made. Make a new code for the new amount.",
+    "closed": "This round is no longer open — it was paid or moved. Check the bill before collecting again.",
+    "lateNote": "If the guest already transferred, the money goes to the review queue — do not collect it again.",
+    "renew": "New code",
+    "paid": "Received {amount} by transfer",
+    "noAccount": "No payout account is live yet. The owner adds one under Payout accounts.",
+    "failed": "Could not create the code. Check the connection and try again.",
+    "approval": {
+      "intro": "Before approving, check each request with the person who filed it. Approval needs your password on this registered device.",
+      "empty": "No payout account yet. Add one on the admin website.",
+      "approve": "Approve",
+      "title": "Approve this payout account?",
+      "check": "Compare the bank, account number and holder with your own banking app. Approve only if you filed this request yourself or confirmed it in person.",
+      "password": "Your password",
+      "approved": "Approved — the account is used from {time}",
+      "disabled": "Account disabled",
+      "disableTitle": "Disable this payout account?"
+    }
   }
 }

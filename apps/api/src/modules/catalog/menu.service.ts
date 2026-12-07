@@ -154,6 +154,7 @@ export class MenuService {
           tenant_id: principal.tenantId,
           name: input.name,
           sort_order: nextPosition(categories),
+          station: input.station,
         })
         .returning('id')
         .executeTakeFirstOrThrow()
@@ -161,7 +162,7 @@ export class MenuService {
       await this.record(trx, principal, meta, 'menu.category_created', {
         entityType: 'menu_category',
         entityId: id,
-        data: { name: input.name },
+        data: { name: input.name, station: input.station },
       });
     });
   }
@@ -175,7 +176,7 @@ export class MenuService {
     return this.change(principal, async (trx) => {
       const categories = await trx
         .selectFrom('menu_categories')
-        .select(['id', 'name', 'is_active'])
+        .select(['id', 'name', 'is_active', 'station'])
         .execute();
       const current = categories.find((c) => c.id === id);
       if (!current) throw ApiError.notFound();
@@ -186,6 +187,8 @@ export class MenuService {
       }
       if (input.isActive !== undefined && input.isActive !== current.is_active)
         patch.is_active = input.isActive;
+      if (input.station !== undefined && input.station !== current.station)
+        patch.station = input.station;
       if (Object.keys(patch).length === 0) return;
       await trx
         .updateTable('menu_categories')
@@ -196,7 +199,10 @@ export class MenuService {
       await this.record(trx, principal, meta, 'menu.category_updated', {
         entityType: 'menu_category',
         entityId: id,
-        data: { name: current.name, changes: { name: patch.name, isActive: patch.is_active } },
+        data: {
+          name: current.name,
+          changes: { name: patch.name, isActive: patch.is_active, station: patch.station },
+        },
       });
     });
   }

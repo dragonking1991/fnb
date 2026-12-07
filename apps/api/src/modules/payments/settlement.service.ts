@@ -253,6 +253,7 @@ export class SettlementService {
           branchId: result.branchId,
           orderId: result.orderId,
           amountVnd: result.amountVnd,
+          method: 'bank_transfer',
         },
       );
       this.realtime.emit(rooms.branchPrintHub(endpoint.tenantId, result.branchId), 'print.job', {
