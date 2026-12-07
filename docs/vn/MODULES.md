@@ -117,8 +117,8 @@ liệt kê (`apps/admin-web/src/lib/module-switches.ts`), để không có công
   cho từng ngôn ngữ; lọc "chỉ mục đã tuỳ chỉnh"; để trống = về mặc định.
 - Chỉ nhận **văn bản thuần**: không thẻ HTML, giữ nguyên biến (`{table}`, `{count}`…),
   ≤ 200 ký tự, ký tự điều khiển/ẩn bị loại bỏ.
-- Khoá `auth.*`, `errors.*`, `payments.*` **không sửa được** (chống giả mạo hướng dẫn chuyển
-  khoản/đăng nhập).
+- Khoá `auth.*`, `errors.*`, `payments.*`, `vietqr.*`, `paymentReview.*`, `payoutAccounts.*`
+  **không sửa được** (chống giả mạo hướng dẫn chuyển khoản/đăng nhập).
 - Văn bản khách nhìn thấy (`qr.*`, `common.*`) chỉ **chủ quán** (`settings.manage`) được sửa;
   quản lý thấy nhãn "Chỉ chủ quán". Các văn bản này không được chứa số tài khoản, số điện
   thoại (dãy ≥ 6 chữ số) hay từ khoá thanh toán (STK, chuyển khoản, MoMo…): thông tin thanh

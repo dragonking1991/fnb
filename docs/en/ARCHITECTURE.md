@@ -79,14 +79,14 @@ immediately.
 2. The API calculates prices from the catalog; database triggers calculate totals and
    order versions.
 3. The API publishes `order.created` / `qr.order_requested` to the branch staff room; a
-   confirmed order also sends `kitchen.ticket` to the kitchen room and `print.job` to the
-   print station.
+   confirmed order also sends `kitchen.ticket` to the kitchen room and, when the `printing`
+   module is on, files a kitchen-ticket job and sends `print.job` to the print hubs.
 4. KDS loads `GET /v1/branches/:id/kitchen/tickets` (up to 100 tickets from the last 24
    hours) and adds tickets as `kitchen.ticket` arrives (reading them aloud if enabled). The
    kitchen moves items with `PATCH /v1/branches/:id/kitchen/items` → the API publishes
    `kitchen.item_updated` to the kitchen and staff. Allowed moves are checked by the API
    **and** a DB trigger (`0008_kitchen_progress`).
-5. POS (the print station) receives `print.job` and prints over LAN.
+5. A POS print hub claims the job and prints it per kitchen/bar station over LAN (see §3.5).
 
 Voice ordering only adds a step **before** step 1 — the draft writes nothing to the DB:
 
@@ -121,6 +121,11 @@ sequenceDiagram
   end
 ```
 
+Mismatched transfers wait in the review queue (`/payments/review` in admin web): the reviewer
+picks an order to book exactly what the bank reported, or dismisses it; decisions are final.
+QR codes always use the live payout account; changing it takes two steps and a 24-hour
+cooling-off (see [SECURITY.md](SECURITY.md), H2).
+
 ### 3.4 Tenant customization
 
 - **Modules**: `tenant_modules` + catalog (`packages/contracts`) determine enabled
@@ -128,6 +133,32 @@ sequenceDiagram
   [MODULES.md](MODULES.md).
 - **Text**: `tenant_texts` stores validated per-locale overrides; changes publish
   `config.changed` so every device can reload. See [I18N.md](I18N.md).
+
+### 3.5 Print hub
+
+```
+The API files print jobs in the same transaction: kitchen tickets on send, a receipt when
+  rounds are paid, provisional bills and reprints when staff ask
+→ after commit, print.job {jobId, kind, copy} goes to the branch's print-hub room
+→ hub: POST /v1/branches/:b/print-jobs/:id/claim → gets the document (other hubs get 409)
+→ routing: kitchen tickets split by the category's station (kitchen → kitchen, cashier;
+  bar → bar, kitchen, cashier); bills and receipts → cashier printer
+→ draw raster (or ASCII text) → TCP 9100 on the local network
+```
+
+- The hub is turned on per POS device (**Printers** in the app) and needs `payment.collect`.
+  When on, after connecting and every 45 seconds it asks
+  `GET /v1/branches/:b/print-jobs/pending` (unclaimed jobs from the last 120 minutes, at most
+  50), so a realtime drop does not lose jobs.
+- A hub only claims kinds it has a printer for. A failed print retries after 2 s and 5 s on the
+  failed printer only; then the app shows it with a retry button. Recent prints offer retry /
+  reprint.
+- Receipts: each payment that finishes rounds prints one receipt for those rounds, so split
+  tenders across rounds can produce several receipts.
+- `printing` module settings: `paperWidthMm` (58/80), `printKitchenTicketOnSend`,
+  `printReceiptOnPayment`.
+- Known risk: if a claim response is lost, the job counts as claimed but is not printed; staff
+  use **Print bill** or a reprint. `print_jobs` has no retention cleanup yet.
 
 ## 4. Deployment (proposed)
 

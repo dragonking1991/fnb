@@ -75,12 +75,13 @@ khoá user hay tắt module có hiệu lực ngay.
    `open` nếu quán bật `autoConfirm`).
 2. API tính giá từ catalog, trigger DB tính tổng/phiên bản đơn.
 3. API phát `order.created` / `qr.order_requested` tới phòng nhân viên của chi nhánh; đơn đã
-   xác nhận còn phát `kitchen.ticket` tới phòng bếp và `print.job` tới trạm in.
+   xác nhận còn phát `kitchen.ticket` tới phòng bếp và, nếu bật module `printing`, tạo lệnh
+   in phiếu bếp rồi phát `print.job` tới trạm in.
 4. KDS tải `GET /v1/branches/:id/kitchen/tickets` (tối đa 100 phiếu trong 24 giờ), thêm
    phiếu mới khi nhận `kitchen.ticket` (đọc to nếu bật). Bếp chuyển trạng thái món bằng
    `PATCH /v1/branches/:id/kitchen/items` → API phát `kitchen.item_updated` tới bếp và nhân
    viên. Bước chuyển hợp lệ được kiểm ở API **và** trigger DB (`0008_kitchen_progress`).
-5. POS (trạm in) nhận `print.job` và in qua LAN.
+5. POS (trạm in) nhận lệnh, in phiếu theo trạm bếp/bar qua LAN (xem §3.5).
 
 Gọi món bằng giọng nói chỉ thêm một bước **trước** bước 1 — bản nháp không ghi gì vào DB:
 
@@ -115,12 +116,41 @@ sequenceDiagram
   end
 ```
 
+Giao dịch lệch nằm trong hàng chờ duyệt (`/payments/review` trên web quản trị): người duyệt
+chọn đơn để ghi nhận đúng số ngân hàng báo, hoặc bỏ qua; quyết định là cuối cùng. QR luôn lấy
+từ tài khoản nhận tiền đang dùng; đổi tài khoản phải qua 2 bước và chờ 24 giờ (xem
+[SECURITY.md](SECURITY.md), H2).
+
 ### 3.4 Tuỳ biến theo tenant
 
 - **Module**: `tenant_modules` + catalog (`packages/contracts`) quyết định module bật,
   phụ thuộc, gói cước; app-config trả điều hướng theo surface. Xem [MODULES.md](MODULES.md).
 - **Văn bản**: `tenant_texts` (đã kiểm tra) ghi đè thông điệp mặc định theo ngôn ngữ; đổi
   là đẩy `config.changed` để mọi thiết bị tải lại. Xem [I18N.md](I18N.md).
+
+### 3.5 Trạm in (Print Hub)
+
+```
+API tạo lệnh in trong cùng giao dịch: phiếu bếp khi gửi bếp, biên lai khi thu xong lượt,
+  hoá đơn tạm và bản in lại khi nhân viên bấm
+→ sau commit phát print.job {jobId, kind, copy} tới phòng trạm in của chi nhánh
+→ máy trạm: POST /v1/branches/:b/print-jobs/:id/claim → nhận tài liệu (máy khác nhận 409)
+→ định tuyến: phiếu bếp tách theo trạm của danh mục (bếp → bếp, thu ngân;
+  bar → bar, bếp, thu ngân); hoá đơn, biên lai → máy thu ngân
+→ vẽ raster (hoặc chữ không dấu) → TCP 9100 trong mạng nội bộ
+```
+
+- Trạm in bật riêng trên từng máy POS (**Máy in** trong app), cần `payment.collect`. Khi bật,
+  lúc nối mạng và mỗi 45 giây, máy hỏi `GET /v1/branches/:b/print-jobs/pending` (lệnh chưa
+  nhận trong 120 phút, tối đa 50) nên mất realtime không làm sót lệnh.
+- Máy chỉ nhận loại lệnh mà nó có máy in phù hợp. In lỗi thì thử lại sau 2 s và 5 s, chỉ
+  trên máy in bị lỗi; sau đó app báo kèm nút thử lại. Danh sách in gần đây có thử lại / in lại.
+- Biên lai: mỗi lần thu làm xong lượt nào thì in một biên lai cho các lượt đó, nên thu chia
+  nhiều lần qua nhiều lượt có thể ra nhiều biên lai.
+- Cài đặt module `printing`: `paperWidthMm` (58/80), `printKitchenTicketOnSend`,
+  `printReceiptOnPayment`.
+- Rủi ro đã biết: mất phản hồi của lệnh nhận thì lệnh coi như đã nhận mà không in; nhân viên
+  dùng **In hoá đơn** hoặc in lại. `print_jobs` chưa có dọn dẹp định kỳ.
 
 ## 4. Triển khai (đề xuất)
 

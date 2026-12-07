@@ -123,8 +123,8 @@ switches that do nothing.
   for each locale; it can filter to “customized only”; blank resets to default.
 - Accept **plain text only**: no HTML tags, preserve placeholders (`{table}`, `{count}`,
   etc.), ≤ 200 characters, strip control/hidden characters.
-- `auth.*`, `errors.*`, and `payments.*` **cannot be edited** (prevents tampering with
-  payment/login instructions).
+- `auth.*`, `errors.*`, `payments.*`, `vietqr.*`, `paymentReview.*`, and `payoutAccounts.*`
+  **cannot be edited** (prevents tampering with payment/login instructions).
 - Only the **owner** (`settings.manage`) can edit guest-visible text (`qr.*`, `common.*`);
   managers see a “Owner only” label. These texts cannot contain bank-account numbers,
   phone numbers (runs of ≥ 6 digits), or payment terms (account number, bank transfer,

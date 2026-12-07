@@ -154,7 +154,7 @@ different approver from the person performing the action (four-eyes, enforced by
 | `table.transfer`                  | tables      |     | ✓     | ✓       | ✓       | ✓      |         |
 | `payment.collect`                 | payments    |     | ✓     | ✓       | ✓       |        |         |
 | `payment.refund`                  | payments    | ⚠   | ✓     | ✓       |         |        |         |
-| `payment.confirm_manual_transfer` | payments    | ⚠   | ✓     | ✓       |         |        |         |
+| `payment.confirm_manual_transfer` | vietqr      | ⚠   | ✓     | ✓       |         |        |         |
 | `printer.manage`                  | printing    |     | ✓     | ✓       |         |        |         |
 | `kitchen.view`                    | kitchen     |     | ✓     | ✓       | ✓       | ✓      | ✓       |
 | `kitchen.update_status`           | kitchen     |     | ✓     | ✓       |         |        | ✓       |

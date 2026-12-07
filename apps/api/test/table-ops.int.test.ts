@@ -312,9 +312,7 @@ describe('table bill operations', () => {
       amountVnd: 10_000,
     });
     expect(noShift.json<{ code: string }>().code).toBe('shift_required');
-    const shift = (
-      await post(cashier, `${base}/shifts`, { openingCashVnd: 0 })
-    ).json<ShiftView>();
+    const shift = (await post(cashier, `${base}/shifts`, { openingCashVnd: 0 })).json<ShiftView>();
     const tooMuch = await post(cashier, url, {
       rounds: snapshot(current),
       method: 'card',
