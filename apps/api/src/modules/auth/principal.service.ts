@@ -123,6 +123,7 @@ export class PrincipalService {
           username: row.username,
           displayName: row.display_name,
           sessionId: claims.sessionId,
+          deviceId: row.device_id,
           deviceKind: row.device_kind,
           deviceBranchId: row.device_branch_id,
           roles: [...new Set(grants.map((g) => g.key))],

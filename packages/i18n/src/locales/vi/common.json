@@ -214,6 +214,10 @@
     "round_locked": "Không tách được đợt gọi món đã thu tiền hoặc đang giảm giá. Hãy bỏ giảm giá trước.",
     "amount_exceeds_due": "Số tiền vượt quá số còn phải trả.",
     "shift_required": "Hãy mở ca trước khi thu tiền.",
+    "review_settled": "Giao dịch này đã được xử lý.",
+    "payout_account_exists": "Tài khoản này đã có trong danh sách.",
+    "payout_request_expired": "Yêu cầu đã quá hạn duyệt. Hãy tạo lại yêu cầu mới.",
+    "device_approval_required": "Hãy duyệt trên một thiết bị đã ghép (POS hoặc app chủ quán), khác thiết bị đã gửi yêu cầu.",
     "qr_round_pending": "Bàn còn đơn QR chờ xác nhận. Hãy xác nhận hoặc từ chối đơn đó trước."
   },
   "terms": {

@@ -342,6 +342,12 @@ export interface BankAccountsTable {
   activates_at: Timestamp;
   created_by: string | null;
   created_at: CreatedAt;
+  requested_device_id: string | null;
+  verified_by: string | null;
+  verified_device_id: string | null;
+  verified_at: Timestamp | null;
+  disabled_by: string | null;
+  disabled_at: Timestamp | null;
 }
 
 export interface PaymentWebhookEndpointsTable {

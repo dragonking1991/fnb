@@ -250,6 +250,7 @@ export class SettlementService {
         rooms.branchStaff(endpoint.tenantId, result.branchId),
         'payment.succeeded',
         {
+          branchId: result.branchId,
           orderId: result.orderId,
           amountVnd: result.amountVnd,
         },

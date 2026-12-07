@@ -214,6 +214,10 @@
     "round_locked": "A round that is partly paid or discounted cannot be split. Remove the discount first.",
     "amount_exceeds_due": "The amount is more than what is still owed.",
     "shift_required": "Open a shift before taking payment.",
+    "review_settled": "This transfer has already been handled.",
+    "payout_account_exists": "This account is already on the list.",
+    "payout_request_expired": "The approval window has passed. Create a new request.",
+    "device_approval_required": "Approve on an enrolled device (POS or owner app) other than the one that sent the request.",
     "qr_round_pending": "The table has a QR order waiting for confirmation. Confirm or reject it first."
   },
   "terms": {

@@ -13,6 +13,8 @@ export interface Principal {
   readonly username: string;
   readonly displayName: string;
   readonly sessionId: string;
+  /** Enrolled device the session was opened on (bound by its secret at login). */
+  readonly deviceId: string | null;
   readonly deviceKind: DeviceKind | null;
   readonly deviceBranchId: string | null;
   readonly roles: readonly string[];

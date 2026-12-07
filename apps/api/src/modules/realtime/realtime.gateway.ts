@@ -66,6 +66,7 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
     }
     if (principal.permissions.has('payment.confirm_manual_transfer'))
       joined.push(rooms.paymentsReview(t));
+    if (principal.permissions.has('payout_account.manage')) joined.push(rooms.payoutOwners(t));
     await socket.join(joined);
 
     // Re-authentication is forced when the access token expires.

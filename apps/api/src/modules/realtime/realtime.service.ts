@@ -13,6 +13,8 @@ export type RealtimeEvent =
   | 'print.job'
   | 'payment.succeeded'
   | 'payment.review_required'
+  | 'payment.review_resolved'
+  | 'payout_account.changed'
   | 'qr.order_requested'
   | 'floor.changed'
   | 'menu.changed';
@@ -26,6 +28,7 @@ export const rooms = {
   branchKitchen: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:kds`,
   branchPrintHub: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:hub`,
   paymentsReview: (tenantId: string) => `t:${tenantId}:payments-review`,
+  payoutOwners: (tenantId: string) => `t:${tenantId}:payout-owners`,
 };
 
 @Injectable()

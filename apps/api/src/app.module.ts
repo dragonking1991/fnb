@@ -37,6 +37,10 @@ import { OrdersService } from './modules/orders/orders.service.js';
 import { TableOpsController } from './modules/orders/table-ops.controller.js';
 import { TableOpsService } from './modules/orders/table-ops.service.js';
 import { PaymentIntentsController } from './modules/payments/payment-intents.controller.js';
+import { PaymentReviewController } from './modules/payments/payment-review.controller.js';
+import { PaymentReviewService } from './modules/payments/payment-review.service.js';
+import { PayoutAccountsController } from './modules/payments/payout-accounts.controller.js';
+import { PayoutAccountsService } from './modules/payments/payout-accounts.service.js';
 import { SettlementService } from './modules/payments/settlement.service.js';
 import { WebhooksController } from './modules/payments/webhooks.controller.js';
 import { PublicQrController } from './modules/public-qr/public-qr.controller.js';
@@ -142,8 +146,14 @@ class FloorModule {}
 class OrdersModule {}
 
 @Module({
-  controllers: [PaymentIntentsController, WebhooksController],
-  providers: [SettlementService],
+  imports: [AuthModule],
+  controllers: [
+    PaymentIntentsController,
+    WebhooksController,
+    PaymentReviewController,
+    PayoutAccountsController,
+  ],
+  providers: [SettlementService, PaymentReviewService, PayoutAccountsService],
 })
 class PaymentsModule {}
 

@@ -47,6 +47,15 @@ export class StepUpService {
     meta: ClientMeta,
   ): Promise<void> {
     if (await this.isActive(principal)) return;
+    await this.confirm(principal, password, meta);
+  }
+
+  /** Always verifies `password`, even inside the window (approvals that must be typed each time). */
+  async confirm(
+    principal: Principal,
+    password: string | undefined,
+    meta: ClientMeta,
+  ): Promise<void> {
     if (password === undefined) throw ApiError.forbidden('reauth_required');
 
     const retryAfter = await this.lockout.reserveAttempt(principal.tenantCode, principal.username);
