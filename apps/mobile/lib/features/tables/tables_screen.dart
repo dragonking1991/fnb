@@ -58,6 +58,8 @@ final tablesProvider = FutureProvider.family<List<TableInfo>, String>((ref, bran
   return json.map(TableInfo.fromJson).toList();
 });
 
+const _busyStatuses = {'occupied', 'awaiting_payment'};
+
 const Map<String, IconData> _statusIcons = {
   'available': LucideIcons.circleCheck,
   'occupied': LucideIcons.utensilsCrossed,
@@ -79,9 +81,11 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
   String? _shownBranch;
   String? _area;
   StreamSubscription<RealtimeEvent>? _events;
+  RealtimeClient? _client;
 
   static const _refreshOn = {
     'order.created',
+    'order.updated',
     'qr.order_requested',
     'payment.succeeded',
     'floor.changed',
@@ -94,6 +98,9 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
   }
 
   void _subscribe(RealtimeClient? client) {
+    _client?.status.removeListener(_reconnected);
+    _client = client;
+    client?.status.addListener(_reconnected);
     unawaited(_events?.cancel());
     _events = client?.events.where((e) => _refreshOn.contains(e.name)).listen((event) {
       final branch = _shownBranch;
@@ -105,9 +112,17 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
     });
   }
 
+  void _reconnected() {
+    final branch = _shownBranch;
+    if (_client?.status.value == RealtimeStatus.online && branch != null) {
+      ref.invalidate(tablesProvider(branch));
+    }
+  }
+
   @override
   void dispose() {
     unawaited(_events?.cancel());
+    _client?.status.removeListener(_reconnected);
     super.dispose();
   }
 
@@ -256,14 +271,21 @@ class _TableCard extends ConsumerWidget {
     final statusLabel = t('tables.status.${table.status}');
     final config = ref.watch(appConfigProvider).value;
     final canOrder = config != null && config.can(Perm.orderCreate) && config.can(Perm.menuView);
+    final canBill = config != null && config.can(Perm.orderView);
+    // A busy table opens its bill (order more from there); a free one the composer.
+    final route = canBill && _busyStatuses.contains(table.status)
+        ? '/bill/$branchId/${table.id}'
+        : canOrder
+        ? '/order/$branchId/${table.id}'
+        : null;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: canOrder
-            ? () => unawaited(context.push('/order/$branchId/${table.id}'))
+        onTap: route != null
+            ? () => unawaited(context.push(route))
             : () =>
                   ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(t(T.commonComingSoonTitle)))),
+                      .showSnackBar(SnackBar(content: Text(t(T.posNoAccess)))),
         child: Padding(
           padding: const EdgeInsets.all(FnbSpacing.s3),
           child: Column(

@@ -1,15 +1,23 @@
 import type { AddressInfo } from 'node:net';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import type { OrderView } from '@fnb/contracts';
+import type {
+  DeviceEnrollmentCreated,
+  DeviceEnrollmentResult,
+  OrderView,
+  PendingQrOrderView,
+} from '@fnb/contracts';
+import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
 import { io, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { inject } from 'vitest';
 import {
   api,
+  PASSWORD,
   idempotencyKey,
   pool,
   provisionShop,
+  randomIp,
   startApp,
   tokenFor,
   type Shop,
@@ -90,6 +98,98 @@ describe('realtime gateway', () => {
     expect(
       await outcome(connect({ token, surface: 'pos' }, { origin: 'https://evil.example' })),
     ).not.toBe('connected');
+  });
+
+  it('binds realtime connections to the registered device branch and surface', async () => {
+    const owner = api(app, await tokenFor(app, shop.code, 'owner'));
+    const created = (
+      await owner.send('POST', '/v1/devices/enrollments', {
+        branchId: shop.branchIds[0],
+        name: 'Counter',
+        kind: 'pos',
+      })
+    ).json<DeviceEnrollmentCreated>();
+    const identity = (
+      await app.inject({
+        method: 'POST',
+        url: '/v1/devices/enroll',
+        remoteAddress: randomIp(),
+        payload: { tenantCode: shop.code, code: created.code },
+      })
+    ).json<DeviceEnrollmentResult>();
+    const login = await app.inject({
+      method: 'POST',
+      url: '/v1/auth/login',
+      remoteAddress: randomIp(),
+      payload: {
+        tenantCode: shop.code,
+        username: 'owner',
+        password: PASSWORD,
+        deviceId: identity.deviceId,
+        deviceSecret: identity.deviceSecret,
+      },
+    });
+    expect(login.statusCode, login.body).toBe(200);
+    const token = login.json<{ accessToken: string }>().accessToken;
+    expect(await outcome(connect({ token, surface: 'kds' }))).toBe('unauthorized');
+    const pos = connect({ token, surface: 'pos' });
+    expect(await outcome(pos)).toBe('connected');
+    const foreign = nextEvent(pos, 'order.created', 800);
+    await placeOrder(await tokenFor(app, shop.code, 'owner'), 1);
+    expect(await foreign).toBeNull();
+  });
+
+  it('announces confirmed guest rounds once to staff and the kitchen', async () => {
+    const s = await provisionShop(platform);
+    const staffToken = await tokenFor(app, s.code, 'waiter');
+    const staff = api(app, staffToken);
+    const base = `/v1/branches/${s.branchIds[0]}/orders`;
+    await staff.send(
+      'POST',
+      base,
+      {
+        tableId: s.tableIds.T1,
+        items: [{ productId: s.productIds.Latte, quantity: 1 }],
+      },
+      { 'idempotency-key': idempotencyKey() },
+    );
+    await app.inject({
+      method: 'POST',
+      url: `/v1/public/qr/${s.qrTokens.T1}/orders`,
+      remoteAddress: randomIp(),
+      payload: {
+        clientRequestId: randomUUID(),
+        items: [{ productId: s.productIds.Espresso, quantity: 2 }],
+      },
+    });
+    const pending = (await staff.get(`${base}/pending-qr`)).json<PendingQrOrderView[]>()[0]!;
+    const kitchenToken = await tokenFor(app, s.code, 'kitchen');
+    const floor = connect({ token: staffToken, surface: 'waiter' });
+    const kitchen = connect({ token: kitchenToken, surface: 'kds' });
+    expect(await Promise.all([outcome(floor), outcome(kitchen)])).toEqual([
+      'connected',
+      'connected',
+    ]);
+    const changed = nextEvent(floor, 'order.updated');
+    const ticket = nextEvent(kitchen, 'kitchen.ticket');
+    const key = idempotencyKey();
+    const confirm = () =>
+      staff.send(
+        'POST',
+        `${base}/${pending.id}/confirm`,
+        { version: pending.version },
+        { 'idempotency-key': key },
+      );
+    expect((await confirm()).statusCode).toBe(200);
+    expect(await changed).toMatchObject({
+      orderId: pending.id,
+      status: 'open',
+      branchId: s.branchIds[0],
+    });
+    expect(await ticket).toMatchObject({ orderId: pending.id, source: 'qr' });
+    const duplicate = nextEvent(kitchen, 'kitchen.ticket', 800);
+    expect((await confirm()).statusCode).toBe(200);
+    expect(await duplicate).toBeNull();
   });
 
   it('delivers branch events only to staff of that branch', async () => {

@@ -1,5 +1,6 @@
-import type { DeviceKind, ModuleKey, PermissionKey, Plan } from '@fnb/contracts';
+import type { DeviceKind, ModuleKey, PermissionKey, Plan, Surface } from '@fnb/contracts';
 import type { TenantContext } from '../../infra/database/database.js';
+import { ApiError } from '../http/api-error.js';
 
 /** Authenticated staff member, rebuilt from the database on every request. */
 export interface Principal {
@@ -32,6 +33,19 @@ export interface Principal {
 
 export function canAccessBranch(principal: Principal, branchId: string): boolean {
   return principal.branchIds.includes(branchId);
+}
+
+/** The HTTP config and websocket handshake enforce the same registered work mode. */
+export function assertDeviceSurface(principal: Principal, surface: Surface): void {
+  const surfaceByDevice: Record<DeviceKind, Surface | null> = {
+    pos: 'pos',
+    waiter: 'waiter',
+    kds: 'kds',
+    owner: 'owner',
+    hub: null,
+  };
+  if (principal.deviceKind && surfaceByDevice[principal.deviceKind] !== surface)
+    throw ApiError.forbidden('device_surface_forbidden');
 }
 
 /** RLS context for this principal, optionally narrowed to one branch. */

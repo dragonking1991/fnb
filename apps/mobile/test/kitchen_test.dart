@@ -195,7 +195,13 @@ const _branchNames = {_branch: 'Quận 1', _otherBranch: 'Quận 3'};
 
 AppConfig _config({required bool canUpdate, required bool voice, required List<String> branches}) =>
     AppConfig.fromJson({
-      'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},
+      'tenant': {
+        'id': 't',
+        'code': 'demo',
+        'name': 'Cà Phê Demo',
+        'plan': 'pro',
+        'industryKey': 'fnb',
+      },
       'user': {
         'id': 'u',
         'displayName': 'Bếp',

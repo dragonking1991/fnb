@@ -39,8 +39,9 @@ export const getAppConfig = cache(async (): Promise<AppConfig> => {
 export const getI18n = cache(
   async (withTenantTexts = true): Promise<{ locale: Locale; messages: Messages; t: Translate }> => {
     const { locale } = await getPreferences();
-    const overrides = withTenantTexts ? ((await getAppConfig()).textOverrides[locale] ?? {}) : {};
-    const messages = buildMessages(locale, overrides);
+    const config = withTenantTexts ? await getAppConfig() : null;
+    const overrides = config?.textOverrides[locale] ?? {};
+    const messages = buildMessages(locale, overrides, config?.tenant.industryKey ?? 'fnb');
     return { locale, messages, t: createTranslator(messages) };
   },
 );

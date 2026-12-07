@@ -9,6 +9,7 @@ import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { evaluateMatch } from './matching.js';
 import { extractIntentCode } from './providers.js';
 import { endpointSecretAad } from './secrets.js';
+import { closePaidTable } from './close-paid-table.js';
 import type { WebhookAuthScheme } from './webhook-auth.js';
 
 export interface WebhookEndpoint {
@@ -225,21 +226,7 @@ export class SettlementService {
           .set({ match_status: 'matched', match_reason: null, payment_intent_id: intent.id })
           .where('id', '=', inserted.id)
           .execute();
-        if (order.table_session_id) {
-          await trx
-            .updateTable('table_sessions')
-            .set({ status: 'closed', closed_at: receivedAt })
-            .where('id', '=', order.table_session_id)
-            .where('status', '=', 'open')
-            .execute();
-        }
-        if (order.table_id) {
-          await trx
-            .updateTable('dining_tables')
-            .set({ status: 'available' })
-            .where('id', '=', order.table_id)
-            .execute();
-        }
+        await closePaidTable(trx, order, receivedAt);
         await this.audit.record(trx, endpoint.tenantId, {
           action: 'payment.succeeded',
           actorType: 'webhook',

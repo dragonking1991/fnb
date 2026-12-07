@@ -28,6 +28,7 @@ English versions of the project documentation. The Vietnamese originals remain i
 - [ADR 0006 — Server-push realtime with Socket.io](adr/0006-realtime-socketio.md)
 - [ADR 0007 — Flutter stack](adr/0007-flutter-stack.md)
 - [ADR 0008 — Voice ordering & kitchen read-aloud](adr/0008-voice-ordering.md)
+- [ADR 0009 — Multi-industry platform: shared core + industry packs](adr/0009-multi-industry.md)
 
 ## Original product idea
 

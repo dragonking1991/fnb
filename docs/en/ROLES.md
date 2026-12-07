@@ -120,6 +120,12 @@ Menu (`menu` module, `apps/api/src/modules/catalog`, tested in `apps/api/test/me
 
 ## 3. Permission matrix
 
+New flows: POS/waiter QR review requires `qr_ordering.confirm` and `order.view` for
+details. Shift screens and cash collection operate on the user's own shift;
+`shift.view_all` does not yet have a shift-history screen. Cash collection requires
+`payment.collect` + `shift.open`; web reports require `report.view`, and CSV also needs
+`report.export`. Approved cash vouchers do not yet have a UI.
+
 ⚠ = sensitive permission: the action is audited; money/inventory operations require a
 different approver from the person performing the action (four-eyes, enforced by DB).
 

@@ -24,6 +24,7 @@ const List<String> kRealtimeEvents = [
   'access.changed',
   'session.revoked',
   'order.created',
+  'order.updated',
   'qr.order_requested',
   'kitchen.ticket',
   'kitchen.item_updated',

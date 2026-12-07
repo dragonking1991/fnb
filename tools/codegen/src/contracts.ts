@@ -94,6 +94,7 @@ export function generateModules(): string {
       .join('\n');
     return `  ModuleDef(
     key: ${dartString(m.key)},
+    layer: ${dartString(m.layer)},
     tier: ${dartString(m.tier)},
     canDisable: ${m.canDisable},
     defaultEnabled: ${m.defaultEnabled},
@@ -136,6 +137,7 @@ class NavEntryDef {
 class ModuleDef {
   const ModuleDef({
     required this.key,
+    required this.layer,
     required this.tier,
     required this.canDisable,
     required this.defaultEnabled,
@@ -147,6 +149,7 @@ class ModuleDef {
   });
 
   final String key;
+  final String layer;
   final String tier;
   final bool canDisable;
   final bool defaultEnabled;

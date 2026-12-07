@@ -1,4 +1,17 @@
 {
+  "reports": {
+    "title": "Báo cáo bán hàng",
+    "description": "Tiền thực thu theo ngày, phương thức và ca. Món bán chạy chỉ tính đơn đã thanh toán đủ. Ngày tính theo múi giờ chi nhánh.",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "apply": "Xem báo cáo",
+    "invalidRange": "Chọn chi nhánh được phép và khoảng thời gian từ 1 đến 93 ngày.",
+    "collections": "Tiền thực thu",
+    "shifts": "Thực thu theo ca",
+    "topProducts": "Món bán chạy · đơn đã thanh toán",
+    "export": "Xuất CSV",
+    "exportFailed": "Không thể xuất báo cáo. Kiểm tra quyền truy cập và kết nối rồi thử lại."
+  },
   "modules": {
     "core": {
       "name": "Nền tảng",
@@ -868,5 +881,139 @@
     "notConfigured": "Chưa cấu hình địa chỉ trang gọi món (ORDER_WEB_ORIGIN) nên chưa in được mã QR. Hãy liên hệ người quản trị hệ thống.",
     "empty": "Không có bàn đang sử dụng nào để in mã.",
     "qrLabel": "Mã QR gọi món của bàn {table}"
+  },
+  "auditLog": {
+    "title": "Nhật ký hoạt động",
+    "description": "Mọi thao tác quan trọng được ghi lại và không ai sửa hay xoá được. Bạn chỉ thấy hoạt động của chi nhánh mình phụ trách.",
+    "domain": "Nhóm thao tác",
+    "allDomains": "Tất cả thao tác",
+    "apply": "Lọc",
+    "reset": "Bỏ lọc",
+    "time": "Thời gian",
+    "actor": "Người thực hiện",
+    "action": "Thao tác",
+    "target": "Đối tượng",
+    "details": "Chi tiết",
+    "ip": "IP",
+    "storeWide": "Toàn cửa hàng",
+    "older": "Xem cũ hơn",
+    "newest": "Về mới nhất",
+    "empty": "Chưa có hoạt động nào khớp bộ lọc.",
+    "loadFailed": "Không tải được nhật ký. Kiểm tra quyền truy cập và kết nối rồi thử lại.",
+    "actions": {
+      "auth": {
+        "login": "Đăng nhập",
+        "login_failed": "Đăng nhập thất bại",
+        "logout": "Đăng xuất",
+        "password_changed": "Đổi mật khẩu",
+        "password_change_failed": "Đổi mật khẩu thất bại",
+        "refresh_reuse_detected": "Phiên bị dùng lại — đã đăng xuất mọi thiết bị",
+        "reauthenticated": "Nhập lại mật khẩu để xác nhận",
+        "reauth_failed": "Nhập lại mật khẩu sai"
+      },
+      "staff": {
+        "created": "Thêm nhân viên",
+        "updated": "Sửa nhân viên",
+        "password_reset": "Đặt lại mật khẩu nhân viên"
+      },
+      "role": {
+        "created": "Tạo vai trò",
+        "updated": "Sửa vai trò",
+        "deleted": "Xoá vai trò"
+      },
+      "device": {
+        "enrollment_created": "Tạo mã ghép thiết bị",
+        "enrolled": "Ghép thiết bị",
+        "revoked": "Thu hồi thiết bị"
+      },
+      "branch": {
+        "created": "Thêm chi nhánh",
+        "updated": "Sửa chi nhánh"
+      },
+      "area": {
+        "created": "Thêm khu vực",
+        "updated": "Sửa khu vực",
+        "deleted": "Xoá khu vực"
+      },
+      "table": {
+        "created": "Thêm bàn",
+        "updated": "Sửa bàn",
+        "qr_exported": "Xuất mã QR bàn",
+        "qr_rotated": "Đổi mã QR bàn",
+        "transferred": "Chuyển bàn",
+        "merged": "Gộp bàn"
+      },
+      "menu": {
+        "category_created": "Thêm danh mục",
+        "category_updated": "Sửa danh mục",
+        "category_deleted": "Xoá danh mục",
+        "product_created": "Thêm món",
+        "product_updated": "Sửa món",
+        "option_group_created": "Thêm nhóm tuỳ chọn",
+        "option_group_updated": "Sửa nhóm tuỳ chọn",
+        "option_created": "Thêm tuỳ chọn",
+        "option_updated": "Sửa tuỳ chọn",
+        "reordered": "Sắp xếp thực đơn",
+        "branch_prices_updated": "Đổi giá theo chi nhánh",
+        "availability_updated": "Báo hết / còn món"
+      },
+      "order": {
+        "created": "Tạo đơn",
+        "qr_submitted": "Khách gọi món qua QR",
+        "qr_confirmed": "Xác nhận đơn QR",
+        "item_voided": "Huỷ món (có duyệt)",
+        "discounted": "Giảm giá (có duyệt)",
+        "split": "Tách hoá đơn",
+        "reprinted": "In lại phiếu"
+      },
+      "payment": {
+        "cash_collected": "Thu tiền mặt",
+        "collected": "Thu tiền",
+        "intent_created": "Tạo mã VietQR",
+        "succeeded": "Nhận chuyển khoản tự động",
+        "review_required": "Giao dịch cần duyệt",
+        "review_matched": "Duyệt giao dịch vào đơn",
+        "review_ignored": "Bỏ qua giao dịch"
+      },
+      "payout_account": {
+        "created": "Thêm tài khoản nhận tiền",
+        "verified": "Xác minh tài khoản nhận tiền",
+        "disabled": "Tắt tài khoản nhận tiền"
+      },
+      "shift": {
+        "opened": "Mở ca",
+        "closed": "Đóng ca"
+      },
+      "report": {
+        "exported": "Xuất báo cáo CSV"
+      },
+      "settings": {
+        "module_updated": "Bật/tắt tính năng",
+        "texts_updated": "Sửa văn bản tuỳ chỉnh"
+      }
+    },
+    "domains": {
+      "auth": "Đăng nhập & bảo mật",
+      "staff": "Nhân viên",
+      "role": "Vai trò",
+      "device": "Thiết bị",
+      "branch": "Chi nhánh",
+      "area": "Khu vực",
+      "table": "Bàn & mã QR",
+      "menu": "Thực đơn",
+      "order": "Đơn hàng",
+      "payment": "Thanh toán",
+      "payout_account": "Tài khoản nhận tiền",
+      "shift": "Ca làm việc",
+      "report": "Báo cáo",
+      "settings": "Cài đặt"
+    },
+    "actors": {
+      "system": "Hệ thống",
+      "webhook": "Ngân hàng (webhook)",
+      "guest": "Khách gọi món QR",
+      "platform": "Quản trị nền tảng",
+      "unknown": "Nhân viên đã bị xoá"
+    }
   }
 }

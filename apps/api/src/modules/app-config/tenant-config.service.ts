@@ -7,7 +7,6 @@ import {
   isEntitled,
   parseModuleSettings,
   type AppConfig,
-  type DeviceKind,
   type Locale,
   type ModuleAdminView,
   type ModuleKey,
@@ -19,7 +18,7 @@ import {
 import { FLAT_MESSAGES, isGuestFacingKey, isLockedKey, validateOverride } from '@fnb/i18n';
 import { sql } from 'kysely';
 import { ApiError } from '../../common/http/api-error.js';
-import { contextOf, type Principal } from '../../common/security/principal.js';
+import { assertDeviceSurface, contextOf, type Principal } from '../../common/security/principal.js';
 import { Database, type Tx } from '../../infra/database/database.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
@@ -44,17 +43,14 @@ export class TenantConfigService {
 
   /** Everything a client needs to render its surface for this user. */
   appConfig(principal: Principal, surface: Surface): Promise<AppConfig> {
-    const surfaceByDevice: Record<DeviceKind, Surface | null> = {
-      pos: 'pos',
-      waiter: 'waiter',
-      kds: 'kds',
-      owner: 'owner',
-      hub: null,
-    };
-    if (principal.deviceKind && surfaceByDevice[principal.deviceKind] !== surface)
-      throw ApiError.forbidden('device_surface_forbidden');
+    assertDeviceSurface(principal, surface);
     return this.db.withTenant(contextOf(principal), async (trx) => {
       const modules = await loadModuleState(trx, principal.plan);
+      const tenant = await trx
+        .selectFrom('tenants')
+        .select('industry_key')
+        .where('id', '=', principal.tenantId)
+        .executeTakeFirstOrThrow();
       const branches = await trx
         .selectFrom('branches')
         .select(['id', 'name'])
@@ -83,6 +79,7 @@ export class TenantConfigService {
           code: principal.tenantCode,
           name: principal.tenantName,
           plan: principal.plan,
+          industryKey: tenant.industry_key,
         },
         user: {
           id: principal.userId,
@@ -114,6 +111,7 @@ export class TenantConfigService {
       const state = await loadModuleState(trx, principal.plan);
       return MODULE_CATALOG.map((m) => ({
         key: m.key,
+        layer: m.layer,
         enabled: state.enabled.has(m.key),
         entitled: isEntitled(principal.plan, m.key),
         canDisable: m.canDisable,

@@ -79,8 +79,13 @@ export interface KitchenTicketEvent extends KitchenTicketView {
   readonly branchId: string;
 }
 
-/** Realtime `kitchen.item_updated` (kitchen screens and staff): lines moved. */
-export interface KitchenItemsUpdatedEvent extends KitchenItemsUpdated {
+/**
+ * Realtime `kitchen.item_updated` (kitchen screens and staff): lines changed
+ * status, were voided, or moved to another round or table (no status then).
+ */
+export interface KitchenItemsUpdatedEvent {
   readonly branchId: string;
   readonly orderIds: readonly string[];
+  readonly itemIds: readonly string[];
+  readonly kitchenStatus?: KitchenStatus;
 }

@@ -35,6 +35,12 @@ describe('buildMessages', () => {
     buildMessages('en', JSON.parse('{"__proto__":{"polluted":"yes"}}') as Record<string, string>);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
   });
+
+  it('applies industry terminology before validated account overrides', () => {
+    const messages = buildMessages('en', { 'terms.resource': 'Treatment room' }, 'spa');
+    expect(messages['terms.client']).toBe('Customer');
+    expect(messages['terms.resource']).toBe('Treatment room');
+  });
 });
 
 describe('createTranslator', () => {

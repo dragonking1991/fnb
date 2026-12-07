@@ -126,3 +126,20 @@ liệt kê (`apps/admin-web/src/lib/module-switches.ts`), để không có công
 - Mọi lần lưu ghi nhật ký kèm **giá trị cũ → mới**.
 - Áp dụng ở mọi nơi: web quản trị, app (sau khi tải app-config), trang QR của khách (chỉ
   nhận các khoá `qr.*`, `common.*`). Chi tiết: [I18N.md](I18N.md).
+
+## 6. Gói ngành & thuật ngữ (đa ngành — kế hoạch)
+
+> Trạng thái: **kế hoạch**, chưa triển khai. Thiết kế: [ADR 0009](adr/0009-multi-industry.md);
+> lộ trình: [ROADMAP.md — Giai đoạn 2B](ROADMAP.md).
+
+- Catalog chia 3 tầng: `core` (nền tảng), `shared` (dùng mọi ngành: `customers`,
+  `appointments`, `cashbook`, `reminders`, `messaging`, `shifts`, `reports`) và `vertical`
+  (đặc thù: `treatment_packages`, `patient_records`, `recall`, `trainer_shifts`,
+  `memberships`, `quotes`, `project_milestones`, `installment_billing`, cùng các module FnB).
+- **Gói ngành** (spa, phòng khám, studio, agency, FnB) là khai báo dữ liệu: module bật sẵn,
+  cấu hình mặc định, thuật ngữ, thứ tự menu, vai trò mẫu, dữ liệu mẫu. Chọn khi tạo tài khoản;
+  sau đó mỗi tài khoản vẫn bật/tắt từng module theo quy tắc ở §1 (gói cước, phụ thuộc).
+- **Thuật ngữ** chồng 3 lớp: bản dịch gốc → gói ngành → tuỳ chỉnh của tài khoản (§5). Ví dụ
+  `terms.resource`: Bàn / Giường / Ghế nha / HLV; `terms.client`: Khách / Bệnh nhân / Hội viên.
+- Thêm ngành mới = thêm preset + gói thuật ngữ + (nếu cần) module `vertical`; không sửa mã
+  lõi, không viết `if industry`.

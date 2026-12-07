@@ -42,6 +42,7 @@ class RoleLabel {
 /// permissions, navigation and the tenant's text overrides.
 class AppConfig {
   const AppConfig({
+    required this.industryKey,
     required this.tenantName,
     required this.userDisplayName,
     required this.roles,
@@ -59,7 +60,12 @@ class AppConfig {
     final tenant = _map(root['tenant'], 'tenant');
     final user = _map(root['user'], 'user');
     final overrides = _map(root['textOverrides'], 'textOverrides');
+    final industryKey = _string(tenant['industryKey'], 'tenant.industryKey');
+    if (!kIndustryTerms.containsKey(industryKey)) {
+      throw const FormatException('tenant.industryKey: unsupported value');
+    }
     return AppConfig(
+      industryKey: industryKey,
       tenantName: _string(tenant['name'], 'tenant.name'),
       userDisplayName: _string(user['displayName'], 'user.displayName'),
       roles: [
@@ -110,6 +116,7 @@ class AppConfig {
   }
 
   final String tenantName;
+  final String industryKey;
   final String userDisplayName;
   final List<RoleLabel> roles;
   final Set<String> permissions;
@@ -149,5 +156,8 @@ final translatorProvider = Provider<Translator>((ref) {
   final overrides = signedIn && hasSurface
       ? ref.watch(appConfigProvider).value?.textOverrides[locale]
       : null;
-  return Translator(locale, overrides: overrides ?? const {});
+  final industryKey = signedIn && hasSurface
+      ? ref.watch(appConfigProvider).value?.industryKey ?? 'fnb'
+      : 'fnb';
+  return Translator(locale, industryKey: industryKey, overrides: overrides ?? const {});
 });

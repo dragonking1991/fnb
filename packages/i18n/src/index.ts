@@ -1,4 +1,11 @@
-import { GUEST_TEXT_PREFIXES, LOCALES, sanitizePlainText, type Locale } from '@fnb/contracts';
+import {
+  GUEST_TEXT_PREFIXES,
+  LOCALES,
+  getIndustry,
+  sanitizePlainText,
+  type IndustryKey,
+  type Locale,
+} from '@fnb/contracts';
 import enAdmin from './locales/en/admin.json' with { type: 'json' };
 import enCommon from './locales/en/common.json' with { type: 'json' };
 import enGuest from './locales/en/guest.json' with { type: 'json' };
@@ -164,6 +171,18 @@ export function messagesWithOverrides(
       node[leaf] = check.value;
   }
   return tree as MessageTree;
+}
+
+/** Base messages → industry terminology → account overrides. */
+export function messagesWithIndustry(
+  locale: Locale,
+  industryKey: IndustryKey,
+  overrides: Readonly<Record<string, string>> = {},
+): MessageTree {
+  return messagesWithOverrides(locale, {
+    ...getIndustry(industryKey).terminology[locale],
+    ...overrides,
+  });
 }
 
 export function isSupportedLocale(value: string): value is Locale {

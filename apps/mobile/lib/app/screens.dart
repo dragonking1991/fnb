@@ -1,8 +1,10 @@
 import '../core/modules/module_registry.dart';
 import '../features/kitchen/kitchen_screen.dart';
 import '../features/menu/sold_out_screen.dart';
+import '../features/orders/qr_requests_screen.dart';
 import '../features/settings/printers_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/shifts/shift_screen.dart';
 import '../features/tables/tables_screen.dart';
 
 /// Screens implemented in this build. To ship a new module screen: add the
@@ -10,6 +12,8 @@ import '../features/tables/tables_screen.dart';
 /// then register its route here. See docs/MODULES.md.
 final ScreenRegistry kScreenRegistry = ScreenRegistry({
   '/tables': (_) => const TablesScreen(),
+  '/qr-requests': (_) => const QrRequestsScreen(),
+  '/shift': (_) => const ShiftScreen(),
   '/kitchen': (_) => const KitchenScreen(),
   '/sold-out': (_) => const SoldOutScreen(),
   '/printers': (_) => const PrintersScreen(),

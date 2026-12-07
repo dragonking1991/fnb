@@ -1,5 +1,5 @@
 import type { ColumnType, Generated } from 'kysely';
-import type { ModuleKey, Plan } from '@fnb/contracts';
+import type { IndustryKey, ModuleKey, Plan } from '@fnb/contracts';
 
 /** Kysely table types for the tables the API touches (see db/migrations). */
 type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -10,6 +10,7 @@ export interface TenantsTable {
   code: string;
   name: string;
   plan: Plan;
+  industry_key: Generated<IndustryKey>;
   status: 'active' | 'suspended';
   config_version: Generated<number>;
   created_at: CreatedAt;
@@ -304,6 +305,20 @@ export interface OrderItemsTable {
   void_approved_by: string | null;
 }
 
+/** Append-only discount approvals (0013); the order keeps the current amount. */
+export interface OrderDiscountsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  order_id: string;
+  amount_vnd: number;
+  percent: number | null;
+  reason: string;
+  requested_by: string;
+  approved_by: string | null;
+  created_at: CreatedAt;
+}
+
 export interface OrderItemModifiersTable {
   id: Generated<string>;
   tenant_id: string;
@@ -395,6 +410,20 @@ export interface PaymentsTable {
   created_at: CreatedAt;
 }
 
+export interface ShiftsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  status: Generated<'open' | 'closed'>;
+  opened_by: string;
+  opened_at: CreatedAt;
+  opening_cash_vnd: number;
+  closed_by: Generated<string | null>;
+  closed_at: Generated<Date | null>;
+  counted_cash_vnd: Generated<number | null>;
+  expected_cash_vnd: ColumnType<number | null, never, never>;
+}
+
 export interface DB {
   tenants: TenantsTable;
   branches: BranchesTable;
@@ -423,10 +452,12 @@ export interface DB {
   order_counters: OrderCountersTable;
   orders: OrdersTable;
   order_items: OrderItemsTable;
+  order_discounts: OrderDiscountsTable;
   order_item_modifiers: OrderItemModifiersTable;
   bank_accounts: BankAccountsTable;
   payment_webhook_endpoints: PaymentWebhookEndpointsTable;
   bank_transactions: BankTransactionsTable;
   payment_intents: PaymentIntentsTable;
   payments: PaymentsTable;
+  shifts: ShiftsTable;
 }

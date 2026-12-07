@@ -16,6 +16,19 @@ void main() {
       expect(t(T.posQrRequestToast, {'table': 'B1'}), 'Khách bàn B1 vừa gọi món');
     });
 
+    test('layers industry terminology before tenant overrides', () {
+      expect(Translator('vi').call('terms.resource'), 'Bàn');
+      expect(Translator('en', industryKey: 'clinic').call('terms.client'), 'Patient');
+      expect(
+        Translator(
+          'en',
+          industryKey: 'spa',
+          overrides: {'terms.resource': 'Treatment room'},
+        ).call('terms.resource'),
+        'Treatment room',
+      );
+    });
+
     test('ignores locked keys, markup, stray braces, placeholder changes and unknown keys', () {
       final defaults = kMessages['vi']!;
       final t = Translator(

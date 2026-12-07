@@ -453,8 +453,8 @@ describe('kitchen progress (database rules)', () => {
   const voidItem = (c: Q, itemId: string) =>
     sqlState(
       c.query(
-        "UPDATE order_items SET kitchen_status = 'voided', voided_at = now(), voided_by = $2, void_reason = 'returned' WHERE id = $1",
-        [itemId, a.userIds.owner],
+        "UPDATE order_items SET kitchen_status = 'voided', voided_at = now(), voided_by = $2, void_approved_by = $3, void_reason = 'returned' WHERE id = $1",
+        [itemId, a.userIds.owner, a.userIds.manager],
       ),
     );
 

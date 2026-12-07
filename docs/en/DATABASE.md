@@ -43,8 +43,16 @@ references even if application code is wrong.
 | `0008_kitchen_progress`        | trigger `guard_order_items`: the kitchen can still move items of a paid order but change nothing else and never void them; only the kitchen's moves are allowed — one step back to undo a mis-tap, "served" is final; lines of an unconfirmed order cannot be started; cooking progress no longer recalculates the order's money, only voiding does                                                                                                                                                                                                                                                                                                                                  | —                                                            |
 | `0009_menu`                    | modifier_groups, product_modifier_groups, branch_products, branch_modifiers: shared option groups with min/max pick rules, linked to items as whole groups; per-branch prices and sold-out flags (the old `is_available` columns are dropped; only rows that differ from the default are kept); case-insensitive unique category/item/group/option names; `require_store_wide` lets only an all-branches context change the shared menu; `enforce_menu_caps` mirrors `MENU_LIMITS`; `price_order_item` / `price_order_item_modifier` copy name + price from the menu and refuse hidden or sold-out items/options; `check_order_item_options` (deferred) checks group rules at commit | —                                                            |
 | `0010_device_enrollment`       | `devices.enrollment_expires_at`, `devices.device_secret_hash`; tenant-scoped device FK on `auth_sessions`; unique index for unused enrollment-code hashes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | —                                                            |
+| `0011_shift_payment_lock`      | Locks the shift while recording payments; adds indexes for branch/date sales reports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | —                                                            |
+| `0012_industry_preset`         | `tenants.industry_key`, defaults to `fnb`, CHECK-constrained to registered presets                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | —                                                            |
 
 ## 4. Database-enforced money & state
+
+Migration `0011_shift_payment_lock` adds a `FOR UPDATE` shift lock to
+`app.guard_payments`: the shift and payment share the transaction, so closing a drawer
+cannot omit a concurrently collected payment. It also adds a
+`(tenant_id, branch_id, created_at)` payments index and a paid-order closing-date index
+for date-range reports.
 
 - Money is an integer **VND** (`bigint`), with no fractional units.
 - `app.guard_orders` trigger: new orders always start at 0; whenever items/payments
@@ -61,6 +69,9 @@ references even if application code is wrong.
   maximum number of picks.
 - `app.guard_shifts`: closed shifts are frozen, expected cash is calculated by the DB,
   and a shift cannot close while vouchers await approval.
+- Cash/bank payment APIs and order creation share the table lock. A table session closes
+  and the table becomes available only when no `open`, `awaiting_payment` or
+  `pending_confirmation` round remains.
 - Custom error codes: `FN409` → HTTP 409, `FN422` → HTTP 422.
 
 ## 5. Adding a table — example

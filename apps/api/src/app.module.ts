@@ -13,6 +13,7 @@ import { Database } from './infra/database/database.js';
 import { REDIS, RedisLifecycle, createRedis } from './infra/redis/redis.js';
 import { AppConfigController } from './modules/app-config/app-config.controller.js';
 import { TenantConfigService } from './modules/app-config/tenant-config.service.js';
+import { AuditController } from './modules/audit/audit.controller.js';
 import { AuditService } from './modules/audit/audit.service.js';
 import { AuthController } from './modules/auth/auth.controller.js';
 import { AuthService } from './modules/auth/auth.service.js';
@@ -31,7 +32,10 @@ import { HealthController } from './modules/health/health.controller.js';
 import { KitchenController } from './modules/kitchen/kitchen.controller.js';
 import { KitchenService } from './modules/kitchen/kitchen.service.js';
 import { OrdersController } from './modules/orders/orders.controller.js';
+import { ApprovalService } from './modules/orders/approval.service.js';
 import { OrdersService } from './modules/orders/orders.service.js';
+import { TableOpsController } from './modules/orders/table-ops.controller.js';
+import { TableOpsService } from './modules/orders/table-ops.service.js';
 import { PaymentIntentsController } from './modules/payments/payment-intents.controller.js';
 import { SettlementService } from './modules/payments/settlement.service.js';
 import { WebhooksController } from './modules/payments/webhooks.controller.js';
@@ -46,6 +50,8 @@ import { StaffService } from './modules/staff/staff.service.js';
 import { VoiceController } from './modules/voice/voice.controller.js';
 import { DevicesController } from './modules/devices/devices.controller.js';
 import { DevicesService } from './modules/devices/devices.service.js';
+import { CashPaymentsController, ShiftsController } from './modules/shifts/shifts.controller.js';
+import { ReportsController } from './modules/reports/reports.controller.js';
 
 /** Infrastructure shared by every feature module. */
 @Global()
@@ -92,6 +98,15 @@ class AuthModule {}
 @Module({ controllers: [DevicesController], providers: [DevicesService] })
 class DevicesModule {}
 
+@Module({ controllers: [ShiftsController, CashPaymentsController] })
+class ShiftsModule {}
+
+@Module({ controllers: [ReportsController] })
+class ReportsModule {}
+
+@Module({ controllers: [AuditController] })
+class AuditModule {}
+
 @Module({
   imports: [AuthModule],
   controllers: [StaffController, RolesController],
@@ -117,7 +132,13 @@ class CatalogModule {}
 })
 class FloorModule {}
 
-@Module({ controllers: [OrdersController], providers: [OrdersService], exports: [OrdersService] })
+/** Orders plus the table bill (approved voids/discounts, transfer, merge, split, tenders). */
+@Module({
+  imports: [AuthModule],
+  controllers: [OrdersController, TableOpsController],
+  providers: [OrdersService, TableOpsService, ApprovalService],
+  exports: [OrdersService],
+})
 class OrdersModule {}
 
 @Module({
@@ -148,6 +169,9 @@ export const FEATURE_MODULES = [
   HealthModule,
   AuthModule,
   DevicesModule,
+  ShiftsModule,
+  ReportsModule,
+  AuditModule,
   AppConfigModule,
   StaffModule,
   CatalogModule,

@@ -120,6 +120,36 @@ export class OrdersService {
     return this.read(trx, order.id);
   }
 
+  /** An empty staff round on a table, used to split a bill (lines are moved in, never copied). */
+  async createEmptyRound(
+    trx: Tx,
+    input: {
+      readonly tenantId: string;
+      readonly branchId: string;
+      readonly tableId: string;
+      readonly tableSessionId: string | null;
+      readonly createdBy: string;
+    },
+  ): Promise<string> {
+    const code = await this.nextOrderCode(trx, input.tenantId, input.branchId);
+    const order = await trx
+      .insertInto('orders')
+      .values({
+        tenant_id: input.tenantId,
+        branch_id: input.branchId,
+        code,
+        source: 'pos',
+        status: 'open',
+        table_id: input.tableId,
+        table_session_id: input.tableSessionId,
+        created_by: input.createdBy,
+        updated_at: new Date(),
+      })
+      .returning('id')
+      .executeTakeFirstOrThrow();
+    return order.id;
+  }
+
   async read(trx: Tx, orderId: string): Promise<OrderView> {
     const order = await trx
       .selectFrom('orders')
@@ -131,7 +161,9 @@ export class OrdersService {
         'subtotal_vnd',
         'discount_vnd',
         'total_vnd',
+        'paid_vnd',
         'version',
+        'created_at',
       ])
       .where('id', '=', orderId)
       .executeTakeFirst();
@@ -146,6 +178,7 @@ export class OrdersService {
         'quantity',
         'note',
         'kitchen_status',
+        'void_reason',
       ])
       .where('order_id', '=', orderId)
       .orderBy('created_at')
@@ -179,7 +212,9 @@ export class OrdersService {
       subtotalVnd: order.subtotal_vnd,
       discountVnd: order.discount_vnd,
       totalVnd: order.total_vnd,
+      paidVnd: order.paid_vnd,
       version: order.version,
+      createdAt: order.created_at.toISOString(),
       items: items.map((i) => ({
         id: i.id,
         productId: i.product_id,
@@ -188,6 +223,7 @@ export class OrdersService {
         quantity: i.quantity,
         note: i.note,
         kitchenStatus: i.kitchen_status,
+        voidReason: i.void_reason,
         options: (optionsByLine.get(i.id) ?? []).map((o): OrderItemOptionView => ({
           optionId: o.modifier_id,
           name: o.name_snapshot,
@@ -198,7 +234,7 @@ export class OrdersService {
     };
   }
 
-  private async openTableSession(
+  async openTableSession(
     trx: Tx,
     tenantId: string,
     branchId: string,

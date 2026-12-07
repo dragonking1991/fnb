@@ -1,11 +1,13 @@
-import { Body, Controller, Get, Headers, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
 import {
   branchParamsSchema,
   createOrderRequestSchema,
+  confirmQrOrderRequestSchema,
   idempotencyKeySchema,
   type CreateOrderRequest,
   type KitchenTicketView,
   type OrderView,
+  type PendingQrOrderView,
 } from '@fnb/contracts';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
@@ -101,6 +103,118 @@ export class OrdersController {
       }
     }
     return order;
+  }
+
+  @Get('pending-qr')
+  @RequirePermissions('qr_ordering.confirm')
+  pendingQr(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: branchParamsSchema }) params: { branchId: string },
+  ): Promise<PendingQrOrderView[]> {
+    return this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const orders = await trx
+        .selectFrom('orders as o')
+        .leftJoin('dining_tables as t', (join) =>
+          join.onRef('t.tenant_id', '=', 'o.tenant_id').onRef('t.id', '=', 'o.table_id'),
+        )
+        .select([
+          'o.id',
+          'o.code',
+          'o.table_id',
+          't.name as table_name',
+          'o.total_vnd',
+          'o.version',
+          'o.created_at',
+        ])
+        .where('o.branch_id', '=', params.branchId)
+        .where('o.source', '=', 'qr')
+        .where('o.status', '=', 'pending_confirmation')
+        .orderBy('o.created_at')
+        .orderBy('o.id')
+        .limit(50)
+        .execute();
+      return orders.map((order) => ({
+        id: order.id,
+        code: order.code,
+        tableId: order.table_id,
+        tableName: order.table_name,
+        totalVnd: order.total_vnd,
+        version: order.version,
+        createdAt: order.created_at.toISOString(),
+      }));
+    });
+  }
+
+  @Post(':orderId/confirm')
+  @HttpCode(200)
+  @RequirePermissions('qr_ordering.confirm')
+  async confirmQr(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: orderParamsSchema }) params: z.infer<typeof orderParamsSchema>,
+    @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Body({ schema: confirmQrOrderRequestSchema })
+    body: z.infer<typeof confirmQrOrderRequestSchema>,
+    @Client() client: ClientMeta,
+  ): Promise<OrderView> {
+    const key = idempotencyKeySchema.safeParse(idempotencyKey);
+    if (!key.success) throw ApiError.validation([{ path: 'Idempotency-Key', message: 'required' }]);
+    const scope = `orders.confirm:${principal.userId}`;
+    const result = await this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const claim = await claimIdempotencyKey<OrderView>(
+        trx,
+        principal.tenantId,
+        scope,
+        key.data,
+        requestHash({ params, body }),
+      );
+      if (claim.replay) return { order: claim.response, replay: true };
+      const pending = await trx
+        .selectFrom('orders')
+        .select(['id', 'status', 'source', 'version'])
+        .where('id', '=', params.orderId)
+        .where('branch_id', '=', params.branchId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!pending) throw ApiError.notFound();
+      if (pending.version !== body.version)
+        throw ApiError.conflict('conflict', 'order_version_changed');
+      if (pending.source !== 'qr' || pending.status !== 'pending_confirmation')
+        throw ApiError.conflict('conflict', 'order_not_pending');
+      await trx
+        .updateTable('orders')
+        .set({ status: 'open' })
+        .where('id', '=', pending.id)
+        .execute();
+      const order = await this.orders.read(trx, pending.id);
+      await storeIdempotentResponse(trx, scope, key.data, order);
+      await this.audit.record(trx, principal.tenantId, {
+        action: 'order.qr_confirmed',
+        actorType: 'user',
+        actorId: principal.userId,
+        branchId: params.branchId,
+        entityType: 'order',
+        entityId: order.id,
+        data: { totalVnd: order.totalVnd },
+        ip: client.ip,
+        requestId: client.requestId,
+      });
+      const [ticket] = await readKitchenTickets(trx, params.branchId, { orderId: order.id });
+      return { order, replay: false, ticket };
+    });
+    if (!result.replay) {
+      this.realtime.emit(rooms.branchStaff(principal.tenantId, params.branchId), 'order.updated', {
+        branchId: params.branchId,
+        orderId: result.order.id,
+        tableId: result.order.tableId,
+        status: result.order.status,
+      });
+      if (result.ticket)
+        announceKitchenTicket(this.realtime, principal.tenantId, {
+          branchId: params.branchId,
+          ...result.ticket,
+        });
+    }
+    return result.order;
   }
 
   @Get(':orderId')

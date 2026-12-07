@@ -20,7 +20,13 @@ void main() {
 
   group('AppConfig.fromJson', () {
     Map<String, Object?> sample() => {
-      'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},
+      'tenant': {
+        'id': 't',
+        'code': 'demo',
+        'name': 'Cà Phê Demo',
+        'plan': 'pro',
+        'industryKey': 'fnb',
+      },
       'user': {
         'id': 'u',
         'displayName': 'Thu ngân',
@@ -74,6 +80,9 @@ void main() {
     test('rejects malformed payloads instead of guessing', () {
       expect(() => AppConfig.fromJson(sample()..['nav'] = 'oops'), throwsFormatException);
       expect(() => AppConfig.fromJson(null), throwsFormatException);
+      final unknownIndustry = sample();
+      (unknownIndustry['tenant']! as Map<String, Object?>)['industryKey'] = 'unknown';
+      expect(() => AppConfig.fromJson(unknownIndustry), throwsFormatException);
     });
   });
 

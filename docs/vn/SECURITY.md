@@ -171,6 +171,18 @@ Ghi nhận:
 - Đăng nhập web được tách sang endpoint BFF có secret 256-bit dùng chung giữa API và admin-web,
   chỉ cấu hình ở máy chủ.
 
+### QR, tiền mặt, ca và xuất báo cáo
+
+- Xác nhận QR kiểm quyền, chi nhánh, phiên bản và trạng thái dưới khoá đơn; idempotency
+  ngăn gửi bếp/in lại khi thử lại. Realtime cũng kiểm surface của thiết bị đã ghép trước
+  khi cho vào phòng; không nhận surface chỉ do client khai báo.
+- Thu tiền mặt cần `payment.collect` + `shift.open`, chỉ ghi vào ca mở của người thu;
+  số tiền do server tính từ số dư, không từ tiền khách đưa. Khoá ca ở DB ngăn cuộc đua
+  đóng ca/thu tiền; số dự kiến chỉ trả sau khi số đếm đã commit.
+- Báo cáo cần `report.view`, CSV cần thêm `report.export` và ghi audit; phạm vi tenant/
+  chi nhánh dùng RLS, ngày bị giới hạn 1–93 ngày, các phần dùng cùng snapshot SQL.
+  CSV quote từng ô và xử lý formula injection; tổng quá phạm vi số nguyên an toàn bị từ chối.
+
 ## 5. Còn lại theo lộ trình
 
 Ký sự kiện offline, xác minh 2 bước khi đổi STK nhận tiền, MFA cho owner, cache principal (hiện

@@ -186,6 +186,20 @@ Observations:
 - Web login uses a separate BFF endpoint protected by a 256-bit secret shared only between the
   API and admin-web servers.
 
+### QR, cash, shifts and report exports
+
+- QR confirmation checks permission, branch, version and status under an order lock;
+  idempotency prevents duplicate kitchen/print announcements on retry. Realtime also
+  checks the enrolled device surface before room entry rather than trusting the client.
+- Cash collection requires `payment.collect` + `shift.open` and the collector's own
+  open shift; the server calculates the unpaid balance, not the customer's tender.
+  A DB shift lock prevents close/payment races; expected cash is returned only after
+  the count commits.
+- Reports require `report.view`; CSV additionally requires `report.export` and is audited.
+  Tenant/branch scope uses RLS, ranges are bounded to 1–93 days, and every section shares
+  one SQL snapshot. CSV quotes every cell and escapes formulas; aggregates outside the
+  safe integer range are rejected.
+
 ## 5. Remaining roadmap items
 
 Signing offline events, two-step verification for payout-account changes, owner MFA, principal

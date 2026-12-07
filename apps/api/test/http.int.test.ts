@@ -219,8 +219,10 @@ describe('module & text customisation', () => {
     });
 
     const config = (await api(app, owner).get('/v1/app-config?surface=admin')).json<{
+      tenant: { industryKey: string };
       textOverrides: { vi: Record<string, string> };
     }>();
+    expect(config.tenant.industryKey).toBe('fnb');
     expect(config.textOverrides.vi['nav.tables']).toBe('Sơ đồ phòng');
   });
 

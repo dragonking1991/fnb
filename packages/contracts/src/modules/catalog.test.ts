@@ -11,6 +11,22 @@ describe('module catalog invariants', () => {
     expect(MODULE_CATALOG.map((m) => m.key).sort()).toEqual([...MODULE_KEYS].sort());
   });
 
+  it('classifies modules by architecture independently of subscription tier', () => {
+    expect(
+      MODULE_CATALOG.filter((m) => m.layer === 'core')
+        .map((m) => m.key)
+        .sort(),
+    ).toEqual(['core', 'payments']);
+    expect(
+      MODULE_CATALOG.filter((m) => m.layer === 'shared')
+        .map((m) => m.key)
+        .sort(),
+    ).toEqual(['reports', 'shifts']);
+    expect(MODULE_CATALOG.every((m) => ['core', 'shared', 'vertical'].includes(m.layer))).toBe(
+      true,
+    );
+  });
+
   it('has an acyclic dependency graph of known modules', () => {
     const visiting = new Set<string>();
     const done = new Set<string>();

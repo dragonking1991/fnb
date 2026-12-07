@@ -41,8 +41,15 @@ Khoá ngoại kép `(tenant_id, id)` ngăn tham chiếu chéo tenant ngay cả k
 | `0008_kitchen_progress`        | (trigger `guard_order_items`: bếp vẫn chuyển trạng thái món của đơn đã thanh toán nhưng không sửa gì khác, không huỷ; chỉ cho các bước chuyển của bếp — lùi một bước để sửa bấm nhầm, "đã phục vụ" là cuối; đơn chưa xác nhận chưa được nấu; tiến độ nấu không tính lại tiền đơn, chỉ huỷ món mới tính lại)                                                                                                                                                                                                                                                                                                               | —                                                            |
 | `0009_menu`                    | modifier_groups, product_modifier_groups, branch_products, branch_modifiers (nhóm tuỳ chọn dùng chung có quy tắc chọn tối thiểu/tối đa, món gắn cả nhóm; giá riêng và "hết món" theo chi nhánh — bỏ cột `is_available` cũ, chỉ giữ dòng khác mặc định; tên danh mục/món/nhóm/tuỳ chọn không trùng bất kể hoa thường; `require_store_wide` chỉ cho ngữ cảnh mọi chi nhánh sửa thực đơn chung; trần `enforce_menu_caps` khớp `MENU_LIMITS`; `price_order_item` / `price_order_item_modifier` chép tên + giá từ thực đơn, chặn món/tuỳ chọn ẩn hoặc hết; `check_order_item_options` (deferred) kiểm quy tắc nhóm khi commit) | —                                                            |
 | `0010_device_enrollment`       | `devices.enrollment_expires_at`, `devices.device_secret_hash`; `auth_sessions` có FK tenant-kèm-device; index unique cho hash mã enrollment chưa dùng                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | —                                                            |
+| `0011_shift_payment_lock`      | Khoá ca khi ghi thanh toán; index tối ưu báo cáo doanh thu theo chi nhánh/ngày                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | —                                                            |
+| `0012_industry_preset`         | `tenants.industry_key`, mặc định `fnb`, CHECK chỉ nhận preset đã đăng ký                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | —                                                            |
 
 ## 4. Tiền & trạng thái do DB giữ
+
+Migration `0011_shift_payment_lock` bổ sung khoá ca `FOR UPDATE` trong
+`app.guard_payments`: ca và thanh toán cùng transaction, không để đóng ca bỏ sót tiền
+vừa thu. Đồng thời thêm index `(tenant_id, branch_id, created_at)` cho payments và
+index ngày đóng của đơn đã trả đủ để lọc báo cáo theo khoảng ngày.
 
 - Tiền là số nguyên **VND** (`bigint`), không có số lẻ.
 - `app.guard_orders` (trigger): đơn mới luôn bắt đầu với tiền = 0; mỗi khi món/thanh toán
@@ -56,6 +63,8 @@ Khoá ngoại kép `(tenant_id, id)` ngăn tham chiếu chéo tenant ngay cả k
   món phải có số lựa chọn trong khoảng tối thiểu–tối đa.
 - `app.guard_shifts`: ca đóng bị đóng băng, tiền dự kiến do DB tính, không đóng ca khi
   còn phiếu chờ duyệt.
+- API tiền mặt/chuyển khoản và tạo đơn dùng chung khoá bàn. Chỉ đóng phiên bàn và đưa bàn
+  về trống khi không còn lượt `open`, `awaiting_payment` hay `pending_confirmation`.
 - Mã lỗi tuỳ biến: `FN409` → HTTP 409, `FN422` → HTTP 422.
 
 ## 5. Thêm bảng mới — mẫu

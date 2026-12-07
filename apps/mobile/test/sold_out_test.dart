@@ -124,7 +124,7 @@ class _Vietnamese extends PreferencesController {
 }
 
 AppConfig _config(List<String> permissions) => AppConfig.fromJson({
-  'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro'},
+  'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro', 'industryKey': 'fnb'},
   'user': {
     'id': 'u',
     'displayName': 'Quản lý',

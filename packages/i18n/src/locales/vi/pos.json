@@ -39,6 +39,11 @@
     "merge": "Gộp bàn"
   },
   "orders": {
+    "qrRequestsHint": "Kiểm tra món, tuỳ chọn và ghi chú của khách trước khi gửi bếp. Hiển thị tối đa 50 yêu cầu, cũ nhất trước.",
+    "qrRequestsEmpty": "Không có đơn đang chờ xác nhận.",
+    "qrConfirm": "Xác nhận và gửi bếp",
+    "qrChanged": "Đơn đã thay đổi hoặc đã được xác nhận. Hãy kiểm tra thông tin mới nhất.",
+    "qrConfirmFailed": "Không thể xác nhận. Thử lại; cùng yêu cầu sẽ không bị gửi hai lần.",
     "newOrder": "Tạo đơn",
     "takeaway": "Mang về",
     "sendToKitchen": "Gửi bếp",
@@ -148,13 +153,15 @@
     }
   },
   "shifts": {
+    "closed": "Đã đóng ca",
+    "saveFailed": "Không thể lưu ca. Kiểm tra kết nối, ca đang mở và phiếu thu/chi chờ duyệt rồi thử lại.",
     "open": "Mở ca",
     "close": "Đóng ca",
     "openingCash": "Tiền đầu ca",
     "countedCash": "Tiền đếm thực tế",
     "expectedCash": "Tiền theo hệ thống",
     "difference": "Chênh lệch",
-    "blindCountHint": "Đếm tiền trong két trước — hệ thống chỉ hiện số dự kiến sau khi bạn nhập."
+    "blindCountHint": "Đếm tiền trong két trước — hệ thống chỉ hiện số dự kiến sau khi đóng ca."
   },
   "printing": {
     "title": "Máy in",
@@ -179,5 +186,74 @@
     "language": "Ngôn ngữ",
     "about": "Thông tin ứng dụng",
     "version": "Phiên bản {version}"
+  },
+  "bill": {
+    "title": "Hoá đơn · {table}",
+    "open": "Xem hoá đơn",
+    "empty": "Bàn chưa có món nào cần thanh toán.",
+    "round": "Lượt {code}",
+    "pendingQr": "Khách vừa gọi qua QR — chờ xác nhận, chưa tính tiền.",
+    "orderMore": "Gọi thêm",
+    "paid": "Đã trả",
+    "due": "Còn phải trả",
+    "voided": "Đã huỷ · {reason}",
+    "lineActions": "Thao tác cho {name}",
+    "moreActions": "Thao tác khác",
+    "changed": "Hoá đơn vừa thay đổi trên thiết bị khác và đã được tải lại. Kiểm tra rồi thử lại.",
+    "failed": "Chưa lưu được. Kiểm tra kết nối rồi thử lại — cùng yêu cầu sẽ không bị ghi hai lần.",
+    "approval": {
+      "title": "Người duyệt",
+      "hint": "Quản lý nhập tài khoản của mình trên máy này để duyệt. Không thể tự duyệt yêu cầu của chính mình.",
+      "username": "Tên đăng nhập người duyệt",
+      "password": "Mật khẩu người duyệt"
+    },
+    "void": {
+      "title": "Huỷ món · {name}",
+      "reasonHint": "VD: khách đổi ý, làm sai món",
+      "done": "Đã huỷ {name}"
+    },
+    "discount": {
+      "title": "Giảm giá cả hoá đơn",
+      "percent": "Phần trăm",
+      "amount": "Số tiền",
+      "percentLabel": "Phần trăm giảm (0–100)",
+      "amountLabel": "Số tiền giảm (đ)",
+      "reason": "Lý do giảm giá",
+      "removeHint": "Nhập 0 để bỏ giảm giá (không cần người duyệt).",
+      "done": "Đã cập nhật giảm giá"
+    },
+    "move": {
+      "transferTitle": "Chuyển {table} sang bàn trống",
+      "mergeTitle": "Gộp {table} vào bàn đang phục vụ",
+      "noTargets": "Không có bàn phù hợp lúc này.",
+      "transferred": "Đã chuyển sang {table}",
+      "merged": "Đã gộp vào {table}"
+    },
+    "split": {
+      "action": "Tách hoá đơn",
+      "title": "Tách hoá đơn · {code}",
+      "hint": "Chọn món chuyển sang hoá đơn riêng trên cùng bàn. Phải giữ lại ít nhất một món.",
+      "confirm": "Tách món đã chọn",
+      "done": "Đã tách thành hoá đơn mới"
+    },
+    "pay": {
+      "action": "Thanh toán",
+      "title": "Thanh toán · {table}",
+      "method": {
+        "cash": "Tiền mặt",
+        "card": "Thẻ",
+        "other": "Khác"
+      },
+      "amount": "Số tiền thu lần này",
+      "amountHint": "Có thể thu nhiều lần bằng nhiều hình thức khác nhau.",
+      "received": "Khách đưa",
+      "change": "Tiền thối",
+      "notEnough": "Số tiền khách đưa chưa đủ.",
+      "tooMuch": "Vượt quá số còn phải trả.",
+      "confirm": "Xác nhận thu {amount}",
+      "done": "Đã thu {amount} · tiền thối {change}",
+      "remaining": "Còn lại {amount}",
+      "released": "Đã thanh toán đủ — bàn đã trống."
+    }
   }
 }

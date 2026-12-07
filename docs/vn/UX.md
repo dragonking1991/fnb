@@ -174,7 +174,21 @@ trong component.
 - Sau khi đăng nhập, chỉ surface đúng với vai trò thiết bị được phép chọn; API cũng kiểm tra
   surface và chi nhánh, không chỉ ẩn lựa chọn ở giao diện.
 
-## 8. Ảnh chụp tham chiếu
+## 8. Xác nhận QR, ca làm và báo cáo
+
+- App POS/phục vụ có hàng chờ QR theo chi nhánh; chạm đơn để đọc đầy đủ món, tuỳ chọn,
+  ghi chú trước khi xác nhận. Lỗi mạng giữ nguyên khoá lần gửi để thử lại an toàn;
+  đơn đã đổi thì tải lại. Reconnect tự tải lại hàng chờ và sơ đồ bàn.
+- Màn **Ca làm** chỉ thao tác ca của người đăng nhập. Nhập tiền đầu ca; khi chốt,
+  nhập số đếm trước khi thấy số dự kiến. Chỉ sau khi server chốt thành công mới hiện
+  số dự kiến, số đếm và chênh lệch; lỗi giữ dữ liệu để thử lại.
+- Web `/reports` chọn chi nhánh và ngày (1–93 ngày). Thu ròng tính theo ngày giao dịch
+  trong múi giờ chi nhánh; món bán chạy tính theo ngày đóng đơn đã trả đủ.
+  Xuất CSV cần quyền riêng, lỗi xuất được báo thay vì tải file rỗng.
+- Màn thu tiền mặt, MoMo Business, báo cáo Owner app và cập nhật trực tiếp của khách
+  vẫn còn trong lộ trình; không coi API thu tiền là luồng thanh toán UI hoàn chỉnh.
+
+## 9. Ảnh chụp tham chiếu
 
 Đăng nhập, Tổng quan, Tính năng (bật/tắt kèm giải thích phụ thuộc), Tuỳ chỉnh văn bản
 (chặn HTML ngay tại dòng), trang gọi món QR (sáng/tối, vi/en, bottom sheet, xác nhận đơn,
@@ -183,3 +197,35 @@ Màn bếp của app được kiểm tra ở kích thước điện thoại và 
 Thực đơn admin (ba tab, báo hết rồi bán lại một tuỳ chọn) và bảng tuỳ chọn của khách (tuỳ chọn
 đã hết bị khoá, chọn sẵn, tổng tiền trên nút, đổi tuỳ chọn từ giỏ) được kiểm tra ở cả hai theme
 và hai ngôn ngữ.
+
+## 10. Ưu tiên tốc độ & UX mobile (checklist bắt buộc)
+
+Người dùng chính cầm điện thoại một tay, giữa giờ cao điểm, mạng chập chờn. Mỗi tính năng phải
+qua checklist này (DoD mục 9 trong [ROADMAP.md](ROADMAP.md)). Các ngưỡng đo trên Android tầm
+trung (RAM 4 GB), bản build profile/release, mạng 4G:
+
+| Hạng mục             | Ngân sách                                                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| Mở app (cold start)  | ≤ 2 s tới màn đầu tiên dùng được; hiện dữ liệu cache trước, tải mới ở nền                    |
+| Phản hồi chạm        | ≤ 100 ms có phản hồi thấy được (nhấn, spinner trong nút, thay đổi lạc quan)                  |
+| Chuyển màn / cuộn    | 60 fps, không giật khi cuộn danh sách 500 dòng (`ListView.builder`, không dựng cả danh sách) |
+| Thao tác chính       | ≤ 3 chạm cho việc lặp lại nhiều (gọi món, đặt lịch, check-in, thu tiền)                      |
+| API đọc              | p95 ≤ 300 ms trong vùng; phân trang ≤ 50 dòng; chỉ trả trường màn hình cần                   |
+| Web khách / quản trị | LCP ≤ 2,5 s, INP ≤ 200 ms trên 4G; JS tải lần đầu của web khách ≤ 150 KB gzip                |
+| Mạng chậm / mất mạng | Giữ dữ liệu cũ kèm cảnh báo; gửi lại an toàn bằng Idempotency-Key; không mất dữ liệu đã nhập |
+
+Quy tắc trình bày cho mobile:
+
+- Nút chính ở **vùng ngón cái** (đáy màn), vùng chạm ≥ 48 dp; không có thao tác chỉ dùng
+  được bằng hover hay nhấn giữ.
+- Nhập tiền/số lượng dùng **bàn phím số**; gợi ý mệnh giá thường dùng; định dạng tiền ngay
+  khi gõ.
+- Cập nhật **lạc quan** khi an toàn (công tắc, trạng thái bếp) và hoàn tác được; thao tác về
+  tiền thì chờ server xác nhận nhưng khoá nút để không gửi trùng.
+- Skeleton thay cho màn trắng; lỗi nói rõ việc cần làm và có nút thử lại.
+- Ảnh luôn có kích thước cố định, được resize/cache; không tải ảnh gốc trong danh sách.
+- Không chặn luồng UI bằng việc nặng (phân tích JSON lớn, tạo PDF/ảnh in) — chạy ở isolate.
+
+Cách kiểm: Flutter DevTools (profile mode) và trace của integration test cho thời gian mở/cuộn;
+Lighthouse cho web. **Chưa có trong CI** — việc cần thêm: đo cold start và kích thước bundle
+web trong CI, cảnh báo khi vượt ngân sách.

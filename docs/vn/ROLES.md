@@ -108,6 +108,11 @@ Thực đơn (module `menu`, `apps/api/src/modules/catalog`, test `apps/api/test
 
 ## 3. Ma trận quyền
 
+Luồng mới: POS/phục vụ xác nhận QR cần `qr_ordering.confirm` và `order.view` để đọc
+chi tiết. Màn ca và API thu tiền chỉ dùng ca riêng; quyền `shift.view_all` chưa có màn
+lịch sử ca. Thu tiền mặt cần `payment.collect` + `shift.open`; báo cáo web cần
+`report.view`, xuất CSV cần thêm `report.export`. Phiếu thu/chi có duyệt vẫn chưa có UI.
+
 ⚠ = quyền nhạy cảm: hành động ghi audit; các thao tác tiền/kho cần **người duyệt khác
 người thực hiện** (four-eyes, được ràng buộc ở DB).
 

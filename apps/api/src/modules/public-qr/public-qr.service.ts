@@ -128,6 +128,13 @@ export class PublicQrService {
           throw ApiError.validation([{ path: 'items', message: `max_items:${maxItems}` }]);
         }
 
+        // Share the table lock with staff ordering and payment finalisation.
+        await trx
+          .selectFrom('dining_tables')
+          .select('id')
+          .where('id', '=', table.tableId)
+          .forUpdate()
+          .executeTakeFirstOrThrow();
         const session = await trx
           .selectFrom('table_sessions')
           .select('id')

@@ -4,6 +4,7 @@ import {
   KITCHEN_LIMITS,
   type KitchenTicketView,
   type OrderView,
+  type PendingQrOrderView,
   type PublicOrderAccepted,
 } from '@fnb/contracts';
 import type pg from 'pg';
@@ -171,6 +172,55 @@ describe('kitchen tickets', () => {
     const waiting = await guestOrder(s, 'T1', [espresso(s)]);
     expect(waiting.status).toBe('pending_confirmation');
     expect((await tickets(s)).map((t) => t.code)).not.toContain(waiting.orderCode);
+
+    const staff = await as(s, 'waiter');
+    const base = `/v1/branches/${s.branchIds[0]}/orders`;
+    const list = await staff.get(`${base}/pending-qr`);
+    expect(list.statusCode).toBe(200);
+    const pending = list.json<PendingQrOrderView[]>().find((o) => o.code === waiting.orderCode)!;
+    expect(pending).toMatchObject({ tableName: 'T1', totalVnd: 30_000 });
+    expect((await (await as(s, 'kitchen')).get(`${base}/pending-qr`)).statusCode).toBe(403);
+    expect((await staff.get(`/v1/branches/${s.branchIds[1]}/orders/pending-qr`)).statusCode).toBe(
+      403,
+    );
+    expect(
+      (
+        await staff.send(
+          'POST',
+          `${base}/${pending.id}/confirm`,
+          { version: pending.version + 1 },
+          { 'idempotency-key': idempotencyKey() },
+        )
+      ).statusCode,
+    ).toBe(409);
+    const confirmKey = idempotencyKey();
+    const confirm = () =>
+      staff.send(
+        'POST',
+        `${base}/${pending.id}/confirm`,
+        { version: pending.version },
+        { 'idempotency-key': confirmKey },
+      );
+    const accepted = await confirm();
+    expect(accepted.statusCode, accepted.body).toBe(200);
+    expect(accepted.json()).toMatchObject({ id: pending.id, status: 'open', totalVnd: 30_000 });
+    expect((await confirm()).json()).toEqual(accepted.json());
+    expect((await tickets(s)).find((t) => t.orderId === pending.id)).toMatchObject({
+      tableName: 'T1',
+      source: 'qr',
+      items: [{ name: 'Espresso', quantity: 1 }],
+    });
+    expect((await staff.get(`${base}/pending-qr`)).json()).toEqual([]);
+    expect(
+      (
+        await staff.send(
+          'POST',
+          `${base}/${pending.id}/confirm`,
+          { version: pending.version },
+          { 'idempotency-key': idempotencyKey() },
+        )
+      ).statusCode,
+    ).toBe(409);
 
     const patched = await (
       await as(s, 'owner')

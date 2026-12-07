@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import {
   DEFAULT_ROLE_PERMISSIONS,
+  INDUSTRY_CATALOG,
   MODULE_CATALOG,
   type ModuleKey,
+  type IndustryKey,
   type Plan,
   type SystemRoleKey,
 } from '@fnb/contracts';
@@ -22,6 +24,7 @@ export interface ProvisionInput {
   readonly code: string;
   readonly name: string;
   readonly plan: Plan;
+  readonly industryKey?: IndustryKey;
   readonly branches: readonly string[];
   readonly users: readonly {
     readonly username: string;
@@ -91,6 +94,10 @@ export async function provisionTenant(
   input: ProvisionInput,
   deps: ProvisionDeps,
 ): Promise<ProvisionResult> {
+  const industryKey = input.industryKey ?? 'fnb';
+  const industry = INDUSTRY_CATALOG.find((item) => item.key === industryKey);
+  if (!industry || industry.availability !== 'available')
+    throw new Error(`Industry preset is not available for provisioning: ${industryKey}`);
   const client = await pool.connect();
   const q = <R extends pg.QueryResultRow = Record<string, unknown>>(
     text: string,
@@ -99,8 +106,8 @@ export async function provisionTenant(
   try {
     await q('BEGIN');
     const tenant = await q<{ id: string }>(
-      'INSERT INTO tenants (code, name, plan) VALUES ($1, $2, $3) RETURNING id',
-      [input.code, input.name, input.plan],
+      'INSERT INTO tenants (code, name, plan, industry_key) VALUES ($1, $2, $3, $4) RETURNING id',
+      [input.code, input.name, input.plan, industryKey],
     );
     const tenantId = tenant.rows[0]!.id;
     await q(

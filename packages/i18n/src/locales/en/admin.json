@@ -1,4 +1,17 @@
 {
+  "reports": {
+    "title": "Sales reports",
+    "description": "Net receipts by day, payment method and shift. Top dishes count only fully paid orders. Dates use the branch's time zone.",
+    "from": "From",
+    "to": "To",
+    "apply": "View report",
+    "invalidRange": "Choose an accessible branch and a date range of 1 to 93 days.",
+    "collections": "Net receipts",
+    "shifts": "Receipts by shift",
+    "topProducts": "Top dishes · paid orders",
+    "export": "Export CSV",
+    "exportFailed": "Could not export the report. Check your access and connection, then try again."
+  },
   "modules": {
     "core": {
       "name": "Core",
@@ -868,5 +881,139 @@
     "notConfigured": "The ordering site address (ORDER_WEB_ORIGIN) is not configured, so QR codes can't be printed. Contact your system administrator.",
     "empty": "There are no tables in use to print codes for.",
     "qrLabel": "QR ordering code for table {table}"
+  },
+  "auditLog": {
+    "title": "Activity log",
+    "description": "Every important action is recorded and nobody can edit or delete it. You only see activity for the branches you look after.",
+    "domain": "Action type",
+    "allDomains": "All actions",
+    "apply": "Filter",
+    "reset": "Clear filters",
+    "time": "Time",
+    "actor": "Done by",
+    "action": "Action",
+    "target": "Target",
+    "details": "Details",
+    "ip": "IP",
+    "storeWide": "Whole store",
+    "older": "Older entries",
+    "newest": "Back to newest",
+    "empty": "No activity matches these filters.",
+    "loadFailed": "Could not load the activity log. Check your access and connection, then try again.",
+    "actions": {
+      "auth": {
+        "login": "Signed in",
+        "login_failed": "Sign-in failed",
+        "logout": "Signed out",
+        "password_changed": "Changed password",
+        "password_change_failed": "Password change failed",
+        "refresh_reuse_detected": "Session reuse detected — all devices signed out",
+        "reauthenticated": "Re-entered password to confirm",
+        "reauth_failed": "Wrong password on re-entry"
+      },
+      "staff": {
+        "created": "Added staff member",
+        "updated": "Updated staff member",
+        "password_reset": "Reset staff password"
+      },
+      "role": {
+        "created": "Created role",
+        "updated": "Updated role",
+        "deleted": "Deleted role"
+      },
+      "device": {
+        "enrollment_created": "Created device pairing code",
+        "enrolled": "Paired device",
+        "revoked": "Revoked device"
+      },
+      "branch": {
+        "created": "Added branch",
+        "updated": "Updated branch"
+      },
+      "area": {
+        "created": "Added area",
+        "updated": "Updated area",
+        "deleted": "Deleted area"
+      },
+      "table": {
+        "created": "Added table",
+        "updated": "Updated table",
+        "qr_exported": "Exported table QR codes",
+        "qr_rotated": "Rotated table QR codes",
+        "transferred": "Moved table",
+        "merged": "Merged tables"
+      },
+      "menu": {
+        "category_created": "Added category",
+        "category_updated": "Updated category",
+        "category_deleted": "Deleted category",
+        "product_created": "Added item",
+        "product_updated": "Updated item",
+        "option_group_created": "Added option group",
+        "option_group_updated": "Updated option group",
+        "option_created": "Added option",
+        "option_updated": "Updated option",
+        "reordered": "Reordered menu",
+        "branch_prices_updated": "Changed branch prices",
+        "availability_updated": "Changed sold-out items"
+      },
+      "order": {
+        "created": "Created order",
+        "qr_submitted": "Guest ordered by QR",
+        "qr_confirmed": "Confirmed QR order",
+        "item_voided": "Voided item (approved)",
+        "discounted": "Discounted order (approved)",
+        "split": "Split bill",
+        "reprinted": "Reprinted slip"
+      },
+      "payment": {
+        "cash_collected": "Collected cash",
+        "collected": "Collected payment",
+        "intent_created": "Created VietQR code",
+        "succeeded": "Transfer confirmed automatically",
+        "review_required": "Transfer needs review",
+        "review_matched": "Matched transfer to order",
+        "review_ignored": "Dismissed transfer"
+      },
+      "payout_account": {
+        "created": "Added payout account",
+        "verified": "Verified payout account",
+        "disabled": "Disabled payout account"
+      },
+      "shift": {
+        "opened": "Opened shift",
+        "closed": "Closed shift"
+      },
+      "report": {
+        "exported": "Exported CSV report"
+      },
+      "settings": {
+        "module_updated": "Changed feature",
+        "texts_updated": "Changed custom texts"
+      }
+    },
+    "domains": {
+      "auth": "Sign-in & security",
+      "staff": "Staff",
+      "role": "Roles",
+      "device": "Devices",
+      "branch": "Branches",
+      "area": "Areas",
+      "table": "Tables & QR codes",
+      "menu": "Menu",
+      "order": "Orders",
+      "payment": "Payments",
+      "payout_account": "Payout accounts",
+      "shift": "Shifts",
+      "report": "Reports",
+      "settings": "Settings"
+    },
+    "actors": {
+      "system": "System",
+      "webhook": "Bank (webhook)",
+      "guest": "QR guest",
+      "platform": "Platform admin",
+      "unknown": "Removed staff member"
+    }
   }
 }

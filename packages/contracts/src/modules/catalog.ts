@@ -43,6 +43,8 @@ export interface NavEntry {
 
 export interface ModuleDefinition {
   readonly key: ModuleKey;
+  /** Product architecture, separate from the subscription tier below. */
+  readonly layer: ModuleLayer;
   /** Lowest plan that includes the module. */
   readonly tier: Plan;
   /** Core building blocks cannot be switched off. */
@@ -59,8 +61,30 @@ export interface ModuleDefinition {
   readonly settings?: z.ZodType<Record<string, unknown>>;
 }
 
-const def = (d: Omit<ModuleDefinition, 'labelKey' | 'descriptionKey'>): ModuleDefinition => ({
+export type ModuleLayer = 'core' | 'shared' | 'vertical';
+
+const MODULE_LAYERS: Record<ModuleKey, ModuleLayer> = {
+  core: 'core',
+  menu: 'vertical',
+  orders: 'vertical',
+  tables: 'vertical',
+  payments: 'core',
+  printing: 'vertical',
+  kitchen: 'vertical',
+  vietqr: 'vertical',
+  shifts: 'shared',
+  reports: 'shared',
+  inventory: 'vertical',
+  qr_ordering: 'vertical',
+  einvoice: 'vertical',
+  voice_ordering: 'vertical',
+};
+
+const def = (
+  d: Omit<ModuleDefinition, 'labelKey' | 'descriptionKey' | 'layer'>,
+): ModuleDefinition => ({
   ...d,
+  layer: MODULE_LAYERS[d.key],
   labelKey: `modules.${d.key}.name`,
   descriptionKey: `modules.${d.key}.description`,
 });

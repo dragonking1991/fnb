@@ -39,6 +39,11 @@
     "merge": "Merge tables"
   },
   "orders": {
+    "qrRequestsHint": "Review the customer's dishes, options and notes before sending to the kitchen. Up to 50 requests are shown, oldest first.",
+    "qrRequestsEmpty": "No orders waiting for confirmation.",
+    "qrConfirm": "Confirm & send to kitchen",
+    "qrChanged": "This order changed or was already confirmed. Check the latest details.",
+    "qrConfirmFailed": "Could not confirm. Try again; the same request will not be sent twice.",
     "newOrder": "New order",
     "takeaway": "Takeaway",
     "sendToKitchen": "Send to kitchen",
@@ -148,13 +153,15 @@
     }
   },
   "shifts": {
+    "closed": "Shift closed",
+    "saveFailed": "Could not save the shift. Check the connection, active shift and pending vouchers, then try again.",
     "open": "Open shift",
     "close": "Close shift",
     "openingCash": "Opening cash",
     "countedCash": "Counted cash",
     "expectedCash": "Expected cash",
     "difference": "Difference",
-    "blindCountHint": "Count the drawer first — the expected amount is shown only after you enter it."
+    "blindCountHint": "Count the drawer first — the expected amount is shown only after closing the shift."
   },
   "printing": {
     "title": "Printers",
@@ -179,5 +186,74 @@
     "language": "Language",
     "about": "About",
     "version": "Version {version}"
+  },
+  "bill": {
+    "title": "Bill · {table}",
+    "open": "View bill",
+    "empty": "Nothing to pay on this table yet.",
+    "round": "Round {code}",
+    "pendingQr": "A guest just ordered by QR — awaiting confirmation, not billed yet.",
+    "orderMore": "Order more",
+    "paid": "Paid",
+    "due": "Amount due",
+    "voided": "Voided · {reason}",
+    "lineActions": "Actions for {name}",
+    "moreActions": "More actions",
+    "changed": "The bill changed on another device and has been reloaded. Check it and try again.",
+    "failed": "Could not save. Check the connection and try again — the same request is never recorded twice.",
+    "approval": {
+      "title": "Approver",
+      "hint": "A manager signs in on this device to approve. You cannot approve your own request.",
+      "username": "Approver username",
+      "password": "Approver password"
+    },
+    "void": {
+      "title": "Void · {name}",
+      "reasonHint": "E.g. guest changed their mind, wrong dish",
+      "done": "{name} voided"
+    },
+    "discount": {
+      "title": "Discount the whole bill",
+      "percent": "Percent",
+      "amount": "Amount",
+      "percentLabel": "Discount percent (0–100)",
+      "amountLabel": "Discount amount (VND)",
+      "reason": "Discount reason",
+      "removeHint": "Enter 0 to remove the discount (no approver needed).",
+      "done": "Discount updated"
+    },
+    "move": {
+      "transferTitle": "Move {table} to a free table",
+      "mergeTitle": "Merge {table} into a busy table",
+      "noTargets": "No suitable table right now.",
+      "transferred": "Moved to {table}",
+      "merged": "Merged into {table}"
+    },
+    "split": {
+      "action": "Split bill",
+      "title": "Split bill · {code}",
+      "hint": "Pick the lines to move to a separate bill on this table. At least one line must stay.",
+      "confirm": "Split selected lines",
+      "done": "Split into a new bill"
+    },
+    "pay": {
+      "action": "Take payment",
+      "title": "Payment · {table}",
+      "method": {
+        "cash": "Cash",
+        "card": "Card",
+        "other": "Other"
+      },
+      "amount": "Amount for this tender",
+      "amountHint": "You can take several tenders with different methods.",
+      "received": "Cash received",
+      "change": "Change",
+      "notEnough": "Cash received is less than the amount.",
+      "tooMuch": "More than the amount due.",
+      "confirm": "Confirm {amount}",
+      "done": "Took {amount} · change {change}",
+      "remaining": "Remaining {amount}",
+      "released": "Fully paid — the table is free."
+    }
   }
 }

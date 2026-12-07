@@ -48,6 +48,7 @@ class NavEntryDef {
 class ModuleDef {
   const ModuleDef({
     required this.key,
+    required this.layer,
     required this.tier,
     required this.canDisable,
     required this.defaultEnabled,
@@ -59,6 +60,7 @@ class ModuleDef {
   });
 
   final String key;
+  final String layer;
   final String tier;
   final bool canDisable;
   final bool defaultEnabled;
@@ -72,6 +74,7 @@ class ModuleDef {
 const List<ModuleDef> kModuleCatalog = [
   ModuleDef(
     key: 'core',
+    layer: 'core',
     tier: 'core',
     canDisable: false,
     defaultEnabled: true,
@@ -97,6 +100,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'menu',
+    layer: 'vertical',
     tier: 'core',
     canDisable: false,
     defaultEnabled: true,
@@ -113,6 +117,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'orders',
+    layer: 'vertical',
     tier: 'core',
     canDisable: false,
     defaultEnabled: true,
@@ -128,6 +133,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'tables',
+    layer: 'vertical',
     tier: 'core',
     canDisable: true,
     defaultEnabled: true,
@@ -143,6 +149,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'payments',
+    layer: 'core',
     tier: 'core',
     canDisable: false,
     defaultEnabled: true,
@@ -154,6 +161,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'printing',
+    layer: 'vertical',
     tier: 'core',
     canDisable: true,
     defaultEnabled: true,
@@ -168,6 +176,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'kitchen',
+    layer: 'vertical',
     tier: 'standard',
     canDisable: true,
     defaultEnabled: true,
@@ -181,6 +190,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'vietqr',
+    layer: 'vertical',
     tier: 'standard',
     canDisable: true,
     defaultEnabled: true,
@@ -194,6 +204,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'shifts',
+    layer: 'shared',
     tier: 'standard',
     canDisable: true,
     defaultEnabled: true,
@@ -208,6 +219,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'reports',
+    layer: 'shared',
     tier: 'standard',
     canDisable: true,
     defaultEnabled: true,
@@ -222,6 +234,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'inventory',
+    layer: 'vertical',
     tier: 'pro',
     canDisable: true,
     defaultEnabled: false,
@@ -235,6 +248,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'qr_ordering',
+    layer: 'vertical',
     tier: 'pro',
     canDisable: true,
     defaultEnabled: false,
@@ -250,6 +264,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'einvoice',
+    layer: 'vertical',
     tier: 'pro',
     canDisable: true,
     defaultEnabled: false,
@@ -263,6 +278,7 @@ const List<ModuleDef> kModuleCatalog = [
   ),
   ModuleDef(
     key: 'voice_ordering',
+    layer: 'vertical',
     tier: 'standard',
     canDisable: true,
     defaultEnabled: true,

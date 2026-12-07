@@ -3,7 +3,7 @@ import { type OnGatewayConnection, type OnGatewayInit, WebSocketGateway } from '
 import { surfaceSchema, type Surface } from '@fnb/contracts';
 import type { Server, Socket } from 'socket.io';
 import { z } from 'zod';
-import type { Principal } from '../../common/security/principal.js';
+import { assertDeviceSurface, type Principal } from '../../common/security/principal.js';
 import { PrincipalService } from '../auth/principal.service.js';
 import { RealtimeService, rooms } from './realtime.service.js';
 
@@ -41,6 +41,7 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
       this.principals
         .authenticateToken(parsed.data.token)
         .then((principal) => {
+          assertDeviceSurface(principal, parsed.data.surface);
           (socket.data as SocketData) = { principal, surface: parsed.data.surface };
           next();
         })

@@ -1,8 +1,9 @@
 import { z } from 'zod';
-import type { IconName } from '../modules/catalog.js';
+import type { IconName, ModuleLayer } from '../modules/catalog.js';
 import { MODULE_KEYS, type ModuleKey } from '../modules/keys.js';
 import type { PermissionKey } from '../permissions.js';
 import type { Locale, Plan, Surface } from '../surfaces.js';
+import type { IndustryKey } from '../industries/catalog.js';
 import { localeSchema, surfaceSchema } from './common.js';
 
 export const appConfigQuerySchema = z.strictObject({ surface: surfaceSchema });
@@ -27,6 +28,7 @@ export interface AppConfig {
     readonly code: string;
     readonly name: string;
     readonly plan: Plan;
+    readonly industryKey: IndustryKey;
   };
   readonly user: {
     readonly id: string;
@@ -67,6 +69,7 @@ export type UpdateModuleRequest = z.infer<typeof updateModuleRequestSchema>;
 
 export interface ModuleAdminView {
   readonly key: ModuleKey;
+  readonly layer: ModuleLayer;
   readonly enabled: boolean;
   readonly entitled: boolean;
   readonly canDisable: boolean;

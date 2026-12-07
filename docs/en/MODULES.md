@@ -132,3 +132,22 @@ switches that do nothing.
 - Every save writes an audit entry with **old → new** values.
 - Applied everywhere: admin web, app (after loading app-config), and guest QR page (only
   `qr.*`, `common.*`). See [I18N.md](I18N.md).
+
+## 6. Industry packs & terminology (multi-industry — planned)
+
+> Status: **planned**, not implemented. Design: [ADR 0009](adr/0009-multi-industry.md);
+> roadmap: [ROADMAP.md — Phase 2B](ROADMAP.md).
+
+- The catalog has three tiers: `core` (platform), `shared` (for every industry: `customers`,
+  `appointments`, `cashbook`, `reminders`, `messaging`, `shifts`, `reports`) and `vertical`
+  (specific: `treatment_packages`, `patient_records`, `recall`, `trainer_shifts`,
+  `memberships`, `quotes`, `project_milestones`, `installment_billing`, plus the F&B modules).
+- An **industry pack** (spa, clinic, studio, agency, F&B) is a data declaration: default
+  modules, default settings, terminology, menu order, role templates and sample data. It is
+  chosen at sign-up; afterwards each account still toggles individual modules under the rules
+  in §1 (plan, dependencies).
+- **Terminology** stacks three layers: base translations → industry pack → account overrides
+  (§5). For example `terms.resource`: Table / Bed / Dental chair / Trainer; `terms.client`:
+  Customer / Patient / Member.
+- Adding an industry = a new preset + terminology pack + (if needed) `vertical` modules; no
+  core code changes and no `if industry`.

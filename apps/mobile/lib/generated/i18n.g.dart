@@ -36,6 +36,104 @@ const Map<String, Map<String, String>> kMessages = {
     'account.roles': 'Vai trò',
     'account.title': 'Tài khoản của tôi',
     'account.username': 'Tên đăng nhập',
+    'auditLog.action': 'Thao tác',
+    'auditLog.actions.area.created': 'Thêm khu vực',
+    'auditLog.actions.area.deleted': 'Xoá khu vực',
+    'auditLog.actions.area.updated': 'Sửa khu vực',
+    'auditLog.actions.auth.login': 'Đăng nhập',
+    'auditLog.actions.auth.login_failed': 'Đăng nhập thất bại',
+    'auditLog.actions.auth.logout': 'Đăng xuất',
+    'auditLog.actions.auth.password_change_failed': 'Đổi mật khẩu thất bại',
+    'auditLog.actions.auth.password_changed': 'Đổi mật khẩu',
+    'auditLog.actions.auth.reauth_failed': 'Nhập lại mật khẩu sai',
+    'auditLog.actions.auth.reauthenticated': 'Nhập lại mật khẩu để xác nhận',
+    'auditLog.actions.auth.refresh_reuse_detected': 'Phiên bị dùng lại — đã đăng xuất mọi thiết bị',
+    'auditLog.actions.branch.created': 'Thêm chi nhánh',
+    'auditLog.actions.branch.updated': 'Sửa chi nhánh',
+    'auditLog.actions.device.enrolled': 'Ghép thiết bị',
+    'auditLog.actions.device.enrollment_created': 'Tạo mã ghép thiết bị',
+    'auditLog.actions.device.revoked': 'Thu hồi thiết bị',
+    'auditLog.actions.menu.availability_updated': 'Báo hết / còn món',
+    'auditLog.actions.menu.branch_prices_updated': 'Đổi giá theo chi nhánh',
+    'auditLog.actions.menu.category_created': 'Thêm danh mục',
+    'auditLog.actions.menu.category_deleted': 'Xoá danh mục',
+    'auditLog.actions.menu.category_updated': 'Sửa danh mục',
+    'auditLog.actions.menu.option_created': 'Thêm tuỳ chọn',
+    'auditLog.actions.menu.option_group_created': 'Thêm nhóm tuỳ chọn',
+    'auditLog.actions.menu.option_group_updated': 'Sửa nhóm tuỳ chọn',
+    'auditLog.actions.menu.option_updated': 'Sửa tuỳ chọn',
+    'auditLog.actions.menu.product_created': 'Thêm món',
+    'auditLog.actions.menu.product_updated': 'Sửa món',
+    'auditLog.actions.menu.reordered': 'Sắp xếp thực đơn',
+    'auditLog.actions.order.created': 'Tạo đơn',
+    'auditLog.actions.order.discounted': 'Giảm giá (có duyệt)',
+    'auditLog.actions.order.item_voided': 'Huỷ món (có duyệt)',
+    'auditLog.actions.order.qr_confirmed': 'Xác nhận đơn QR',
+    'auditLog.actions.order.qr_submitted': 'Khách gọi món qua QR',
+    'auditLog.actions.order.reprinted': 'In lại phiếu',
+    'auditLog.actions.order.split': 'Tách hoá đơn',
+    'auditLog.actions.payment.cash_collected': 'Thu tiền mặt',
+    'auditLog.actions.payment.collected': 'Thu tiền',
+    'auditLog.actions.payment.intent_created': 'Tạo mã VietQR',
+    'auditLog.actions.payment.review_ignored': 'Bỏ qua giao dịch',
+    'auditLog.actions.payment.review_matched': 'Duyệt giao dịch vào đơn',
+    'auditLog.actions.payment.review_required': 'Giao dịch cần duyệt',
+    'auditLog.actions.payment.succeeded': 'Nhận chuyển khoản tự động',
+    'auditLog.actions.payout_account.created': 'Thêm tài khoản nhận tiền',
+    'auditLog.actions.payout_account.disabled': 'Tắt tài khoản nhận tiền',
+    'auditLog.actions.payout_account.verified': 'Xác minh tài khoản nhận tiền',
+    'auditLog.actions.report.exported': 'Xuất báo cáo CSV',
+    'auditLog.actions.role.created': 'Tạo vai trò',
+    'auditLog.actions.role.deleted': 'Xoá vai trò',
+    'auditLog.actions.role.updated': 'Sửa vai trò',
+    'auditLog.actions.settings.module_updated': 'Bật/tắt tính năng',
+    'auditLog.actions.settings.texts_updated': 'Sửa văn bản tuỳ chỉnh',
+    'auditLog.actions.shift.closed': 'Đóng ca',
+    'auditLog.actions.shift.opened': 'Mở ca',
+    'auditLog.actions.staff.created': 'Thêm nhân viên',
+    'auditLog.actions.staff.password_reset': 'Đặt lại mật khẩu nhân viên',
+    'auditLog.actions.staff.updated': 'Sửa nhân viên',
+    'auditLog.actions.table.created': 'Thêm bàn',
+    'auditLog.actions.table.merged': 'Gộp bàn',
+    'auditLog.actions.table.qr_exported': 'Xuất mã QR bàn',
+    'auditLog.actions.table.qr_rotated': 'Đổi mã QR bàn',
+    'auditLog.actions.table.transferred': 'Chuyển bàn',
+    'auditLog.actions.table.updated': 'Sửa bàn',
+    'auditLog.actor': 'Người thực hiện',
+    'auditLog.actors.guest': 'Khách gọi món QR',
+    'auditLog.actors.platform': 'Quản trị nền tảng',
+    'auditLog.actors.system': 'Hệ thống',
+    'auditLog.actors.unknown': 'Nhân viên đã bị xoá',
+    'auditLog.actors.webhook': 'Ngân hàng (webhook)',
+    'auditLog.allDomains': 'Tất cả thao tác',
+    'auditLog.apply': 'Lọc',
+    'auditLog.description': 'Mọi thao tác quan trọng được ghi lại và không ai sửa hay xoá được. Bạn chỉ thấy hoạt động của chi nhánh mình phụ trách.',
+    'auditLog.details': 'Chi tiết',
+    'auditLog.domain': 'Nhóm thao tác',
+    'auditLog.domains.area': 'Khu vực',
+    'auditLog.domains.auth': 'Đăng nhập & bảo mật',
+    'auditLog.domains.branch': 'Chi nhánh',
+    'auditLog.domains.device': 'Thiết bị',
+    'auditLog.domains.menu': 'Thực đơn',
+    'auditLog.domains.order': 'Đơn hàng',
+    'auditLog.domains.payment': 'Thanh toán',
+    'auditLog.domains.payout_account': 'Tài khoản nhận tiền',
+    'auditLog.domains.report': 'Báo cáo',
+    'auditLog.domains.role': 'Vai trò',
+    'auditLog.domains.settings': 'Cài đặt',
+    'auditLog.domains.shift': 'Ca làm việc',
+    'auditLog.domains.staff': 'Nhân viên',
+    'auditLog.domains.table': 'Bàn & mã QR',
+    'auditLog.empty': 'Chưa có hoạt động nào khớp bộ lọc.',
+    'auditLog.ip': 'IP',
+    'auditLog.loadFailed': 'Không tải được nhật ký. Kiểm tra quyền truy cập và kết nối rồi thử lại.',
+    'auditLog.newest': 'Về mới nhất',
+    'auditLog.older': 'Xem cũ hơn',
+    'auditLog.reset': 'Bỏ lọc',
+    'auditLog.storeWide': 'Toàn cửa hàng',
+    'auditLog.target': 'Đối tượng',
+    'auditLog.time': 'Thời gian',
+    'auditLog.title': 'Nhật ký hoạt động',
     'auth.login.hidePassword': 'Ẩn mật khẩu',
     'auth.login.invalid': 'Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.',
     'auth.login.password': 'Mật khẩu',
@@ -53,6 +151,59 @@ const Map<String, Map<String, String>> kMessages = {
     'auth.stepUp.description': 'Đây là thao tác nhạy cảm. Nhập mật khẩu của bạn để tiếp tục — trong 5 phút tới bạn không cần nhập lại.',
     'auth.stepUp.password': 'Mật khẩu của bạn',
     'auth.stepUp.title': 'Xác nhận mật khẩu của bạn',
+    'bill.approval.hint': 'Quản lý nhập tài khoản của mình trên máy này để duyệt. Không thể tự duyệt yêu cầu của chính mình.',
+    'bill.approval.password': 'Mật khẩu người duyệt',
+    'bill.approval.title': 'Người duyệt',
+    'bill.approval.username': 'Tên đăng nhập người duyệt',
+    'bill.changed': 'Hoá đơn vừa thay đổi trên thiết bị khác và đã được tải lại. Kiểm tra rồi thử lại.',
+    'bill.discount.amount': 'Số tiền',
+    'bill.discount.amountLabel': 'Số tiền giảm (đ)',
+    'bill.discount.done': 'Đã cập nhật giảm giá',
+    'bill.discount.percent': 'Phần trăm',
+    'bill.discount.percentLabel': 'Phần trăm giảm (0–100)',
+    'bill.discount.reason': 'Lý do giảm giá',
+    'bill.discount.removeHint': 'Nhập 0 để bỏ giảm giá (không cần người duyệt).',
+    'bill.discount.title': 'Giảm giá cả hoá đơn',
+    'bill.due': 'Còn phải trả',
+    'bill.empty': 'Bàn chưa có món nào cần thanh toán.',
+    'bill.failed': 'Chưa lưu được. Kiểm tra kết nối rồi thử lại — cùng yêu cầu sẽ không bị ghi hai lần.',
+    'bill.lineActions': 'Thao tác cho {name}',
+    'bill.moreActions': 'Thao tác khác',
+    'bill.move.mergeTitle': 'Gộp {table} vào bàn đang phục vụ',
+    'bill.move.merged': 'Đã gộp vào {table}',
+    'bill.move.noTargets': 'Không có bàn phù hợp lúc này.',
+    'bill.move.transferTitle': 'Chuyển {table} sang bàn trống',
+    'bill.move.transferred': 'Đã chuyển sang {table}',
+    'bill.open': 'Xem hoá đơn',
+    'bill.orderMore': 'Gọi thêm',
+    'bill.paid': 'Đã trả',
+    'bill.pay.action': 'Thanh toán',
+    'bill.pay.amount': 'Số tiền thu lần này',
+    'bill.pay.amountHint': 'Có thể thu nhiều lần bằng nhiều hình thức khác nhau.',
+    'bill.pay.change': 'Tiền thối',
+    'bill.pay.confirm': 'Xác nhận thu {amount}',
+    'bill.pay.done': 'Đã thu {amount} · tiền thối {change}',
+    'bill.pay.method.card': 'Thẻ',
+    'bill.pay.method.cash': 'Tiền mặt',
+    'bill.pay.method.other': 'Khác',
+    'bill.pay.notEnough': 'Số tiền khách đưa chưa đủ.',
+    'bill.pay.received': 'Khách đưa',
+    'bill.pay.released': 'Đã thanh toán đủ — bàn đã trống.',
+    'bill.pay.remaining': 'Còn lại {amount}',
+    'bill.pay.title': 'Thanh toán · {table}',
+    'bill.pay.tooMuch': 'Vượt quá số còn phải trả.',
+    'bill.pendingQr': 'Khách vừa gọi qua QR — chờ xác nhận, chưa tính tiền.',
+    'bill.round': 'Lượt {code}',
+    'bill.split.action': 'Tách hoá đơn',
+    'bill.split.confirm': 'Tách món đã chọn',
+    'bill.split.done': 'Đã tách thành hoá đơn mới',
+    'bill.split.hint': 'Chọn món chuyển sang hoá đơn riêng trên cùng bàn. Phải giữ lại ít nhất một món.',
+    'bill.split.title': 'Tách hoá đơn · {code}',
+    'bill.title': 'Hoá đơn · {table}',
+    'bill.void.done': 'Đã huỷ {name}',
+    'bill.void.reasonHint': 'VD: khách đổi ý, làm sai món',
+    'bill.void.title': 'Huỷ món · {name}',
+    'bill.voided': 'Đã huỷ · {reason}',
     'branches.actions.close': 'Tạm đóng',
     'branches.actions.edit': 'Sửa',
     'branches.actions.reopen': 'Mở lại',
@@ -186,8 +337,13 @@ const Map<String, Map<String, String>> kMessages = {
     'deviceSettings.language': 'Ngôn ngữ',
     'deviceSettings.title': 'Cài đặt thiết bị',
     'deviceSettings.version': 'Phiên bản {version}',
+    'errors.amount_exceeds_due': 'Số tiền vượt quá số còn phải trả.',
+    'errors.approval_invalid': 'Tên đăng nhập hoặc mật khẩu của người duyệt không đúng.',
+    'errors.approval_not_allowed': 'Người duyệt không có quyền này ở chi nhánh hiện tại.',
+    'errors.approval_self': 'Người duyệt phải là một người khác, không phải người đang yêu cầu.',
     'errors.area_name_taken': 'Chi nhánh đã có khu vực cùng tên.',
     'errors.area_not_empty': 'Khu vực vẫn còn bàn đang sử dụng. Hãy chuyển sang khu vực khác hoặc ẩn các bàn đó trước.',
+    'errors.bill_changed': 'Hoá đơn của bàn vừa thay đổi (thêm món, thanh toán hoặc chuyển bàn). Hãy xem lại rồi thử lại.',
     'errors.branch_busy': 'Chi nhánh còn đơn chưa thanh toán, bàn đang có khách hoặc ca làm việc chưa đóng. Hãy hoàn tất trước khi tạm đóng.',
     'errors.branch_forbidden': 'Bạn không có quyền với chi nhánh này.',
     'errors.branch_name_taken': 'Đã có chi nhánh cùng tên, hãy đặt tên khác để tránh nhầm lẫn.',
@@ -195,6 +351,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.category_not_empty': 'Danh mục vẫn còn món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
     'errors.conflict': 'Dữ liệu vừa được người khác thay đổi. Tải lại và thử lại.',
     'errors.device_surface_forbidden': 'Thiết bị này được đăng ký cho vai trò khác.',
+    'errors.discount_too_large': 'Giảm giá vượt quá số tiền của hoá đơn. Hãy chỉnh lại hoặc bỏ giảm giá trước.',
     'errors.forbidden': 'Bạn không có quyền thực hiện thao tác này.',
     'errors.idempotency_conflict': 'Yêu cầu này đã được xử lý.',
     'errors.internal_error': 'Hệ thống gặp sự cố. Vui lòng thử lại.',
@@ -214,16 +371,21 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.payload_too_large': 'Dữ liệu gửi lên quá lớn.',
     'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
     'errors.product_name_taken': 'Thực đơn đã có món cùng tên.',
+    'errors.qr_round_pending': 'Bàn còn đơn QR chờ xác nhận. Hãy xác nhận hoặc từ chối đơn đó trước.',
     'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
     'errors.reauth_required': 'Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này.',
+    'errors.refund_required': 'Phần này đã được thu tiền nên không huỷ được. Hãy hoàn tiền thay vì huỷ món.',
     'errors.role_holders_out_of_reach': 'Vai trò này đang được gán cho người ngoài phạm vi quản lý của bạn (chi nhánh khác hoặc nhiều quyền hơn).',
     'errors.role_in_use': 'Vai trò đang được gán cho nhân viên, hãy gỡ trước khi xoá.',
     'errors.role_name_taken': 'Đã có vai trò cùng tên, hãy đặt tên khác để tránh nhầm lẫn.',
     'errors.role_not_assignable': 'Vai trò này có quyền vượt quá quyền của bạn.',
     'errors.role_read_only': 'Vai trò mẫu của hệ thống không sửa được — hãy sao chép để tuỳ chỉnh.',
+    'errors.round_locked': 'Không tách được đợt gọi món đã thu tiền hoặc đang giảm giá. Hãy bỏ giảm giá trước.',
+    'errors.shift_required': 'Hãy mở ca trước khi thu tiền.',
     'errors.stale_version': 'Đơn hàng đã thay đổi. Vui lòng kiểm tra lại.',
     'errors.table_busy': 'Bàn đang có khách hoặc còn đơn chưa thanh toán nên chưa thể ẩn.',
     'errors.table_name_taken': 'Chi nhánh đã có bàn cùng tên.',
+    'errors.table_unavailable': 'Bàn đích không phù hợp: chuyển bàn cần bàn trống, gộp bàn cần bàn đang có khách.',
     'errors.text_invalid': 'Văn bản không hợp lệ: giữ nguyên biến và không dùng các ký tự đặc biệt như ngoặc nhọn.',
     'errors.text_key_locked': 'Văn bản này đã bị khoá để đảm bảo an toàn.',
     'errors.text_key_unknown': 'Khoá văn bản không tồn tại.',
@@ -688,6 +850,11 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.options.soldOut': 'Đã hết',
     'orders.options.update': 'Cập nhật',
     'orders.optionsChanged': 'Một số tuỳ chọn vừa hết hoặc đã thay đổi. Hãy chọn lại cho món được đánh dấu.',
+    'orders.qrChanged': 'Đơn đã thay đổi hoặc đã được xác nhận. Hãy kiểm tra thông tin mới nhất.',
+    'orders.qrConfirm': 'Xác nhận và gửi bếp',
+    'orders.qrConfirmFailed': 'Không thể xác nhận. Thử lại; cùng yêu cầu sẽ không bị gửi hai lần.',
+    'orders.qrRequestsEmpty': 'Không có đơn đang chờ xác nhận.',
+    'orders.qrRequestsHint': 'Kiểm tra món, tuỳ chọn và ghi chú của khách trước khi gửi bếp. Hiển thị tối đa 50 yêu cầu, cũ nhất trước.',
     'orders.removeLine': 'Bỏ {name}',
     'orders.requiresApproval': 'Cần quản lý duyệt',
     'orders.review': 'Xem lại & gửi',
@@ -871,6 +1038,17 @@ const Map<String, Map<String, String>> kMessages = {
     'qrPrint.qrLabel': 'Mã QR gọi món của bàn {table}',
     'qrPrint.secret': 'Mỗi mã QR là chìa khoá gọi món của đúng bàn đó: chỉ dán tại bàn, không chụp gửi ra ngoài. Nếu mã bị lộ, hãy tạo mã mới trong sơ đồ bàn.',
     'qrPrint.title': 'In mã QR gọi món',
+    'reports.apply': 'Xem báo cáo',
+    'reports.collections': 'Tiền thực thu',
+    'reports.description': 'Tiền thực thu theo ngày, phương thức và ca. Món bán chạy chỉ tính đơn đã thanh toán đủ. Ngày tính theo múi giờ chi nhánh.',
+    'reports.export': 'Xuất CSV',
+    'reports.exportFailed': 'Không thể xuất báo cáo. Kiểm tra quyền truy cập và kết nối rồi thử lại.',
+    'reports.from': 'Từ ngày',
+    'reports.invalidRange': 'Chọn chi nhánh được phép và khoảng thời gian từ 1 đến 93 ngày.',
+    'reports.shifts': 'Thực thu theo ca',
+    'reports.title': 'Báo cáo bán hàng',
+    'reports.to': 'Đến ngày',
+    'reports.topProducts': 'Món bán chạy · đơn đã thanh toán',
     'roleEditor.clearGroup': 'Bỏ chọn nhóm',
     'roleEditor.create': 'Tạo vai trò',
     'roleEditor.created': 'Đã tạo vai trò {name}.',
@@ -929,13 +1107,15 @@ const Map<String, Map<String, String>> kMessages = {
     'settings.texts.searchPlaceholder': 'Tìm theo khoá hoặc nội dung…',
     'settings.texts.title': 'Tuỳ chỉnh văn bản',
     'settings.texts.unsaved': '{count} thay đổi chưa lưu',
-    'shifts.blindCountHint': 'Đếm tiền trong két trước — hệ thống chỉ hiện số dự kiến sau khi bạn nhập.',
+    'shifts.blindCountHint': 'Đếm tiền trong két trước — hệ thống chỉ hiện số dự kiến sau khi đóng ca.',
     'shifts.close': 'Đóng ca',
+    'shifts.closed': 'Đã đóng ca',
     'shifts.countedCash': 'Tiền đếm thực tế',
     'shifts.difference': 'Chênh lệch',
     'shifts.expectedCash': 'Tiền theo hệ thống',
     'shifts.open': 'Mở ca',
     'shifts.openingCash': 'Tiền đầu ca',
+    'shifts.saveFailed': 'Không thể lưu ca. Kiểm tra kết nối, ca đang mở và phiếu thu/chi chờ duyệt rồi thử lại.',
     'staff.actions.disable': 'Khoá tài khoản',
     'staff.actions.edit': 'Sửa',
     'staff.actions.enable': 'Mở khoá',
@@ -1017,6 +1197,12 @@ const Map<String, Map<String, String>> kMessages = {
     'tables.status.occupied': 'Đang phục vụ',
     'tables.status.reserved': 'Đã đặt',
     'tables.transfer': 'Chuyển bàn',
+    'terms.appointment': 'Lịch hẹn',
+    'terms.client': 'Khách hàng',
+    'terms.project': 'Dự án',
+    'terms.resource': 'Tài nguyên',
+    'terms.site': 'Cơ sở',
+    'terms.staff': 'Nhân viên',
   },
   'en': {
     'account.description': 'Your sign-in details and security.',
@@ -1034,6 +1220,104 @@ const Map<String, Map<String, String>> kMessages = {
     'account.roles': 'Roles',
     'account.title': 'My account',
     'account.username': 'Username',
+    'auditLog.action': 'Action',
+    'auditLog.actions.area.created': 'Added area',
+    'auditLog.actions.area.deleted': 'Deleted area',
+    'auditLog.actions.area.updated': 'Updated area',
+    'auditLog.actions.auth.login': 'Signed in',
+    'auditLog.actions.auth.login_failed': 'Sign-in failed',
+    'auditLog.actions.auth.logout': 'Signed out',
+    'auditLog.actions.auth.password_change_failed': 'Password change failed',
+    'auditLog.actions.auth.password_changed': 'Changed password',
+    'auditLog.actions.auth.reauth_failed': 'Wrong password on re-entry',
+    'auditLog.actions.auth.reauthenticated': 'Re-entered password to confirm',
+    'auditLog.actions.auth.refresh_reuse_detected': 'Session reuse detected — all devices signed out',
+    'auditLog.actions.branch.created': 'Added branch',
+    'auditLog.actions.branch.updated': 'Updated branch',
+    'auditLog.actions.device.enrolled': 'Paired device',
+    'auditLog.actions.device.enrollment_created': 'Created device pairing code',
+    'auditLog.actions.device.revoked': 'Revoked device',
+    'auditLog.actions.menu.availability_updated': 'Changed sold-out items',
+    'auditLog.actions.menu.branch_prices_updated': 'Changed branch prices',
+    'auditLog.actions.menu.category_created': 'Added category',
+    'auditLog.actions.menu.category_deleted': 'Deleted category',
+    'auditLog.actions.menu.category_updated': 'Updated category',
+    'auditLog.actions.menu.option_created': 'Added option',
+    'auditLog.actions.menu.option_group_created': 'Added option group',
+    'auditLog.actions.menu.option_group_updated': 'Updated option group',
+    'auditLog.actions.menu.option_updated': 'Updated option',
+    'auditLog.actions.menu.product_created': 'Added item',
+    'auditLog.actions.menu.product_updated': 'Updated item',
+    'auditLog.actions.menu.reordered': 'Reordered menu',
+    'auditLog.actions.order.created': 'Created order',
+    'auditLog.actions.order.discounted': 'Discounted order (approved)',
+    'auditLog.actions.order.item_voided': 'Voided item (approved)',
+    'auditLog.actions.order.qr_confirmed': 'Confirmed QR order',
+    'auditLog.actions.order.qr_submitted': 'Guest ordered by QR',
+    'auditLog.actions.order.reprinted': 'Reprinted slip',
+    'auditLog.actions.order.split': 'Split bill',
+    'auditLog.actions.payment.cash_collected': 'Collected cash',
+    'auditLog.actions.payment.collected': 'Collected payment',
+    'auditLog.actions.payment.intent_created': 'Created VietQR code',
+    'auditLog.actions.payment.review_ignored': 'Dismissed transfer',
+    'auditLog.actions.payment.review_matched': 'Matched transfer to order',
+    'auditLog.actions.payment.review_required': 'Transfer needs review',
+    'auditLog.actions.payment.succeeded': 'Transfer confirmed automatically',
+    'auditLog.actions.payout_account.created': 'Added payout account',
+    'auditLog.actions.payout_account.disabled': 'Disabled payout account',
+    'auditLog.actions.payout_account.verified': 'Verified payout account',
+    'auditLog.actions.report.exported': 'Exported CSV report',
+    'auditLog.actions.role.created': 'Created role',
+    'auditLog.actions.role.deleted': 'Deleted role',
+    'auditLog.actions.role.updated': 'Updated role',
+    'auditLog.actions.settings.module_updated': 'Changed feature',
+    'auditLog.actions.settings.texts_updated': 'Changed custom texts',
+    'auditLog.actions.shift.closed': 'Closed shift',
+    'auditLog.actions.shift.opened': 'Opened shift',
+    'auditLog.actions.staff.created': 'Added staff member',
+    'auditLog.actions.staff.password_reset': 'Reset staff password',
+    'auditLog.actions.staff.updated': 'Updated staff member',
+    'auditLog.actions.table.created': 'Added table',
+    'auditLog.actions.table.merged': 'Merged tables',
+    'auditLog.actions.table.qr_exported': 'Exported table QR codes',
+    'auditLog.actions.table.qr_rotated': 'Rotated table QR codes',
+    'auditLog.actions.table.transferred': 'Moved table',
+    'auditLog.actions.table.updated': 'Updated table',
+    'auditLog.actor': 'Done by',
+    'auditLog.actors.guest': 'QR guest',
+    'auditLog.actors.platform': 'Platform admin',
+    'auditLog.actors.system': 'System',
+    'auditLog.actors.unknown': 'Removed staff member',
+    'auditLog.actors.webhook': 'Bank (webhook)',
+    'auditLog.allDomains': 'All actions',
+    'auditLog.apply': 'Filter',
+    'auditLog.description': 'Every important action is recorded and nobody can edit or delete it. You only see activity for the branches you look after.',
+    'auditLog.details': 'Details',
+    'auditLog.domain': 'Action type',
+    'auditLog.domains.area': 'Areas',
+    'auditLog.domains.auth': 'Sign-in & security',
+    'auditLog.domains.branch': 'Branches',
+    'auditLog.domains.device': 'Devices',
+    'auditLog.domains.menu': 'Menu',
+    'auditLog.domains.order': 'Orders',
+    'auditLog.domains.payment': 'Payments',
+    'auditLog.domains.payout_account': 'Payout accounts',
+    'auditLog.domains.report': 'Reports',
+    'auditLog.domains.role': 'Roles',
+    'auditLog.domains.settings': 'Settings',
+    'auditLog.domains.shift': 'Shifts',
+    'auditLog.domains.staff': 'Staff',
+    'auditLog.domains.table': 'Tables & QR codes',
+    'auditLog.empty': 'No activity matches these filters.',
+    'auditLog.ip': 'IP',
+    'auditLog.loadFailed': 'Could not load the activity log. Check your access and connection, then try again.',
+    'auditLog.newest': 'Back to newest',
+    'auditLog.older': 'Older entries',
+    'auditLog.reset': 'Clear filters',
+    'auditLog.storeWide': 'Whole store',
+    'auditLog.target': 'Target',
+    'auditLog.time': 'Time',
+    'auditLog.title': 'Activity log',
     'auth.login.hidePassword': 'Hide password',
     'auth.login.invalid': 'Store code, username or password is incorrect.',
     'auth.login.password': 'Password',
@@ -1051,6 +1335,59 @@ const Map<String, Map<String, String>> kMessages = {
     'auth.stepUp.description': 'This is a sensitive action. Enter your password to continue — you will not be asked again for 5 minutes.',
     'auth.stepUp.password': 'Your password',
     'auth.stepUp.title': 'Confirm your password',
+    'bill.approval.hint': 'A manager signs in on this device to approve. You cannot approve your own request.',
+    'bill.approval.password': 'Approver password',
+    'bill.approval.title': 'Approver',
+    'bill.approval.username': 'Approver username',
+    'bill.changed': 'The bill changed on another device and has been reloaded. Check it and try again.',
+    'bill.discount.amount': 'Amount',
+    'bill.discount.amountLabel': 'Discount amount (VND)',
+    'bill.discount.done': 'Discount updated',
+    'bill.discount.percent': 'Percent',
+    'bill.discount.percentLabel': 'Discount percent (0–100)',
+    'bill.discount.reason': 'Discount reason',
+    'bill.discount.removeHint': 'Enter 0 to remove the discount (no approver needed).',
+    'bill.discount.title': 'Discount the whole bill',
+    'bill.due': 'Amount due',
+    'bill.empty': 'Nothing to pay on this table yet.',
+    'bill.failed': 'Could not save. Check the connection and try again — the same request is never recorded twice.',
+    'bill.lineActions': 'Actions for {name}',
+    'bill.moreActions': 'More actions',
+    'bill.move.mergeTitle': 'Merge {table} into a busy table',
+    'bill.move.merged': 'Merged into {table}',
+    'bill.move.noTargets': 'No suitable table right now.',
+    'bill.move.transferTitle': 'Move {table} to a free table',
+    'bill.move.transferred': 'Moved to {table}',
+    'bill.open': 'View bill',
+    'bill.orderMore': 'Order more',
+    'bill.paid': 'Paid',
+    'bill.pay.action': 'Take payment',
+    'bill.pay.amount': 'Amount for this tender',
+    'bill.pay.amountHint': 'You can take several tenders with different methods.',
+    'bill.pay.change': 'Change',
+    'bill.pay.confirm': 'Confirm {amount}',
+    'bill.pay.done': 'Took {amount} · change {change}',
+    'bill.pay.method.card': 'Card',
+    'bill.pay.method.cash': 'Cash',
+    'bill.pay.method.other': 'Other',
+    'bill.pay.notEnough': 'Cash received is less than the amount.',
+    'bill.pay.received': 'Cash received',
+    'bill.pay.released': 'Fully paid — the table is free.',
+    'bill.pay.remaining': 'Remaining {amount}',
+    'bill.pay.title': 'Payment · {table}',
+    'bill.pay.tooMuch': 'More than the amount due.',
+    'bill.pendingQr': 'A guest just ordered by QR — awaiting confirmation, not billed yet.',
+    'bill.round': 'Round {code}',
+    'bill.split.action': 'Split bill',
+    'bill.split.confirm': 'Split selected lines',
+    'bill.split.done': 'Split into a new bill',
+    'bill.split.hint': 'Pick the lines to move to a separate bill on this table. At least one line must stay.',
+    'bill.split.title': 'Split bill · {code}',
+    'bill.title': 'Bill · {table}',
+    'bill.void.done': '{name} voided',
+    'bill.void.reasonHint': 'E.g. guest changed their mind, wrong dish',
+    'bill.void.title': 'Void · {name}',
+    'bill.voided': 'Voided · {reason}',
     'branches.actions.close': 'Close',
     'branches.actions.edit': 'Edit',
     'branches.actions.reopen': 'Reopen',
@@ -1184,8 +1521,13 @@ const Map<String, Map<String, String>> kMessages = {
     'deviceSettings.language': 'Language',
     'deviceSettings.title': 'Device settings',
     'deviceSettings.version': 'Version {version}',
+    'errors.amount_exceeds_due': 'The amount is more than what is still owed.',
+    'errors.approval_invalid': 'The approver’s username or password is incorrect.',
+    'errors.approval_not_allowed': 'The approver does not have this permission at this branch.',
+    'errors.approval_self': 'The approver must be someone other than the person asking.',
     'errors.area_name_taken': 'This branch already has an area with this name.',
     'errors.area_not_empty': 'This area still has tables in use. Move them to another area or hide them first.',
+    'errors.bill_changed': 'The table’s bill just changed (new items, a payment or a table move). Review it and try again.',
     'errors.branch_busy': 'This branch still has unpaid orders, seated tables or an open shift. Finish them before closing it.',
     'errors.branch_forbidden': 'You don\'t have access to this branch.',
     'errors.branch_name_taken': 'A branch with this name already exists. Choose another name to avoid confusion.',
@@ -1193,6 +1535,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.category_not_empty': 'The category still has items (hidden ones included). Move them to another category before deleting it.',
     'errors.conflict': 'Someone else just changed this. Reload and try again.',
     'errors.device_surface_forbidden': 'This device is registered for a different role.',
+    'errors.discount_too_large': 'The discount is larger than the bill. Adjust or remove the discount first.',
     'errors.forbidden': 'You don\'t have permission to do this.',
     'errors.idempotency_conflict': 'This request was already processed.',
     'errors.internal_error': 'Something went wrong on our side. Please try again.',
@@ -1212,16 +1555,21 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.payload_too_large': 'The request is too large.',
     'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
     'errors.product_name_taken': 'The menu already has an item with this name.',
+    'errors.qr_round_pending': 'The table has a QR order waiting for confirmation. Confirm or reject it first.',
     'errors.rate_limited': 'Too many requests. Please slow down.',
     'errors.reauth_required': 'Enter your password correctly to confirm this sensitive action.',
+    'errors.refund_required': 'This part has already been paid, so it cannot be voided. Refund it instead.',
     'errors.role_holders_out_of_reach': 'This role is held by people outside your authority (other branches or more rights).',
     'errors.role_in_use': 'This role is assigned to staff; unassign it before deleting.',
     'errors.role_name_taken': 'A role with this name already exists — choose another to avoid confusion.',
     'errors.role_not_assignable': 'This role has permissions beyond your own.',
     'errors.role_read_only': 'System roles are read-only — duplicate one to customise it.',
+    'errors.round_locked': 'A round that is partly paid or discounted cannot be split. Remove the discount first.',
+    'errors.shift_required': 'Open a shift before taking payment.',
     'errors.stale_version': 'The order has changed. Please review it again.',
     'errors.table_busy': 'The table has guests or an unpaid order, so it can\'t be hidden yet.',
     'errors.table_name_taken': 'This branch already has a table with this name.',
+    'errors.table_unavailable': 'That table cannot be used: moving needs a free table, merging needs an occupied one.',
     'errors.text_invalid': 'Invalid text: keep the placeholders and avoid special characters such as angle or curly brackets.',
     'errors.text_key_locked': 'This text is locked for safety.',
     'errors.text_key_unknown': 'Unknown text key.',
@@ -1686,6 +2034,11 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.options.soldOut': 'Sold out',
     'orders.options.update': 'Update',
     'orders.optionsChanged': 'Some options just sold out or changed. Choose again for the marked items.',
+    'orders.qrChanged': 'This order changed or was already confirmed. Check the latest details.',
+    'orders.qrConfirm': 'Confirm & send to kitchen',
+    'orders.qrConfirmFailed': 'Could not confirm. Try again; the same request will not be sent twice.',
+    'orders.qrRequestsEmpty': 'No orders waiting for confirmation.',
+    'orders.qrRequestsHint': 'Review the customer\'s dishes, options and notes before sending to the kitchen. Up to 50 requests are shown, oldest first.',
     'orders.removeLine': 'Remove {name}',
     'orders.requiresApproval': 'Requires manager approval',
     'orders.review': 'Review & send',
@@ -1869,6 +2222,17 @@ const Map<String, Map<String, String>> kMessages = {
     'qrPrint.qrLabel': 'QR ordering code for table {table}',
     'qrPrint.secret': 'Each QR code is the ordering key of its table: place it only on that table and don\'t share photos of it. If a code leaks, create a new one from the floor plan.',
     'qrPrint.title': 'Print QR ordering codes',
+    'reports.apply': 'View report',
+    'reports.collections': 'Net receipts',
+    'reports.description': 'Net receipts by day, payment method and shift. Top dishes count only fully paid orders. Dates use the branch\'s time zone.',
+    'reports.export': 'Export CSV',
+    'reports.exportFailed': 'Could not export the report. Check your access and connection, then try again.',
+    'reports.from': 'From',
+    'reports.invalidRange': 'Choose an accessible branch and a date range of 1 to 93 days.',
+    'reports.shifts': 'Receipts by shift',
+    'reports.title': 'Sales reports',
+    'reports.to': 'To',
+    'reports.topProducts': 'Top dishes · paid orders',
     'roleEditor.clearGroup': 'Clear group',
     'roleEditor.create': 'Create role',
     'roleEditor.created': 'Role {name} created.',
@@ -1927,13 +2291,15 @@ const Map<String, Map<String, String>> kMessages = {
     'settings.texts.searchPlaceholder': 'Search by key or text…',
     'settings.texts.title': 'Custom texts',
     'settings.texts.unsaved': '{count} unsaved changes',
-    'shifts.blindCountHint': 'Count the drawer first — the expected amount is shown only after you enter it.',
+    'shifts.blindCountHint': 'Count the drawer first — the expected amount is shown only after closing the shift.',
     'shifts.close': 'Close shift',
+    'shifts.closed': 'Shift closed',
     'shifts.countedCash': 'Counted cash',
     'shifts.difference': 'Difference',
     'shifts.expectedCash': 'Expected cash',
     'shifts.open': 'Open shift',
     'shifts.openingCash': 'Opening cash',
+    'shifts.saveFailed': 'Could not save the shift. Check the connection, active shift and pending vouchers, then try again.',
     'staff.actions.disable': 'Disable account',
     'staff.actions.edit': 'Edit',
     'staff.actions.enable': 'Enable',
@@ -2015,6 +2381,106 @@ const Map<String, Map<String, String>> kMessages = {
     'tables.status.occupied': 'In service',
     'tables.status.reserved': 'Reserved',
     'tables.transfer': 'Move table',
+    'terms.appointment': 'Appointment',
+    'terms.client': 'Customer',
+    'terms.project': 'Project',
+    'terms.resource': 'Resource',
+    'terms.site': 'Location',
+    'terms.staff': 'Staff',
+  },
+};
+
+/// Terminology defaults layered between base messages and account overrides.
+const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
+  'fnb': {
+      'vi': {
+        'terms.client': 'Khách',
+        'terms.resource': 'Bàn',
+        'terms.site': 'Quán',
+        'terms.staff': 'Nhân viên',
+        'terms.appointment': 'Đặt bàn',
+        'terms.project': 'Đơn hàng',
+      },
+      'en': {
+        'terms.client': 'Customer',
+        'terms.resource': 'Table',
+        'terms.site': 'Restaurant',
+        'terms.staff': 'Staff',
+        'terms.appointment': 'Reservation',
+        'terms.project': 'Order',
+      },
+  },
+  'spa': {
+      'vi': {
+        'terms.client': 'Khách',
+        'terms.resource': 'Giường',
+        'terms.site': 'Spa',
+        'terms.staff': 'Kỹ thuật viên',
+        'terms.appointment': 'Lịch hẹn',
+        'terms.project': 'Liệu trình',
+      },
+      'en': {
+        'terms.client': 'Customer',
+        'terms.resource': 'Treatment bed',
+        'terms.site': 'Spa',
+        'terms.staff': 'Therapist',
+        'terms.appointment': 'Appointment',
+        'terms.project': 'Treatment package',
+      },
+  },
+  'clinic': {
+      'vi': {
+        'terms.client': 'Bệnh nhân',
+        'terms.resource': 'Phòng khám',
+        'terms.site': 'Phòng khám',
+        'terms.staff': 'Nhân viên y tế',
+        'terms.appointment': 'Lịch khám',
+        'terms.project': 'Hồ sơ bệnh án',
+      },
+      'en': {
+        'terms.client': 'Patient',
+        'terms.resource': 'Treatment room',
+        'terms.site': 'Clinic',
+        'terms.staff': 'Clinical staff',
+        'terms.appointment': 'Appointment',
+        'terms.project': 'Patient record',
+      },
+  },
+  'fitness': {
+      'vi': {
+        'terms.client': 'Hội viên',
+        'terms.resource': 'Phòng tập',
+        'terms.site': 'Studio',
+        'terms.staff': 'Huấn luyện viên',
+        'terms.appointment': 'Lịch tập',
+        'terms.project': 'Gói tập',
+      },
+      'en': {
+        'terms.client': 'Member',
+        'terms.resource': 'Studio',
+        'terms.site': 'Studio',
+        'terms.staff': 'Trainer',
+        'terms.appointment': 'Training session',
+        'terms.project': 'Membership',
+      },
+  },
+  'services': {
+      'vi': {
+        'terms.client': 'Khách hàng',
+        'terms.resource': 'Nhân sự',
+        'terms.site': 'Công ty',
+        'terms.staff': 'Nhân viên',
+        'terms.appointment': 'Cuộc hẹn',
+        'terms.project': 'Dự án',
+      },
+      'en': {
+        'terms.client': 'Client',
+        'terms.resource': 'Team member',
+        'terms.site': 'Company',
+        'terms.staff': 'Staff',
+        'terms.appointment': 'Meeting',
+        'terms.project': 'Project',
+      },
   },
 };
 
@@ -2035,6 +2501,104 @@ abstract final class T {
   static const String accountRoles = 'account.roles';
   static const String accountTitle = 'account.title';
   static const String accountUsername = 'account.username';
+  static const String auditLogAction = 'auditLog.action';
+  static const String auditLogActionsAreaCreated = 'auditLog.actions.area.created';
+  static const String auditLogActionsAreaDeleted = 'auditLog.actions.area.deleted';
+  static const String auditLogActionsAreaUpdated = 'auditLog.actions.area.updated';
+  static const String auditLogActionsAuthLogin = 'auditLog.actions.auth.login';
+  static const String auditLogActionsAuthLoginFailed = 'auditLog.actions.auth.login_failed';
+  static const String auditLogActionsAuthLogout = 'auditLog.actions.auth.logout';
+  static const String auditLogActionsAuthPasswordChangeFailed = 'auditLog.actions.auth.password_change_failed';
+  static const String auditLogActionsAuthPasswordChanged = 'auditLog.actions.auth.password_changed';
+  static const String auditLogActionsAuthReauthFailed = 'auditLog.actions.auth.reauth_failed';
+  static const String auditLogActionsAuthReauthenticated = 'auditLog.actions.auth.reauthenticated';
+  static const String auditLogActionsAuthRefreshReuseDetected = 'auditLog.actions.auth.refresh_reuse_detected';
+  static const String auditLogActionsBranchCreated = 'auditLog.actions.branch.created';
+  static const String auditLogActionsBranchUpdated = 'auditLog.actions.branch.updated';
+  static const String auditLogActionsDeviceEnrolled = 'auditLog.actions.device.enrolled';
+  static const String auditLogActionsDeviceEnrollmentCreated = 'auditLog.actions.device.enrollment_created';
+  static const String auditLogActionsDeviceRevoked = 'auditLog.actions.device.revoked';
+  static const String auditLogActionsMenuAvailabilityUpdated = 'auditLog.actions.menu.availability_updated';
+  static const String auditLogActionsMenuBranchPricesUpdated = 'auditLog.actions.menu.branch_prices_updated';
+  static const String auditLogActionsMenuCategoryCreated = 'auditLog.actions.menu.category_created';
+  static const String auditLogActionsMenuCategoryDeleted = 'auditLog.actions.menu.category_deleted';
+  static const String auditLogActionsMenuCategoryUpdated = 'auditLog.actions.menu.category_updated';
+  static const String auditLogActionsMenuOptionCreated = 'auditLog.actions.menu.option_created';
+  static const String auditLogActionsMenuOptionGroupCreated = 'auditLog.actions.menu.option_group_created';
+  static const String auditLogActionsMenuOptionGroupUpdated = 'auditLog.actions.menu.option_group_updated';
+  static const String auditLogActionsMenuOptionUpdated = 'auditLog.actions.menu.option_updated';
+  static const String auditLogActionsMenuProductCreated = 'auditLog.actions.menu.product_created';
+  static const String auditLogActionsMenuProductUpdated = 'auditLog.actions.menu.product_updated';
+  static const String auditLogActionsMenuReordered = 'auditLog.actions.menu.reordered';
+  static const String auditLogActionsOrderCreated = 'auditLog.actions.order.created';
+  static const String auditLogActionsOrderDiscounted = 'auditLog.actions.order.discounted';
+  static const String auditLogActionsOrderItemVoided = 'auditLog.actions.order.item_voided';
+  static const String auditLogActionsOrderQrConfirmed = 'auditLog.actions.order.qr_confirmed';
+  static const String auditLogActionsOrderQrSubmitted = 'auditLog.actions.order.qr_submitted';
+  static const String auditLogActionsOrderReprinted = 'auditLog.actions.order.reprinted';
+  static const String auditLogActionsOrderSplit = 'auditLog.actions.order.split';
+  static const String auditLogActionsPaymentCashCollected = 'auditLog.actions.payment.cash_collected';
+  static const String auditLogActionsPaymentCollected = 'auditLog.actions.payment.collected';
+  static const String auditLogActionsPaymentIntentCreated = 'auditLog.actions.payment.intent_created';
+  static const String auditLogActionsPaymentReviewIgnored = 'auditLog.actions.payment.review_ignored';
+  static const String auditLogActionsPaymentReviewMatched = 'auditLog.actions.payment.review_matched';
+  static const String auditLogActionsPaymentReviewRequired = 'auditLog.actions.payment.review_required';
+  static const String auditLogActionsPaymentSucceeded = 'auditLog.actions.payment.succeeded';
+  static const String auditLogActionsPayoutAccountCreated = 'auditLog.actions.payout_account.created';
+  static const String auditLogActionsPayoutAccountDisabled = 'auditLog.actions.payout_account.disabled';
+  static const String auditLogActionsPayoutAccountVerified = 'auditLog.actions.payout_account.verified';
+  static const String auditLogActionsReportExported = 'auditLog.actions.report.exported';
+  static const String auditLogActionsRoleCreated = 'auditLog.actions.role.created';
+  static const String auditLogActionsRoleDeleted = 'auditLog.actions.role.deleted';
+  static const String auditLogActionsRoleUpdated = 'auditLog.actions.role.updated';
+  static const String auditLogActionsSettingsModuleUpdated = 'auditLog.actions.settings.module_updated';
+  static const String auditLogActionsSettingsTextsUpdated = 'auditLog.actions.settings.texts_updated';
+  static const String auditLogActionsShiftClosed = 'auditLog.actions.shift.closed';
+  static const String auditLogActionsShiftOpened = 'auditLog.actions.shift.opened';
+  static const String auditLogActionsStaffCreated = 'auditLog.actions.staff.created';
+  static const String auditLogActionsStaffPasswordReset = 'auditLog.actions.staff.password_reset';
+  static const String auditLogActionsStaffUpdated = 'auditLog.actions.staff.updated';
+  static const String auditLogActionsTableCreated = 'auditLog.actions.table.created';
+  static const String auditLogActionsTableMerged = 'auditLog.actions.table.merged';
+  static const String auditLogActionsTableQrExported = 'auditLog.actions.table.qr_exported';
+  static const String auditLogActionsTableQrRotated = 'auditLog.actions.table.qr_rotated';
+  static const String auditLogActionsTableTransferred = 'auditLog.actions.table.transferred';
+  static const String auditLogActionsTableUpdated = 'auditLog.actions.table.updated';
+  static const String auditLogActor = 'auditLog.actor';
+  static const String auditLogActorsGuest = 'auditLog.actors.guest';
+  static const String auditLogActorsPlatform = 'auditLog.actors.platform';
+  static const String auditLogActorsSystem = 'auditLog.actors.system';
+  static const String auditLogActorsUnknown = 'auditLog.actors.unknown';
+  static const String auditLogActorsWebhook = 'auditLog.actors.webhook';
+  static const String auditLogAllDomains = 'auditLog.allDomains';
+  static const String auditLogApply = 'auditLog.apply';
+  static const String auditLogDescription = 'auditLog.description';
+  static const String auditLogDetails = 'auditLog.details';
+  static const String auditLogDomain = 'auditLog.domain';
+  static const String auditLogDomainsArea = 'auditLog.domains.area';
+  static const String auditLogDomainsAuth = 'auditLog.domains.auth';
+  static const String auditLogDomainsBranch = 'auditLog.domains.branch';
+  static const String auditLogDomainsDevice = 'auditLog.domains.device';
+  static const String auditLogDomainsMenu = 'auditLog.domains.menu';
+  static const String auditLogDomainsOrder = 'auditLog.domains.order';
+  static const String auditLogDomainsPayment = 'auditLog.domains.payment';
+  static const String auditLogDomainsPayoutAccount = 'auditLog.domains.payout_account';
+  static const String auditLogDomainsReport = 'auditLog.domains.report';
+  static const String auditLogDomainsRole = 'auditLog.domains.role';
+  static const String auditLogDomainsSettings = 'auditLog.domains.settings';
+  static const String auditLogDomainsShift = 'auditLog.domains.shift';
+  static const String auditLogDomainsStaff = 'auditLog.domains.staff';
+  static const String auditLogDomainsTable = 'auditLog.domains.table';
+  static const String auditLogEmpty = 'auditLog.empty';
+  static const String auditLogIp = 'auditLog.ip';
+  static const String auditLogLoadFailed = 'auditLog.loadFailed';
+  static const String auditLogNewest = 'auditLog.newest';
+  static const String auditLogOlder = 'auditLog.older';
+  static const String auditLogReset = 'auditLog.reset';
+  static const String auditLogStoreWide = 'auditLog.storeWide';
+  static const String auditLogTarget = 'auditLog.target';
+  static const String auditLogTime = 'auditLog.time';
+  static const String auditLogTitle = 'auditLog.title';
   static const String authLoginHidePassword = 'auth.login.hidePassword';
   static const String authLoginInvalid = 'auth.login.invalid';
   static const String authLoginPassword = 'auth.login.password';
@@ -2052,6 +2616,59 @@ abstract final class T {
   static const String authStepUpDescription = 'auth.stepUp.description';
   static const String authStepUpPassword = 'auth.stepUp.password';
   static const String authStepUpTitle = 'auth.stepUp.title';
+  static const String billApprovalHint = 'bill.approval.hint';
+  static const String billApprovalPassword = 'bill.approval.password';
+  static const String billApprovalTitle = 'bill.approval.title';
+  static const String billApprovalUsername = 'bill.approval.username';
+  static const String billChanged = 'bill.changed';
+  static const String billDiscountAmount = 'bill.discount.amount';
+  static const String billDiscountAmountLabel = 'bill.discount.amountLabel';
+  static const String billDiscountDone = 'bill.discount.done';
+  static const String billDiscountPercent = 'bill.discount.percent';
+  static const String billDiscountPercentLabel = 'bill.discount.percentLabel';
+  static const String billDiscountReason = 'bill.discount.reason';
+  static const String billDiscountRemoveHint = 'bill.discount.removeHint';
+  static const String billDiscountTitle = 'bill.discount.title';
+  static const String billDue = 'bill.due';
+  static const String billEmpty = 'bill.empty';
+  static const String billFailed = 'bill.failed';
+  static const String billLineActions = 'bill.lineActions';
+  static const String billMoreActions = 'bill.moreActions';
+  static const String billMoveMergeTitle = 'bill.move.mergeTitle';
+  static const String billMoveMerged = 'bill.move.merged';
+  static const String billMoveNoTargets = 'bill.move.noTargets';
+  static const String billMoveTransferTitle = 'bill.move.transferTitle';
+  static const String billMoveTransferred = 'bill.move.transferred';
+  static const String billOpen = 'bill.open';
+  static const String billOrderMore = 'bill.orderMore';
+  static const String billPaid = 'bill.paid';
+  static const String billPayAction = 'bill.pay.action';
+  static const String billPayAmount = 'bill.pay.amount';
+  static const String billPayAmountHint = 'bill.pay.amountHint';
+  static const String billPayChange = 'bill.pay.change';
+  static const String billPayConfirm = 'bill.pay.confirm';
+  static const String billPayDone = 'bill.pay.done';
+  static const String billPayMethodCard = 'bill.pay.method.card';
+  static const String billPayMethodCash = 'bill.pay.method.cash';
+  static const String billPayMethodOther = 'bill.pay.method.other';
+  static const String billPayNotEnough = 'bill.pay.notEnough';
+  static const String billPayReceived = 'bill.pay.received';
+  static const String billPayReleased = 'bill.pay.released';
+  static const String billPayRemaining = 'bill.pay.remaining';
+  static const String billPayTitle = 'bill.pay.title';
+  static const String billPayTooMuch = 'bill.pay.tooMuch';
+  static const String billPendingQr = 'bill.pendingQr';
+  static const String billRound = 'bill.round';
+  static const String billSplitAction = 'bill.split.action';
+  static const String billSplitConfirm = 'bill.split.confirm';
+  static const String billSplitDone = 'bill.split.done';
+  static const String billSplitHint = 'bill.split.hint';
+  static const String billSplitTitle = 'bill.split.title';
+  static const String billTitle = 'bill.title';
+  static const String billVoidDone = 'bill.void.done';
+  static const String billVoidReasonHint = 'bill.void.reasonHint';
+  static const String billVoidTitle = 'bill.void.title';
+  static const String billVoided = 'bill.voided';
   static const String branchesActionsClose = 'branches.actions.close';
   static const String branchesActionsEdit = 'branches.actions.edit';
   static const String branchesActionsReopen = 'branches.actions.reopen';
@@ -2185,8 +2802,13 @@ abstract final class T {
   static const String deviceSettingsLanguage = 'deviceSettings.language';
   static const String deviceSettingsTitle = 'deviceSettings.title';
   static const String deviceSettingsVersion = 'deviceSettings.version';
+  static const String errorsAmountExceedsDue = 'errors.amount_exceeds_due';
+  static const String errorsApprovalInvalid = 'errors.approval_invalid';
+  static const String errorsApprovalNotAllowed = 'errors.approval_not_allowed';
+  static const String errorsApprovalSelf = 'errors.approval_self';
   static const String errorsAreaNameTaken = 'errors.area_name_taken';
   static const String errorsAreaNotEmpty = 'errors.area_not_empty';
+  static const String errorsBillChanged = 'errors.bill_changed';
   static const String errorsBranchBusy = 'errors.branch_busy';
   static const String errorsBranchForbidden = 'errors.branch_forbidden';
   static const String errorsBranchNameTaken = 'errors.branch_name_taken';
@@ -2194,6 +2816,7 @@ abstract final class T {
   static const String errorsCategoryNotEmpty = 'errors.category_not_empty';
   static const String errorsConflict = 'errors.conflict';
   static const String errorsDeviceSurfaceForbidden = 'errors.device_surface_forbidden';
+  static const String errorsDiscountTooLarge = 'errors.discount_too_large';
   static const String errorsForbidden = 'errors.forbidden';
   static const String errorsIdempotencyConflict = 'errors.idempotency_conflict';
   static const String errorsInternalError = 'errors.internal_error';
@@ -2213,16 +2836,21 @@ abstract final class T {
   static const String errorsPayloadTooLarge = 'errors.payload_too_large';
   static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
   static const String errorsProductNameTaken = 'errors.product_name_taken';
+  static const String errorsQrRoundPending = 'errors.qr_round_pending';
   static const String errorsRateLimited = 'errors.rate_limited';
   static const String errorsReauthRequired = 'errors.reauth_required';
+  static const String errorsRefundRequired = 'errors.refund_required';
   static const String errorsRoleHoldersOutOfReach = 'errors.role_holders_out_of_reach';
   static const String errorsRoleInUse = 'errors.role_in_use';
   static const String errorsRoleNameTaken = 'errors.role_name_taken';
   static const String errorsRoleNotAssignable = 'errors.role_not_assignable';
   static const String errorsRoleReadOnly = 'errors.role_read_only';
+  static const String errorsRoundLocked = 'errors.round_locked';
+  static const String errorsShiftRequired = 'errors.shift_required';
   static const String errorsStaleVersion = 'errors.stale_version';
   static const String errorsTableBusy = 'errors.table_busy';
   static const String errorsTableNameTaken = 'errors.table_name_taken';
+  static const String errorsTableUnavailable = 'errors.table_unavailable';
   static const String errorsTextInvalid = 'errors.text_invalid';
   static const String errorsTextKeyLocked = 'errors.text_key_locked';
   static const String errorsTextKeyUnknown = 'errors.text_key_unknown';
@@ -2687,6 +3315,11 @@ abstract final class T {
   static const String ordersOptionsSoldOut = 'orders.options.soldOut';
   static const String ordersOptionsUpdate = 'orders.options.update';
   static const String ordersOptionsChanged = 'orders.optionsChanged';
+  static const String ordersQrChanged = 'orders.qrChanged';
+  static const String ordersQrConfirm = 'orders.qrConfirm';
+  static const String ordersQrConfirmFailed = 'orders.qrConfirmFailed';
+  static const String ordersQrRequestsEmpty = 'orders.qrRequestsEmpty';
+  static const String ordersQrRequestsHint = 'orders.qrRequestsHint';
   static const String ordersRemoveLine = 'orders.removeLine';
   static const String ordersRequiresApproval = 'orders.requiresApproval';
   static const String ordersReview = 'orders.review';
@@ -2870,6 +3503,17 @@ abstract final class T {
   static const String qrPrintQrLabel = 'qrPrint.qrLabel';
   static const String qrPrintSecret = 'qrPrint.secret';
   static const String qrPrintTitle = 'qrPrint.title';
+  static const String reportsApply = 'reports.apply';
+  static const String reportsCollections = 'reports.collections';
+  static const String reportsDescription = 'reports.description';
+  static const String reportsExport = 'reports.export';
+  static const String reportsExportFailed = 'reports.exportFailed';
+  static const String reportsFrom = 'reports.from';
+  static const String reportsInvalidRange = 'reports.invalidRange';
+  static const String reportsShifts = 'reports.shifts';
+  static const String reportsTitle = 'reports.title';
+  static const String reportsTo = 'reports.to';
+  static const String reportsTopProducts = 'reports.topProducts';
   static const String roleEditorClearGroup = 'roleEditor.clearGroup';
   static const String roleEditorCreate = 'roleEditor.create';
   static const String roleEditorCreated = 'roleEditor.created';
@@ -2930,11 +3574,13 @@ abstract final class T {
   static const String settingsTextsUnsaved = 'settings.texts.unsaved';
   static const String shiftsBlindCountHint = 'shifts.blindCountHint';
   static const String shiftsClose = 'shifts.close';
+  static const String shiftsClosed = 'shifts.closed';
   static const String shiftsCountedCash = 'shifts.countedCash';
   static const String shiftsDifference = 'shifts.difference';
   static const String shiftsExpectedCash = 'shifts.expectedCash';
   static const String shiftsOpen = 'shifts.open';
   static const String shiftsOpeningCash = 'shifts.openingCash';
+  static const String shiftsSaveFailed = 'shifts.saveFailed';
   static const String staffActionsDisable = 'staff.actions.disable';
   static const String staffActionsEdit = 'staff.actions.edit';
   static const String staffActionsEnable = 'staff.actions.enable';
@@ -3016,4 +3662,10 @@ abstract final class T {
   static const String tablesStatusOccupied = 'tables.status.occupied';
   static const String tablesStatusReserved = 'tables.status.reserved';
   static const String tablesTransfer = 'tables.transfer';
+  static const String termsAppointment = 'terms.appointment';
+  static const String termsClient = 'terms.client';
+  static const String termsProject = 'terms.project';
+  static const String termsResource = 'terms.resource';
+  static const String termsSite = 'terms.site';
+  static const String termsStaff = 'terms.staff';
 }

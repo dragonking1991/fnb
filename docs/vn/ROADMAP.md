@@ -54,33 +54,33 @@ Mỗi sprint 2 tuần. Mỗi tính năng phải đạt **Definition of Done** (c
 | 2.2    | Chuyển bàn, gộp bàn, tách hoá đơn                                                                                                                                          | POS                           | `order.split_merge`, `table.transfer`; khoá phiên bản đơn (`version`) chống ghi đè                                                                                                                                                                                                                                                             |
 | 2.3    | Huỷ món / giảm giá có duyệt                                                                                                                                                | POS                           | ⚠ `order.void_item`, `order.discount`; người duyệt ≠ người yêu cầu; ghi audit                                                                                                                                                                                                                                                                  |
 | 2.4 ✅ | Màn bếp (KDS): phiếu theo thời gian thực, đổi trạng thái, cảnh báo phiếu lâu                                                                                               | KDS                           | `kitchen.view` / `kitchen.update_status`; mỗi bàn một ô, chờ lâu nhất đứng trước; tuổi phiếu theo màu + icon (≥ 10′ vàng, ≥ 20′ đỏ); hoàn tác 5 s, "Đã ra món" chỉ gửi khi hết hạn hoàn tác; nối lại mạng thì tự tải lại, tải lỗi thì báo đang xem dữ liệu cũ                                                                                  |
-| 2.5    | Xác nhận yêu cầu gọi món QR                                                                                                                                                | POS + Waiter                  | `qr_ordering.confirm`; đã có thông báo realtime                                                                                                                                                                                                                                                                                                |
+| 2.5 ✅ | Xác nhận yêu cầu gọi món QR                                                                                                                                                | POS + Waiter                  | Hàng chờ tối đa 50 đơn, xem lại món/tuỳ chọn/ghi chú rồi xác nhận; `qr_ordering.confirm` + `order.view`; khoá đơn và kiểm phiên bản, retry cùng Idempotency-Key không gửi bếp/in lại; tự tải lại sau reconnect                                                                                                                                 |
 | 2.6 ✅ | **Gọi món bằng giọng nói**: nhân viên (app) hoặc khách (web QR) đọc món + ghi chú → kiểm tra, sửa → gửi; bếp chạm bàn để **nghe máy đọc phiếu**, hoặc bật tự đọc phiếu mới | POS + Waiter + khách QR + KDS | Module `voice_ordering`. Nhận dạng giọng nói trên điện thoại/trình duyệt, chỉ **chữ** (≤ 500 ký tự) tới API dựng **đơn nháp** theo thực đơn thật (không lưu, không tạo đơn); đơn chỉ được tạo khi người dùng bấm gửi qua API đơn hàng thường. Chống ồn nhiều lớp. Xem [ADR 0008](adr/0008-voice-ordering.md)                                   |
 
 **Nghiệm thu:** 3 thiết bị (POS, waiter, KDS) cùng chi nhánh thấy thay đổi < 1 giây; mất mạng 30 s không mất đơn.
 
 ### Sprint 3 (tuần 5–6) — In ấn & thanh toán
 
-| #   | Việc                                                                                                             | Bề mặt          | Ghi chú kỹ thuật                                                            |
-| --- | ---------------------------------------------------------------------------------------------------------------- | --------------- | --------------------------------------------------------------------------- |
-| 3.1 | Trạm in (Print Hub) trên POS: nhận `print.job`, định tuyến bếp/bar theo danh mục, in lại có đánh dấu "IN LẠI #n" | POS             | Chỉ IP nội bộ + cổng 9100; lọc byte điều khiển (đã có `EscPosBuilder`)      |
-| 3.2 | Mẫu hoá đơn 58/80 mm; in tiếng Việt có dấu bằng raster                                                           | POS             | Hiện in ASCII bỏ dấu; raster là bước nâng cấp                               |
-| 3.3 | Thanh toán tiền mặt, nhiều hình thức trong 1 đơn                                                                 | POS             | Ràng buộc DB chống thu thừa; tiền thối                                      |
-| 3.4 | VietQR động: hiển thị QR đúng số tiền, tự xác nhận qua webhook                                                   | POS + màn khách | Intent hết hạn, khớp số tiền/phiên bản đơn; giao dịch lệch → hàng chờ duyệt |
-| 3.5 | Tài khoản nhận tiền (payout) có xác minh 2 bước                                                                  | Admin web       | ⚠ `payout_account.manage`; chống tráo STK (H2)                              |
+| #      | Việc                                                                                                             | Bề mặt          | Ghi chú kỹ thuật                                                                                                                                                              |
+| ------ | ---------------------------------------------------------------------------------------------------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3.1    | Trạm in (Print Hub) trên POS: nhận `print.job`, định tuyến bếp/bar theo danh mục, in lại có đánh dấu "IN LẠI #n" | POS             | Chỉ IP nội bộ + cổng 9100; lọc byte điều khiển (đã có `EscPosBuilder`)                                                                                                        |
+| 3.2    | Mẫu hoá đơn 58/80 mm; in tiếng Việt có dấu bằng raster                                                           | POS             | Hiện in ASCII bỏ dấu; raster là bước nâng cấp                                                                                                                                 |
+| 3.3 🟡 | Thanh toán tiền mặt, nhiều hình thức trong 1 đơn                                                                 | POS             | API thu toàn bộ số dư còn thiếu vào ca của người thu, tính tiền thối, chống thu lặp; chỉ giải phóng bàn khi hết lượt chưa thanh toán. Còn màn thu tiền và thanh toán chia nhỏ |
+| 3.4    | VietQR động: hiển thị QR đúng số tiền, tự xác nhận qua webhook                                                   | POS + màn khách | Intent hết hạn, khớp số tiền/phiên bản đơn; giao dịch lệch → hàng chờ duyệt                                                                                                   |
+| 3.5    | Tài khoản nhận tiền (payout) có xác minh 2 bước                                                                  | Admin web       | ⚠ `payout_account.manage`; chống tráo STK (H2)                                                                                                                                |
 
 **Nghiệm thu:** chuyển khoản đúng nội dung được xác nhận tự động < 5 s; sai số tiền không bao giờ tự đóng đơn.
 
 ### Sprint 4 (tuần 7–8) — Giao ca, báo cáo, sẵn sàng bán
 
-| #   | Việc                                                                                                                   | Bề mặt            | Ghi chú kỹ thuật                                            |
-| --- | ---------------------------------------------------------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------- |
-| 4.1 | Mở/đóng ca, kiểm két "mù" (nhập số đếm trước khi xem số dự kiến)                                                       | POS               | Ca đã đóng bị khoá ở DB                                     |
-| 4.2 | Phiếu thu/chi có duyệt                                                                                                 | POS + Admin       | ⚠ `cash_voucher.approve`                                    |
-| 4.3 | Báo cáo: doanh thu theo ngày/ca/phương thức, món bán chạy; xuất CSV an toàn                                            | Admin + Owner app | Chống CSV formula injection (đã có `escapeSpreadsheetCell`) |
-| 4.4 | App chủ quán: tổng quan realtime                                                                                       | Owner app         | Chỉ đọc                                                     |
-| 4.5 | Vận hành: backup PITR, giám sát (logs, metrics, alert), rate-limit theo môi trường, kiểm thử tải 50 quán × 10 thiết bị | Hạ tầng           | Xem ARCHITECTURE §Triển khai                                |
-| 4.6 | Tài liệu hướng dẫn, dữ liệu mẫu, phát hành store nội bộ (TestFlight / Internal testing)                                | Tất cả            | Ký bản phát hành bằng khoá trong secret manager             |
+| #      | Việc                                                                                                                   | Bề mặt            | Ghi chú kỹ thuật                                                                                                                                                                                                                                                                       |
+| ------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 4.1 ✅ | Mở/đóng ca, kiểm két "mù" (nhập số đếm trước khi xem số dự kiến)                                                       | POS               | Màn ca riêng của nhân viên; chỉ trả số dự kiến sau commit số đếm; ca đóng bất biến; DB khoá ca để thu tiền đồng thời không làm lệch số dự kiến (`0011`)                                                                                                                                |
+| 4.2    | Phiếu thu/chi có duyệt                                                                                                 | POS + Admin       | ⚠ `cash_voucher.approve`                                                                                                                                                                                                                                                               |
+| 4.3 🟡 | Báo cáo: thu ròng theo ngày/ca/phương thức, món bán chạy; xuất CSV an toàn                                             | Admin + Owner app | Admin web đã có bộ lọc chi nhánh/ngày (1–93 ngày), dùng múi giờ chi nhánh, cùng snapshot DB; CSV cần `report.export`, ghi audit, chống formula injection. Thu ròng dựa trên ngày giao dịch, không phải doanh thu kế toán; món bán chạy dựa trên ngày đóng đơn đã trả đủ. Còn Owner app |
+| 4.4    | App chủ quán: tổng quan realtime                                                                                       | Owner app         | Chỉ đọc                                                                                                                                                                                                                                                                                |
+| 4.5    | Vận hành: backup PITR, giám sát (logs, metrics, alert), rate-limit theo môi trường, kiểm thử tải 50 quán × 10 thiết bị | Hạ tầng           | Xem ARCHITECTURE §Triển khai                                                                                                                                                                                                                                                           |
+| 4.6    | Tài liệu hướng dẫn, dữ liệu mẫu, phát hành store nội bộ (TestFlight / Internal testing)                                | Tất cả            | Ký bản phát hành bằng khoá trong secret manager                                                                                                                                                                                                                                        |
 
 **Nghiệm thu (đi chào bán):** 2 quán thí điểm chạy 2 tuần liên tục, không lệch tiền cuối ca do lỗi phần mềm.
 
@@ -95,6 +95,42 @@ Mỗi sprint 2 tuần. Mỗi tính năng phải đạt **Definition of Done** (c
 | 3       | **Hoá đơn điện tử** (Viettel, VNPT, MISA)                                  | Bảng einvoice, khoá đơn sau khi xuất                     | Adapter từng nhà cung cấp; hàng đợi gửi lại; chống SSRF/XML             |
 | 4       | **Offline-first hoàn chỉnh**                                               | Bảng `device_events` (seq, append-only)                  | DB cục bộ trên app; ký sự kiện bằng khoá thiết bị; đối soát xung đột    |
 | 5       | Khách hàng thân thiết, voucher                                             | —                                                        | Xem EXTENSIONS                                                          |
+
+---
+
+## Giai đoạn 2B — Nền tảng đa ngành (song song/sau Giai đoạn 2, ~12 tuần)
+
+Mục tiêu: giữ ~80% mã dùng chung (lịch hẹn, khách hàng, thu chi, nhắc hẹn, báo tin nhắn),
+chỉ ~20% là nghiệp vụ và thuật ngữ riêng từng ngành. Mỗi tài khoản chọn gói ngành khi tạo,
+sau đó tự bật/tắt từng module. Thiết kế: [ADR 0009](adr/0009-multi-industry.md).
+
+| Gói ngành                        | Module dùng chung                   | Module đặc thù                                           |
+| -------------------------------- | ----------------------------------- | -------------------------------------------------------- |
+| Spa / Thẩm mỹ                    | Lịch hẹn, khách, thu chi, nhắc, tin | `treatment_packages` (liệu trình)                        |
+| Phòng khám / Nha khoa            | Lịch hẹn, khách, thu chi, nhắc, tin | `patient_records` (hồ sơ bệnh nhân), `recall` (tái khám) |
+| PT / Studio Yoga / Pilates       | Lịch hẹn, khách, thu chi, nhắc, tin | `trainer_shifts` (chia ca HLV), `memberships` (gói tập)  |
+| Nội thất / Sửa chữa / Agency nhỏ | Khách, thu chi, nhắc, tin           | `quotes`, `project_milestones`, `installment_billing`    |
+| FnB (hiện tại)                   | Khách, thu chi, ca, báo cáo         | Thực đơn, bàn, bếp, gọi món QR, giọng nói                |
+
+| #       | Việc                                                                                                               | Bề mặt              | Ghi chú kỹ thuật                                                                                                 |
+| ------- | ------------------------------------------------------------------------------------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| M1.1 🟡 | Catalog 3 tầng `core` / `shared` / `vertical`; registry gói ngành (`packages/contracts/src/industries/catalog.ts`) | Contracts + codegen | Đã có catalog và dependency test; còn preset modules thực, UI chọn ngành và kiểm tra CI `if industry`            |
+| M1.2 🟡 | Lớp thuật ngữ: gốc → gói ngành → tuỳ chỉnh tài khoản; khoá trung tính `terms.*`                                    | i18n + mọi bề mặt   | Đã nối API config, web, mobile; còn thay thuật ngữ trên giao diện và kiểm tra toàn bộ surface                    |
+| M1.3 ⬜ | Chọn ngành khi tạo tài khoản; đổi ngành (nhập lại mật khẩu, không xoá dữ liệu)                                     | Admin web           | Màn xem trước module/thuật ngữ sẽ đổi; audit                                                                     |
+| M2.1 ⬜ | `customers`: hồ sơ khách, tag, ghi chú, đồng ý nhận tin                                                            | Admin + App         | SĐT chuẩn hoá + chống trùng; tìm không dấu; quyền xem/sửa/xuất riêng                                             |
+| M2.2 ⬜ | `appointments` + `resources`: lịch theo người/phòng/ghế, khung giờ làm, đặt/dời/huỷ, check-in, vắng mặt            | Admin + App         | Chống trùng lịch bằng exclusion constraint `tstzrange` ở DB; múi giờ chi nhánh; realtime `appointment.changed`   |
+| M2.3 ⬜ | `cashbook`: sổ thu chi chung (tái dùng `payments`, `cash_vouchers`)                                                | App + Admin         | Phiếu có duyệt (người duyệt ≠ người lập); báo cáo theo danh mục                                                  |
+| M3.1 ⬜ | `reminders`: nhắc hẹn tự động theo quy tắc (VD 24 h và 2 h trước)                                                  | Worker              | Job idempotent, giờ yên lặng, huỷ khi lịch đổi                                                                   |
+| M3.2 ⬜ | `messaging`: báo tin qua Zalo ZNS / SMS / email / push                                                             | Worker + Admin      | Outbox cùng transaction; mẫu đã duyệt; giới hạn theo tài khoản; từ chối nhận tin; không log nội dung nhạy cảm    |
+| M3.3 ⬜ | Cổng đặt lịch online cho khách                                                                                     | Web công khai       | Chỉ lộ khung giờ trống; chống spam (rate-limit, captcha mềm); xác nhận qua tin nhắn                              |
+| M4.1 ⬜ | Spa: `treatment_packages` — bán gói N buổi, trừ buổi khi check-in, hạn dùng                                        | App + Admin         | Số buổi còn lại do DB giữ (không âm); hoàn buổi cần duyệt                                                        |
+| M4.2 ⬜ | Fitness: `trainer_shifts` (chia ca HLV) + `memberships` (gói buổi/thời hạn, bảo lưu)                               | App + Admin         | Ca HLV dùng `resource_availability`; check-in trừ buổi                                                           |
+| M5.1 ⬜ | Phòng khám: `patient_records` + `recall` (nhắc tái khám)                                                           | App + Admin         | Dữ liệu sức khoẻ: mã hoá cột, quyền riêng, audit cả lượt đọc, đồng ý; **rà soát bảo mật riêng trước khi mở bán** |
+| M6.1 ⬜ | Dịch vụ: `quotes` (báo giá có phiên bản, khách duyệt qua link) → `project_milestones` → `installment_billing`      | Admin + App + link  | Đợt thu gắn hạng mục; dùng VietQR/MoMo; link khách ký HMAC, hết hạn                                              |
+
+**Nghiệm thu:** tạo mới một tài khoản spa, phòng khám, studio và agency, mỗi cái dùng được
+trong < 10 phút với thuật ngữ đúng ngành; mã riêng của gói ngành ≤ 20% số dòng mã tính năng;
+mọi test module chạy cả khi module tắt.
 
 ---
 
@@ -117,3 +153,9 @@ dữ liệu, kho dữ liệu báo cáo (read replica / OLAP), marketplace module
 6. **Bảo mật**: đi qua checklist trong [SECURITY.md](SECURITY.md); hành động nhạy cảm có audit.
 7. **CI xanh**: lint, typecheck, test, integration, codegen:check, Flutter, CodeQL.
 8. **Tài liệu**: cập nhật doc liên quan (MODULES/ROLES/SECURITY) và ADR nếu có quyết định kiến trúc.
+9. **Ưu tiên tốc độ & UX mobile**: đạt ngân sách hiệu năng trong [UX.md §10](UX.md) (mở app
+   ≤ 2 s, phản hồi chạm ≤ 100 ms, thao tác chính ≤ 3 chạm, cuộn 60 fps, có dữ liệu cache khi
+   mạng chậm); kiểm trên điện thoại Android tầm trung ở chế độ profile, không chỉ trên máy dev.
+10. **Đa ngành**: không viết `if industry` trong mã lõi; chữ hiển thị dùng khoá thuật ngữ
+    `terms.*` khi khái niệm thay đổi theo ngành; module mới khai báo đúng tầng
+    (`core`/`shared`/`vertical`) — xem [ADR 0009](adr/0009-multi-industry.md).

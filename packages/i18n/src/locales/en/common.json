@@ -203,7 +203,26 @@
     "option_group_name_taken": "An option group with this name already exists.",
     "option_name_taken": "The group already has an option with this name.",
     "kitchen_move_not_allowed": "This item was just updated on another screen or can't move to that status. Reload the list.",
-    "limit_reached": "The maximum allowed number has been reached."
+    "limit_reached": "The maximum allowed number has been reached.",
+    "approval_invalid": "The approver’s username or password is incorrect.",
+    "approval_self": "The approver must be someone other than the person asking.",
+    "approval_not_allowed": "The approver does not have this permission at this branch.",
+    "bill_changed": "The table’s bill just changed (new items, a payment or a table move). Review it and try again.",
+    "table_unavailable": "That table cannot be used: moving needs a free table, merging needs an occupied one.",
+    "discount_too_large": "The discount is larger than the bill. Adjust or remove the discount first.",
+    "refund_required": "This part has already been paid, so it cannot be voided. Refund it instead.",
+    "round_locked": "A round that is partly paid or discounted cannot be split. Remove the discount first.",
+    "amount_exceeds_due": "The amount is more than what is still owed.",
+    "shift_required": "Open a shift before taking payment.",
+    "qr_round_pending": "The table has a QR order waiting for confirmation. Confirm or reject it first."
+  },
+  "terms": {
+    "client": "Customer",
+    "resource": "Resource",
+    "site": "Location",
+    "staff": "Staff",
+    "appointment": "Appointment",
+    "project": "Project"
   },
   "roles": {
     "owner": "Owner",

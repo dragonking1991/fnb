@@ -39,6 +39,20 @@ export const createOrderRequestSchema = z.strictObject({
 });
 export type CreateOrderRequest = z.infer<typeof createOrderRequestSchema>;
 
+export const confirmQrOrderRequestSchema = z.strictObject({
+  version: z.int().min(1),
+});
+
+export interface PendingQrOrderView {
+  readonly id: string;
+  readonly code: string;
+  readonly tableId: string | null;
+  readonly tableName: string | null;
+  readonly totalVnd: number;
+  readonly version: number;
+  readonly createdAt: string;
+}
+
 export const ORDER_STATUSES = [
   'open',
   'pending_confirmation',
@@ -75,7 +89,10 @@ export interface OrderView {
   readonly subtotalVnd: number;
   readonly discountVnd: number;
   readonly totalVnd: number;
+  readonly paidVnd: number;
   readonly version: number;
+  /** ISO 8601. */
+  readonly createdAt: string;
   readonly items: readonly {
     readonly id: string;
     readonly productId: string;
@@ -85,6 +102,8 @@ export interface OrderView {
     readonly quantity: number;
     readonly note: string | null;
     readonly kitchenStatus: KitchenStatus;
+    /** Set on voided lines. */
+    readonly voidReason: string | null;
     readonly options: readonly OrderItemOptionView[];
   }[];
 }

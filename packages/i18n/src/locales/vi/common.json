@@ -203,7 +203,26 @@
     "option_group_name_taken": "Đã có nhóm tuỳ chọn cùng tên.",
     "option_name_taken": "Nhóm đã có tuỳ chọn cùng tên.",
     "kitchen_move_not_allowed": "Món vừa được cập nhật ở máy khác hoặc không thể chuyển sang trạng thái này. Hãy tải lại danh sách.",
-    "limit_reached": "Đã đạt số lượng tối đa cho phép."
+    "limit_reached": "Đã đạt số lượng tối đa cho phép.",
+    "approval_invalid": "Tên đăng nhập hoặc mật khẩu của người duyệt không đúng.",
+    "approval_self": "Người duyệt phải là một người khác, không phải người đang yêu cầu.",
+    "approval_not_allowed": "Người duyệt không có quyền này ở chi nhánh hiện tại.",
+    "bill_changed": "Hoá đơn của bàn vừa thay đổi (thêm món, thanh toán hoặc chuyển bàn). Hãy xem lại rồi thử lại.",
+    "table_unavailable": "Bàn đích không phù hợp: chuyển bàn cần bàn trống, gộp bàn cần bàn đang có khách.",
+    "discount_too_large": "Giảm giá vượt quá số tiền của hoá đơn. Hãy chỉnh lại hoặc bỏ giảm giá trước.",
+    "refund_required": "Phần này đã được thu tiền nên không huỷ được. Hãy hoàn tiền thay vì huỷ món.",
+    "round_locked": "Không tách được đợt gọi món đã thu tiền hoặc đang giảm giá. Hãy bỏ giảm giá trước.",
+    "amount_exceeds_due": "Số tiền vượt quá số còn phải trả.",
+    "shift_required": "Hãy mở ca trước khi thu tiền.",
+    "qr_round_pending": "Bàn còn đơn QR chờ xác nhận. Hãy xác nhận hoặc từ chối đơn đó trước."
+  },
+  "terms": {
+    "client": "Khách hàng",
+    "resource": "Tài nguyên",
+    "site": "Cơ sở",
+    "staff": "Nhân viên",
+    "appointment": "Lịch hẹn",
+    "project": "Dự án"
   },
   "roles": {
     "owner": "Chủ quán",

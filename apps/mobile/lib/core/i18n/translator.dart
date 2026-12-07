@@ -40,8 +40,9 @@ String? validateOverride(String locale, String key, String raw) {
 
 /// Default messages for [locale] plus the tenant's validated overrides.
 class Translator {
-  Translator(this.locale, {Map<String, String> overrides = const {}})
+  Translator(this.locale, {String industryKey = 'fnb', Map<String, String> overrides = const {}})
     : _messages = {...?kMessages[locale] ?? kMessages[kDefaultLocale]} {
+    _messages.addAll(kIndustryTerms[industryKey]?[locale] ?? const {});
     for (final entry in overrides.entries) {
       final value = validateOverride(locale, entry.key, entry.value);
       if (value != null) _messages[entry.key] = value;

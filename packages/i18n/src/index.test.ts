@@ -6,6 +6,7 @@ import {
   containsPaymentDetails,
   isGuestFacingKey,
   messagesWithOverrides,
+  messagesWithIndustry,
   placeholdersOf,
   validateOverride,
 } from './index.js';
@@ -88,6 +89,17 @@ describe('tenant overrides', () => {
     expect(nav['tables']).toBe('Rooms');
     expect(errors['forbidden']).toBe(FLAT_MESSAGES.en.get('errors.forbidden'));
     expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+  });
+});
+
+describe('industry terminology', () => {
+  it('layers industry wording before account overrides in both locales', () => {
+    const vi = messagesWithIndustry('vi', 'spa', { 'terms.resource': 'Phòng trị liệu' });
+    const en = messagesWithIndustry('en', 'clinic');
+    expect((vi['terms'] as Record<string, string>)['resource']).toBe('Phòng trị liệu');
+    expect((vi['terms'] as Record<string, string>)['client']).toBe('Khách');
+    expect((en['terms'] as Record<string, string>)['client']).toBe('Patient');
+    expect((en['terms'] as Record<string, string>)['site']).toBe('Clinic');
   });
 });
 

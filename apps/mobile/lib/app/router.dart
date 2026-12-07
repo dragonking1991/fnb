@@ -10,6 +10,7 @@ import '../features/orders/order_composer_screen.dart';
 import '../features/setup/device_enrollment_screen.dart';
 import '../features/setup/surface_picker_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/tables/table_bill_screen.dart';
 import 'screens.dart';
 
 const _publicRoutes = {'/splash', '/login', '/enroll', '/setup'};
@@ -50,6 +51,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/order/:branchId/:tableId',
         builder: (_, state) => OrderComposerScreen(
+          branchId: state.pathParameters['branchId']!,
+          tableId: state.pathParameters['tableId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/bill/:branchId/:tableId',
+        builder: (_, state) => TableBillScreen(
           branchId: state.pathParameters['branchId']!,
           tableId: state.pathParameters['tableId']!,
         ),

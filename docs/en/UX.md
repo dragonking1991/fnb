@@ -197,7 +197,21 @@ way):
 - After sign-in, the device can select only the surface matching its registered role; the API
   enforces both surface and branch, rather than relying on hidden UI choices.
 
-## 8. Reference screenshots
+## 8. QR confirmation, shifts and reports
+
+- POS/waiter apps have a per-branch QR queue; tap an order to review all items,
+  options and notes before confirming. Network failures preserve the request key for
+  safe retry; changed orders are reloaded. Reconnect reloads the queue and floor plan.
+- **Shift** operates on the signed-in user's own drawer. Enter opening cash; on close,
+  enter the counted cash before seeing expected cash. Expected, counted and difference
+  appear only after the server successfully commits the close; failed saves retain input.
+- Web `/reports` filters by branch and dates (1–93 days). Net receipts use payment dates
+  in the branch timezone; top items use fully paid orders' closing dates.
+  CSV export needs a separate permission; failures are shown instead of downloading an empty file.
+- Cash collection UI, MoMo Business, Owner app reports and guest live updates remain on
+  the roadmap; the cash API is not a complete payment UI flow.
+
+## 9. Reference screenshots
 
 Login, Dashboard, Modules (toggle with dependency explanations), Custom text (HTML blocked
 inline), and guest QR ordering (light/dark, vi/en, bottom sheet, order confirmation, voice
@@ -206,3 +220,36 @@ has been checked at phone and tablet sizes, light/dark, at 130% and 200% text si
 menu (all three tabs, marking an option sold out and back on sale) and the guest option sheet
 (sold-out options locked, preselection, total on the button, changing options from the cart)
 have been checked in both themes and locales.
+
+## 10. Speed & mobile UX first (mandatory checklist)
+
+The main users hold a phone in one hand, at peak hours, on a flaky network. Every feature must
+pass this checklist (DoD item 9 in [ROADMAP.md](ROADMAP.md)). Budgets are measured on a
+mid-range Android phone (4 GB RAM), profile/release build, 4G network:
+
+| Area                   | Budget                                                                                          |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| App open (cold start)  | ≤ 2 s to the first usable screen; show cached data first, refresh in the background             |
+| Tap feedback           | ≤ 100 ms visible response (pressed state, in-button spinner, optimistic change)                 |
+| Navigation / scrolling | 60 fps, smooth scrolling through 500-row lists (`ListView.builder`, never build the whole list) |
+| Main tasks             | ≤ 3 taps for frequent work (ordering, booking, check-in, taking payment)                        |
+| Read APIs              | p95 ≤ 300 ms in-region; pages of ≤ 50 rows; return only the fields the screen needs             |
+| Guest / admin web      | LCP ≤ 2.5 s, INP ≤ 200 ms on 4G; guest web first-load JS ≤ 150 KB gzip                          |
+| Slow / no network      | Keep last data with a warning; safe retries with Idempotency-Key; never lose entered data       |
+
+Mobile presentation rules:
+
+- Primary actions sit in the **thumb zone** (bottom of the screen), touch targets ≥ 48 dp; no
+  action is reachable only by hover or long-press.
+- Money/quantity input uses a **numeric keypad**; suggest common amounts; format money while
+  typing.
+- Update **optimistically** where safe (switches, kitchen status) with undo; money actions wait
+  for server confirmation but lock the button so nothing is sent twice.
+- Skeletons instead of blank screens; errors say what to do and offer a retry button.
+- Images always have fixed dimensions and are resized/cached; lists never load originals.
+- Never block the UI thread with heavy work (large JSON parsing, PDF/print image rendering) —
+  run it in an isolate.
+
+How to check: Flutter DevTools (profile mode) and integration-test traces for start-up and
+scrolling; Lighthouse for web. **Not in CI yet** — to add: measure cold start and web bundle
+size in CI and warn when a budget is exceeded.

@@ -3,7 +3,7 @@
  * translations with tenant overrides, locale negotiation, preferences and
  * speech results. Server-only security helpers live in `@fnb/web-kit/server`.
  */
-import { DEFAULT_LOCALE, type Locale } from '@fnb/contracts';
+import { DEFAULT_LOCALE, getIndustry, type IndustryKey, type Locale } from '@fnb/contracts';
 import { FLAT_MESSAGES, formatMessage, isSupportedLocale, validateOverride } from '@fnb/i18n';
 
 export { SPEECH_UNSURE_BELOW, readSpeech, type HeardSpeech, type SpeechPhrase } from './speech.js';
@@ -54,8 +54,10 @@ export function negotiateLocale(
 export function buildMessages(
   locale: Locale,
   overrides: Readonly<Record<string, string>> = {},
+  industryKey: IndustryKey = 'fnb',
 ): Messages {
   const messages: Record<string, string> = Object.fromEntries(FLAT_MESSAGES[locale]);
+  Object.assign(messages, getIndustry(industryKey).terminology[locale]);
   for (const [key, value] of Object.entries(overrides)) {
     const check = validateOverride(locale, key, value);
     if (check.ok) messages[key] = check.value;
