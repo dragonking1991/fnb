@@ -5,6 +5,7 @@ import { APP_CONFIG, type AppConfig } from '../../config/config.js';
 import { SecretBox } from '../../common/security/crypto.js';
 import { Database } from '../../infra/database/database.js';
 import { AuditService } from '../audit/audit.service.js';
+import { announcePrintJob, queueReceipt } from '../printing/print-jobs.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { evaluateMatch } from './matching.js';
 import { extractIntentCode } from './providers.js';
@@ -227,6 +228,12 @@ export class SettlementService {
           .where('id', '=', inserted.id)
           .execute();
         await closePaidTable(trx, order, receivedAt);
+        const print = await queueReceipt(trx, {
+          tenantId: endpoint.tenantId,
+          branchId: intent.branch_id,
+          orderIds: [order.id],
+          requestedBy: null,
+        });
         await this.audit.record(trx, endpoint.tenantId, {
           action: 'payment.succeeded',
           actorType: 'webhook',
@@ -241,6 +248,7 @@ export class SettlementService {
           orderId: order.id,
           branchId: intent.branch_id,
           amountVnd: txn.amountVnd,
+          print,
         };
       },
     );
@@ -256,11 +264,7 @@ export class SettlementService {
           method: 'bank_transfer',
         },
       );
-      this.realtime.emit(rooms.branchPrintHub(endpoint.tenantId, result.branchId), 'print.job', {
-        jobId: `receipt:${result.orderId}`,
-        kind: 'receipt',
-        orderId: result.orderId,
-      });
+      announcePrintJob(this.realtime, endpoint.tenantId, result.print);
     } else if (result.outcome === 'needs_review') {
       this.realtime.emit(rooms.paymentsReview(endpoint.tenantId), 'payment.review_required', {
         bankTransactionId: result.bankTransactionId,

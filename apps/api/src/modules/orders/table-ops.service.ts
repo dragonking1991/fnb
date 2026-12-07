@@ -448,6 +448,24 @@ export class TableOpsService {
     };
   }
 
+  /** Ids of the table's whole bill, exactly as on the requester's screen (to print it). */
+  async billRounds(
+    trx: Tx,
+    branchId: string,
+    tableId: string,
+    snapshot: RoundsSnapshot,
+  ): Promise<string[]> {
+    const table = await trx
+      .selectFrom('dining_tables')
+      .select('id')
+      .where('id', '=', tableId)
+      .where('branch_id', '=', branchId)
+      .executeTakeFirst();
+    if (!table) throw ApiError.notFound();
+    const payable = (await this.lockRounds(trx, branchId, tableId)).filter(isPayable);
+    return pickRounds(payable, snapshot, true).map((r) => r.id);
+  }
+
   private lockRounds(trx: Tx, branchId: string, tableId: string): Promise<Round[]> {
     return trx
       .selectFrom('orders')

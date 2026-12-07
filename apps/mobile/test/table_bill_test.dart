@@ -253,6 +253,7 @@ void main() {
     expect(find.textContaining('Voided · Wrong dish'), findsOneWidget);
     expect(find.textContaining('awaiting confirmation'), findsOneWidget);
     expect(find.text('VietQR'), findsNothing, reason: 'the vietqr module is off');
+    expect(find.byTooltip('Print bill'), findsNothing, reason: 'the printing module is off');
 
     await tester.tap(find.widgetWithText(FilledButton, 'Take payment'));
     await tester.pumpAndSettle();
@@ -338,6 +339,65 @@ void main() {
     expect(find.textContaining('The table’s bill just changed'), findsNothing);
     expect(find.textContaining('changed on another device'), findsOneWidget);
     expect(loads, 2);
+  });
+
+  testWidgets('Print bill retries a lost request with its key and reloads a changed bill', (
+    tester,
+  ) async {
+    final posts = <_Post>[];
+    var loads = 0;
+    final replies = <http.Response Function()>[
+      () => throw http.ClientException('connection reset'),
+      () => http.Response(jsonEncode({'code': 'bill_changed'}), 409),
+      () => http.Response(
+        jsonEncode({
+          'jobId': 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+          'copy': 1,
+          'hubOnline': false,
+        }),
+        201,
+      ),
+    ];
+    await _pump(
+      tester,
+      permissions: _cashier,
+      modules: const {'tables', 'printing'},
+      onBill: () => loads++,
+      onPost: (post) {
+        posts.add(post);
+        return replies.removeAt(0)();
+      },
+    );
+    Future<void> printBill() async {
+      await tester.tap(find.byTooltip('Print bill'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> dismissToast() async {
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+    }
+
+    await printBill();
+    expect(find.textContaining('Could not save'), findsOneWidget);
+    await dismissToast();
+    await printBill();
+    expect(find.textContaining('changed on another device'), findsOneWidget);
+    expect(loads, 2);
+    await dismissToast();
+    await printBill();
+    expect(find.textContaining('No print hub is online'), findsOneWidget);
+
+    expect(posts.map((post) => post.path).toSet(), {
+      '/v1/branches/$_branch/tables/$_table/print-bill',
+    });
+    expect(posts.first.body, {
+      'rounds': [
+        {'orderId': _round, 'version': 2},
+      ],
+    });
+    expect(posts[1].key, posts[0].key, reason: 'the same bill after a lost response');
+    expect(posts[2].key, isNot(posts[1].key), reason: 'a new request once the server answered');
   });
 
   test('a VietQR intent is checked field by field before it is shown', () {

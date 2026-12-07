@@ -42,6 +42,10 @@ void main() {
       ],
       'modules': [
         {'key': 'tables', 'settings': <String, Object?>{}},
+        {
+          'key': 'printing',
+          'settings': {'paperWidthMm': 58},
+        },
       ],
       'nav': [
         {
@@ -70,6 +74,8 @@ void main() {
       final config = AppConfig.fromJson(sample());
       expect(config.nav.map((n) => n.route), ['/tables', '/settings']);
       expect(config.can('table.view'), isTrue);
+      expect(config.modules, {'tables', 'printing'});
+      expect(config.moduleSettings['printing'], {'paperWidthMm': 58});
       expect(config.textOverrides['vi'], {'nav.tables': 'Sơ đồ phòng'});
       expect(config.roles.map((r) => (r.key, r.name, r.isSystem)), [
         ('cashier', 'Thu ngân', true),

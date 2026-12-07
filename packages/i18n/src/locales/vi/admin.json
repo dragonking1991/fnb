@@ -35,7 +35,11 @@
     },
     "printing": {
       "name": "In ấn",
-      "description": "In phiếu bếp và hoá đơn qua máy in LAN"
+      "description": "In phiếu bếp và hoá đơn qua máy in LAN",
+      "settings": {
+        "printKitchenTicketOnSend": "In phiếu bếp khi gửi món",
+        "printReceiptOnPayment": "In hoá đơn khi thanh toán xong"
+      }
     },
     "kitchen": {
       "name": "Màn hình bếp",
@@ -639,7 +643,8 @@
       "edit": "Sửa danh mục {name}",
       "delete": "Xoá danh mục {name}",
       "moveUp": "Đưa {name} lên trên",
-      "moveDown": "Đưa {name} xuống dưới"
+      "moveDown": "Đưa {name} xuống dưới",
+      "station": "Nơi chế biến: {station}"
     },
     "product": {
       "edit": "Sửa món {name}",
@@ -664,7 +669,17 @@
       "create": "Tạo danh mục",
       "created": "Đã tạo danh mục {name}.",
       "saved": "Đã lưu danh mục {name}.",
-      "limit": "Thực đơn có tối đa {limit} danh mục."
+      "limit": "Thực đơn có tối đa {limit} danh mục.",
+      "station": "Nơi chế biến",
+      "stationHint": "Phiếu bếp của các món này sẽ in tại đây.",
+      "stations": {
+        "kitchen": "Bếp",
+        "bar": "Quầy bar"
+      },
+      "stationHints": {
+        "kitchen": "Món ăn, món nóng",
+        "bar": "Đồ uống, tráng miệng"
+      }
     },
     "deleteCategory": {
       "title": "Xoá danh mục {name}?",
@@ -936,7 +951,11 @@
         "succeeded": "Nhận chuyển khoản tự động",
         "review_required": "Giao dịch cần duyệt",
         "review_matched": "Duyệt giao dịch vào đơn",
-        "review_ignored": "Bỏ qua giao dịch"
+        "review_dismissed": "Bỏ qua giao dịch"
+      },
+      "print": {
+        "reprinted": "In lại",
+        "bill_requested": "In phiếu tạm tính"
       },
       "payout_account": {
         "created": "Thêm tài khoản nhận tiền",
@@ -968,6 +987,7 @@
       "payment": "Thanh toán",
       "payout_account": "Tài khoản nhận tiền",
       "shift": "Ca làm việc",
+      "print": "In ấn",
       "report": "Báo cáo",
       "settings": "Cài đặt"
     },

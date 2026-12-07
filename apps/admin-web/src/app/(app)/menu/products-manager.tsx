@@ -6,6 +6,7 @@ import {
   type MenuAdminOptionGroupView,
   type MenuAdminProductView,
   type MenuAdminView,
+  type PrintStation,
 } from '@fnb/contracts';
 import { formatVnd, pluralKey } from '@fnb/web-kit';
 import {
@@ -31,7 +32,7 @@ import { useServerValue } from '@/components/use-server-value';
 import { sameOrder, swapWithNeighbour } from '@/lib/reorder';
 import { MenuHeader } from './menu-header';
 import { ArrangeBar, EmptyList, MenuNotices, MenuToolbar, Note } from './menu-parts';
-import { nameMatcher, type MenuTab } from './menu-utils';
+import { STATION_ICONS, nameMatcher, type MenuTab } from './menu-utils';
 import {
   BranchPricesForm,
   CategoryForm,
@@ -290,6 +291,7 @@ export function ProductsManager({
                       {category.name}
                     </h2>
                     <Badge tone="neutral">{plural('menu.category.count', inUse)}</Badge>
+                    <StationBadge station={category.station} />
                     {!category.isActive ? (
                       <Badge tone="neutral" icon={<EyeOff className="size-3" aria-hidden="true" />}>
                         {t('menu.hidden')}
@@ -473,6 +475,21 @@ export function ProductsManager({
         ) : null}
       </Dialog>
     </>
+  );
+}
+
+function StationBadge({ station }: { station: PrintStation }) {
+  const { t } = useI18n();
+  const StationIcon = STATION_ICONS[station];
+  const name = t(`menu.categoryForm.stations.${station}`);
+  const label = t('menu.category.station', { station: name });
+  return (
+    <span title={label}>
+      <Badge tone="neutral" icon={<StationIcon className="size-3" aria-hidden="true" />}>
+        <span className="sr-only">{label}</span>
+        <span aria-hidden="true">{name}</span>
+      </Badge>
+    </span>
   );
 }
 

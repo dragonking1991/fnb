@@ -6,6 +6,7 @@ import {
   type PublicMenuView,
   type PublicOrderAccepted,
   type PublicOrderRequest,
+  type PrintJobEvent,
   type VoiceDraftView,
 } from '@fnb/contracts';
 import { sql } from 'kysely';
@@ -18,6 +19,7 @@ import { AuditService } from '../audit/audit.service.js';
 import { readMenu } from '../catalog/catalog.queries.js';
 import { readKitchenTickets } from '../kitchen/kitchen.queries.js';
 import { announceKitchenTicket } from '../kitchen/kitchen.service.js';
+import { announcePrintJob, queueAutoPrint } from '../printing/print-jobs.js';
 import {
   claimIdempotencyKey,
   requestHash,
@@ -113,6 +115,7 @@ export class PublicQrService {
           orderId: string;
           replay: boolean;
           ticket?: KitchenTicketView | undefined;
+          print?: PrintJobEvent | null;
         }
       > => {
         const modules = await this.assertEnabled(trx, table);
@@ -212,7 +215,20 @@ export class PublicQrService {
           accepted.status === 'open'
             ? await readKitchenTickets(trx, table.branchId, { orderId: order.id })
             : [];
-        return { ...accepted, replay: false, ticket };
+        const print = ticket
+          ? await queueAutoPrint(
+              trx,
+              {
+                tenantId: table.tenantId,
+                branchId: table.branchId,
+                kind: 'kitchen_ticket',
+                orderIds: [order.id],
+                requestedBy: null,
+              },
+              'printKitchenTicketOnSend',
+            )
+          : null;
+        return { ...accepted, replay: false, ticket, print };
       },
     );
 
@@ -229,6 +245,7 @@ export class PublicQrService {
           ...result.ticket,
         });
       }
+      announcePrintJob(this.realtime, table.tenantId, result.print);
     }
     return { orderCode: result.orderCode, status: result.status, totalVnd: result.totalVnd };
   }

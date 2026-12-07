@@ -21,6 +21,7 @@ import {
   requestHash,
   storeIdempotentResponse,
 } from '../orders/idempotency.js';
+import { announcePrintJob, queueReceipt } from '../printing/print-jobs.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { closePaidTable } from '../payments/close-paid-table.js';
 
@@ -251,6 +252,12 @@ export class CashPaymentsController {
         })
         .execute();
       await closePaidTable(trx, order, new Date());
+      const print = await queueReceipt(trx, {
+        tenantId: principal.tenantId,
+        branchId: params.branchId,
+        orderIds: [order.id],
+        requestedBy: principal.userId,
+      });
       const payment = {
         orderId: order.id,
         amountVnd: amount,
@@ -268,9 +275,9 @@ export class CashPaymentsController {
         ip: meta.ip,
         requestId: meta.requestId,
       });
-      return { payment, replay: false };
+      return { payment, replay: false, print };
     });
-    if (!result.replay)
+    if (!result.replay) {
       this.realtime.emit(
         rooms.branchStaff(principal.tenantId, params.branchId),
         'payment.succeeded',
@@ -281,6 +288,8 @@ export class CashPaymentsController {
           method: 'cash',
         },
       );
+      if ('print' in result) announcePrintJob(this.realtime, principal.tenantId, result.print);
+    }
     return result.payment;
   }
 }

@@ -13,18 +13,13 @@ import { Database } from '../../infra/database/database.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { KITCHEN_ORDER_STATUSES, readKitchenTickets } from './kitchen.queries.js';
 
-/** Sends a confirmed round to the kitchen screens and the kitchen printer. */
+/** Sends a confirmed round to the kitchen screens (its printed ticket is a print job). */
 export function announceKitchenTicket(
   realtime: RealtimeService,
   tenantId: string,
   ticket: KitchenTicketEvent,
 ): void {
   realtime.emit(rooms.branchKitchen(tenantId, ticket.branchId), 'kitchen.ticket', { ...ticket });
-  realtime.emit(rooms.branchPrintHub(tenantId, ticket.branchId), 'print.job', {
-    jobId: `kitchen:${ticket.orderId}`,
-    kind: 'kitchen_ticket',
-    orderId: ticket.orderId,
-  });
 }
 
 const kitchenOrder = new Set<string>(KITCHEN_ORDER_STATUSES);

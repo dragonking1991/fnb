@@ -43,6 +43,7 @@ import { PayoutAccountsController } from './modules/payments/payout-accounts.con
 import { PayoutAccountsService } from './modules/payments/payout-accounts.service.js';
 import { SettlementService } from './modules/payments/settlement.service.js';
 import { WebhooksController } from './modules/payments/webhooks.controller.js';
+import { PrintingController } from './modules/printing/printing.controller.js';
 import { PublicQrController } from './modules/public-qr/public-qr.controller.js';
 import { PublicQrService } from './modules/public-qr/public-qr.service.js';
 import { QrProbeLimiter } from './modules/public-qr/qr-probe-limiter.js';
@@ -141,7 +142,7 @@ class FloorModule {}
   imports: [AuthModule],
   controllers: [OrdersController, TableOpsController],
   providers: [OrdersService, TableOpsService, ApprovalService],
-  exports: [OrdersService],
+  exports: [OrdersService, TableOpsService],
 })
 class OrdersModule {}
 
@@ -174,6 +175,10 @@ class VoiceModule {}
 @Module({ controllers: [KitchenController], providers: [KitchenService] })
 class KitchenModule {}
 
+/** Print hub: jobs filed by the API, claimed once by a hub device. */
+@Module({ imports: [OrdersModule], controllers: [PrintingController] })
+class PrintingModule {}
+
 /** Feature modules mirror the product modules in @fnb/contracts MODULE_CATALOG. */
 export const FEATURE_MODULES = [
   HealthModule,
@@ -192,6 +197,7 @@ export const FEATURE_MODULES = [
   RealtimeModule,
   VoiceModule,
   KitchenModule,
+  PrintingModule,
 ];
 
 @Module({})

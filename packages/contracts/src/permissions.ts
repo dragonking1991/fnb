@@ -42,7 +42,6 @@ export const PERMISSIONS = {
 
   'payment.collect': { module: 'payments', sensitive: false },
   'payment.refund': { module: 'payments', sensitive: true },
-  'payment.confirm_manual_transfer': { module: 'payments', sensitive: true },
 
   'printer.manage': { module: 'printing', sensitive: false },
 
@@ -50,6 +49,7 @@ export const PERMISSIONS = {
   'kitchen.update_status': { module: 'kitchen', sensitive: false },
 
   'payout_account.manage': { module: 'vietqr', sensitive: true },
+  'payment.confirm_manual_transfer': { module: 'vietqr', sensitive: true },
 
   'shift.open': { module: 'shifts', sensitive: false },
   'shift.close': { module: 'shifts', sensitive: false },

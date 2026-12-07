@@ -8,6 +8,7 @@ import {
   type KitchenTicketView,
   type OrderView,
   type PendingQrOrderView,
+  type PrintJobEvent,
 } from '@fnb/contracts';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
@@ -19,6 +20,7 @@ import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
 import { readKitchenTickets } from '../kitchen/kitchen.queries.js';
 import { announceKitchenTicket } from '../kitchen/kitchen.service.js';
+import { announcePrintJob, queueAutoPrint } from '../printing/print-jobs.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { claimIdempotencyKey, requestHash, storeIdempotentResponse } from './idempotency.js';
 import { OrdersService } from './orders.service.js';
@@ -50,11 +52,16 @@ export class OrdersController {
       });
     const scope = `orders.create:${principal.userId}`;
 
-    const { order, replay, ticket } = await this.db.withTenant(
+    const { order, replay, ticket, print } = await this.db.withTenant(
       contextOf(principal, params.branchId),
       async (
         trx,
-      ): Promise<{ order: OrderView; replay: boolean; ticket?: KitchenTicketView | undefined }> => {
+      ): Promise<{
+        order: OrderView;
+        replay: boolean;
+        ticket?: KitchenTicketView | undefined;
+        print?: PrintJobEvent | null;
+      }> => {
         const claim = await claimIdempotencyKey<OrderView>(
           trx,
           principal.tenantId,
@@ -85,7 +92,20 @@ export class OrdersController {
           requestId: client.requestId,
         });
         const [ticket] = await readKitchenTickets(trx, params.branchId, { orderId: created.id });
-        return { order: created, replay: false, ticket };
+        const print = ticket
+          ? await queueAutoPrint(
+              trx,
+              {
+                tenantId: principal.tenantId,
+                branchId: params.branchId,
+                kind: 'kitchen_ticket',
+                orderIds: [created.id],
+                requestedBy: principal.userId,
+              },
+              'printKitchenTicketOnSend',
+            )
+          : null;
+        return { order: created, replay: false, ticket, print };
       },
     );
 
@@ -101,6 +121,7 @@ export class OrdersController {
           ...ticket,
         });
       }
+      announcePrintJob(this.realtime, principal.tenantId, print);
     }
     return order;
   }
@@ -199,7 +220,20 @@ export class OrdersController {
         requestId: client.requestId,
       });
       const [ticket] = await readKitchenTickets(trx, params.branchId, { orderId: order.id });
-      return { order, replay: false, ticket };
+      const print = ticket
+        ? await queueAutoPrint(
+            trx,
+            {
+              tenantId: principal.tenantId,
+              branchId: params.branchId,
+              kind: 'kitchen_ticket',
+              orderIds: [order.id],
+              requestedBy: principal.userId,
+            },
+            'printKitchenTicketOnSend',
+          )
+        : null;
+      return { order, replay: false, ticket, print };
     });
     if (!result.replay) {
       this.realtime.emit(rooms.branchStaff(principal.tenantId, params.branchId), 'order.updated', {
@@ -213,6 +247,7 @@ export class OrdersController {
           branchId: params.branchId,
           ...result.ticket,
         });
+      if ('print' in result) announcePrintJob(this.realtime, principal.tenantId, result.print);
     }
     return result.order;
   }

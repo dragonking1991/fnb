@@ -52,6 +52,7 @@ class AppConfig {
     required this.nav,
     required this.textOverrides,
     required this.configVersion,
+    this.moduleSettings = const {},
   });
 
   /// Defensive parsing: unexpected shapes throw [FormatException].
@@ -91,6 +92,12 @@ class AppConfig {
         for (final m in _list(root['modules'], 'modules'))
           _string(_map(m, 'module')['key'], 'module.key'),
       },
+      moduleSettings: {
+        for (final m in _list(root['modules'], 'modules'))
+          _string(_map(m, 'module')['key'], 'module.key'): Map.unmodifiable(
+            _map(_map(m, 'module')['settings'] ?? const <String, Object?>{}, 'module.settings'),
+          ),
+      },
       nav: [
         for (final n in _list(root['nav'], 'nav'))
           NavItem(
@@ -122,6 +129,9 @@ class AppConfig {
   final Set<String> permissions;
   final List<Branch> branches;
   final Set<String> modules;
+
+  /// Settings of each enabled module, as the business saved them.
+  final Map<String, Map<String, Object?>> moduleSettings;
   final List<NavItem> nav;
   final Map<String, Map<String, String>> textOverrides;
   final String configVersion;

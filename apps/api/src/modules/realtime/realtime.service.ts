@@ -47,6 +47,16 @@ export class RealtimeService {
     this.server?.to(room as string | string[]).emit(event, payload);
   }
 
+  /** Whether a socket is in the room right now (e.g. a print hub of the branch is online). */
+  async hasMembers(room: string): Promise<boolean> {
+    if (!this.server) return false;
+    try {
+      return (await this.server.in(room).fetchSockets()).length > 0;
+    } catch {
+      return false;
+    }
+  }
+
   /**
    * Roles, permissions or branches of these users changed. Rooms are chosen
    * at connect time, so their sockets are closed; clients reload their

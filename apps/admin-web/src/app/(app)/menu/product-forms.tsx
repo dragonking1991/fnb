@@ -3,8 +3,10 @@
 import {
   MENU_LIMITS,
   ORDER_LIMITS,
+  PRINT_STATIONS,
   VND_MAX,
   type MenuAdminCategoryView,
+  type PrintStation,
   type MenuAdminProductView,
   type MenuAdminView,
 } from '@fnb/contracts';
@@ -23,7 +25,7 @@ import { DialogBody, DialogFooter, Notice } from '@/components/dialog';
 import { useI18n } from '@/components/i18n-provider';
 import { Badge, Button, Field, Input, Select, cx } from '@/components/ui';
 import { FormFooter, PriceInput, SwitchField } from './form-parts';
-import { amountText, fieldError, parseVnd, ruleText } from './menu-utils';
+import { STATION_ICONS, amountText, fieldError, parseVnd, ruleText } from './menu-utils';
 
 export type MenuDone = (menu: MenuAdminView, message: string) => void;
 
@@ -43,6 +45,7 @@ export function CategoryForm({
   const { t } = useI18n();
   const [name, setName] = useState(category?.name ?? '');
   const [isActive, setIsActive] = useState(category?.isActive ?? true);
+  const [station, setStation] = useState<PrintStation>(category?.station ?? 'kitchen');
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
 
@@ -57,6 +60,7 @@ export function CategoryForm({
       ? {
           ...(next !== category.name ? { name: next } : {}),
           ...(isActive !== category.isActive ? { isActive } : {}),
+          ...(station !== category.station ? { station } : {}),
         }
       : null;
     if (changes && Object.keys(changes).length === 0) {
@@ -67,7 +71,7 @@ export function CategoryForm({
     setErrors({});
     const result = category
       ? await updateCategoryAction(category.id, changes)
-      : await createCategoryAction({ name: next });
+      : await createCategoryAction({ name: next, station });
     setBusy(false);
     if (result.ok) {
       onDone(
@@ -108,6 +112,44 @@ export function CategoryForm({
             onChange={(event) => setName(event.target.value)}
           />
         </Field>
+        <fieldset>
+          <legend className="text-sm font-medium text-fg">{t('menu.categoryForm.station')}</legend>
+          <p className="mt-0.5 text-xs text-fg-muted">{t('menu.categoryForm.stationHint')}</p>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {PRINT_STATIONS.map((value) => {
+              const StationIcon = STATION_ICONS[value];
+              return (
+                <label
+                  key={value}
+                  className={cx(
+                    'flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3',
+                    station === value ? 'border-primary bg-primary-soft/40' : 'border-line',
+                  )}
+                >
+                  <input
+                    type="radio"
+                    name="category-station"
+                    className="mt-0.5 size-4 accent-primary"
+                    checked={station === value}
+                    onChange={() => setStation(value)}
+                  />
+                  <StationIcon
+                    className="mt-0.5 size-4 shrink-0 text-fg-muted"
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm">
+                    <span className="block font-semibold text-fg">
+                      {t(`menu.categoryForm.stations.${value}`)}
+                    </span>
+                    <span className="text-xs text-fg-muted">
+                      {t(`menu.categoryForm.stationHints.${value}`)}
+                    </span>
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
         {category ? (
           <SwitchField
             label={t('menu.categoryForm.active')}

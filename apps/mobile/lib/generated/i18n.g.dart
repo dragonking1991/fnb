@@ -75,13 +75,15 @@ const Map<String, Map<String, String>> kMessages = {
     'auditLog.actions.payment.cash_collected': 'Thu tiền mặt',
     'auditLog.actions.payment.collected': 'Thu tiền',
     'auditLog.actions.payment.intent_created': 'Tạo mã VietQR',
-    'auditLog.actions.payment.review_ignored': 'Bỏ qua giao dịch',
+    'auditLog.actions.payment.review_dismissed': 'Bỏ qua giao dịch',
     'auditLog.actions.payment.review_matched': 'Duyệt giao dịch vào đơn',
     'auditLog.actions.payment.review_required': 'Giao dịch cần duyệt',
     'auditLog.actions.payment.succeeded': 'Nhận chuyển khoản tự động',
     'auditLog.actions.payout_account.created': 'Thêm tài khoản nhận tiền',
     'auditLog.actions.payout_account.disabled': 'Tắt tài khoản nhận tiền',
     'auditLog.actions.payout_account.verified': 'Xác minh tài khoản nhận tiền',
+    'auditLog.actions.print.bill_requested': 'In phiếu tạm tính',
+    'auditLog.actions.print.reprinted': 'In lại',
     'auditLog.actions.report.exported': 'Xuất báo cáo CSV',
     'auditLog.actions.role.created': 'Tạo vai trò',
     'auditLog.actions.role.deleted': 'Xoá vai trò',
@@ -118,6 +120,7 @@ const Map<String, Map<String, String>> kMessages = {
     'auditLog.domains.order': 'Đơn hàng',
     'auditLog.domains.payment': 'Thanh toán',
     'auditLog.domains.payout_account': 'Tài khoản nhận tiền',
+    'auditLog.domains.print': 'In ấn',
     'auditLog.domains.report': 'Báo cáo',
     'auditLog.domains.role': 'Vai trò',
     'auditLog.domains.settings': 'Cài đặt',
@@ -400,6 +403,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.payout_account_exists': 'Tài khoản này đã có trong danh sách.',
     'errors.payout_request_expired': 'Yêu cầu đã quá hạn duyệt. Hãy tạo lại yêu cầu mới.',
     'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
+    'errors.print_job_claimed': 'Một máy in hub khác đã in phiếu này.',
     'errors.product_name_taken': 'Thực đơn đã có món cùng tên.',
     'errors.qr_round_pending': 'Bàn còn đơn QR chờ xác nhận. Hãy xác nhận hoặc từ chối đơn đó trước.',
     'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
@@ -584,6 +588,7 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.category.empty': 'Chưa có món nào trong danh mục này.',
     'menu.category.moveDown': 'Đưa {name} xuống dưới',
     'menu.category.moveUp': 'Đưa {name} lên trên',
+    'menu.category.station': 'Nơi chế biến: {station}',
     'menu.categoryForm.active': 'Hiện trên thực đơn',
     'menu.categoryForm.activeHint': 'Tắt để ẩn cả danh mục và các món bên trong khỏi thực đơn bán hàng.',
     'menu.categoryForm.create': 'Tạo danh mục',
@@ -595,6 +600,12 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.categoryForm.nameHint': 'VD: Cà phê, Trà sữa, Món chính.',
     'menu.categoryForm.nameRequired': 'Vui lòng nhập tên danh mục.',
     'menu.categoryForm.saved': 'Đã lưu danh mục {name}.',
+    'menu.categoryForm.station': 'Nơi chế biến',
+    'menu.categoryForm.stationHint': 'Phiếu bếp của các món này sẽ in tại đây.',
+    'menu.categoryForm.stationHints.bar': 'Đồ uống, tráng miệng',
+    'menu.categoryForm.stationHints.kitchen': 'Món ăn, món nóng',
+    'menu.categoryForm.stations.bar': 'Quầy bar',
+    'menu.categoryForm.stations.kitchen': 'Bếp',
     'menu.deleteCategory.blocked.one': 'Danh mục còn {count} món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
     'menu.deleteCategory.blocked.other': 'Danh mục còn {count} món (kể cả món đã ẩn). Hãy chuyển các món sang danh mục khác trước khi xoá.',
     'menu.deleteCategory.confirm': 'Xoá danh mục',
@@ -783,6 +794,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.plans.standard': 'Tiêu chuẩn',
     'modules.printing.description': 'In phiếu bếp và hoá đơn qua máy in LAN',
     'modules.printing.name': 'In ấn',
+    'modules.printing.settings.printKitchenTicketOnSend': 'In phiếu bếp khi gửi món',
+    'modules.printing.settings.printReceiptOnPayment': 'In hoá đơn khi thanh toán xong',
     'modules.qr_ordering.description': 'Khách tự gọi món bằng điện thoại, nhân viên xác nhận',
     'modules.qr_ordering.name': 'Gọi món QR tại bàn',
     'modules.qr_ordering.settings.autoConfirm': 'Tự xác nhận đơn của khách (gửi thẳng xuống bếp)',
@@ -1037,15 +1050,62 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.surfaceHint.waiter': 'Gọi món tại bàn và nhận yêu cầu từ mã QR',
     'pos.switchSurface': 'Đổi chế độ làm việc',
     'printing.add': 'Thêm máy in',
+    'printing.billQueued': 'Chưa có trạm in nào hoạt động. Phiếu sẽ in khi trạm in kết nối.',
+    'printing.billSent': 'Đã gửi phiếu tạm tính tới máy in',
+    'printing.doc.bill': 'PHIẾU TẠM TÍNH',
+    'printing.doc.method.bank_transfer': 'Chuyển khoản',
+    'printing.doc.method.card': 'Thẻ',
+    'printing.doc.method.cash': 'Tiền mặt',
+    'printing.doc.method.other': 'Khác',
+    'printing.doc.notReceipt': 'Phiếu tạm tính - chưa phải hoá đơn thanh toán',
+    'printing.doc.note': 'Ghi chú: {note}',
+    'printing.doc.receipt': 'HOÁ ĐƠN THANH TOÁN',
+    'printing.doc.staff': 'Nhân viên: {name}',
+    'printing.doc.table': 'Bàn: {table}',
+    'printing.doc.thanks': 'Cảm ơn quý khách, hẹn gặp lại!',
+    'printing.doc.time': 'Giờ: {time}',
+    'printing.doc.total': 'TỔNG CỘNG (VNĐ)',
+    'printing.doc.voided': 'ĐÃ HUỶ',
+    'printing.failedToast': '{kind} cho {table} chưa in được.',
+    'printing.hub.blocked': 'Chỉ in khi người có quyền thu tiền đang đăng nhập trên thiết bị này và mô-đun Máy in đang bật.',
+    'printing.hub.enable': 'Dùng thiết bị này làm trạm in',
+    'printing.hub.hint': 'Thiết bị này in phiếu bếp, phiếu tạm tính và hoá đơn của chi nhánh. Hãy cắm sạc và kết nối Wi-Fi của quán.',
+    'printing.hub.offline': 'Trạm in đang chờ kết nối…',
+    'printing.hub.online': 'Trạm in đang bật và chờ lệnh in.',
+    'printing.hub.title': 'Trạm in',
     'printing.invalidIp': 'Chỉ cho phép máy in trong mạng nội bộ (VD: 192.168.1.200).',
     'printing.invalidPort': 'Chỉ cho phép cổng máy in 9100.',
     'printing.ipAddress': 'Địa chỉ IP',
+    'printing.kind.bill': 'Phiếu tạm tính',
+    'printing.kind.kitchen_ticket': 'Phiếu bếp',
+    'printing.kind.receipt': 'Hoá đơn',
+    'printing.noPrinter': 'Chưa cài máy in cho loại phiếu này.',
+    'printing.notSet': 'Chưa cài đặt',
+    'printing.paperMm': '{mm} mm',
+    'printing.paperWidth': 'Khổ giấy',
     'printing.port': 'Cổng',
+    'printing.printBill': 'In tạm tính',
+    'printing.raster': 'In dạng ảnh',
+    'printing.rasterHint': 'Giữ dấu tiếng Việt. Tắt nếu máy in chỉ in được chữ thường.',
+    'printing.recent.empty': 'Thiết bị này chưa in phiếu nào.',
+    'printing.recent.failed': 'Lỗi in',
+    'printing.recent.printed': 'Đã in',
+    'printing.recent.printing': 'Đang in…',
+    'printing.recent.reprint': 'In lại',
+    'printing.recent.reprintQueued': 'Đã gửi lệnh in lại tới trạm in',
+    'printing.recent.title': 'In gần đây',
+    'printing.remove': 'Gỡ máy in',
+    'printing.removed': 'Đã gỡ máy in',
     'printing.reprintMark': 'IN LẠI #{count}',
+    'printing.saved': 'Đã lưu máy in',
     'printing.station.bar': 'Quầy bar',
     'printing.station.cashier': 'Thu ngân',
     'printing.station.kitchen': 'Bếp',
+    'printing.stationHint.bar': 'Phiếu đồ uống. Chưa có máy in bar thì in ở bếp.',
+    'printing.stationHint.cashier': 'Phiếu tạm tính và hoá đơn',
+    'printing.stationHint.kitchen': 'Phiếu bếp',
     'printing.testPrint': 'In thử',
+    'printing.testSample': 'Cà phê sữa đá — kiểm tra dấu tiếng Việt',
     'printing.testSent': 'Đã gửi phiếu in thử',
     'printing.title': 'Máy in',
     'printing.unreachable': 'Không kết nối được máy in. Kiểm tra địa chỉ IP và nguồn máy in.',
@@ -1376,13 +1436,15 @@ const Map<String, Map<String, String>> kMessages = {
     'auditLog.actions.payment.cash_collected': 'Collected cash',
     'auditLog.actions.payment.collected': 'Collected payment',
     'auditLog.actions.payment.intent_created': 'Created VietQR code',
-    'auditLog.actions.payment.review_ignored': 'Dismissed transfer',
+    'auditLog.actions.payment.review_dismissed': 'Dismissed transfer',
     'auditLog.actions.payment.review_matched': 'Matched transfer to order',
     'auditLog.actions.payment.review_required': 'Transfer needs review',
     'auditLog.actions.payment.succeeded': 'Transfer confirmed automatically',
     'auditLog.actions.payout_account.created': 'Added payout account',
     'auditLog.actions.payout_account.disabled': 'Disabled payout account',
     'auditLog.actions.payout_account.verified': 'Verified payout account',
+    'auditLog.actions.print.bill_requested': 'Printed provisional bill',
+    'auditLog.actions.print.reprinted': 'Reprinted',
     'auditLog.actions.report.exported': 'Exported CSV report',
     'auditLog.actions.role.created': 'Created role',
     'auditLog.actions.role.deleted': 'Deleted role',
@@ -1419,6 +1481,7 @@ const Map<String, Map<String, String>> kMessages = {
     'auditLog.domains.order': 'Orders',
     'auditLog.domains.payment': 'Payments',
     'auditLog.domains.payout_account': 'Payout accounts',
+    'auditLog.domains.print': 'Printing',
     'auditLog.domains.report': 'Reports',
     'auditLog.domains.role': 'Roles',
     'auditLog.domains.settings': 'Settings',
@@ -1701,6 +1764,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.payout_account_exists': 'This account is already on the list.',
     'errors.payout_request_expired': 'The approval window has passed. Create a new request.',
     'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
+    'errors.print_job_claimed': 'Another print hub has already printed this.',
     'errors.product_name_taken': 'The menu already has an item with this name.',
     'errors.qr_round_pending': 'The table has a QR order waiting for confirmation. Confirm or reject it first.',
     'errors.rate_limited': 'Too many requests. Please slow down.',
@@ -1885,6 +1949,7 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.category.empty': 'No items in this category yet.',
     'menu.category.moveDown': 'Move {name} down',
     'menu.category.moveUp': 'Move {name} up',
+    'menu.category.station': 'Prepared at: {station}',
     'menu.categoryForm.active': 'Show on the menu',
     'menu.categoryForm.activeHint': 'Turn off to hide the category and every item in it from the menu.',
     'menu.categoryForm.create': 'Create category',
@@ -1896,6 +1961,12 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.categoryForm.nameHint': 'e.g. Coffee, Milk tea, Mains.',
     'menu.categoryForm.nameRequired': 'Enter a category name.',
     'menu.categoryForm.saved': 'Category {name} saved.',
+    'menu.categoryForm.station': 'Prepared at',
+    'menu.categoryForm.stationHint': 'Kitchen tickets for these items print at this station.',
+    'menu.categoryForm.stationHints.bar': 'Drinks, desserts',
+    'menu.categoryForm.stationHints.kitchen': 'Food, hot dishes',
+    'menu.categoryForm.stations.bar': 'Bar',
+    'menu.categoryForm.stations.kitchen': 'Kitchen',
     'menu.deleteCategory.blocked.one': 'This category still has {count} item, hidden ones included. Move it to another category before deleting.',
     'menu.deleteCategory.blocked.other': 'This category still has {count} items, hidden ones included. Move them to another category before deleting.',
     'menu.deleteCategory.confirm': 'Delete category',
@@ -2084,6 +2155,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.plans.standard': 'Standard',
     'modules.printing.description': 'Kitchen tickets and receipts on LAN printers',
     'modules.printing.name': 'Printing',
+    'modules.printing.settings.printKitchenTicketOnSend': 'Print a kitchen ticket when a round is sent',
+    'modules.printing.settings.printReceiptOnPayment': 'Print a receipt when a payment settles the bill',
     'modules.qr_ordering.description': 'Guests order from their phone, staff confirm',
     'modules.qr_ordering.name': 'QR table ordering',
     'modules.qr_ordering.settings.autoConfirm': 'Confirm guest orders automatically (straight to the kitchen)',
@@ -2338,15 +2411,62 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.surfaceHint.waiter': 'Take orders at the table and handle QR requests',
     'pos.switchSurface': 'Switch work mode',
     'printing.add': 'Add printer',
+    'printing.billQueued': 'No print hub is online. The bill prints when one connects.',
+    'printing.billSent': 'Bill sent to the printer',
+    'printing.doc.bill': 'PROVISIONAL BILL',
+    'printing.doc.method.bank_transfer': 'Bank transfer',
+    'printing.doc.method.card': 'Card',
+    'printing.doc.method.cash': 'Cash',
+    'printing.doc.method.other': 'Other',
+    'printing.doc.notReceipt': 'Provisional - not a payment receipt',
+    'printing.doc.note': 'Note: {note}',
+    'printing.doc.receipt': 'RECEIPT',
+    'printing.doc.staff': 'Staff: {name}',
+    'printing.doc.table': 'Table: {table}',
+    'printing.doc.thanks': 'Thank you and see you again!',
+    'printing.doc.time': 'Time: {time}',
+    'printing.doc.total': 'TOTAL (VND)',
+    'printing.doc.voided': 'VOIDED',
+    'printing.failedToast': '{kind} for {table} didn\'t print.',
+    'printing.hub.blocked': 'Print jobs run only while someone who can take payments is signed in here and the Printing module is on.',
+    'printing.hub.enable': 'Use this device as the print hub',
+    'printing.hub.hint': 'This device prints the branch\'s kitchen tickets, bills and receipts. Keep it plugged in and on the shop\'s Wi-Fi.',
+    'printing.hub.offline': 'Print hub is waiting for the connection…',
+    'printing.hub.online': 'Print hub is on and listening for print jobs.',
+    'printing.hub.title': 'Print hub',
     'printing.invalidIp': 'Only printers on the local network are allowed (e.g. 192.168.1.200).',
     'printing.invalidPort': 'Only printer port 9100 is allowed.',
     'printing.ipAddress': 'IP address',
+    'printing.kind.bill': 'Bill',
+    'printing.kind.kitchen_ticket': 'Kitchen ticket',
+    'printing.kind.receipt': 'Receipt',
+    'printing.noPrinter': 'No printer is set up for this ticket.',
+    'printing.notSet': 'Not set',
+    'printing.paperMm': '{mm} mm',
+    'printing.paperWidth': 'Paper width',
     'printing.port': 'Port',
+    'printing.printBill': 'Print bill',
+    'printing.raster': 'Print as image',
+    'printing.rasterHint': 'Keeps Vietnamese accents. Turn off for printers that only print plain text.',
+    'printing.recent.empty': 'Nothing has been printed on this device yet.',
+    'printing.recent.failed': 'Failed',
+    'printing.recent.printed': 'Printed',
+    'printing.recent.printing': 'Printing…',
+    'printing.recent.reprint': 'Reprint',
+    'printing.recent.reprintQueued': 'Reprint sent to the print hub',
+    'printing.recent.title': 'Recent prints',
+    'printing.remove': 'Remove printer',
+    'printing.removed': 'Printer removed',
     'printing.reprintMark': 'REPRINT #{count}',
+    'printing.saved': 'Printer saved',
     'printing.station.bar': 'Bar',
     'printing.station.cashier': 'Cashier',
     'printing.station.kitchen': 'Kitchen',
+    'printing.stationHint.bar': 'Drink tickets. Without a bar printer they print in the kitchen.',
+    'printing.stationHint.cashier': 'Bills and receipts',
+    'printing.stationHint.kitchen': 'Kitchen tickets',
     'printing.testPrint': 'Test print',
+    'printing.testSample': 'Cà phê sữa đá — Vietnamese accents test',
     'printing.testSent': 'Test ticket sent',
     'printing.title': 'Printers',
     'printing.unreachable': 'Couldn\'t reach the printer. Check its IP address and power.',
@@ -2774,13 +2894,15 @@ abstract final class T {
   static const String auditLogActionsPaymentCashCollected = 'auditLog.actions.payment.cash_collected';
   static const String auditLogActionsPaymentCollected = 'auditLog.actions.payment.collected';
   static const String auditLogActionsPaymentIntentCreated = 'auditLog.actions.payment.intent_created';
-  static const String auditLogActionsPaymentReviewIgnored = 'auditLog.actions.payment.review_ignored';
+  static const String auditLogActionsPaymentReviewDismissed = 'auditLog.actions.payment.review_dismissed';
   static const String auditLogActionsPaymentReviewMatched = 'auditLog.actions.payment.review_matched';
   static const String auditLogActionsPaymentReviewRequired = 'auditLog.actions.payment.review_required';
   static const String auditLogActionsPaymentSucceeded = 'auditLog.actions.payment.succeeded';
   static const String auditLogActionsPayoutAccountCreated = 'auditLog.actions.payout_account.created';
   static const String auditLogActionsPayoutAccountDisabled = 'auditLog.actions.payout_account.disabled';
   static const String auditLogActionsPayoutAccountVerified = 'auditLog.actions.payout_account.verified';
+  static const String auditLogActionsPrintBillRequested = 'auditLog.actions.print.bill_requested';
+  static const String auditLogActionsPrintReprinted = 'auditLog.actions.print.reprinted';
   static const String auditLogActionsReportExported = 'auditLog.actions.report.exported';
   static const String auditLogActionsRoleCreated = 'auditLog.actions.role.created';
   static const String auditLogActionsRoleDeleted = 'auditLog.actions.role.deleted';
@@ -2817,6 +2939,7 @@ abstract final class T {
   static const String auditLogDomainsOrder = 'auditLog.domains.order';
   static const String auditLogDomainsPayment = 'auditLog.domains.payment';
   static const String auditLogDomainsPayoutAccount = 'auditLog.domains.payout_account';
+  static const String auditLogDomainsPrint = 'auditLog.domains.print';
   static const String auditLogDomainsReport = 'auditLog.domains.report';
   static const String auditLogDomainsRole = 'auditLog.domains.role';
   static const String auditLogDomainsSettings = 'auditLog.domains.settings';
@@ -3099,6 +3222,7 @@ abstract final class T {
   static const String errorsPayoutAccountExists = 'errors.payout_account_exists';
   static const String errorsPayoutRequestExpired = 'errors.payout_request_expired';
   static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
+  static const String errorsPrintJobClaimed = 'errors.print_job_claimed';
   static const String errorsProductNameTaken = 'errors.product_name_taken';
   static const String errorsQrRoundPending = 'errors.qr_round_pending';
   static const String errorsRateLimited = 'errors.rate_limited';
@@ -3283,6 +3407,7 @@ abstract final class T {
   static const String menuCategoryEmpty = 'menu.category.empty';
   static const String menuCategoryMoveDown = 'menu.category.moveDown';
   static const String menuCategoryMoveUp = 'menu.category.moveUp';
+  static const String menuCategoryStation = 'menu.category.station';
   static const String menuCategoryFormActive = 'menu.categoryForm.active';
   static const String menuCategoryFormActiveHint = 'menu.categoryForm.activeHint';
   static const String menuCategoryFormCreate = 'menu.categoryForm.create';
@@ -3294,6 +3419,12 @@ abstract final class T {
   static const String menuCategoryFormNameHint = 'menu.categoryForm.nameHint';
   static const String menuCategoryFormNameRequired = 'menu.categoryForm.nameRequired';
   static const String menuCategoryFormSaved = 'menu.categoryForm.saved';
+  static const String menuCategoryFormStation = 'menu.categoryForm.station';
+  static const String menuCategoryFormStationHint = 'menu.categoryForm.stationHint';
+  static const String menuCategoryFormStationHintsBar = 'menu.categoryForm.stationHints.bar';
+  static const String menuCategoryFormStationHintsKitchen = 'menu.categoryForm.stationHints.kitchen';
+  static const String menuCategoryFormStationsBar = 'menu.categoryForm.stations.bar';
+  static const String menuCategoryFormStationsKitchen = 'menu.categoryForm.stations.kitchen';
   static const String menuDeleteCategoryBlockedOne = 'menu.deleteCategory.blocked.one';
   static const String menuDeleteCategoryBlockedOther = 'menu.deleteCategory.blocked.other';
   static const String menuDeleteCategoryConfirm = 'menu.deleteCategory.confirm';
@@ -3482,6 +3613,8 @@ abstract final class T {
   static const String modulesPlansStandard = 'modules.plans.standard';
   static const String modulesPrintingDescription = 'modules.printing.description';
   static const String modulesPrintingName = 'modules.printing.name';
+  static const String modulesPrintingSettingsPrintKitchenTicketOnSend = 'modules.printing.settings.printKitchenTicketOnSend';
+  static const String modulesPrintingSettingsPrintReceiptOnPayment = 'modules.printing.settings.printReceiptOnPayment';
   static const String modulesQrOrderingDescription = 'modules.qr_ordering.description';
   static const String modulesQrOrderingName = 'modules.qr_ordering.name';
   static const String modulesQrOrderingSettingsAutoConfirm = 'modules.qr_ordering.settings.autoConfirm';
@@ -3736,15 +3869,62 @@ abstract final class T {
   static const String posSurfaceHintWaiter = 'pos.surfaceHint.waiter';
   static const String posSwitchSurface = 'pos.switchSurface';
   static const String printingAdd = 'printing.add';
+  static const String printingBillQueued = 'printing.billQueued';
+  static const String printingBillSent = 'printing.billSent';
+  static const String printingDocBill = 'printing.doc.bill';
+  static const String printingDocMethodBankTransfer = 'printing.doc.method.bank_transfer';
+  static const String printingDocMethodCard = 'printing.doc.method.card';
+  static const String printingDocMethodCash = 'printing.doc.method.cash';
+  static const String printingDocMethodOther = 'printing.doc.method.other';
+  static const String printingDocNotReceipt = 'printing.doc.notReceipt';
+  static const String printingDocNote = 'printing.doc.note';
+  static const String printingDocReceipt = 'printing.doc.receipt';
+  static const String printingDocStaff = 'printing.doc.staff';
+  static const String printingDocTable = 'printing.doc.table';
+  static const String printingDocThanks = 'printing.doc.thanks';
+  static const String printingDocTime = 'printing.doc.time';
+  static const String printingDocTotal = 'printing.doc.total';
+  static const String printingDocVoided = 'printing.doc.voided';
+  static const String printingFailedToast = 'printing.failedToast';
+  static const String printingHubBlocked = 'printing.hub.blocked';
+  static const String printingHubEnable = 'printing.hub.enable';
+  static const String printingHubHint = 'printing.hub.hint';
+  static const String printingHubOffline = 'printing.hub.offline';
+  static const String printingHubOnline = 'printing.hub.online';
+  static const String printingHubTitle = 'printing.hub.title';
   static const String printingInvalidIp = 'printing.invalidIp';
   static const String printingInvalidPort = 'printing.invalidPort';
   static const String printingIpAddress = 'printing.ipAddress';
+  static const String printingKindBill = 'printing.kind.bill';
+  static const String printingKindKitchenTicket = 'printing.kind.kitchen_ticket';
+  static const String printingKindReceipt = 'printing.kind.receipt';
+  static const String printingNoPrinter = 'printing.noPrinter';
+  static const String printingNotSet = 'printing.notSet';
+  static const String printingPaperMm = 'printing.paperMm';
+  static const String printingPaperWidth = 'printing.paperWidth';
   static const String printingPort = 'printing.port';
+  static const String printingPrintBill = 'printing.printBill';
+  static const String printingRaster = 'printing.raster';
+  static const String printingRasterHint = 'printing.rasterHint';
+  static const String printingRecentEmpty = 'printing.recent.empty';
+  static const String printingRecentFailed = 'printing.recent.failed';
+  static const String printingRecentPrinted = 'printing.recent.printed';
+  static const String printingRecentPrinting = 'printing.recent.printing';
+  static const String printingRecentReprint = 'printing.recent.reprint';
+  static const String printingRecentReprintQueued = 'printing.recent.reprintQueued';
+  static const String printingRecentTitle = 'printing.recent.title';
+  static const String printingRemove = 'printing.remove';
+  static const String printingRemoved = 'printing.removed';
   static const String printingReprintMark = 'printing.reprintMark';
+  static const String printingSaved = 'printing.saved';
   static const String printingStationBar = 'printing.station.bar';
   static const String printingStationCashier = 'printing.station.cashier';
   static const String printingStationKitchen = 'printing.station.kitchen';
+  static const String printingStationHintBar = 'printing.stationHint.bar';
+  static const String printingStationHintCashier = 'printing.stationHint.cashier';
+  static const String printingStationHintKitchen = 'printing.stationHint.kitchen';
   static const String printingTestPrint = 'printing.testPrint';
+  static const String printingTestSample = 'printing.testSample';
   static const String printingTestSent = 'printing.testSent';
   static const String printingTitle = 'printing.title';
   static const String printingUnreachable = 'printing.unreachable';

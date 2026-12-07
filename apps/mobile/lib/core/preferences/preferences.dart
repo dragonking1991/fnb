@@ -21,8 +21,28 @@ abstract final class PrefKeys {
   static const locale = 'fnb.locale';
   static const surface = 'fnb.surface';
   static const printerHost = 'fnb.printer.host';
+  static const printerPaper = 'fnb.printer.paper';
+  static const kitchenPrinterHost = 'fnb.printer.kitchen.host';
+  static const kitchenPrinterPaper = 'fnb.printer.kitchen.paper';
+  static const barPrinterHost = 'fnb.printer.bar.host';
+  static const barPrinterPaper = 'fnb.printer.bar.paper';
+  static const printHub = 'fnb.print.hub';
+  static const printRaster = 'fnb.print.raster';
   static const kitchenAutoRead = 'fnb.kitchen.autoRead';
-  static const all = {theme, locale, surface, printerHost, kitchenAutoRead};
+  static const all = {
+    theme,
+    locale,
+    surface,
+    printerHost,
+    printerPaper,
+    kitchenPrinterHost,
+    kitchenPrinterPaper,
+    barPrinterHost,
+    barPrinterPaper,
+    printHub,
+    printRaster,
+    kitchenAutoRead,
+  };
 }
 
 class Preferences {

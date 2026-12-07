@@ -178,7 +178,66 @@
     "testPrint": "In thử",
     "reprintMark": "IN LẠI #{count}",
     "testSent": "Đã gửi phiếu in thử",
-    "unreachable": "Không kết nối được máy in. Kiểm tra địa chỉ IP và nguồn máy in."
+    "unreachable": "Không kết nối được máy in. Kiểm tra địa chỉ IP và nguồn máy in.",
+    "hub": {
+      "title": "Trạm in",
+      "hint": "Thiết bị này in phiếu bếp, phiếu tạm tính và hoá đơn của chi nhánh. Hãy cắm sạc và kết nối Wi-Fi của quán.",
+      "enable": "Dùng thiết bị này làm trạm in",
+      "online": "Trạm in đang bật và chờ lệnh in.",
+      "offline": "Trạm in đang chờ kết nối…",
+      "blocked": "Chỉ in khi người có quyền thu tiền đang đăng nhập trên thiết bị này và mô-đun Máy in đang bật."
+    },
+    "raster": "In dạng ảnh",
+    "rasterHint": "Giữ dấu tiếng Việt. Tắt nếu máy in chỉ in được chữ thường.",
+    "paperWidth": "Khổ giấy",
+    "paperMm": "{mm} mm",
+    "stationHint": {
+      "cashier": "Phiếu tạm tính và hoá đơn",
+      "kitchen": "Phiếu bếp",
+      "bar": "Phiếu đồ uống. Chưa có máy in bar thì in ở bếp."
+    },
+    "notSet": "Chưa cài đặt",
+    "saved": "Đã lưu máy in",
+    "remove": "Gỡ máy in",
+    "removed": "Đã gỡ máy in",
+    "noPrinter": "Chưa cài máy in cho loại phiếu này.",
+    "testSample": "Cà phê sữa đá — kiểm tra dấu tiếng Việt",
+    "kind": {
+      "kitchen_ticket": "Phiếu bếp",
+      "bill": "Phiếu tạm tính",
+      "receipt": "Hoá đơn"
+    },
+    "recent": {
+      "title": "In gần đây",
+      "empty": "Thiết bị này chưa in phiếu nào.",
+      "printing": "Đang in…",
+      "printed": "Đã in",
+      "failed": "Lỗi in",
+      "reprint": "In lại",
+      "reprintQueued": "Đã gửi lệnh in lại tới trạm in"
+    },
+    "failedToast": "{kind} cho {table} chưa in được.",
+    "printBill": "In tạm tính",
+    "billSent": "Đã gửi phiếu tạm tính tới máy in",
+    "billQueued": "Chưa có trạm in nào hoạt động. Phiếu sẽ in khi trạm in kết nối.",
+    "doc": {
+      "bill": "PHIẾU TẠM TÍNH",
+      "receipt": "HOÁ ĐƠN THANH TOÁN",
+      "table": "Bàn: {table}",
+      "staff": "Nhân viên: {name}",
+      "time": "Giờ: {time}",
+      "total": "TỔNG CỘNG (VNĐ)",
+      "voided": "ĐÃ HUỶ",
+      "note": "Ghi chú: {note}",
+      "method": {
+        "cash": "Tiền mặt",
+        "bank_transfer": "Chuyển khoản",
+        "card": "Thẻ",
+        "other": "Khác"
+      },
+      "notReceipt": "Phiếu tạm tính - chưa phải hoá đơn thanh toán",
+      "thanks": "Cảm ơn quý khách, hẹn gặp lại!"
+    }
   },
   "deviceSettings": {
     "title": "Cài đặt thiết bị",

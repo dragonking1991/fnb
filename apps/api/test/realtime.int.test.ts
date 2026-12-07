@@ -5,6 +5,8 @@ import type {
   DeviceEnrollmentResult,
   OrderView,
   PendingQrOrderView,
+  PrintRequestedView,
+  TableBillView,
 } from '@fnb/contracts';
 import { randomUUID } from 'node:crypto';
 import type pg from 'pg';
@@ -211,7 +213,7 @@ describe('realtime gateway', () => {
       tokenFor(app, shop.code, 'cashier'),
       tokenFor(app, shop.code, 'waiter'),
     ]);
-    const hub = connect({ token: hubToken, surface: 'pos' });
+    const hub = connect({ token: hubToken, surface: 'pos', printHub: true });
     const attacker = connect({ token: attackerToken, surface: 'waiter' });
     expect(await Promise.all([outcome(hub), outcome(attacker)])).toEqual([
       'connected',
@@ -230,16 +232,16 @@ describe('realtime gateway', () => {
       tokenFor(app, shop.code, 'waiter'),
     ]);
     const kds = connect({ token: kitchenToken, surface: 'kds' });
-    const hub = connect({ token: cashierToken, surface: 'pos' });
+    const hub = connect({ token: cashierToken, surface: 'pos', printHub: true });
+    const notAHub = connect({ token: cashierToken, surface: 'pos' });
     const floor = connect({ token: waiterToken, surface: 'waiter' });
-    expect(await Promise.all([outcome(kds), outcome(hub), outcome(floor)])).toEqual([
-      'connected',
-      'connected',
-      'connected',
-    ]);
+    expect(
+      await Promise.all([outcome(kds), outcome(hub), outcome(notAHub), outcome(floor)]),
+    ).toEqual(['connected', 'connected', 'connected', 'connected']);
 
     const ticket = nextEvent(kds, 'kitchen.ticket');
     const printJob = nextEvent(hub, 'print.job');
+    const notPrinted = nextEvent(notAHub, 'print.job', 800);
     const notOnTheFloor = nextEvent(floor, 'kitchen.ticket', 800);
     const order = (
       await api(app, waiterToken).send(
@@ -261,10 +263,12 @@ describe('realtime gateway', () => {
       items: [{ id: line, name: 'Latte', quantity: 2, note: 'ít đá', kitchenStatus: 'pending' }],
     });
     expect(await printJob).toEqual({
-      jobId: `kitchen:${order.id}`,
+      branchId: shop.branchIds[0],
+      jobId: expect.any(String),
       kind: 'kitchen_ticket',
-      orderId: order.id,
+      copy: 1,
     });
+    expect(await notPrinted).toBeNull();
     expect(await notOnTheFloor).toBeNull();
 
     const progress = Promise.all([
@@ -284,6 +288,44 @@ describe('realtime gateway', () => {
       kitchenStatus: 'ready',
     };
     expect(await progress).toEqual([update, update]);
+  });
+
+  it('reports whether a print hub is listening when staff ask for a print', async () => {
+    const cashierToken = await tokenFor(app, shop.code, 'cashier');
+    const cashier = api(app, cashierToken);
+    const branch = `/v1/branches/${shop.branchIds[0]}`;
+    const opened = await cashier.send(
+      'POST',
+      `${branch}/orders`,
+      { tableId: shop.tableIds.T2, items: [{ productId: shop.productIds.Espresso, quantity: 1 }] },
+      { 'idempotency-key': idempotencyKey() },
+    );
+    expect(opened.statusCode, opened.body).toBe(201);
+    const bill = await cashier.get(`${branch}/tables/${shop.tableIds.T2}/bill`);
+    const rounds = bill
+      .json<TableBillView>()
+      .orders.filter((o) => o.status === 'open' || o.status === 'awaiting_payment')
+      .map((o) => ({ orderId: o.id, version: o.version }));
+    const printBill = () =>
+      cashier.send(
+        'POST',
+        `${branch}/tables/${shop.tableIds.T2}/print-bill`,
+        { rounds },
+        { 'idempotency-key': idempotencyKey() },
+      );
+
+    expect((await printBill()).json<PrintRequestedView>().hubOnline).toBe(false);
+    const hub = connect({ token: cashierToken, surface: 'pos', printHub: true });
+    expect(await outcome(hub)).toBe('connected');
+    const job = nextEvent(hub, 'print.job');
+    const printed = (await printBill()).json<PrintRequestedView>();
+    expect(printed).toMatchObject({ copy: 2, hubOnline: true });
+    expect(await job).toEqual({
+      branchId: shop.branchIds[0],
+      jobId: printed.jobId,
+      kind: 'bill',
+      copy: 2,
+    });
   });
 
   it('tells every screen to reload the menu, and branch staff about their sold-out items', async () => {

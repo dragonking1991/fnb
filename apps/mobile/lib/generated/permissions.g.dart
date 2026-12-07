@@ -30,11 +30,11 @@ abstract final class Perm {
   static const String tableTransfer = 'table.transfer';
   static const String paymentCollect = 'payment.collect';
   static const String paymentRefund = 'payment.refund';
-  static const String paymentConfirmManualTransfer = 'payment.confirm_manual_transfer';
   static const String printerManage = 'printer.manage';
   static const String kitchenView = 'kitchen.view';
   static const String kitchenUpdateStatus = 'kitchen.update_status';
   static const String payoutAccountManage = 'payout_account.manage';
+  static const String paymentConfirmManualTransfer = 'payment.confirm_manual_transfer';
   static const String shiftOpen = 'shift.open';
   static const String shiftClose = 'shift.close';
   static const String shiftViewAll = 'shift.view_all';
@@ -62,8 +62,8 @@ const Set<String> kSensitivePermissions = {
   'order.void_item',
   'order.discount',
   'payment.refund',
-  'payment.confirm_manual_transfer',
   'payout_account.manage',
+  'payment.confirm_manual_transfer',
   'cash_voucher.create',
   'cash_voucher.approve',
   'report.export',
@@ -97,11 +97,11 @@ const Map<String, String> kPermissionModule = {
   'table.transfer': 'tables',
   'payment.collect': 'payments',
   'payment.refund': 'payments',
-  'payment.confirm_manual_transfer': 'payments',
   'printer.manage': 'printing',
   'kitchen.view': 'kitchen',
   'kitchen.update_status': 'kitchen',
   'payout_account.manage': 'vietqr',
+  'payment.confirm_manual_transfer': 'vietqr',
   'shift.open': 'shifts',
   'shift.close': 'shifts',
   'shift.view_all': 'shifts',

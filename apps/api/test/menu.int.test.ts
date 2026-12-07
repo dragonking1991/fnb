@@ -175,6 +175,7 @@ describe('menu management', () => {
       name: 'Trà',
       isActive: false,
       productCount: 0,
+      station: 'kitchen',
     });
 
     expect((await owner.delete(`${MENU}/categories/${coffee.id}`)).json()).toMatchObject({
@@ -187,7 +188,11 @@ describe('menu management', () => {
     expect((await owner.delete(`${MENU}/categories/not-a-uuid`)).statusCode).toBe(400);
 
     expect(await audits(shop, 'menu.category_created')).toEqual([
-      { actor_id: shop.userIds.owner, entity_id: tea.id, data: { name: 'Tea' } },
+      {
+        actor_id: shop.userIds.owner,
+        entity_id: tea.id,
+        data: { name: 'Tea', station: 'kitchen' },
+      },
     ]);
     expect((await audits(shop, 'menu.category_deleted')).map((a) => a.data)).toEqual([
       { name: 'Trà' },

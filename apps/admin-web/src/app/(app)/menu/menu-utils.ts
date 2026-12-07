@@ -1,6 +1,10 @@
-import type { Locale, MenuOptionGroupView } from '@fnb/contracts';
+import type { Locale, MenuOptionGroupView, PrintStation } from '@fnb/contracts';
 import { foldForMatching } from '@fnb/i18n';
 import type { Translate } from '@fnb/web-kit';
+import { ChefHat, CupSoda, type LucideIcon } from 'lucide-react';
+
+/** Where a category's kitchen tickets print. */
+export const STATION_ICONS: Record<PrintStation, LucideIcon> = { kitchen: ChefHat, bar: CupSoda };
 
 /** The menu page's parts in tab order (`?tab=`); products is the default. */
 export const MENU_TABS = ['products', 'options', 'sold-out'] as const;

@@ -5,9 +5,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
+import '../../generated/modules.g.dart';
 import '../auth/session.dart';
 import '../config/app_config.dart';
 import '../preferences/preferences.dart';
+import '../printing/printer_settings.dart';
 
 enum RealtimeStatus { offline, connecting, online }
 
@@ -43,6 +45,7 @@ class RealtimeClient {
     required Uri baseUrl,
     required String surface,
     required Future<String?> Function() accessToken,
+    bool printHub = false,
   }) : _socket = io.io(
          baseUrl.origin,
          io.OptionBuilder()
@@ -57,7 +60,12 @@ class RealtimeClient {
              .setAuthFn((callback) {
                unawaited(
                  accessToken().then(
-                   (token) => callback({'token': token ?? '', 'surface': surface}),
+                   (token) => callback({
+                     'token': token ?? '',
+                     'surface': surface,
+                     // Opt-in: only devices set up as print hubs receive print jobs.
+                     if (printHub) 'printHub': true,
+                   }),
                  ),
                );
              })
@@ -127,11 +135,15 @@ final realtimeProvider = Provider<RealtimeClient?>((ref) {
   final signedIn = ref.watch(sessionProvider).value is SignedIn;
   final surface = ref.watch(preferencesProvider.select((p) => p.surface));
   if (!signedIn || surface == null) return null;
+  final printHub =
+      surface == AppSurface.pos &&
+      ref.watch(printerSettingsProvider.select((settings) => settings.hubEnabled));
   final api = ref.watch(apiClientProvider);
   final client = RealtimeClient(
     baseUrl: api.baseUrl,
     surface: surface.name,
     accessToken: api.freshAccessToken,
+    printHub: printHub,
   )..connect();
   // Navigation and permissions are reloaded on configuration or access
   // changes; after a revocation the reload fails with 401 and signs out.

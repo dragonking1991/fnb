@@ -11,6 +11,7 @@ import {
   type KitchenItemsUpdatedEvent,
   type MoveTableRequest,
   type OrderView,
+  type PrintJobEvent,
   type SplitOrderRequest,
   type TableBillView,
   type TableDiscountRequest,
@@ -27,6 +28,7 @@ import { contextOf, type Principal } from '../../common/security/principal.js';
 import { Database, type Tx } from '../../infra/database/database.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
+import { announcePrintJob, queueReceipt } from '../printing/print-jobs.js';
 import { RealtimeService, rooms, type RealtimeEvent } from '../realtime/realtime.service.js';
 import { ApprovalService } from './approval.service.js';
 import { claimIdempotencyKey, requestHash, storeIdempotentResponse } from './idempotency.js';
@@ -51,6 +53,8 @@ interface Outcome<T> {
     readonly data: Record<string, unknown>;
   };
   readonly emit: readonly Emission[];
+  /** Sent to the branch's print hubs after commit. */
+  readonly print?: PrintJobEvent | null;
 }
 
 function keyOf(value: string | undefined): string {
@@ -307,7 +311,14 @@ export class TableOpsController {
       { params, body },
       async (trx, actor) => {
         const { payment, parts, shiftId } = await this.ops.pay(trx, actor, params.tableId, body);
+        const print = await queueReceipt(trx, {
+          tenantId: actor.tenantId,
+          branchId: params.branchId,
+          orderIds: parts.map((p) => p.orderId),
+          requestedBy: actor.userId,
+        });
         return {
+          print,
           result: payment,
           audit: {
             action: 'payment.collected',
@@ -407,6 +418,7 @@ export class TableOpsController {
         payload,
       );
     }
+    if ('print' in outcome) announcePrintJob(this.realtime, principal.tenantId, outcome.print);
     return outcome.result;
   }
 }

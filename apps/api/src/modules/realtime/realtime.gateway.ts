@@ -10,11 +10,14 @@ import { RealtimeService, rooms } from './realtime.service.js';
 const handshakeSchema = z.object({
   token: z.string().min(20).max(4096),
   surface: surfaceSchema,
+  /** This POS prints for the branch (opt-in per device, see the printers screen). */
+  printHub: z.boolean().optional(),
 });
 
 interface SocketData {
   principal: Principal;
   surface: Surface;
+  printHub: boolean;
 }
 
 /** Max client→server packets per minute before the socket is dropped. */
@@ -42,7 +45,11 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
         .authenticateToken(parsed.data.token)
         .then((principal) => {
           assertDeviceSurface(principal, parsed.data.surface);
-          (socket.data as SocketData) = { principal, surface: parsed.data.surface };
+          (socket.data as SocketData) = {
+            principal,
+            surface: parsed.data.surface,
+            printHub: parsed.data.printHub === true,
+          };
           next();
         })
         .catch(() => next(new Error('unauthorized')));
@@ -50,8 +57,14 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
   }
 
   async handleConnection(socket: Socket): Promise<void> {
-    const { principal, surface } = socket.data as SocketData;
+    const { principal, surface, printHub } = socket.data as SocketData;
     const t = principal.tenantId;
+    // Receipts carry payment details: only cashiers' POS devices print them.
+    const hub =
+      printHub &&
+      surface === 'pos' &&
+      principal.enabledModules.has('printing') &&
+      principal.permissions.has('payment.collect');
     const joined = [
       rooms.tenant(t),
       rooms.user(t, principal.userId),
@@ -61,8 +74,7 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
       joined.push(rooms.branchStaff(t, branchId));
       if (surface === 'kds' && principal.permissions.has('kitchen.view'))
         joined.push(rooms.branchKitchen(t, branchId));
-      if (surface === 'pos' && principal.permissions.has('payment.collect'))
-        joined.push(rooms.branchPrintHub(t, branchId));
+      if (hub) joined.push(rooms.branchPrintHub(t, branchId));
     }
     if (principal.permissions.has('payment.confirm_manual_transfer'))
       joined.push(rooms.paymentsReview(t));

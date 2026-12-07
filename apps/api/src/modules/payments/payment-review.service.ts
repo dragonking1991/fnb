@@ -6,6 +6,7 @@ import {
   type PaymentReviewCandidateView,
   type PaymentReviewItemView,
   type PaymentReviewResolvedView,
+  type PrintJobEvent,
 } from '@fnb/contracts';
 import { ApiError } from '../../common/http/api-error.js';
 import { canAccessBranch, contextOf, type Principal } from '../../common/security/principal.js';
@@ -17,6 +18,7 @@ import {
   requestHash,
   storeIdempotentResponse,
 } from '../orders/idempotency.js';
+import { announcePrintJob, queueReceipt } from '../printing/print-jobs.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { closePaidTable } from './close-paid-table.js';
 
@@ -41,6 +43,7 @@ interface Resolution {
     readonly branchId: string;
     readonly amountVnd: number;
     readonly closed: boolean;
+    readonly print: PrintJobEvent | null;
   };
 }
 
@@ -156,10 +159,18 @@ export class PaymentReviewService {
         .executeTakeFirstOrThrow();
       const closed = after.status === 'paid';
       if (closed) await closePaidTable(trx, order, now);
+      const print = closed
+        ? await queueReceipt(trx, {
+            tenantId: principal.tenantId,
+            branchId: body.branchId,
+            orderIds: [order.id],
+            requestedBy: principal.userId,
+          })
+        : null;
       return {
         resolution: {
           view: { id: txn.id, status: 'matched', orderId: order.id, orderStatus: after.status },
-          paid: { branchId: body.branchId, amountVnd: txn.amount_vnd, closed },
+          paid: { branchId: body.branchId, amountVnd: txn.amount_vnd, closed, print },
         },
         audit: {
           action: 'payment.review_matched',
@@ -279,13 +290,7 @@ export class PaymentReviewService {
         amountVnd: paid.amountVnd,
         method: 'bank_transfer',
       });
-      if (paid.closed) {
-        this.realtime.emit(rooms.branchPrintHub(t, paid.branchId), 'print.job', {
-          jobId: `receipt:${view.orderId}`,
-          kind: 'receipt',
-          orderId: view.orderId,
-        });
-      }
+      announcePrintJob(this.realtime, t, paid.print);
     }
     return view;
   }

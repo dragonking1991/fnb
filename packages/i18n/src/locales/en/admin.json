@@ -35,7 +35,11 @@
     },
     "printing": {
       "name": "Printing",
-      "description": "Kitchen tickets and receipts on LAN printers"
+      "description": "Kitchen tickets and receipts on LAN printers",
+      "settings": {
+        "printKitchenTicketOnSend": "Print a kitchen ticket when a round is sent",
+        "printReceiptOnPayment": "Print a receipt when a payment settles the bill"
+      }
     },
     "kitchen": {
       "name": "Kitchen display",
@@ -639,7 +643,8 @@
       "edit": "Edit category {name}",
       "delete": "Delete category {name}",
       "moveUp": "Move {name} up",
-      "moveDown": "Move {name} down"
+      "moveDown": "Move {name} down",
+      "station": "Prepared at: {station}"
     },
     "product": {
       "edit": "Edit {name}",
@@ -664,7 +669,17 @@
       "create": "Create category",
       "created": "Category {name} created.",
       "saved": "Category {name} saved.",
-      "limit": "A menu can have up to {limit} categories."
+      "limit": "A menu can have up to {limit} categories.",
+      "station": "Prepared at",
+      "stationHint": "Kitchen tickets for these items print at this station.",
+      "stations": {
+        "kitchen": "Kitchen",
+        "bar": "Bar"
+      },
+      "stationHints": {
+        "kitchen": "Food, hot dishes",
+        "bar": "Drinks, desserts"
+      }
     },
     "deleteCategory": {
       "title": "Delete category {name}?",
@@ -936,7 +951,11 @@
         "succeeded": "Transfer confirmed automatically",
         "review_required": "Transfer needs review",
         "review_matched": "Matched transfer to order",
-        "review_ignored": "Dismissed transfer"
+        "review_dismissed": "Dismissed transfer"
+      },
+      "print": {
+        "reprinted": "Reprinted",
+        "bill_requested": "Printed provisional bill"
       },
       "payout_account": {
         "created": "Added payout account",
@@ -968,6 +987,7 @@
       "payment": "Payments",
       "payout_account": "Payout accounts",
       "shift": "Shifts",
+      "print": "Printing",
       "report": "Reports",
       "settings": "Settings"
     },

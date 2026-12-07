@@ -42,14 +42,23 @@ class EscPosBuilder {
   }
 
   /// "Cà phê sữa x2 ........ 58.000" style row, truncated to the line width.
-  EscPosBuilder row(String left, String right) {
+  /// Pass [width] for double-size text (half as many characters fit).
+  EscPosBuilder row(String left, String right, {int? width}) {
+    final w = width ?? lineWidth;
     final r = String.fromCharCodes(encodePrintable(right));
-    final maxLeft = (lineWidth - r.length - 1).clamp(0, lineWidth);
+    final maxLeft = (w - r.length - 1).clamp(0, w);
     var l = String.fromCharCodes(encodePrintable(left));
     if (l.length > maxLeft) l = l.substring(0, maxLeft);
     _bytes
-      ..add('$l${' ' * (lineWidth - l.length - r.length).clamp(1, lineWidth)}$r'.codeUnits)
+      ..add('$l${' ' * (w - l.length - r.length).clamp(1, w)}$r'.codeUnits)
       ..addByte(0x0A);
+    return this;
+  }
+
+  /// A black-and-white image ([rgba] pixels, [width] × [height]) as
+  /// `GS v 0` raster bands; see [packRaster].
+  EscPosBuilder raster(Uint8List rgba, int width, int height) {
+    _bytes.add(packRaster(rgba, width, height));
     return this;
   }
 
@@ -76,3 +85,32 @@ List<int> encodePrintable(String value) => [
   for (final unit in foldVietnamese(sanitizePlainText(value)).codeUnits)
     unit >= 0x20 && unit < 0x7F ? unit : 0x3F,
 ];
+
+/// Rows per `GS v 0` command: small bands fit the buffer of cheap printers.
+const int kRasterBandRows = 256;
+
+/// Packs RGBA pixels into `GS v 0` commands, one bit per dot (1 = black),
+/// most significant bit first. A pixel is black when it is darker than mid
+/// grey; transparent pixels count as white.
+Uint8List packRaster(Uint8List rgba, int width, int height) {
+  if (width <= 0 || height <= 0 || rgba.length != width * height * 4) {
+    throw ArgumentError('raster size does not match the pixels');
+  }
+  final rowBytes = (width + 7) >> 3;
+  final out = BytesBuilder(copy: false);
+  for (var top = 0; top < height; top += kRasterBandRows) {
+    final rows = height - top < kRasterBandRows ? height - top : kRasterBandRows;
+    out.add([0x1D, 0x76, 0x30, 0x00, rowBytes & 0xFF, rowBytes >> 8, rows & 0xFF, rows >> 8]);
+    final band = Uint8List(rowBytes * rows);
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < width; x++) {
+        final i = ((top + y) * width + x) * 4;
+        final alpha = rgba[i + 3];
+        final luma = (rgba[i] * 299 + rgba[i + 1] * 587 + rgba[i + 2] * 114) ~/ 1000;
+        if (alpha >= 128 && luma < 128) band[y * rowBytes + (x >> 3)] |= 0x80 >> (x & 7);
+      }
+    }
+    out.add(band);
+  }
+  return out.toBytes();
+}

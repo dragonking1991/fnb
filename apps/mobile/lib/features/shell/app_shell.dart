@@ -13,6 +13,7 @@ import '../../core/realtime/realtime_client.dart';
 import '../../generated/design_tokens.g.dart';
 import '../../generated/i18n.g.dart';
 import '../common/widgets.dart';
+import '../printing/print_hub.dart';
 
 /// Navigation built from the server's app-config: only enabled modules the
 /// user may use on this surface appear. NavigationRail on tablets (POS/KDS),
@@ -27,8 +28,15 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translatorProvider);
     final config = ref.watch(appConfigProvider);
-    // Keeps the realtime connection open while the shell is shown.
-    ref.watch(realtimeProvider);
+    // Keep the realtime connection (and the print hub, when this device is
+    // one) running while the shell is shown, also under pushed screens.
+    ref
+      ..watch(realtimeProvider)
+      ..watch(printHubProvider)
+      ..listen(
+        printHubLogProvider,
+        (before, after) => _announceFailure(context, ref, before, after),
+      );
 
     return config.when(
       loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -57,6 +65,48 @@ class AppShell extends ConsumerWidget {
       ),
       data: (config) => _Shell(config: config, location: location, registry: registry),
     );
+  }
+}
+
+/// A print that failed after its retries: say so wherever staff are, since
+/// nobody else will print it (the server gave the job to this device).
+void _announceFailure(
+  BuildContext context,
+  WidgetRef ref,
+  List<HubJob>? before,
+  List<HubJob> after,
+) {
+  final was = {for (final job in before ?? const <HubJob>[]) job.jobId: job.status};
+  for (final job in after) {
+    if (job.status != HubJobStatus.failed || was[job.jobId] == HubJobStatus.failed) continue;
+    final t = ref.read(translatorProvider);
+    final doc = job.document;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 10),
+          content: Row(
+            children: [
+              const Icon(LucideIcons.printerX, size: 18),
+              const SizedBox(width: FnbSpacing.s2),
+              Expanded(
+                child: Text(
+                  t(T.printingFailedToast, {
+                    'kind': t('printing.kind.${doc.kind.wire}'),
+                    'table': doc.tableName ?? '—',
+                  }),
+                ),
+              ),
+            ],
+          ),
+          action: SnackBarAction(
+            label: t(T.commonActionsRetry),
+            onPressed: () => unawaited(ref.read(printHubProvider)?.retry(job)),
+          ),
+        ),
+      );
+    return;
   }
 }
 

@@ -90,7 +90,14 @@ class TableBillScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text(t(T.billTitle, {'table': loaded?.tableName ?? ''})),
-        actions: [if (loaded != null) _MoveMenu(target: _target, bill: loaded, config: config)],
+        actions: [
+          if (loaded != null &&
+              loaded.payableRounds.isNotEmpty &&
+              config.modules.contains('printing') &&
+              config.can(Perm.paymentCollect))
+            _PrintBillButton(target: _target, bill: loaded),
+          if (loaded != null) _MoveMenu(target: _target, bill: loaded, config: config),
+        ],
       ),
       body: bill.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -110,6 +117,74 @@ class TableBillScreen extends ConsumerWidget {
       bottomNavigationBar: loaded == null
           ? null
           : _BillFooter(target: _target, bill: loaded, config: config),
+    );
+  }
+}
+
+/// Asks the shop's print hub for a provisional bill of the rounds on screen;
+/// the API refuses with `bill_changed` when the bill moved on meanwhile.
+class _PrintBillButton extends ConsumerStatefulWidget {
+  const _PrintBillButton({required this.target, required this.bill});
+
+  final BillTarget target;
+  final TableBill bill;
+
+  @override
+  ConsumerState<_PrintBillButton> createState() => _PrintBillButtonState();
+}
+
+class _PrintBillButtonState extends ConsumerState<_PrintBillButton> {
+  bool _busy = false;
+
+  /// Reused while the bill is unchanged so a retry after a lost response
+  /// cannot print twice.
+  (String snapshot, String key)? _pending;
+
+  Future<void> _print() async {
+    if (_busy) return;
+    final t = ref.read(translatorProvider);
+    final rounds = widget.bill.snapshot;
+    final snapshot = rounds.map((round) => '${round['orderId']}@${round['version']}').join(',');
+    final key = _pending?.$1 == snapshot ? _pending!.$2 : newIdempotencyKey();
+    _pending = (snapshot, key);
+    setState(() => _busy = true);
+    var icon = LucideIcons.circleAlert;
+    String message;
+    try {
+      final result = await ref
+          .read(apiClientProvider)
+          .post(
+            '/v1/branches/${widget.target.branchId}/tables/${widget.target.tableId}/print-bill',
+            body: {'rounds': rounds},
+            idempotencyKey: key,
+          );
+      _pending = null;
+      final online = result is Map && result['hubOnline'] == true;
+      icon = online ? LucideIcons.printerCheck : LucideIcons.printer;
+      message = t(online ? T.printingBillSent : T.printingBillQueued);
+    } on ApiProblem catch (problem) {
+      _pending = null;
+      if (problem.code == 'bill_changed') ref.invalidate(tableBillProvider(widget.target));
+      message = problem.code == 'bill_changed' ? t(T.billChanged) : t.errorText(problem.code);
+    } on NetworkFailure {
+      message = t(T.billFailed);
+    } on FormatException {
+      message = t(T.billFailed);
+    }
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _toast(context, icon, message);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = ref.watch(translatorProvider);
+    return IconButton(
+      tooltip: t(T.printingPrintBill),
+      onPressed: _busy ? null : () => unawaited(_print()),
+      icon: _busy
+          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+          : const Icon(LucideIcons.printer),
     );
   }
 }

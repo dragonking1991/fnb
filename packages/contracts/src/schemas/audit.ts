@@ -18,6 +18,7 @@ export const AUDIT_DOMAINS = [
   'payment',
   'payout_account',
   'shift',
+  'print',
   'report',
   'settings',
 ] as const;
