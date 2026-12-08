@@ -77,6 +77,21 @@ describe('navigation & permissions', () => {
       ).not.toContain('/customers');
     }
   });
+  it('only exposes mobile appointments when the module and view permission allow it', () => {
+    for (const surface of ['pos', 'waiter'] as const) {
+      const modules = resolveEnabledModules('standard', [
+        { key: 'customers', enabled: true },
+        { key: 'appointments', enabled: true },
+      ]);
+      const routes = (perms: string[]) =>
+        buildNavigation(surface, modules, new Set(perms)).map((n) => n.route);
+      expect(routes(['appointment.view'])).toContain('/appointments');
+      expect(routes(['appointment.edit'])).not.toContain('/appointments');
+      expect(routes(['appointment.view'])).not.toContain('/resources');
+      modules.delete('appointments');
+      expect(routes(['appointment.view'])).not.toContain('/appointments');
+    }
+  });
   const enabled = resolveEnabledModules('standard', []);
 
   it('builds a cashier POS menu without admin-only entries', () => {

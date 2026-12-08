@@ -1,4 +1,5 @@
 import '../core/modules/module_registry.dart';
+import '../features/appointments/appointments_screen.dart';
 import '../features/customers/customers_screen.dart';
 import '../features/kitchen/kitchen_screen.dart';
 import '../features/menu/sold_out_screen.dart';
@@ -18,6 +19,7 @@ final ScreenRegistry kScreenRegistry = ScreenRegistry({
   '/cash-vouchers': (_) => const CashVouchersScreen(),
   '/dashboard': (_) => const ReportsScreen(overview: true),
   '/reports': (_) => const ReportsScreen(),
+  '/appointments': (_) => const AppointmentsScreen(),
   '/customers': (_) => const CustomersScreen(),
   '/tables': (_) => const TablesScreen(),
   '/qr-requests': (_) => const QrRequestsScreen(),

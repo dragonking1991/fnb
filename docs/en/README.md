@@ -18,6 +18,7 @@ English versions of the project documentation. The Vietnamese originals remain i
 | [Code conventions](CONVENTIONS.md)        | TypeScript, Dart, SQL, Git conventions                          |
 | [Extensions](EXTENSIONS.md)               | Prioritized product and platform extensions                     |
 | [Known limitations](KNOWN_LIMITATIONS.md) | Known limitations and residual risks to check and update        |
+| [Infrastructure](INFRASTRUCTURE.md)       | Infrastructure, accounts and devices needed to run the app      |
 
 ## Architecture decision records
 

@@ -10,7 +10,7 @@ giao diện chỉ phản ánh lại.
 | ---------------- | -------- | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core`           | core     | không (lõi)      | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
 | `customers`      | core     | có, mặc định tắt | —                    | admin, pos, waiter:/customers                                                                                                               |
-| `appointments`   | core     | có, mặc định tắt | customers            | admin:/resources, /appointments                                                                                                             |
+| `appointments`   | core     | có, mặc định tắt | customers            | admin:/resources, /appointments; pos, waiter:/appointments                                                                                  |
 | `menu`           | core     | không (lõi)      | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
 | `orders`         | core     | không (lõi)      | menu                 | admin, pos, waiter:/orders                                                                                                                  |
 | `tables`         | core     | có               | orders               | admin, pos, waiter:/tables                                                                                                                  |
@@ -148,6 +148,10 @@ và đồng ý nhận tin (mặc định tắt). Cần `customer.view` để m�
 để lưu; tắt module thì màn bị chặn. Xung đột phiên bản giữ nội dung đang sửa,
 chỉ thay bằng bản mới khi bấm **Bỏ thay đổi và tải lại**. Có nút tải lại dữ liệu;
 chưa tự đồng bộ khách qua realtime. Xuất hồ sơ vẫn chỉ trên web, cần `customer.export`.
+Flutter POS/Waiter có `/appointments` (cần `appointment.view`): lịch theo ngày, lọc tài nguyên,
+tự làm mới khi nhận `appointment.changed`. `appointment.edit` cho đổi trạng thái (huỷ/vắng
+cần xác nhận); đặt/dời lịch cần thêm `customer.view` và `resource.view`. Quản lý tài nguyên
+và khung giờ làm vẫn trên web (KL-28).
 Chưa có Flutter tài nguyên/lịch hẹn, sổ thu chi chung, nhắc hẹn, báo tin và cổng đặt lịch.
 
 Tại **Tính năng → Loại hình kinh doanh**, người có `settings.manage` có thể chọn gói và

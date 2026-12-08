@@ -1513,6 +1513,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.branch': 'Chi nhánh',
     'sharedScheduling.changeStatus': 'Đổi trạng thái',
     'sharedScheduling.checkWindows': 'Kiểm tra khung giờ làm trước khi đặt lịch:',
+    'sharedScheduling.confirmStatus': 'Đổi lịch sang "{status}"? Không thể hoàn tác.',
     'sharedScheduling.consentLabel': 'Khách đã đồng ý nhận tin nhắn. Không đánh dấu nếu chưa có sự đồng ý.',
     'sharedScheduling.consentUpdated': 'Lần đổi đồng ý nhận tin gần nhất (UTC)',
     'sharedScheduling.consented': 'Đồng ý nhận tin',
@@ -1521,8 +1522,11 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.customerDetails': 'Chi tiết khách hàng',
     'sharedScheduling.customerSearchHint': 'Hiển thị tối đa 20 khách phù hợp. Nhập tên hoặc số điện thoại cụ thể hơn để tìm tiếp.',
     'sharedScheduling.customersHint': 'Tìm theo tên không dấu hoặc số điện thoại. Hồ sơ khách dùng chung giữa các chi nhánh của tài khoản.',
+    'sharedScheduling.day': 'Ngày',
     'sharedScheduling.deactivateHint': 'Ngừng hoạt động vẫn giữ lịch sử. Cần huỷ hoặc hoàn thành các lịch đã đặt và đã đến trước khi tắt.',
     'sharedScheduling.details': 'Xem / sửa',
+    'sharedScheduling.deviceTimeWarning': 'Múi giờ chi nhánh là {timezone}. Nếu thiết bị đặt múi giờ khác, giờ hiển thị sẽ lệch với giờ chi nhánh.',
+    'sharedScheduling.duration': 'Thời lượng',
     'sharedScheduling.edit': 'Sửa',
     'sharedScheduling.editResource': 'Sửa tài nguyên',
     'sharedScheduling.endsAt': 'Kết thúc (kèm độ lệch múi giờ)',
@@ -1548,12 +1552,16 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.kinds.person': 'Người',
     'sharedScheduling.kinds.room': 'Phòng',
     'sharedScheduling.loading': 'Đang tải…',
+    'sharedScheduling.minutes': '{count} phút',
+    'sharedScheduling.mobileHint': 'Lịch trong một ngày, giờ hiển thị theo giờ thiết bị. Danh sách tự làm mới khi có thay đổi; bấm tải lại nếu mất kết nối.',
     'sharedScheduling.name': 'Tên',
     'sharedScheduling.nav.appointments': 'Lịch hẹn',
     'sharedScheduling.nav.customers': 'Khách hàng',
     'sharedScheduling.nav.resources': 'Tài nguyên',
     'sharedScheduling.newStatus': 'Trạng thái mới',
+    'sharedScheduling.nextDay': 'Ngày sau',
     'sharedScheduling.nextPage': 'Trang tiếp',
+    'sharedScheduling.noActiveResources': 'Chưa có tài nguyên đang hoạt động. Nhờ quản lý thêm tài nguyên và khung giờ làm trên trang quản trị.',
     'sharedScheduling.noAppointments': 'Không có lịch đã lưu trong khoảng này.',
     'sharedScheduling.noBranch': 'Chưa có chi nhánh đang hoạt động trong quyền truy cập. Nhờ chủ tài khoản phân chi nhánh hoặc tạo mới.',
     'sharedScheduling.noConsent': 'Chưa đồng ý nhận tin',
@@ -1564,6 +1572,8 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.offsetHint': 'Nhập đủ ngày giờ, giây và độ lệch múi giờ, ví dụ 2027-01-15T09:00:00+07:00 hoặc 2027-01-15T02:00:00Z. Không tự suy ra múi giờ thiết bị.',
     'sharedScheduling.phone': 'Số điện thoại',
     'sharedScheduling.phoneHint': 'Số Việt Nam như 0912345678 được lưu thành +84912345678. Số nước khác cần dấu + và mã quốc gia.',
+    'sharedScheduling.pickDay': 'Chọn ngày',
+    'sharedScheduling.previousDay': 'Ngày trước',
     'sharedScheduling.rangeHint': 'Lọc tối đa 31 ngày bằng ngày giờ đầy đủ kèm độ lệch múi giờ. Khoảng ban đầu là hôm nay theo UTC. Giờ hiển thị theo múi giờ chi nhánh, kèm mốc UTC bên dưới.',
     'sharedScheduling.readOnly': 'Bạn chỉ có quyền xem. Thay đổi cần quyền riêng.',
     'sharedScheduling.refresh': 'Tải lại dữ liệu đã lưu',
@@ -1577,6 +1587,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.searchCustomer': 'Tìm khách theo tên hoặc số điện thoại',
     'sharedScheduling.selectCustomer': 'Chọn khách hàng',
     'sharedScheduling.selectResource': 'Chọn tài nguyên đang hoạt động',
+    'sharedScheduling.startTime': 'Giờ bắt đầu',
     'sharedScheduling.startsAt': 'Bắt đầu (kèm độ lệch múi giờ)',
     'sharedScheduling.statusHint': 'Chỉ đánh dấu vắng sau giờ bắt đầu. Lịch đã hoàn thành, đã huỷ hoặc vắng mặt không mở lại được.',
     'sharedScheduling.statuses.booked': 'Đã đặt',
@@ -1587,6 +1598,10 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.tags': 'Nhãn',
     'sharedScheduling.tagsHint': 'Cách nhau bằng dấu phẩy. Tối đa 20 nhãn, mỗi nhãn 40 ký tự; không nhận nhãn trùng.',
     'sharedScheduling.timezone': 'Múi giờ chi nhánh: {timezone}',
+    'sharedScheduling.today': 'Hôm nay',
+    'sharedScheduling.unknownCustomer': 'Khách chưa tải được',
+    'sharedScheduling.unknownOutcome': 'Mất kết nối nên chưa rõ lịch đã lưu hay chưa. Tải lại danh sách để kiểm tra trước khi đặt lại.',
+    'sharedScheduling.unknownResource': 'Tài nguyên không xem được',
     'sharedScheduling.version': 'Phiên bản {version}',
     'sharedScheduling.window': 'Khung giờ {number}',
     'sharedScheduling.windowsHint': 'Khung giờ gắn ngày cụ thể, không tự lặp. Lưu sẽ thay toàn bộ khung giờ. Tối đa 100 khung không chồng nhau, mỗi khung không quá 31 ngày; lịch đang hoạt động phải còn nằm trong khung.',
@@ -3224,6 +3239,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.branch': 'Branch',
     'sharedScheduling.changeStatus': 'Change status',
     'sharedScheduling.checkWindows': 'Check the resource\'s working windows before booking:',
+    'sharedScheduling.confirmStatus': 'Change the appointment to "{status}"? This cannot be undone.',
     'sharedScheduling.consentLabel': 'The customer has agreed to receive messages. Leave unchecked without their consent.',
     'sharedScheduling.consentUpdated': 'Consent last changed (UTC)',
     'sharedScheduling.consented': 'Messaging allowed',
@@ -3232,8 +3248,11 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.customerDetails': 'Customer details',
     'sharedScheduling.customerSearchHint': 'Shows up to 20 matching customers. Refine the name or phone to find more.',
     'sharedScheduling.customersHint': 'Search by name without accents or by phone. Customer records are shared across this account\'s branches.',
+    'sharedScheduling.day': 'Day',
     'sharedScheduling.deactivateHint': 'Deactivation keeps history. Cancel or finish booked and checked-in appointments before deactivating.',
     'sharedScheduling.details': 'View / edit',
+    'sharedScheduling.deviceTimeWarning': 'The branch time zone is {timezone}. If this device uses another time zone, the times shown differ from branch time.',
+    'sharedScheduling.duration': 'Duration',
     'sharedScheduling.edit': 'Edit',
     'sharedScheduling.editResource': 'Edit resource',
     'sharedScheduling.endsAt': 'Ends at (with offset)',
@@ -3259,12 +3278,16 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.kinds.person': 'Person',
     'sharedScheduling.kinds.room': 'Room',
     'sharedScheduling.loading': 'Loading…',
+    'sharedScheduling.minutes': '{count} min',
+    'sharedScheduling.mobileHint': 'Appointments for one day, shown in device time. The list refreshes when something changes; tap refresh if you were offline.',
     'sharedScheduling.name': 'Name',
     'sharedScheduling.nav.appointments': 'Appointments',
     'sharedScheduling.nav.customers': 'Customers',
     'sharedScheduling.nav.resources': 'Resources',
     'sharedScheduling.newStatus': 'New status',
+    'sharedScheduling.nextDay': 'Next day',
     'sharedScheduling.nextPage': 'Next page',
+    'sharedScheduling.noActiveResources': 'No active resources yet. Ask a manager to add resources and working hours in the admin site.',
     'sharedScheduling.noAppointments': 'No saved appointments in this period.',
     'sharedScheduling.noBranch': 'No accessible active branch. Ask an owner to assign a branch or create one.',
     'sharedScheduling.noConsent': 'No messaging consent',
@@ -3275,6 +3298,8 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.offsetHint': 'Use a full timestamp with seconds and an explicit offset, for example 2027-01-15T09:00:00+07:00 or 2027-01-15T02:00:00Z. Your device timezone is not inferred.',
     'sharedScheduling.phone': 'Phone',
     'sharedScheduling.phoneHint': 'Vietnamese numbers such as 0912345678 are saved as +84912345678. Other countries need a +country code.',
+    'sharedScheduling.pickDay': 'Choose day',
+    'sharedScheduling.previousDay': 'Previous day',
     'sharedScheduling.rangeHint': 'Filter up to 31 days using full timestamps with explicit offsets. The initial range is today in UTC. Displayed times use the branch timezone; UTC timestamps are also shown.',
     'sharedScheduling.readOnly': 'You have view-only access. Changes require separate permissions.',
     'sharedScheduling.refresh': 'Refresh saved data',
@@ -3288,6 +3313,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.searchCustomer': 'Find a customer by name or phone',
     'sharedScheduling.selectCustomer': 'Select customer',
     'sharedScheduling.selectResource': 'Select active resource',
+    'sharedScheduling.startTime': 'Start time',
     'sharedScheduling.startsAt': 'Starts at (with offset)',
     'sharedScheduling.statusHint': 'No-show is allowed only after the appointment starts. Completed, cancelled and no-show appointments cannot be reopened.',
     'sharedScheduling.statuses.booked': 'Booked',
@@ -3298,6 +3324,10 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.tags': 'Tags',
     'sharedScheduling.tagsHint': 'Separate with commas. Up to 20 tags, 40 characters each; duplicates are rejected.',
     'sharedScheduling.timezone': 'Branch timezone: {timezone}',
+    'sharedScheduling.today': 'Today',
+    'sharedScheduling.unknownCustomer': 'Customer not loaded',
+    'sharedScheduling.unknownOutcome': 'The connection dropped, so it is unclear whether the appointment was saved. Refresh the list to check before booking again.',
+    'sharedScheduling.unknownResource': 'Resource not visible',
     'sharedScheduling.version': 'Version {version}',
     'sharedScheduling.window': 'Window {number}',
     'sharedScheduling.windowsHint': 'These are dated windows, not recurring rules. Saving replaces all windows. Up to 100 non-overlapping windows, each at most 31 days; existing active bookings must remain covered.',
@@ -5032,6 +5062,7 @@ abstract final class T {
   static const String sharedSchedulingBranch = 'sharedScheduling.branch';
   static const String sharedSchedulingChangeStatus = 'sharedScheduling.changeStatus';
   static const String sharedSchedulingCheckWindows = 'sharedScheduling.checkWindows';
+  static const String sharedSchedulingConfirmStatus = 'sharedScheduling.confirmStatus';
   static const String sharedSchedulingConsentLabel = 'sharedScheduling.consentLabel';
   static const String sharedSchedulingConsentUpdated = 'sharedScheduling.consentUpdated';
   static const String sharedSchedulingConsented = 'sharedScheduling.consented';
@@ -5040,8 +5071,11 @@ abstract final class T {
   static const String sharedSchedulingCustomerDetails = 'sharedScheduling.customerDetails';
   static const String sharedSchedulingCustomerSearchHint = 'sharedScheduling.customerSearchHint';
   static const String sharedSchedulingCustomersHint = 'sharedScheduling.customersHint';
+  static const String sharedSchedulingDay = 'sharedScheduling.day';
   static const String sharedSchedulingDeactivateHint = 'sharedScheduling.deactivateHint';
   static const String sharedSchedulingDetails = 'sharedScheduling.details';
+  static const String sharedSchedulingDeviceTimeWarning = 'sharedScheduling.deviceTimeWarning';
+  static const String sharedSchedulingDuration = 'sharedScheduling.duration';
   static const String sharedSchedulingEdit = 'sharedScheduling.edit';
   static const String sharedSchedulingEditResource = 'sharedScheduling.editResource';
   static const String sharedSchedulingEndsAt = 'sharedScheduling.endsAt';
@@ -5067,12 +5101,16 @@ abstract final class T {
   static const String sharedSchedulingKindsPerson = 'sharedScheduling.kinds.person';
   static const String sharedSchedulingKindsRoom = 'sharedScheduling.kinds.room';
   static const String sharedSchedulingLoading = 'sharedScheduling.loading';
+  static const String sharedSchedulingMinutes = 'sharedScheduling.minutes';
+  static const String sharedSchedulingMobileHint = 'sharedScheduling.mobileHint';
   static const String sharedSchedulingName = 'sharedScheduling.name';
   static const String sharedSchedulingNavAppointments = 'sharedScheduling.nav.appointments';
   static const String sharedSchedulingNavCustomers = 'sharedScheduling.nav.customers';
   static const String sharedSchedulingNavResources = 'sharedScheduling.nav.resources';
   static const String sharedSchedulingNewStatus = 'sharedScheduling.newStatus';
+  static const String sharedSchedulingNextDay = 'sharedScheduling.nextDay';
   static const String sharedSchedulingNextPage = 'sharedScheduling.nextPage';
+  static const String sharedSchedulingNoActiveResources = 'sharedScheduling.noActiveResources';
   static const String sharedSchedulingNoAppointments = 'sharedScheduling.noAppointments';
   static const String sharedSchedulingNoBranch = 'sharedScheduling.noBranch';
   static const String sharedSchedulingNoConsent = 'sharedScheduling.noConsent';
@@ -5083,6 +5121,8 @@ abstract final class T {
   static const String sharedSchedulingOffsetHint = 'sharedScheduling.offsetHint';
   static const String sharedSchedulingPhone = 'sharedScheduling.phone';
   static const String sharedSchedulingPhoneHint = 'sharedScheduling.phoneHint';
+  static const String sharedSchedulingPickDay = 'sharedScheduling.pickDay';
+  static const String sharedSchedulingPreviousDay = 'sharedScheduling.previousDay';
   static const String sharedSchedulingRangeHint = 'sharedScheduling.rangeHint';
   static const String sharedSchedulingReadOnly = 'sharedScheduling.readOnly';
   static const String sharedSchedulingRefresh = 'sharedScheduling.refresh';
@@ -5096,6 +5136,7 @@ abstract final class T {
   static const String sharedSchedulingSearchCustomer = 'sharedScheduling.searchCustomer';
   static const String sharedSchedulingSelectCustomer = 'sharedScheduling.selectCustomer';
   static const String sharedSchedulingSelectResource = 'sharedScheduling.selectResource';
+  static const String sharedSchedulingStartTime = 'sharedScheduling.startTime';
   static const String sharedSchedulingStartsAt = 'sharedScheduling.startsAt';
   static const String sharedSchedulingStatusHint = 'sharedScheduling.statusHint';
   static const String sharedSchedulingStatusesBooked = 'sharedScheduling.statuses.booked';
@@ -5106,6 +5147,10 @@ abstract final class T {
   static const String sharedSchedulingTags = 'sharedScheduling.tags';
   static const String sharedSchedulingTagsHint = 'sharedScheduling.tagsHint';
   static const String sharedSchedulingTimezone = 'sharedScheduling.timezone';
+  static const String sharedSchedulingToday = 'sharedScheduling.today';
+  static const String sharedSchedulingUnknownCustomer = 'sharedScheduling.unknownCustomer';
+  static const String sharedSchedulingUnknownOutcome = 'sharedScheduling.unknownOutcome';
+  static const String sharedSchedulingUnknownResource = 'sharedScheduling.unknownResource';
   static const String sharedSchedulingVersion = 'sharedScheduling.version';
   static const String sharedSchedulingWindow = 'sharedScheduling.window';
   static const String sharedSchedulingWindowsHint = 'sharedScheduling.windowsHint';

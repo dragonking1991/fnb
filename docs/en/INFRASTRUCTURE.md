@@ -1,0 +1,151 @@
+# Infrastructure needed to run the app
+
+The infrastructure, accounts and devices needed to run FnB Cloud on a dev machine, in
+staging, in production and in the shop. Acceptance status lives in
+[ROADMAP.md](ROADMAP.md) (Sprint 4.5–4.6) and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md)
+(KL-25, KL-26). Detailed runbooks are in [ARCHITECTURE.md](ARCHITECTURE.md) §4–§6.
+
+Legend: ✅ in the repo · ⬜ must be provided or decided · 🔒 secret, keep only in a secret
+manager.
+
+## 1. Running components
+
+| Component     | Technology                                  | Role                                                         | Dev port |
+| ------------- | ------------------------------------------- | ------------------------------------------------------------ | -------- |
+| `apps/api`    | Node 24 · NestJS/Fastify · Socket.io        | REST `/v1`, realtime (WebSocket only), webhooks              | 4000     |
+| Migrate job   | `pnpm db:migrate` with the `fnb_owner` role | Runs checksummed SQL migrations before each API release      | —        |
+| `admin-web`   | Next.js 16 (`next start`), cookie BFF       | Owners and managers; prints table QR codes                   | 3000     |
+| `order-web`   | Next.js 16 (`next start`)                   | Guests ordering by table QR                                  | 3001     |
+| PostgreSQL 18 | RLS, 4 roles (see §3.2)                     | Primary data, money invariants, audit                        | 55432    |
+| Valkey 8      | Redis-compatible, password/ACL              | Rate limits, login lockout, Socket.io pub/sub                | 56379    |
+| Flutter app   | Android/iOS (POS, waiter, kitchen, owner)   | Ordering, kitchen, LAN printing, voice, QR scanning          | —        |
+| Printers      | ESC/POS over LAN (TCP 9100)                 | Kitchen/receipt printing through one POS acting as Print Hub | —        |
+
+## 2. Dev machine ✅
+
+- Node 24 (`.nvmrc`), pnpm 12, Docker (Postgres + Valkey through
+  `infra/docker/docker-compose.yml`, bound to `127.0.0.1` only).
+- Flutter 3.50 for the app. Native builds also need the Android SDK (AAB/APK) and Xcode +
+  CocoaPods (iOS). Without the SDKs, `flutter analyze` and `flutter test` still work.
+- Steps: [README](../../README.md#chạy-nhanh-máy-dev). `pnpm setup:env` writes random dev
+  secrets to `infra/docker/.env` and `apps/*/.env*` (never committed).
+
+## 3. Staging and production ⬜
+
+Staging must match production (TLS, proxies, rate limits) but hold only fake data. No
+environment has been provided yet (KL-25).
+
+### 3.1 Compute and network
+
+| Item              | Requirement                                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| Container runtime | Node 24 images for API, admin-web, order-web; API ≥ 2 instances                                         |
+| Load balancer     | HTTPS, WebSocket upgrade, idle timeout ≥ 60 s. No sticky sessions needed (clients use WebSocket only)   |
+| Health checks     | `GET /health/live` (alive) and `GET /health/ready` (DB + Valkey ready)                                  |
+| Domains + TLS     | 3 domains: API, admin, order. **The order domain is printed on table QR codes**, so it must stay stable |
+| CDN/WAF           | In front of admin-web and order-web; set the real proxy count (`TRUSTED_PROXY_HOPS`)                    |
+| Private network   | DB and Valkey accept connections only from the API/job private network, never from the Internet         |
+| Egress            | The API must reach MoMo (HTTPS). SePay/Casso/MoMo webhooks reach the API from the Internet              |
+
+Starting estimate for a pilot of 50 shops × 10 devices (verify with real load, KL-25):
+API 2 × (1 vCPU, 1–2 GB RAM); PostgreSQL 2 vCPU, 4 GB RAM, 50 GB SSD; Valkey 1 GB. Total
+connections `DATABASE_POOL_MAX × instances` (default 20) must stay below the DB
+`max_connections`.
+
+### 3.2 PostgreSQL 18 (managed)
+
+- TLS required, at-rest encryption, PITR. The product owner must decide retention and
+  RPO/RTO.
+- Create 4 roles as in `infra/docker/postgres/init/01-roles.sh`, all
+  `NOSUPERUSER NOBYPASSRLS`:
+
+  | Role           | Login | Used by                                             |
+  | -------------- | ----- | --------------------------------------------------- |
+  | `fnb_owner`    | Yes   | Migrate job only (`MIGRATION_DATABASE_URL`)         |
+  | `fnb_app`      | Yes   | Running API (`DATABASE_URL`), always subject to RLS |
+  | `fnb_platform` | Yes   | Seed/provisioning (`PLATFORM_DATABASE_URL`)         |
+  | `fnb_lookup`   | No    | Owner of the narrow `SECURITY DEFINER` lookups      |
+
+- Rehearse restores into a new DB, never over the live one; reconcile money and RLS
+  (ARCHITECTURE §5).
+
+### 3.3 Valkey/Redis (managed)
+
+TLS (`rediss://`, required in production), password/ACL, private network only. Used for
+rate limits, login lockout and the Socket.io adapter shared by API instances.
+
+### 3.4 Secrets and environment variables
+
+Keep every 🔒 value in a secret manager, separate per environment, never in images or the
+repo. The API validates its configuration with zod at startup
+(`apps/api/src/config/config.ts`) and refuses to start when anything is missing or invalid.
+
+| App       | Variables                                                                                     | Notes                                                                                |
+| --------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| API       | `DATABASE_URL` 🔒, `MIGRATION_DATABASE_URL` 🔒 (migrate job only), `PLATFORM_DATABASE_URL` 🔒 | Each URL uses its role from §3.2                                                     |
+| API       | `REDIS_URL` 🔒                                                                                | `rediss://` in production                                                            |
+| API       | `JWT_ACCESS_SECRET` 🔒, `WEB_BFF_LOGIN_SECRET` 🔒                                             | ≥ 32 random bytes, base64url. Rotation forces sign-in again                          |
+| API       | `SECRETS_ENCRYPTION_KEY` 🔒                                                                   | Exactly 32 bytes base64; encrypts webhook/MoMo keys. **Losing it loses stored keys** |
+| API       | `CORS_ORIGINS`, `TRUST_PROXY`                                                                 | Exact https origins; load balancer IP ranges                                         |
+| API       | `PUBLIC_API_URL`, `MOMO_REDIRECT_URL`, `MOMO_ALLOW_SANDBOX`                                   | MoMo stays off while `PUBLIC_API_URL` is unset                                       |
+| API       | `WEBHOOK_IP_ALLOWLIST` (optional), `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT`              |                                                                                      |
+| admin-web | `API_URL`, `WEB_BFF_LOGIN_SECRET` 🔒, `APP_ORIGIN`, `ORDER_WEB_ORIGIN`, `TRUSTED_PROXY_HOPS`  | The https `ORDER_WEB_ORIGIN` prefixes every printed table QR                         |
+| order-web | `API_URL`, `APP_ORIGIN`, `TRUSTED_PROXY_HOPS`                                                 |                                                                                      |
+| App       | `--dart-define=API_URL=https://…`                                                             | Origin only, no path or credentials                                                  |
+
+### 3.5 Observability and alerts
+
+- Collect JSON logs (pino) from the API and web apps; never log tokens, passwords or real
+  QR URLs.
+- Starting metrics and alerts: readiness failures, 5xx rate, 429s, p95 latency, DB pool,
+  Valkey, socket count, payment/printing failures (ARCHITECTURE §5).
+- Alert channel (email/chat/on-call) ⬜ to be chosen.
+
+## 4. External services
+
+| Service                        | Status  | What to prepare                                                                                                                |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| VietQR + SePay/Casso           | ✅ code | The shop's bank account and a SePay or Casso account; point the webhook to `https://<api>/v1/webhooks/<provider>/<endpointId>` |
+| MoMo                           | ✅ code | A MoMo Business contract per shop (partner code, access key, secret key entered in admin); https `PUBLIC_API_URL` for IPN      |
+| E-invoicing                    | ⬜      | Schema only; choose a provider (VNPT, Viettel, MISA…) and get an account                                                       |
+| Zalo ZNS / SMS / email / push  | ⬜      | Not built yet (M3.2); needs a Zalo OA, SMS brandname, email service, Firebase/APNs                                             |
+| Speech recognition, read-aloud | ✅ code | Uses the OS services (Google/Apple). Devices need the Vietnamese language pack and usually Internet                            |
+
+## 5. App release ⬜ (KL-26)
+
+- Google Play Console and Apple Developer Program (with App Store Connect) accounts.
+- Decide the application ID / bundle ID and domain ownership.
+- Android upload key and iOS certificates/provisioning profiles, stored in a secret
+  manager. The internal Android command `pnpm mobile:internal:android` reads
+  `FNB_ANDROID_KEYSTORE`, `FNB_ANDROID_STORE_PASSWORD` 🔒, `FNB_ANDROID_KEY_ALIAS`,
+  `FNB_ANDROID_KEY_PASSWORD` 🔒 and `FNB_PUBLIC_API_URL`.
+- A build machine with the Android SDK; a macOS machine with Xcode and CocoaPods for iOS.
+- Optional: MDM to manage shop tablets.
+
+## 6. In the shop
+
+| Item          | Requirement                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| Internet      | A stable main line plus a backup (4G) for payments and sync                                  |
+| Wi-Fi/LAN     | App and printers on the same network; keep guest Wi-Fi separate from shop devices            |
+| Printers      | ESC/POS thermal printers with LAN, static IP (or DHCP reservation), TCP 9100 open in the LAN |
+| Print station | One POS device with Print Hub on, app open and on power                                      |
+| Devices       | Android tablets/phones or iPads with a camera (QR scanning) and microphone (voice ordering)  |
+| Table QR      | Print from admin-web once the order domain is final                                          |
+
+## 7. CI/CD
+
+- GitHub Actions (`.github/workflows/ci.yml`) already runs lint, typecheck, tests, codegen,
+  integration tests and a debug APK build for performance checks ✅.
+- Still needed ⬜: an image registry, a staging → production deploy pipeline, a migrate step
+  before switching API versions, and app release secrets in GitHub Environments with
+  required reviewers.
+
+## 8. Open decisions ⬜
+
+1. Cloud provider and region (prefer hosting data in Vietnam if legal requirements demand it).
+2. API/admin/order domains.
+3. RPO/RTO and backup retention.
+4. Operators, staging/production access and the alert channel.
+5. Application ID / bundle ID and store accounts.
+6. E-invoicing provider and messaging channels.

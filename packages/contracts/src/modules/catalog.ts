@@ -132,6 +132,14 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     dependsOn: ['customers'],
     icon: 'clock',
     nav: [
+      ...(['pos', 'waiter'] as const).map((surface) => ({
+        surface,
+        route: '/appointments',
+        labelKey: 'sharedScheduling.nav.appointments',
+        icon: 'clock' as const,
+        requires: 'appointment.view' as const,
+        order: 320,
+      })),
       {
         surface: 'admin',
         route: '/appointments',

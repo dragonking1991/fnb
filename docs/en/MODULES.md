@@ -10,7 +10,7 @@ the **API**; the UI only reflects the result.
 | ---------------- | -------- | ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | `core`           | core     | no (foundation)     | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
 | `customers`      | core     | yes, off by default | —                    | admin, pos, waiter:/customers                                                                                                               |
-| `appointments`   | core     | yes, off by default | customers            | admin:/resources, /appointments                                                                                                             |
+| `appointments`   | core     | yes, off by default | customers            | admin:/resources, /appointments; pos, waiter:/appointments                                                                                  |
 | `menu`           | core     | no (foundation)     | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
 | `orders`         | core     | no (foundation)     | menu                 | admin, pos, waiter:/orders                                                                                                                  |
 | `tables`         | core     | yes                 | orders               | admin, pos, waiter:/tables                                                                                                                  |
@@ -156,6 +156,10 @@ saving also requires `customer.edit`. Disabling the module blocks the screen.
 Version conflicts retain edits until **Discard changes and reload** is selected.
 Saved data has an explicit refresh button; customers do not auto-sync over realtime.
 Export remains web-only and requires `customer.export`.
+Flutter POS/Waiter has `/appointments` (requires `appointment.view`): a day agenda, resource
+filter and refresh on `appointment.changed`. `appointment.edit` allows status changes (cancel
+and no-show ask for confirmation); booking and rescheduling also need `customer.view` and
+`resource.view`. Resources and working hours stay on the web (KL-28).
 Flutter resource/appointment screens, general cashbook, reminders, messaging and the
 booking portal remain unimplemented.
 

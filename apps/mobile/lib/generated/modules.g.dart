@@ -102,6 +102,8 @@ const List<ModuleDef> kModuleCatalog = [
     labelKey: 'modules.appointments.name',
     descriptionKey: 'modules.appointments.description',
     nav: [
+      NavEntryDef(surface: AppSurface.pos, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
+      NavEntryDef(surface: AppSurface.waiter, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
       NavEntryDef(surface: AppSurface.admin, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
       NavEntryDef(surface: AppSurface.admin, route: '/resources', labelKey: 'sharedScheduling.nav.resources', icon: 'layout-grid', requires: 'resource.view', order: 330),
     ],
