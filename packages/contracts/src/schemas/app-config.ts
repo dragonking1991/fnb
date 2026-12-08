@@ -20,7 +20,7 @@ export interface NavItemDto {
 export type TextOverrides = Partial<Record<Locale, Record<string, string>>>;
 
 /** Keys a public QR page may receive; everything else stays private to staff surfaces. */
-export const GUEST_TEXT_PREFIXES = ['qr.', 'common.'] as const;
+export const GUEST_TEXT_PREFIXES = ['qr.', 'booking.', 'common.'] as const;
 
 export interface AppConfig {
   readonly tenant: {

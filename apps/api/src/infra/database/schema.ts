@@ -1,5 +1,13 @@
 import type { ColumnType, Generated } from 'kysely';
-import type { IndustryKey, ModuleKey, Plan, PrintJobKind, PrintStation } from '@fnb/contracts';
+import type {
+  IndustryKey,
+  MessageStatus,
+  MessageTemplate,
+  ModuleKey,
+  Plan,
+  PrintJobKind,
+  PrintStation,
+} from '@fnb/contracts';
 
 /** Kysely table types for the tables the API touches (see db/migrations). */
 type Timestamp = ColumnType<Date, Date | string | undefined, Date | string>;
@@ -486,6 +494,51 @@ export interface CashVouchersTable {
   approved_at: Generated<Date | null>;
 }
 
+export interface CashbookCategoriesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  kind: 'in' | 'out';
+  name: string;
+  is_active: Generated<boolean>;
+  version: Generated<number>;
+}
+
+export interface CashbookEntriesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  kind: 'in' | 'out';
+  category_id: string;
+  amount_vnd: number;
+  method: 'cash' | 'bank_transfer' | 'card' | 'momo' | 'other';
+  occurred_on: ColumnType<Date, string, never>;
+  reason: string;
+  status: Generated<'pending' | 'approved' | 'rejected'>;
+  created_by: string;
+  created_at: CreatedAt;
+  approved_by: Generated<string | null>;
+  approved_at: Generated<Date | null>;
+}
+
+export interface MessageOutboxTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  customer_id: string;
+  appointment_id: string | null;
+  template: MessageTemplate;
+  dedupe_key: string;
+  send_after: Date;
+  expires_at: Date;
+  status: Generated<MessageStatus>;
+  attempts: Generated<number>;
+  locked_until: Generated<Date | null>;
+  last_error: Generated<string | null>;
+  provider_ref: Generated<string | null>;
+  sent_at: Generated<Date | null>;
+  created_at: CreatedAt;
+}
+
 export interface PrintJobsTable {
   id: Generated<string>;
   tenant_id: string;
@@ -543,8 +596,19 @@ export interface AppointmentsTable {
   ends_at: Timestamp;
   status: Generated<import('@fnb/contracts').AppointmentStatus>;
   version: Generated<number>;
-  created_by: string;
+  created_by: string | null;
+  source: Generated<'staff' | 'online'>;
   created_at: CreatedAt;
+}
+
+export interface BookingLinksTable {
+  tenant_id: string;
+  branch_id: string;
+  token_hash: Buffer;
+  token_ciphertext: Buffer;
+  is_enabled: Generated<boolean>;
+  version: Generated<number>;
+  rotated_at: Generated<Date>;
 }
 
 export interface DB {
@@ -590,5 +654,9 @@ export interface DB {
   momo_payments: MomoPaymentsTable;
   shifts: ShiftsTable;
   cash_vouchers: CashVouchersTable;
+  cashbook_categories: CashbookCategoriesTable;
+  cashbook_entries: CashbookEntriesTable;
+  message_outbox: MessageOutboxTable;
+  booking_links: BookingLinksTable;
   print_jobs: PrintJobsTable;
 }

@@ -227,6 +227,18 @@
     "appointments": {
       "name": "Lịch hẹn",
       "description": "Tài nguyên, khung giờ làm và đặt lịch chống trùng theo chi nhánh"
+    },
+    "cashbook": {
+      "description": "Ghi thu/chi ngoài bán hàng theo danh mục, có người duyệt và báo cáo",
+      "name": "Sổ thu chi"
+    },
+    "reminders": {
+      "name": "Nhắc hẹn & tin nhắn",
+      "description": "Tự gửi xác nhận, nhắc lịch và báo huỷ cho khách đã đồng ý nhận tin"
+    },
+    "online_booking": {
+      "name": "Đặt lịch online",
+      "description": "Trang công khai để khách tự chọn giờ trống và đặt lịch hẹn"
     }
   },
   "settings": {
@@ -369,6 +381,19 @@
     "appointment": {
       "view": "Xem lịch hẹn",
       "edit": "Đặt, dời và cập nhật lịch hẹn"
+    },
+    "cashbook": {
+      "approve": "Duyệt phiếu thu/chi",
+      "create": "Lập phiếu thu/chi",
+      "manage": "Quản lý danh mục thu/chi",
+      "view": "Xem sổ thu chi và báo cáo"
+    },
+    "message": {
+      "view": "Xem hàng đợi tin nhắn khách",
+      "manage": "Xem và huỷ tin chờ gửi"
+    },
+    "booking": {
+      "manage": "Quản lý liên kết và quy tắc đặt lịch online"
     }
   },
   "staff": {
@@ -1440,6 +1465,149 @@
       "appointment_not_booked": "Chỉ dời được lịch ở trạng thái đã đặt. Tải lại để xem trạng thái hiện tại.",
       "invalid_appointment_transition": "Không được chuyển sang trạng thái này. Tải lại lịch hẹn mới nhất.",
       "appointment_not_started": "Chưa đến giờ bắt đầu nên chưa thể đánh dấu vắng mặt."
+    },
+    "online": "Khách đặt online"
+  },
+  "cashbook": {
+    "add": "Thêm",
+    "all": "Tất cả",
+    "amount": "Số tiền (VND)",
+    "approve": "Duyệt",
+    "byCategory": "Theo danh mục",
+    "categories": "Danh mục",
+    "categoriesHint": "Danh mục dùng chung cho mọi chi nhánh. Tạm ẩn thay vì xoá để giữ lịch sử.",
+    "category": "Danh mục",
+    "categoryName": "Tên danh mục",
+    "chooseCategory": "Chọn danh mục",
+    "confirm": "Kiểm tra số tiền và nội dung trước khi xác nhận. Quyết định không thể hoàn tác.",
+    "entries": "Phiếu thu/chi",
+    "errors": {
+      "cashbook_category_invalid": "Danh mục không hợp lệ hoặc không đúng loại thu/chi.",
+      "cashbook_category_taken": "Tên danh mục đã tồn tại cho loại này.",
+      "occurred_on_out_of_range": "Ngày phát sinh phải trong vòng 1 năm và không ở tương lai.",
+      "stale_version": "Danh mục vừa được người khác sửa. Tải lại rồi thử lại."
+    },
+    "from": "Từ ngày",
+    "hidden": "Đang ẩn",
+    "hide": "Tạm ẩn",
+    "hint": "Ghi các khoản thu/chi ngoài bán hàng (tiền nhà, điện nước, nhập hàng…). Phiếu chỉ được tính sau khi một người khác duyệt.",
+    "in": "Thu",
+    "kind": "Loại",
+    "method": "Hình thức",
+    "methods": {
+      "bank_transfer": "Chuyển khoản",
+      "card": "Thẻ",
+      "cash": "Tiền mặt",
+      "momo": "MoMo",
+      "other": "Khác"
+    },
+    "net": "Chênh lệch",
+    "netHint": "Thu bán hàng + các khoản thu đã duyệt − các khoản chi đã duyệt. Ngày theo múi giờ chi nhánh.",
+    "newCategory": "Thêm danh mục",
+    "newEntry": "Lập phiếu",
+    "noApproved": "Chưa có phiếu nào được duyệt trong khoảng này.",
+    "noCategories": "Chưa có danh mục. Người quản lý cần tạo danh mục thu/chi trước.",
+    "occurredOn": "Ngày phát sinh",
+    "otherIn": "Thu khác",
+    "otherOut": "Chi",
+    "out": "Chi",
+    "ownOnly": "Bạn chỉ thấy các phiếu do mình lập.",
+    "pendingCount": "{count} phiếu chờ duyệt (chưa tính)",
+    "range": "Khoảng ngày",
+    "reason": "Nội dung",
+    "reject": "Từ chối",
+    "sales": "Thu bán hàng",
+    "saved": "Đã gửi phiếu. Chỉ tính vào sổ sau khi người khác duyệt.",
+    "shiftIn": "Thu trong ca",
+    "shiftOut": "Chi trong ca",
+    "show": "Dùng lại",
+    "status": {
+      "approved": "Đã duyệt",
+      "pending": "Chờ duyệt",
+      "rejected": "Đã từ chối"
+    },
+    "statusFilter": "Trạng thái",
+    "submit": "Gửi duyệt",
+    "summary": "Tổng hợp đã duyệt",
+    "title": "Sổ thu chi",
+    "to": "Đến ngày",
+    "unknown": "Chưa rõ kết quả. Tải lại danh sách để kiểm tra trước khi lập phiếu mới."
+  },
+  "messages": {
+    "title": "Tin nhắn khách",
+    "hint": "Tin tự tạo khi đặt, dời hoặc huỷ lịch hẹn. Chỉ gửi cho khách đã đồng ý nhận tin.",
+    "templates": {
+      "appointment_confirmed": "Xác nhận lịch",
+      "appointment_reminder": "Nhắc lịch",
+      "appointment_cancelled": "Báo huỷ"
+    },
+    "statuses": {
+      "queued": "Chờ gửi",
+      "sending": "Đang gửi",
+      "sent": "Đã gửi",
+      "failed": "Gửi lỗi",
+      "cancelled": "Đã huỷ",
+      "skipped": "Bỏ qua"
+    },
+    "reasons": {
+      "no_consent": "Khách đã rút đồng ý",
+      "appointment_changed": "Lịch hẹn đã đổi",
+      "expired": "Quá hạn gửi",
+      "provider_error": "Kênh gửi lỗi"
+    },
+    "statusFilter": "Trạng thái",
+    "all": "Tất cả",
+    "customer": "Khách",
+    "template": "Loại tin",
+    "sendAfter": "Gửi lúc",
+    "sentAt": "Đã gửi lúc",
+    "attempts": "Lần thử",
+    "cancel": "Huỷ tin",
+    "confirmCancel": "Huỷ tin này? Khách sẽ không nhận được.",
+    "cancelled": "Đã huỷ tin",
+    "settings": {
+      "title": "Cài đặt nhắc hẹn",
+      "hint": "Giờ yên lặng: không gửi tin trong khoảng này (giờ chi nhánh). Nhắc lịch sẽ gửi sớm hơn để tránh giờ yên lặng.",
+      "leadHours": "Nhắc trước (giờ)",
+      "quietStart": "Bắt đầu yên lặng (giờ)",
+      "quietEnd": "Kết thúc yên lặng (giờ)",
+      "hourlyLimit": "Tối đa tin mỗi giờ",
+      "save": "Lưu cài đặt",
+      "saved": "Đã lưu cài đặt",
+      "noQuiet": "Đặt hai giờ bằng nhau để tắt giờ yên lặng."
+    }
+  },
+  "bookingLink": {
+    "title": "Đặt lịch online",
+    "hint": "Chia sẻ liên kết để khách tự đặt vào giờ trống của chi nhánh. Lịch khách đặt hiện ngay trong Lịch hẹn.",
+    "link": "Liên kết đặt lịch",
+    "none": "Chi nhánh này chưa có liên kết đặt lịch.",
+    "create": "Tạo liên kết",
+    "rotate": "Đổi liên kết",
+    "rotateConfirm": "Liên kết cũ sẽ ngừng hoạt động ngay. Ai đang giữ liên kết cũ sẽ không đặt được lịch nữa.",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép liên kết.",
+    "open": "Mở trang đặt lịch",
+    "enabled": "Đang nhận đặt lịch",
+    "disabled": "Đang tạm ngưng",
+    "enable": "Nhận đặt lịch",
+    "rotatedAt": "Tạo lúc {time}",
+    "noOrigin": "Chưa cấu hình ORDER_WEB_ORIGIN nên chưa hiển thị được địa chỉ trang đặt lịch.",
+    "unreadable": "Không đọc được liên kết hiện tại vì khoá mã hoá đã đổi. Hãy đổi liên kết để tạo địa chỉ mới.",
+    "needsResources": "Khách chỉ thấy giờ trống của tài nguyên đang hoạt động và có khung giờ mở lịch.",
+    "settings": {
+      "title": "Quy tắc đặt lịch",
+      "hint": "Áp dụng cho mọi chi nhánh. Máy chủ kiểm tra lại từng lượt đặt.",
+      "slotMinutes": "Thời lượng mỗi lượt (phút)",
+      "daysAhead": "Cho đặt trước tối đa (ngày)",
+      "minNoticeMinutes": "Đặt trước ít nhất (phút)",
+      "maxActivePerPhone": "Lịch sắp tới tối đa mỗi số điện thoại",
+      "dailyLimit": "Lượt đặt online tối đa mỗi ngày (mỗi chi nhánh)",
+      "save": "Lưu quy tắc",
+      "saved": "Đã lưu quy tắc đặt lịch."
+    },
+    "errors": {
+      "stale_version": "Liên kết vừa được người khác thay đổi. Tải lại trang rồi thử lại."
     }
   }
 }

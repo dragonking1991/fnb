@@ -136,5 +136,48 @@
         "voided": "Removed"
       }
     }
+  },
+  "booking": {
+    "title": "Book an appointment",
+    "resource": "Book with",
+    "date": "Date",
+    "time": "Free times",
+    "duration": "{minutes} minutes each",
+    "timezone": "Times shown in {timezone}",
+    "loadingSlots": "Loading free times…",
+    "noSlots": "This day is full or closed for booking. Please choose another day.",
+    "noResources": "Online booking is not open yet. Please get in touch directly.",
+    "details": "Your details",
+    "name": "Full name",
+    "phone": "Phone number",
+    "phoneHint": "Used to confirm your appointment.",
+    "consent": "Send me a confirmation and a reminder",
+    "privacy": "Your details are only used to contact you about this appointment.",
+    "chooseTime": "Choose a time to continue",
+    "submit": "Book for {time}",
+    "sending": "Booking…",
+    "done": {
+      "title": "You are booked",
+      "description": "{resource} · {time}. To change or cancel, please get in touch directly.",
+      "again": "Book another time"
+    },
+    "invalidLink": {
+      "title": "This booking link no longer works",
+      "description": "Please ask for a new link."
+    },
+    "unavailable": {
+      "title": "Online booking is paused",
+      "description": "Please get in touch directly to book."
+    },
+    "busy": "Lots of visitors right now. Please try again in a few minutes.",
+    "errors": {
+      "slot_unavailable": "Someone just booked this time. Please choose another.",
+      "booking_limit_reached": "This phone number already has the maximum upcoming bookings. Please get in touch directly if you need more.",
+      "daily_limit": "Online booking is full for today. Please get in touch directly.",
+      "too_many": "That was a bit fast. Please wait a moment and try again.",
+      "invalid": "Please check your name and phone number.",
+      "slots_failed": "Could not load free times. Please try again.",
+      "failed": "Could not book. Please try again."
+    }
   }
 }

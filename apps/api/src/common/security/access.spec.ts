@@ -44,6 +44,9 @@ const PUBLIC_ROUTES = new Set([
   'PublicQrController.serviceRequest',
   'PublicQrController.live',
   'PublicQrController.voiceDraft',
+  'PublicBookingController.info',
+  'PublicBookingController.slots',
+  'PublicBookingController.book',
 ]);
 
 describe('route access rules', () => {

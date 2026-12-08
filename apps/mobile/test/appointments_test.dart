@@ -140,7 +140,10 @@ void main() {
     final requests = <http.Request>[];
     await _mount(tester, (request) {
       requests.add(request);
-      return _serve(request, [_appointment(_late, 15), _appointment(_early, 9)]);
+      return _serve(request, [
+        {..._appointment(_late, 15), 'source': 'online'},
+        _appointment(_early, 9),
+      ]);
     });
     final list = requests.lastWhere((r) => r.url.path.endsWith('/appointments'));
     expect(list.url.queryParameters['startsAt'], _today.toUtc().toIso8601String());
@@ -149,6 +152,8 @@ void main() {
       DateTime(_today.year, _today.month, _today.day + 1).toUtc().toIso8601String(),
     );
     expect(find.textContaining('Room A · Booked'), findsNWidgets(2));
+    // Only the customer-made booking is labelled; a missing source means staff-made.
+    expect(find.text('Room A · Booked · Booked online'), findsOneWidget);
     expect(find.text('Lan'), findsNWidgets(2));
     final early = tester.getTopLeft(find.textContaining('09:00')).dy;
     final late = tester.getTopLeft(find.textContaining('15:00')).dy;

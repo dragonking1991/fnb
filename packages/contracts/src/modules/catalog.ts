@@ -3,6 +3,8 @@ import type { PermissionKey } from '../permissions.js';
 import type { Plan, Surface } from '../surfaces.js';
 import type { ModuleKey } from './keys.js';
 import { hasNoDuplicates, plainText } from '../schemas/common.js';
+import { onlineBookingSettingsSchema } from '../schemas/booking.js';
+import { reminderSettingsSchema } from '../schemas/messaging.js';
 
 /** Caps for the orders module's `quickNotes` chips. */
 export const QUICK_NOTE_LIMITS = { countMax: 12, lengthMax: 40 } as const;
@@ -32,7 +34,9 @@ export type IconName =
   | 'scroll-text'
   | 'mic'
   | 'ban'
-  | 'inbox';
+  | 'inbox'
+  | 'book-open'
+  | 'calendar-check';
 
 export interface NavEntry {
   readonly surface: Surface;
@@ -86,6 +90,9 @@ const MODULE_LAYERS: Record<ModuleKey, ModuleLayer> = {
   momo: 'vertical',
   customers: 'shared',
   appointments: 'shared',
+  cashbook: 'shared',
+  reminders: 'shared',
+  online_booking: 'shared',
 };
 
 const def = (
@@ -157,6 +164,71 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
         order: 330,
       },
     ],
+  }),
+  def({
+    key: 'cashbook',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: [],
+    icon: 'book-open',
+    nav: [
+      {
+        surface: 'admin',
+        route: '/cashbook',
+        labelKey: 'nav.cashbook',
+        icon: 'book-open',
+        requires: 'cashbook.view',
+        order: 340,
+      },
+      ...(['pos', 'owner'] as const).map((surface) => ({
+        surface,
+        route: '/cashbook',
+        labelKey: 'nav.cashbook',
+        icon: 'book-open' as const,
+        requires: 'cashbook.create' as const,
+        order: 340,
+      })),
+    ],
+  }),
+  def({
+    key: 'reminders',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['appointments'],
+    icon: 'bell',
+    nav: [
+      {
+        surface: 'admin',
+        route: '/messages',
+        labelKey: 'nav.messages',
+        icon: 'bell',
+        requires: 'message.view',
+        order: 350,
+      },
+    ],
+    // Read by the appointment trigger in SQL (0021_messaging) as well as the dispatcher.
+    settings: reminderSettingsSchema,
+  }),
+  def({
+    key: 'online_booking',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['appointments'],
+    icon: 'calendar-check',
+    nav: [
+      {
+        surface: 'admin',
+        route: '/booking',
+        labelKey: 'nav.booking',
+        icon: 'calendar-check',
+        requires: 'booking.manage',
+        order: 360,
+      },
+    ],
+    settings: onlineBookingSettingsSchema,
   }),
   def({
     key: 'core',

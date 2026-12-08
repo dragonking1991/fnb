@@ -366,7 +366,8 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen>
                 ),
                 subtitle: Text(
                   '${names[appointment.resourceId] ?? t('sharedScheduling.unknownResource')}'
-                  ' · ${t('sharedScheduling.statuses.${appointment.status}')}',
+                  ' · ${t('sharedScheduling.statuses.${appointment.status}')}'
+                  '${appointment.online ? ' · ${t('sharedScheduling.online')}' : ''}',
                 ),
                 trailing: config.can('appointment.edit') ? const Icon(LucideIcons.ellipsis) : null,
                 onTap: config.can('appointment.edit')

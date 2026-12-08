@@ -13,7 +13,7 @@ const List<String> kLockedKeyPrefixes = ['auth.', 'errors.', 'payments.', 'vietq
 const int kMaxOverrideLength = 200;
 
 /// Keys shown to customers on the QR pages; they may not carry payment details.
-const List<String> kGuestTextPrefixes = ['qr.', 'common.'];
+const List<String> kGuestTextPrefixes = ['qr.', 'booking.', 'common.'];
 
 /// Account/phone numbers and payment wording (matched on folded lower-case text).
 const String kPaymentDetailsPattern = '\\d(?:[\\s.\\-]?\\d){5,}|\\b(?:stk|so tk|tai khoan|chuyen khoan|ngan hang|bank(?:ing)?|account|transfer|iban|swift|momo|zalo ?pay|vnpay|viettel ?(?:pay|money)|shopee ?pay)\\b';
@@ -210,6 +210,66 @@ const Map<String, Map<String, String>> kMessages = {
     'bill.void.reasonHint': 'VD: khách đổi ý, làm sai món',
     'bill.void.title': 'Huỷ món · {name}',
     'bill.voided': 'Đã huỷ · {reason}',
+    'booking.busy': 'Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút.',
+    'booking.chooseTime': 'Chọn giờ để tiếp tục',
+    'booking.consent': 'Tôi đồng ý nhận tin xác nhận và nhắc lịch',
+    'booking.date': 'Ngày',
+    'booking.details': 'Thông tin liên hệ',
+    'booking.done.again': 'Đặt thêm lịch khác',
+    'booking.done.description': '{resource} · {time}. Nếu cần đổi hoặc huỷ, vui lòng liên hệ trực tiếp.',
+    'booking.done.title': 'Đã đặt lịch',
+    'booking.duration': 'Mỗi lượt {minutes} phút',
+    'booking.errors.booking_limit_reached': 'Số điện thoại này đã có đủ lịch hẹn sắp tới. Vui lòng liên hệ trực tiếp nếu cần thêm.',
+    'booking.errors.daily_limit': 'Hôm nay đã nhận đủ lượt đặt online. Vui lòng liên hệ trực tiếp.',
+    'booking.errors.failed': 'Không đặt được lịch. Vui lòng thử lại.',
+    'booking.errors.invalid': 'Vui lòng kiểm tra lại họ tên và số điện thoại.',
+    'booking.errors.slot_unavailable': 'Giờ này vừa có người đặt. Vui lòng chọn giờ khác.',
+    'booking.errors.slots_failed': 'Không tải được giờ trống. Vui lòng thử lại.',
+    'booking.errors.too_many': 'Bạn thao tác hơi nhanh. Vui lòng đợi một chút rồi thử lại.',
+    'booking.invalidLink.description': 'Vui lòng xin liên kết mới.',
+    'booking.invalidLink.title': 'Liên kết đặt lịch không còn hiệu lực',
+    'booking.loadingSlots': 'Đang tải giờ trống…',
+    'booking.name': 'Họ tên',
+    'booking.noResources': 'Hiện chưa có lịch để đặt online. Vui lòng liên hệ trực tiếp.',
+    'booking.noSlots': 'Ngày này đã kín lịch hoặc không mở lịch. Vui lòng chọn ngày khác.',
+    'booking.phone': 'Số điện thoại',
+    'booking.phoneHint': 'Dùng để xác nhận lịch hẹn của bạn.',
+    'booking.privacy': 'Thông tin của bạn chỉ dùng để liên hệ về lịch hẹn này.',
+    'booking.resource': 'Đặt với',
+    'booking.sending': 'Đang đặt lịch…',
+    'booking.submit': 'Đặt lịch lúc {time}',
+    'booking.time': 'Giờ còn trống',
+    'booking.timezone': 'Giờ hiển thị theo {timezone}',
+    'booking.title': 'Đặt lịch hẹn',
+    'booking.unavailable.description': 'Vui lòng liên hệ trực tiếp để đặt lịch.',
+    'booking.unavailable.title': 'Tạm ngưng nhận đặt lịch online',
+    'bookingLink.copied': 'Đã sao chép liên kết.',
+    'bookingLink.copy': 'Sao chép',
+    'bookingLink.create': 'Tạo liên kết',
+    'bookingLink.disabled': 'Đang tạm ngưng',
+    'bookingLink.enable': 'Nhận đặt lịch',
+    'bookingLink.enabled': 'Đang nhận đặt lịch',
+    'bookingLink.errors.stale_version': 'Liên kết vừa được người khác thay đổi. Tải lại trang rồi thử lại.',
+    'bookingLink.hint': 'Chia sẻ liên kết để khách tự đặt vào giờ trống của chi nhánh. Lịch khách đặt hiện ngay trong Lịch hẹn.',
+    'bookingLink.link': 'Liên kết đặt lịch',
+    'bookingLink.needsResources': 'Khách chỉ thấy giờ trống của tài nguyên đang hoạt động và có khung giờ mở lịch.',
+    'bookingLink.noOrigin': 'Chưa cấu hình ORDER_WEB_ORIGIN nên chưa hiển thị được địa chỉ trang đặt lịch.',
+    'bookingLink.none': 'Chi nhánh này chưa có liên kết đặt lịch.',
+    'bookingLink.open': 'Mở trang đặt lịch',
+    'bookingLink.rotate': 'Đổi liên kết',
+    'bookingLink.rotateConfirm': 'Liên kết cũ sẽ ngừng hoạt động ngay. Ai đang giữ liên kết cũ sẽ không đặt được lịch nữa.',
+    'bookingLink.rotatedAt': 'Tạo lúc {time}',
+    'bookingLink.settings.dailyLimit': 'Lượt đặt online tối đa mỗi ngày (mỗi chi nhánh)',
+    'bookingLink.settings.daysAhead': 'Cho đặt trước tối đa (ngày)',
+    'bookingLink.settings.hint': 'Áp dụng cho mọi chi nhánh. Máy chủ kiểm tra lại từng lượt đặt.',
+    'bookingLink.settings.maxActivePerPhone': 'Lịch sắp tới tối đa mỗi số điện thoại',
+    'bookingLink.settings.minNoticeMinutes': 'Đặt trước ít nhất (phút)',
+    'bookingLink.settings.save': 'Lưu quy tắc',
+    'bookingLink.settings.saved': 'Đã lưu quy tắc đặt lịch.',
+    'bookingLink.settings.slotMinutes': 'Thời lượng mỗi lượt (phút)',
+    'bookingLink.settings.title': 'Quy tắc đặt lịch',
+    'bookingLink.title': 'Đặt lịch online',
+    'bookingLink.unreadable': 'Không đọc được liên kết hiện tại vì khoá mã hoá đã đổi. Hãy đổi liên kết để tạo địa chỉ mới.',
     'branches.actions.close': 'Tạm đóng',
     'branches.actions.edit': 'Sửa',
     'branches.actions.reopen': 'Mở lại',
@@ -265,6 +325,63 @@ const Map<String, Map<String, String>> kMessages = {
     'cashVouchers.saved': 'Đã gửi phiếu. Chỉ tính vào tiền két sau khi được duyệt.',
     'cashVouchers.title': 'Phiếu thu/chi',
     'cashVouchers.unknown': 'Chưa rõ kết quả. Thử lại đúng yêu cầu, không đổi nội dung, hoặc tải lại danh sách trước khi lập phiếu mới.',
+    'cashbook.add': 'Thêm',
+    'cashbook.all': 'Tất cả',
+    'cashbook.amount': 'Số tiền (VND)',
+    'cashbook.approve': 'Duyệt',
+    'cashbook.byCategory': 'Theo danh mục',
+    'cashbook.categories': 'Danh mục',
+    'cashbook.categoriesHint': 'Danh mục dùng chung cho mọi chi nhánh. Tạm ẩn thay vì xoá để giữ lịch sử.',
+    'cashbook.category': 'Danh mục',
+    'cashbook.categoryName': 'Tên danh mục',
+    'cashbook.chooseCategory': 'Chọn danh mục',
+    'cashbook.confirm': 'Kiểm tra số tiền và nội dung trước khi xác nhận. Quyết định không thể hoàn tác.',
+    'cashbook.entries': 'Phiếu thu/chi',
+    'cashbook.errors.cashbook_category_invalid': 'Danh mục không hợp lệ hoặc không đúng loại thu/chi.',
+    'cashbook.errors.cashbook_category_taken': 'Tên danh mục đã tồn tại cho loại này.',
+    'cashbook.errors.occurred_on_out_of_range': 'Ngày phát sinh phải trong vòng 1 năm và không ở tương lai.',
+    'cashbook.errors.stale_version': 'Danh mục vừa được người khác sửa. Tải lại rồi thử lại.',
+    'cashbook.from': 'Từ ngày',
+    'cashbook.hidden': 'Đang ẩn',
+    'cashbook.hide': 'Tạm ẩn',
+    'cashbook.hint': 'Ghi các khoản thu/chi ngoài bán hàng (tiền nhà, điện nước, nhập hàng…). Phiếu chỉ được tính sau khi một người khác duyệt.',
+    'cashbook.in': 'Thu',
+    'cashbook.kind': 'Loại',
+    'cashbook.method': 'Hình thức',
+    'cashbook.methods.bank_transfer': 'Chuyển khoản',
+    'cashbook.methods.card': 'Thẻ',
+    'cashbook.methods.cash': 'Tiền mặt',
+    'cashbook.methods.momo': 'MoMo',
+    'cashbook.methods.other': 'Khác',
+    'cashbook.net': 'Chênh lệch',
+    'cashbook.netHint': 'Thu bán hàng + các khoản thu đã duyệt − các khoản chi đã duyệt. Ngày theo múi giờ chi nhánh.',
+    'cashbook.newCategory': 'Thêm danh mục',
+    'cashbook.newEntry': 'Lập phiếu',
+    'cashbook.noApproved': 'Chưa có phiếu nào được duyệt trong khoảng này.',
+    'cashbook.noCategories': 'Chưa có danh mục. Người quản lý cần tạo danh mục thu/chi trước.',
+    'cashbook.occurredOn': 'Ngày phát sinh',
+    'cashbook.otherIn': 'Thu khác',
+    'cashbook.otherOut': 'Chi',
+    'cashbook.out': 'Chi',
+    'cashbook.ownOnly': 'Bạn chỉ thấy các phiếu do mình lập.',
+    'cashbook.pendingCount': '{count} phiếu chờ duyệt (chưa tính)',
+    'cashbook.range': 'Khoảng ngày',
+    'cashbook.reason': 'Nội dung',
+    'cashbook.reject': 'Từ chối',
+    'cashbook.sales': 'Thu bán hàng',
+    'cashbook.saved': 'Đã gửi phiếu. Chỉ tính vào sổ sau khi người khác duyệt.',
+    'cashbook.shiftIn': 'Thu trong ca',
+    'cashbook.shiftOut': 'Chi trong ca',
+    'cashbook.show': 'Dùng lại',
+    'cashbook.status.approved': 'Đã duyệt',
+    'cashbook.status.pending': 'Chờ duyệt',
+    'cashbook.status.rejected': 'Đã từ chối',
+    'cashbook.statusFilter': 'Trạng thái',
+    'cashbook.submit': 'Gửi duyệt',
+    'cashbook.summary': 'Tổng hợp đã duyệt',
+    'cashbook.title': 'Sổ thu chi',
+    'cashbook.to': 'Đến ngày',
+    'cashbook.unknown': 'Chưa rõ kết quả. Tải lại danh sách để kiểm tra trước khi lập phiếu mới.',
     'commandPalette.empty': 'Không tìm thấy màn hình phù hợp.',
     'commandPalette.hint': 'Tìm kiếm, dùng ↑/↓ để chọn, Enter để mở hoặc Esc để đóng.',
     'commandPalette.open': 'Điều hướng nhanh',
@@ -827,8 +944,44 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.tabs.products': 'Món & danh mục',
     'menu.tabs.soldOut': 'Hết món',
     'menu.title': 'Thực đơn',
+    'messages.all': 'Tất cả',
+    'messages.attempts': 'Lần thử',
+    'messages.cancel': 'Huỷ tin',
+    'messages.cancelled': 'Đã huỷ tin',
+    'messages.confirmCancel': 'Huỷ tin này? Khách sẽ không nhận được.',
+    'messages.customer': 'Khách',
+    'messages.hint': 'Tin tự tạo khi đặt, dời hoặc huỷ lịch hẹn. Chỉ gửi cho khách đã đồng ý nhận tin.',
+    'messages.reasons.appointment_changed': 'Lịch hẹn đã đổi',
+    'messages.reasons.expired': 'Quá hạn gửi',
+    'messages.reasons.no_consent': 'Khách đã rút đồng ý',
+    'messages.reasons.provider_error': 'Kênh gửi lỗi',
+    'messages.sendAfter': 'Gửi lúc',
+    'messages.sentAt': 'Đã gửi lúc',
+    'messages.settings.hint': 'Giờ yên lặng: không gửi tin trong khoảng này (giờ chi nhánh). Nhắc lịch sẽ gửi sớm hơn để tránh giờ yên lặng.',
+    'messages.settings.hourlyLimit': 'Tối đa tin mỗi giờ',
+    'messages.settings.leadHours': 'Nhắc trước (giờ)',
+    'messages.settings.noQuiet': 'Đặt hai giờ bằng nhau để tắt giờ yên lặng.',
+    'messages.settings.quietEnd': 'Kết thúc yên lặng (giờ)',
+    'messages.settings.quietStart': 'Bắt đầu yên lặng (giờ)',
+    'messages.settings.save': 'Lưu cài đặt',
+    'messages.settings.saved': 'Đã lưu cài đặt',
+    'messages.settings.title': 'Cài đặt nhắc hẹn',
+    'messages.statusFilter': 'Trạng thái',
+    'messages.statuses.cancelled': 'Đã huỷ',
+    'messages.statuses.failed': 'Gửi lỗi',
+    'messages.statuses.queued': 'Chờ gửi',
+    'messages.statuses.sending': 'Đang gửi',
+    'messages.statuses.sent': 'Đã gửi',
+    'messages.statuses.skipped': 'Bỏ qua',
+    'messages.template': 'Loại tin',
+    'messages.templates.appointment_cancelled': 'Báo huỷ',
+    'messages.templates.appointment_confirmed': 'Xác nhận lịch',
+    'messages.templates.appointment_reminder': 'Nhắc lịch',
+    'messages.title': 'Tin nhắn khách',
     'modules.appointments.description': 'Tài nguyên, khung giờ làm và đặt lịch chống trùng theo chi nhánh',
     'modules.appointments.name': 'Lịch hẹn',
+    'modules.cashbook.description': 'Ghi thu/chi ngoài bán hàng theo danh mục, có người duyệt và báo cáo',
+    'modules.cashbook.name': 'Sổ thu chi',
     'modules.core.description': 'Nhân viên, chi nhánh, thiết bị và cài đặt chung',
     'modules.core.name': 'Nền tảng',
     'modules.customers.description': 'Hồ sơ khách, nhãn, ghi chú và đồng ý nhận tin',
@@ -843,6 +996,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.menu.name': 'Thực đơn',
     'modules.momo.description': 'Khách quét QR MoMo đúng số tiền, tự xác nhận khi thanh toán xong',
     'modules.momo.name': 'Thanh toán ví MoMo',
+    'modules.online_booking.description': 'Trang công khai để khách tự chọn giờ trống và đặt lịch hẹn',
+    'modules.online_booking.name': 'Đặt lịch online',
     'modules.orders.description': 'Gọi món, ghi chú, tách và gộp hoá đơn',
     'modules.orders.name': 'Bán hàng',
     'modules.orders.quickNotes.add': 'Thêm',
@@ -887,6 +1042,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.qr_ordering.name': 'Gọi món QR tại bàn',
     'modules.qr_ordering.settings.autoConfirm': 'Tự xác nhận đơn của khách (gửi thẳng xuống bếp)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Chỉ nhận đơn khi nhân viên đã mở bàn',
+    'modules.reminders.description': 'Tự gửi xác nhận, nhắc lịch và báo huỷ cho khách đã đồng ý nhận tin',
+    'modules.reminders.name': 'Nhắc hẹn & tin nhắn',
     'modules.reports.description': 'Doanh thu, món bán chạy, phương thức thanh toán',
     'modules.reports.name': 'Báo cáo',
     'modules.shifts.description': 'Mở/đóng ca, kiểm két, phiếu thu chi',
@@ -955,8 +1112,10 @@ const Map<String, Map<String, String>> kMessages = {
     'momoSettings.title': 'Ví MoMo',
     'nav.audit': 'Nhật ký hoạt động',
     'nav.bankAccounts': 'Tài khoản nhận tiền',
+    'nav.booking': 'Đặt lịch online',
     'nav.branches': 'Chi nhánh',
     'nav.cashVouchers': 'Phiếu thu/chi',
+    'nav.cashbook': 'Sổ thu chi',
     'nav.dashboard': 'Tổng quan',
     'nav.deviceSettings': 'Cài đặt',
     'nav.devices': 'Thiết bị',
@@ -964,6 +1123,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.inventory': 'Kho',
     'nav.kitchen': 'Bếp & Bar',
     'nav.menu': 'Thực đơn',
+    'nav.messages': 'Tin nhắn khách',
     'nav.modules': 'Tính năng',
     'nav.momo': 'Ví MoMo',
     'nav.orders': 'Đơn hàng',
@@ -1158,9 +1318,14 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.appointment.edit': 'Đặt, dời và cập nhật lịch hẹn',
     'permissions.appointment.view': 'Xem lịch hẹn',
     'permissions.audit.view': 'Xem nhật ký hoạt động',
+    'permissions.booking.manage': 'Quản lý liên kết và quy tắc đặt lịch online',
     'permissions.branch.manage': 'Quản lý chi nhánh',
     'permissions.cash_voucher.approve': 'Duyệt phiếu thu/chi',
     'permissions.cash_voucher.create': 'Lập phiếu thu/chi',
+    'permissions.cashbook.approve': 'Duyệt phiếu thu/chi',
+    'permissions.cashbook.create': 'Lập phiếu thu/chi',
+    'permissions.cashbook.manage': 'Quản lý danh mục thu/chi',
+    'permissions.cashbook.view': 'Xem sổ thu chi và báo cáo',
     'permissions.customer.edit': 'Tạo và sửa khách hàng',
     'permissions.customer.export': 'Xuất dữ liệu khách hàng',
     'permissions.customer.view': 'Xem khách hàng',
@@ -1176,6 +1341,8 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.menu.manage': 'Quản lý thực đơn',
     'permissions.menu.toggle_availability': 'Báo hết/còn món',
     'permissions.menu.view': 'Xem thực đơn',
+    'permissions.message.manage': 'Xem và huỷ tin chờ gửi',
+    'permissions.message.view': 'Xem hàng đợi tin nhắn khách',
     'permissions.module.configure': 'Bật/tắt tính năng',
     'permissions.momo.manage': 'Quản lý tài khoản MoMo',
     'permissions.order.create': 'Tạo đơn',
@@ -1570,6 +1737,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.noWindows': 'Chưa có khung giờ làm: tài nguyên chưa nhận được lịch hẹn.',
     'sharedScheduling.notes': 'Ghi chú',
     'sharedScheduling.offsetHint': 'Nhập đủ ngày giờ, giây và độ lệch múi giờ, ví dụ 2027-01-15T09:00:00+07:00 hoặc 2027-01-15T02:00:00Z. Không tự suy ra múi giờ thiết bị.',
+    'sharedScheduling.online': 'Khách đặt online',
     'sharedScheduling.phone': 'Số điện thoại',
     'sharedScheduling.phoneHint': 'Số Việt Nam như 0912345678 được lưu thành +84912345678. Số nước khác cần dấu + và mã quốc gia.',
     'sharedScheduling.pickDay': 'Chọn ngày',
@@ -1936,6 +2104,66 @@ const Map<String, Map<String, String>> kMessages = {
     'bill.void.reasonHint': 'E.g. guest changed their mind, wrong dish',
     'bill.void.title': 'Void · {name}',
     'bill.voided': 'Voided · {reason}',
+    'booking.busy': 'Lots of visitors right now. Please try again in a few minutes.',
+    'booking.chooseTime': 'Choose a time to continue',
+    'booking.consent': 'Send me a confirmation and a reminder',
+    'booking.date': 'Date',
+    'booking.details': 'Your details',
+    'booking.done.again': 'Book another time',
+    'booking.done.description': '{resource} · {time}. To change or cancel, please get in touch directly.',
+    'booking.done.title': 'You are booked',
+    'booking.duration': '{minutes} minutes each',
+    'booking.errors.booking_limit_reached': 'This phone number already has the maximum upcoming bookings. Please get in touch directly if you need more.',
+    'booking.errors.daily_limit': 'Online booking is full for today. Please get in touch directly.',
+    'booking.errors.failed': 'Could not book. Please try again.',
+    'booking.errors.invalid': 'Please check your name and phone number.',
+    'booking.errors.slot_unavailable': 'Someone just booked this time. Please choose another.',
+    'booking.errors.slots_failed': 'Could not load free times. Please try again.',
+    'booking.errors.too_many': 'That was a bit fast. Please wait a moment and try again.',
+    'booking.invalidLink.description': 'Please ask for a new link.',
+    'booking.invalidLink.title': 'This booking link no longer works',
+    'booking.loadingSlots': 'Loading free times…',
+    'booking.name': 'Full name',
+    'booking.noResources': 'Online booking is not open yet. Please get in touch directly.',
+    'booking.noSlots': 'This day is full or closed for booking. Please choose another day.',
+    'booking.phone': 'Phone number',
+    'booking.phoneHint': 'Used to confirm your appointment.',
+    'booking.privacy': 'Your details are only used to contact you about this appointment.',
+    'booking.resource': 'Book with',
+    'booking.sending': 'Booking…',
+    'booking.submit': 'Book for {time}',
+    'booking.time': 'Free times',
+    'booking.timezone': 'Times shown in {timezone}',
+    'booking.title': 'Book an appointment',
+    'booking.unavailable.description': 'Please get in touch directly to book.',
+    'booking.unavailable.title': 'Online booking is paused',
+    'bookingLink.copied': 'Link copied.',
+    'bookingLink.copy': 'Copy',
+    'bookingLink.create': 'Create link',
+    'bookingLink.disabled': 'Paused',
+    'bookingLink.enable': 'Accept bookings',
+    'bookingLink.enabled': 'Accepting bookings',
+    'bookingLink.errors.stale_version': 'Someone else just changed this link. Reload the page and try again.',
+    'bookingLink.hint': 'Share the link so customers can book free times at this branch. Their bookings show up in Appointments right away.',
+    'bookingLink.link': 'Booking link',
+    'bookingLink.needsResources': 'Customers only see free times of active resources that have opening hours.',
+    'bookingLink.noOrigin': 'ORDER_WEB_ORIGIN is not configured, so the booking page address cannot be shown.',
+    'bookingLink.none': 'This branch has no booking link yet.',
+    'bookingLink.open': 'Open booking page',
+    'bookingLink.rotate': 'Replace link',
+    'bookingLink.rotateConfirm': 'The old link stops working at once. Anyone holding it can no longer book.',
+    'bookingLink.rotatedAt': 'Created {time}',
+    'bookingLink.settings.dailyLimit': 'Online bookings per day (per branch)',
+    'bookingLink.settings.daysAhead': 'Book at most this far ahead (days)',
+    'bookingLink.settings.hint': 'Apply to every branch. The server checks every booking again.',
+    'bookingLink.settings.maxActivePerPhone': 'Upcoming bookings per phone number',
+    'bookingLink.settings.minNoticeMinutes': 'Minimum notice (minutes)',
+    'bookingLink.settings.save': 'Save rules',
+    'bookingLink.settings.saved': 'Booking rules saved.',
+    'bookingLink.settings.slotMinutes': 'Length of each booking (minutes)',
+    'bookingLink.settings.title': 'Booking rules',
+    'bookingLink.title': 'Online booking',
+    'bookingLink.unreadable': 'The current link cannot be read because the encryption key changed. Replace the link to get a new address.',
     'branches.actions.close': 'Close',
     'branches.actions.edit': 'Edit',
     'branches.actions.reopen': 'Reopen',
@@ -1991,6 +2219,63 @@ const Map<String, Map<String, String>> kMessages = {
     'cashVouchers.saved': 'Voucher submitted. It affects drawer cash only after approval.',
     'cashVouchers.title': 'Cash vouchers',
     'cashVouchers.unknown': 'The result is uncertain. Retry the same request without changing its details, or refresh the list before starting another voucher.',
+    'cashbook.add': 'Add',
+    'cashbook.all': 'All',
+    'cashbook.amount': 'Amount (VND)',
+    'cashbook.approve': 'Approve',
+    'cashbook.byCategory': 'By category',
+    'cashbook.categories': 'Categories',
+    'cashbook.categoriesHint': 'Categories are shared by all branches. Hide instead of deleting to keep history.',
+    'cashbook.category': 'Category',
+    'cashbook.categoryName': 'Category name',
+    'cashbook.chooseCategory': 'Choose a category',
+    'cashbook.confirm': 'Check the amount and description before confirming. This cannot be undone.',
+    'cashbook.entries': 'Entries',
+    'cashbook.errors.cashbook_category_invalid': 'The category is invalid or does not match income/expense.',
+    'cashbook.errors.cashbook_category_taken': 'A category with this name already exists for this type.',
+    'cashbook.errors.occurred_on_out_of_range': 'The date must be within the last year and not in the future.',
+    'cashbook.errors.stale_version': 'Someone else just changed this category. Reload and try again.',
+    'cashbook.from': 'From',
+    'cashbook.hidden': 'Hidden',
+    'cashbook.hide': 'Hide',
+    'cashbook.hint': 'Record income and expenses outside sales (rent, utilities, supplies…). An entry only counts after someone else approves it.',
+    'cashbook.in': 'Income',
+    'cashbook.kind': 'Type',
+    'cashbook.method': 'Method',
+    'cashbook.methods.bank_transfer': 'Bank transfer',
+    'cashbook.methods.card': 'Card',
+    'cashbook.methods.cash': 'Cash',
+    'cashbook.methods.momo': 'MoMo',
+    'cashbook.methods.other': 'Other',
+    'cashbook.net': 'Net',
+    'cashbook.netHint': 'Sales receipts + approved income − approved expenses. Days follow the branch time zone.',
+    'cashbook.newCategory': 'Add category',
+    'cashbook.newEntry': 'New entry',
+    'cashbook.noApproved': 'No approved entries in this range.',
+    'cashbook.noCategories': 'No categories yet. A manager needs to create income/expense categories first.',
+    'cashbook.occurredOn': 'Date',
+    'cashbook.otherIn': 'Other income',
+    'cashbook.otherOut': 'Expenses',
+    'cashbook.out': 'Expense',
+    'cashbook.ownOnly': 'You only see entries you recorded.',
+    'cashbook.pendingCount': '{count} entries awaiting approval (not counted)',
+    'cashbook.range': 'Date range',
+    'cashbook.reason': 'Description',
+    'cashbook.reject': 'Reject',
+    'cashbook.sales': 'Sales receipts',
+    'cashbook.saved': 'Entry submitted. It counts once someone else approves it.',
+    'cashbook.shiftIn': 'Shift cash in',
+    'cashbook.shiftOut': 'Shift cash out',
+    'cashbook.show': 'Use again',
+    'cashbook.status.approved': 'Approved',
+    'cashbook.status.pending': 'Pending',
+    'cashbook.status.rejected': 'Rejected',
+    'cashbook.statusFilter': 'Status',
+    'cashbook.submit': 'Submit for approval',
+    'cashbook.summary': 'Approved totals',
+    'cashbook.title': 'Cashbook',
+    'cashbook.to': 'To',
+    'cashbook.unknown': 'Result unknown. Reload the list to check before recording a new entry.',
     'commandPalette.empty': 'No matching screens.',
     'commandPalette.hint': 'Search, use ↑/↓ to choose, Enter to open, or Esc to close.',
     'commandPalette.open': 'Quick navigation',
@@ -2553,8 +2838,44 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.tabs.products': 'Items & categories',
     'menu.tabs.soldOut': 'Sold out',
     'menu.title': 'Menu',
+    'messages.all': 'All',
+    'messages.attempts': 'Attempts',
+    'messages.cancel': 'Cancel message',
+    'messages.cancelled': 'Message cancelled',
+    'messages.confirmCancel': 'Cancel this message? The customer will not receive it.',
+    'messages.customer': 'Customer',
+    'messages.hint': 'Created automatically when appointments are booked, moved or cancelled. Only sent to customers who opted in.',
+    'messages.reasons.appointment_changed': 'Appointment changed',
+    'messages.reasons.expired': 'Too late to send',
+    'messages.reasons.no_consent': 'Customer withdrew consent',
+    'messages.reasons.provider_error': 'Channel error',
+    'messages.sendAfter': 'Send at',
+    'messages.sentAt': 'Sent at',
+    'messages.settings.hint': 'Quiet hours: nothing is sent in this window (branch time). Reminders move earlier to avoid it.',
+    'messages.settings.hourlyLimit': 'Max messages per hour',
+    'messages.settings.leadHours': 'Remind before (hours)',
+    'messages.settings.noQuiet': 'Set both hours equal to turn quiet hours off.',
+    'messages.settings.quietEnd': 'Quiet hours end',
+    'messages.settings.quietStart': 'Quiet hours start',
+    'messages.settings.save': 'Save settings',
+    'messages.settings.saved': 'Settings saved',
+    'messages.settings.title': 'Reminder settings',
+    'messages.statusFilter': 'Status',
+    'messages.statuses.cancelled': 'Cancelled',
+    'messages.statuses.failed': 'Failed',
+    'messages.statuses.queued': 'Queued',
+    'messages.statuses.sending': 'Sending',
+    'messages.statuses.sent': 'Sent',
+    'messages.statuses.skipped': 'Skipped',
+    'messages.template': 'Type',
+    'messages.templates.appointment_cancelled': 'Cancellation',
+    'messages.templates.appointment_confirmed': 'Confirmation',
+    'messages.templates.appointment_reminder': 'Reminder',
+    'messages.title': 'Customer messages',
     'modules.appointments.description': 'Branch resources, working windows and conflict-protected bookings',
     'modules.appointments.name': 'Appointments',
+    'modules.cashbook.description': 'Non-sales income and expenses by category, with approval and reports',
+    'modules.cashbook.name': 'Cashbook',
     'modules.core.description': 'Staff, branches, devices and general settings',
     'modules.core.name': 'Core',
     'modules.customers.description': 'Customer profiles, tags, notes and messaging consent',
@@ -2569,6 +2890,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.menu.name': 'Menu',
     'modules.momo.description': 'Guests scan a MoMo QR with the exact amount, confirmed automatically once paid',
     'modules.momo.name': 'MoMo wallet payments',
+    'modules.online_booking.description': 'A public page where customers pick a free time and book an appointment',
+    'modules.online_booking.name': 'Online booking',
     'modules.orders.description': 'Take orders, add notes, split and merge bills',
     'modules.orders.name': 'Ordering',
     'modules.orders.quickNotes.add': 'Add',
@@ -2613,6 +2936,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.qr_ordering.name': 'QR table ordering',
     'modules.qr_ordering.settings.autoConfirm': 'Confirm guest orders automatically (straight to the kitchen)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Only accept orders once staff have opened the table',
+    'modules.reminders.description': 'Automatically sends confirmations, reminders and cancellation notices to customers who opted in',
+    'modules.reminders.name': 'Reminders & messages',
     'modules.reports.description': 'Revenue, best sellers, payment methods',
     'modules.reports.name': 'Reports',
     'modules.shifts.description': 'Open/close shifts, cash count, cash vouchers',
@@ -2681,8 +3006,10 @@ const Map<String, Map<String, String>> kMessages = {
     'momoSettings.title': 'MoMo wallet',
     'nav.audit': 'Activity log',
     'nav.bankAccounts': 'Payout accounts',
+    'nav.booking': 'Online booking',
     'nav.branches': 'Branches',
     'nav.cashVouchers': 'Cash vouchers',
+    'nav.cashbook': 'Cashbook',
     'nav.dashboard': 'Dashboard',
     'nav.deviceSettings': 'Settings',
     'nav.devices': 'Devices',
@@ -2690,6 +3017,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.inventory': 'Inventory',
     'nav.kitchen': 'Kitchen & bar',
     'nav.menu': 'Menu',
+    'nav.messages': 'Customer messages',
     'nav.modules': 'Features',
     'nav.momo': 'MoMo wallet',
     'nav.orders': 'Orders',
@@ -2884,9 +3212,14 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.appointment.edit': 'Book, reschedule and update appointments',
     'permissions.appointment.view': 'View appointments',
     'permissions.audit.view': 'View activity log',
+    'permissions.booking.manage': 'Manage the online booking link and rules',
     'permissions.branch.manage': 'Manage branches',
     'permissions.cash_voucher.approve': 'Approve cash vouchers',
     'permissions.cash_voucher.create': 'Create cash vouchers',
+    'permissions.cashbook.approve': 'Approve cashbook entries',
+    'permissions.cashbook.create': 'Record income/expense entries',
+    'permissions.cashbook.manage': 'Manage cashbook categories',
+    'permissions.cashbook.view': 'View cashbook and reports',
     'permissions.customer.edit': 'Create and edit customers',
     'permissions.customer.export': 'Export customer data',
     'permissions.customer.view': 'View customers',
@@ -2902,6 +3235,8 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.menu.manage': 'Manage menu',
     'permissions.menu.toggle_availability': 'Mark items sold out/available',
     'permissions.menu.view': 'View menu',
+    'permissions.message.manage': 'Cancel queued messages',
+    'permissions.message.view': 'View the customer message queue',
     'permissions.module.configure': 'Turn features on/off',
     'permissions.momo.manage': 'Manage MoMo account',
     'permissions.order.create': 'Create orders',
@@ -3296,6 +3631,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.noWindows': 'No working windows: this resource cannot accept bookings.',
     'sharedScheduling.notes': 'Notes',
     'sharedScheduling.offsetHint': 'Use a full timestamp with seconds and an explicit offset, for example 2027-01-15T09:00:00+07:00 or 2027-01-15T02:00:00Z. Your device timezone is not inferred.',
+    'sharedScheduling.online': 'Booked online',
     'sharedScheduling.phone': 'Phone',
     'sharedScheduling.phoneHint': 'Vietnamese numbers such as 0912345678 are saved as +84912345678. Other countries need a +country code.',
     'sharedScheduling.pickDay': 'Choose day',
@@ -3759,6 +4095,66 @@ abstract final class T {
   static const String billVoidReasonHint = 'bill.void.reasonHint';
   static const String billVoidTitle = 'bill.void.title';
   static const String billVoided = 'bill.voided';
+  static const String bookingBusy = 'booking.busy';
+  static const String bookingChooseTime = 'booking.chooseTime';
+  static const String bookingConsent = 'booking.consent';
+  static const String bookingDate = 'booking.date';
+  static const String bookingDetails = 'booking.details';
+  static const String bookingDoneAgain = 'booking.done.again';
+  static const String bookingDoneDescription = 'booking.done.description';
+  static const String bookingDoneTitle = 'booking.done.title';
+  static const String bookingDuration = 'booking.duration';
+  static const String bookingErrorsBookingLimitReached = 'booking.errors.booking_limit_reached';
+  static const String bookingErrorsDailyLimit = 'booking.errors.daily_limit';
+  static const String bookingErrorsFailed = 'booking.errors.failed';
+  static const String bookingErrorsInvalid = 'booking.errors.invalid';
+  static const String bookingErrorsSlotUnavailable = 'booking.errors.slot_unavailable';
+  static const String bookingErrorsSlotsFailed = 'booking.errors.slots_failed';
+  static const String bookingErrorsTooMany = 'booking.errors.too_many';
+  static const String bookingInvalidLinkDescription = 'booking.invalidLink.description';
+  static const String bookingInvalidLinkTitle = 'booking.invalidLink.title';
+  static const String bookingLoadingSlots = 'booking.loadingSlots';
+  static const String bookingName = 'booking.name';
+  static const String bookingNoResources = 'booking.noResources';
+  static const String bookingNoSlots = 'booking.noSlots';
+  static const String bookingPhone = 'booking.phone';
+  static const String bookingPhoneHint = 'booking.phoneHint';
+  static const String bookingPrivacy = 'booking.privacy';
+  static const String bookingResource = 'booking.resource';
+  static const String bookingSending = 'booking.sending';
+  static const String bookingSubmit = 'booking.submit';
+  static const String bookingTime = 'booking.time';
+  static const String bookingTimezone = 'booking.timezone';
+  static const String bookingTitle = 'booking.title';
+  static const String bookingUnavailableDescription = 'booking.unavailable.description';
+  static const String bookingUnavailableTitle = 'booking.unavailable.title';
+  static const String bookingLinkCopied = 'bookingLink.copied';
+  static const String bookingLinkCopy = 'bookingLink.copy';
+  static const String bookingLinkCreate = 'bookingLink.create';
+  static const String bookingLinkDisabled = 'bookingLink.disabled';
+  static const String bookingLinkEnable = 'bookingLink.enable';
+  static const String bookingLinkEnabled = 'bookingLink.enabled';
+  static const String bookingLinkErrorsStaleVersion = 'bookingLink.errors.stale_version';
+  static const String bookingLinkHint = 'bookingLink.hint';
+  static const String bookingLinkLink = 'bookingLink.link';
+  static const String bookingLinkNeedsResources = 'bookingLink.needsResources';
+  static const String bookingLinkNoOrigin = 'bookingLink.noOrigin';
+  static const String bookingLinkNone = 'bookingLink.none';
+  static const String bookingLinkOpen = 'bookingLink.open';
+  static const String bookingLinkRotate = 'bookingLink.rotate';
+  static const String bookingLinkRotateConfirm = 'bookingLink.rotateConfirm';
+  static const String bookingLinkRotatedAt = 'bookingLink.rotatedAt';
+  static const String bookingLinkSettingsDailyLimit = 'bookingLink.settings.dailyLimit';
+  static const String bookingLinkSettingsDaysAhead = 'bookingLink.settings.daysAhead';
+  static const String bookingLinkSettingsHint = 'bookingLink.settings.hint';
+  static const String bookingLinkSettingsMaxActivePerPhone = 'bookingLink.settings.maxActivePerPhone';
+  static const String bookingLinkSettingsMinNoticeMinutes = 'bookingLink.settings.minNoticeMinutes';
+  static const String bookingLinkSettingsSave = 'bookingLink.settings.save';
+  static const String bookingLinkSettingsSaved = 'bookingLink.settings.saved';
+  static const String bookingLinkSettingsSlotMinutes = 'bookingLink.settings.slotMinutes';
+  static const String bookingLinkSettingsTitle = 'bookingLink.settings.title';
+  static const String bookingLinkTitle = 'bookingLink.title';
+  static const String bookingLinkUnreadable = 'bookingLink.unreadable';
   static const String branchesActionsClose = 'branches.actions.close';
   static const String branchesActionsEdit = 'branches.actions.edit';
   static const String branchesActionsReopen = 'branches.actions.reopen';
@@ -3814,6 +4210,63 @@ abstract final class T {
   static const String cashVouchersSaved = 'cashVouchers.saved';
   static const String cashVouchersTitle = 'cashVouchers.title';
   static const String cashVouchersUnknown = 'cashVouchers.unknown';
+  static const String cashbookAdd = 'cashbook.add';
+  static const String cashbookAll = 'cashbook.all';
+  static const String cashbookAmount = 'cashbook.amount';
+  static const String cashbookApprove = 'cashbook.approve';
+  static const String cashbookByCategory = 'cashbook.byCategory';
+  static const String cashbookCategories = 'cashbook.categories';
+  static const String cashbookCategoriesHint = 'cashbook.categoriesHint';
+  static const String cashbookCategory = 'cashbook.category';
+  static const String cashbookCategoryName = 'cashbook.categoryName';
+  static const String cashbookChooseCategory = 'cashbook.chooseCategory';
+  static const String cashbookConfirm = 'cashbook.confirm';
+  static const String cashbookEntries = 'cashbook.entries';
+  static const String cashbookErrorsCashbookCategoryInvalid = 'cashbook.errors.cashbook_category_invalid';
+  static const String cashbookErrorsCashbookCategoryTaken = 'cashbook.errors.cashbook_category_taken';
+  static const String cashbookErrorsOccurredOnOutOfRange = 'cashbook.errors.occurred_on_out_of_range';
+  static const String cashbookErrorsStaleVersion = 'cashbook.errors.stale_version';
+  static const String cashbookFrom = 'cashbook.from';
+  static const String cashbookHidden = 'cashbook.hidden';
+  static const String cashbookHide = 'cashbook.hide';
+  static const String cashbookHint = 'cashbook.hint';
+  static const String cashbookIn = 'cashbook.in';
+  static const String cashbookKind = 'cashbook.kind';
+  static const String cashbookMethod = 'cashbook.method';
+  static const String cashbookMethodsBankTransfer = 'cashbook.methods.bank_transfer';
+  static const String cashbookMethodsCard = 'cashbook.methods.card';
+  static const String cashbookMethodsCash = 'cashbook.methods.cash';
+  static const String cashbookMethodsMomo = 'cashbook.methods.momo';
+  static const String cashbookMethodsOther = 'cashbook.methods.other';
+  static const String cashbookNet = 'cashbook.net';
+  static const String cashbookNetHint = 'cashbook.netHint';
+  static const String cashbookNewCategory = 'cashbook.newCategory';
+  static const String cashbookNewEntry = 'cashbook.newEntry';
+  static const String cashbookNoApproved = 'cashbook.noApproved';
+  static const String cashbookNoCategories = 'cashbook.noCategories';
+  static const String cashbookOccurredOn = 'cashbook.occurredOn';
+  static const String cashbookOtherIn = 'cashbook.otherIn';
+  static const String cashbookOtherOut = 'cashbook.otherOut';
+  static const String cashbookOut = 'cashbook.out';
+  static const String cashbookOwnOnly = 'cashbook.ownOnly';
+  static const String cashbookPendingCount = 'cashbook.pendingCount';
+  static const String cashbookRange = 'cashbook.range';
+  static const String cashbookReason = 'cashbook.reason';
+  static const String cashbookReject = 'cashbook.reject';
+  static const String cashbookSales = 'cashbook.sales';
+  static const String cashbookSaved = 'cashbook.saved';
+  static const String cashbookShiftIn = 'cashbook.shiftIn';
+  static const String cashbookShiftOut = 'cashbook.shiftOut';
+  static const String cashbookShow = 'cashbook.show';
+  static const String cashbookStatusApproved = 'cashbook.status.approved';
+  static const String cashbookStatusPending = 'cashbook.status.pending';
+  static const String cashbookStatusRejected = 'cashbook.status.rejected';
+  static const String cashbookStatusFilter = 'cashbook.statusFilter';
+  static const String cashbookSubmit = 'cashbook.submit';
+  static const String cashbookSummary = 'cashbook.summary';
+  static const String cashbookTitle = 'cashbook.title';
+  static const String cashbookTo = 'cashbook.to';
+  static const String cashbookUnknown = 'cashbook.unknown';
   static const String commandPaletteEmpty = 'commandPalette.empty';
   static const String commandPaletteHint = 'commandPalette.hint';
   static const String commandPaletteOpen = 'commandPalette.open';
@@ -4376,8 +4829,44 @@ abstract final class T {
   static const String menuTabsProducts = 'menu.tabs.products';
   static const String menuTabsSoldOut = 'menu.tabs.soldOut';
   static const String menuTitle = 'menu.title';
+  static const String messagesAll = 'messages.all';
+  static const String messagesAttempts = 'messages.attempts';
+  static const String messagesCancel = 'messages.cancel';
+  static const String messagesCancelled = 'messages.cancelled';
+  static const String messagesConfirmCancel = 'messages.confirmCancel';
+  static const String messagesCustomer = 'messages.customer';
+  static const String messagesHint = 'messages.hint';
+  static const String messagesReasonsAppointmentChanged = 'messages.reasons.appointment_changed';
+  static const String messagesReasonsExpired = 'messages.reasons.expired';
+  static const String messagesReasonsNoConsent = 'messages.reasons.no_consent';
+  static const String messagesReasonsProviderError = 'messages.reasons.provider_error';
+  static const String messagesSendAfter = 'messages.sendAfter';
+  static const String messagesSentAt = 'messages.sentAt';
+  static const String messagesSettingsHint = 'messages.settings.hint';
+  static const String messagesSettingsHourlyLimit = 'messages.settings.hourlyLimit';
+  static const String messagesSettingsLeadHours = 'messages.settings.leadHours';
+  static const String messagesSettingsNoQuiet = 'messages.settings.noQuiet';
+  static const String messagesSettingsQuietEnd = 'messages.settings.quietEnd';
+  static const String messagesSettingsQuietStart = 'messages.settings.quietStart';
+  static const String messagesSettingsSave = 'messages.settings.save';
+  static const String messagesSettingsSaved = 'messages.settings.saved';
+  static const String messagesSettingsTitle = 'messages.settings.title';
+  static const String messagesStatusFilter = 'messages.statusFilter';
+  static const String messagesStatusesCancelled = 'messages.statuses.cancelled';
+  static const String messagesStatusesFailed = 'messages.statuses.failed';
+  static const String messagesStatusesQueued = 'messages.statuses.queued';
+  static const String messagesStatusesSending = 'messages.statuses.sending';
+  static const String messagesStatusesSent = 'messages.statuses.sent';
+  static const String messagesStatusesSkipped = 'messages.statuses.skipped';
+  static const String messagesTemplate = 'messages.template';
+  static const String messagesTemplatesAppointmentCancelled = 'messages.templates.appointment_cancelled';
+  static const String messagesTemplatesAppointmentConfirmed = 'messages.templates.appointment_confirmed';
+  static const String messagesTemplatesAppointmentReminder = 'messages.templates.appointment_reminder';
+  static const String messagesTitle = 'messages.title';
   static const String modulesAppointmentsDescription = 'modules.appointments.description';
   static const String modulesAppointmentsName = 'modules.appointments.name';
+  static const String modulesCashbookDescription = 'modules.cashbook.description';
+  static const String modulesCashbookName = 'modules.cashbook.name';
   static const String modulesCoreDescription = 'modules.core.description';
   static const String modulesCoreName = 'modules.core.name';
   static const String modulesCustomersDescription = 'modules.customers.description';
@@ -4392,6 +4881,8 @@ abstract final class T {
   static const String modulesMenuName = 'modules.menu.name';
   static const String modulesMomoDescription = 'modules.momo.description';
   static const String modulesMomoName = 'modules.momo.name';
+  static const String modulesOnlineBookingDescription = 'modules.online_booking.description';
+  static const String modulesOnlineBookingName = 'modules.online_booking.name';
   static const String modulesOrdersDescription = 'modules.orders.description';
   static const String modulesOrdersName = 'modules.orders.name';
   static const String modulesOrdersQuickNotesAdd = 'modules.orders.quickNotes.add';
@@ -4436,6 +4927,8 @@ abstract final class T {
   static const String modulesQrOrderingName = 'modules.qr_ordering.name';
   static const String modulesQrOrderingSettingsAutoConfirm = 'modules.qr_ordering.settings.autoConfirm';
   static const String modulesQrOrderingSettingsRequireStaffOpenedSession = 'modules.qr_ordering.settings.requireStaffOpenedSession';
+  static const String modulesRemindersDescription = 'modules.reminders.description';
+  static const String modulesRemindersName = 'modules.reminders.name';
   static const String modulesReportsDescription = 'modules.reports.description';
   static const String modulesReportsName = 'modules.reports.name';
   static const String modulesShiftsDescription = 'modules.shifts.description';
@@ -4504,8 +4997,10 @@ abstract final class T {
   static const String momoSettingsTitle = 'momoSettings.title';
   static const String navAudit = 'nav.audit';
   static const String navBankAccounts = 'nav.bankAccounts';
+  static const String navBooking = 'nav.booking';
   static const String navBranches = 'nav.branches';
   static const String navCashVouchers = 'nav.cashVouchers';
+  static const String navCashbook = 'nav.cashbook';
   static const String navDashboard = 'nav.dashboard';
   static const String navDeviceSettings = 'nav.deviceSettings';
   static const String navDevices = 'nav.devices';
@@ -4513,6 +5008,7 @@ abstract final class T {
   static const String navInventory = 'nav.inventory';
   static const String navKitchen = 'nav.kitchen';
   static const String navMenu = 'nav.menu';
+  static const String navMessages = 'nav.messages';
   static const String navModules = 'nav.modules';
   static const String navMomo = 'nav.momo';
   static const String navOrders = 'nav.orders';
@@ -4707,9 +5203,14 @@ abstract final class T {
   static const String permissionsAppointmentEdit = 'permissions.appointment.edit';
   static const String permissionsAppointmentView = 'permissions.appointment.view';
   static const String permissionsAuditView = 'permissions.audit.view';
+  static const String permissionsBookingManage = 'permissions.booking.manage';
   static const String permissionsBranchManage = 'permissions.branch.manage';
   static const String permissionsCashVoucherApprove = 'permissions.cash_voucher.approve';
   static const String permissionsCashVoucherCreate = 'permissions.cash_voucher.create';
+  static const String permissionsCashbookApprove = 'permissions.cashbook.approve';
+  static const String permissionsCashbookCreate = 'permissions.cashbook.create';
+  static const String permissionsCashbookManage = 'permissions.cashbook.manage';
+  static const String permissionsCashbookView = 'permissions.cashbook.view';
   static const String permissionsCustomerEdit = 'permissions.customer.edit';
   static const String permissionsCustomerExport = 'permissions.customer.export';
   static const String permissionsCustomerView = 'permissions.customer.view';
@@ -4725,6 +5226,8 @@ abstract final class T {
   static const String permissionsMenuManage = 'permissions.menu.manage';
   static const String permissionsMenuToggleAvailability = 'permissions.menu.toggle_availability';
   static const String permissionsMenuView = 'permissions.menu.view';
+  static const String permissionsMessageManage = 'permissions.message.manage';
+  static const String permissionsMessageView = 'permissions.message.view';
   static const String permissionsModuleConfigure = 'permissions.module.configure';
   static const String permissionsMomoManage = 'permissions.momo.manage';
   static const String permissionsOrderCreate = 'permissions.order.create';
@@ -5119,6 +5622,7 @@ abstract final class T {
   static const String sharedSchedulingNoWindows = 'sharedScheduling.noWindows';
   static const String sharedSchedulingNotes = 'sharedScheduling.notes';
   static const String sharedSchedulingOffsetHint = 'sharedScheduling.offsetHint';
+  static const String sharedSchedulingOnline = 'sharedScheduling.online';
   static const String sharedSchedulingPhone = 'sharedScheduling.phone';
   static const String sharedSchedulingPhoneHint = 'sharedScheduling.phoneHint';
   static const String sharedSchedulingPickDay = 'sharedScheduling.pickDay';

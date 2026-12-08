@@ -2,7 +2,9 @@ import 'server-only';
 import {
   GUEST_TEXT_PREFIXES,
   type Locale,
+  type PublicBookingView,
   type PublicMenuView,
+  bookingTokenSchema,
   qrTokenSchema,
 } from '@fnb/contracts';
 import { isSupportedLocale } from '@fnb/i18n';
@@ -35,7 +37,7 @@ export const getPreferences = cache(
   },
 );
 
-/** Guest pages only ship the `qr.*`/`common.*` messages, with the shop's overrides. */
+/** Guest pages only ship the guest (`qr.*`/`booking.*`/`common.*`) messages, with the shop's overrides. */
 export function guestI18n(
   locale: Locale,
   overrides: Readonly<Record<string, string>> = {},
@@ -56,6 +58,25 @@ export const loadMenu = cache(async (token: string): Promise<MenuResult> => {
   try {
     const menu = await publicApi<PublicMenuView>(`/v1/public/qr/${token}/menu`);
     return { kind: 'ok', menu };
+  } catch (err) {
+    if (err instanceof ApiProblem && err.status === 404) return { kind: 'not_found' };
+    if (err instanceof ApiProblem && err.code === 'module_disabled') return { kind: 'unavailable' };
+    if (err instanceof ApiProblem && err.status === 429) return { kind: 'rate_limited' };
+    throw err;
+  }
+});
+
+export type BookingResult =
+  | { readonly kind: 'ok'; readonly booking: PublicBookingView }
+  | { readonly kind: 'not_found' }
+  | { readonly kind: 'unavailable' }
+  | { readonly kind: 'rate_limited' };
+
+export const loadBooking = cache(async (token: string): Promise<BookingResult> => {
+  if (!bookingTokenSchema.safeParse(token).success) return { kind: 'not_found' };
+  try {
+    const booking = await publicApi<PublicBookingView>(`/v1/public/booking/${token}`);
+    return { kind: 'ok', booking };
   } catch (err) {
     if (err instanceof ApiProblem && err.status === 404) return { kind: 'not_found' };
     if (err instanceof ApiProblem && err.code === 'module_disabled') return { kind: 'unavailable' };

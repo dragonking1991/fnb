@@ -136,5 +136,48 @@
         "voided": "Đã bỏ"
       }
     }
+  },
+  "booking": {
+    "title": "Đặt lịch hẹn",
+    "resource": "Đặt với",
+    "date": "Ngày",
+    "time": "Giờ còn trống",
+    "duration": "Mỗi lượt {minutes} phút",
+    "timezone": "Giờ hiển thị theo {timezone}",
+    "loadingSlots": "Đang tải giờ trống…",
+    "noSlots": "Ngày này đã kín lịch hoặc không mở lịch. Vui lòng chọn ngày khác.",
+    "noResources": "Hiện chưa có lịch để đặt online. Vui lòng liên hệ trực tiếp.",
+    "details": "Thông tin liên hệ",
+    "name": "Họ tên",
+    "phone": "Số điện thoại",
+    "phoneHint": "Dùng để xác nhận lịch hẹn của bạn.",
+    "consent": "Tôi đồng ý nhận tin xác nhận và nhắc lịch",
+    "privacy": "Thông tin của bạn chỉ dùng để liên hệ về lịch hẹn này.",
+    "chooseTime": "Chọn giờ để tiếp tục",
+    "submit": "Đặt lịch lúc {time}",
+    "sending": "Đang đặt lịch…",
+    "done": {
+      "title": "Đã đặt lịch",
+      "description": "{resource} · {time}. Nếu cần đổi hoặc huỷ, vui lòng liên hệ trực tiếp.",
+      "again": "Đặt thêm lịch khác"
+    },
+    "invalidLink": {
+      "title": "Liên kết đặt lịch không còn hiệu lực",
+      "description": "Vui lòng xin liên kết mới."
+    },
+    "unavailable": {
+      "title": "Tạm ngưng nhận đặt lịch online",
+      "description": "Vui lòng liên hệ trực tiếp để đặt lịch."
+    },
+    "busy": "Đang có nhiều lượt truy cập. Vui lòng thử lại sau ít phút.",
+    "errors": {
+      "slot_unavailable": "Giờ này vừa có người đặt. Vui lòng chọn giờ khác.",
+      "booking_limit_reached": "Số điện thoại này đã có đủ lịch hẹn sắp tới. Vui lòng liên hệ trực tiếp nếu cần thêm.",
+      "daily_limit": "Hôm nay đã nhận đủ lượt đặt online. Vui lòng liên hệ trực tiếp.",
+      "too_many": "Bạn thao tác hơi nhanh. Vui lòng đợi một chút rồi thử lại.",
+      "invalid": "Vui lòng kiểm tra lại họ tên và số điện thoại.",
+      "slots_failed": "Không tải được giờ trống. Vui lòng thử lại.",
+      "failed": "Không đặt được lịch. Vui lòng thử lại."
+    }
   }
 }

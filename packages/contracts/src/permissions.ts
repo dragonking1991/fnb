@@ -31,6 +31,13 @@ export const PERMISSIONS = {
   'resource.manage': { module: 'appointments', sensitive: false },
   'appointment.view': { module: 'appointments', sensitive: false },
   'appointment.edit': { module: 'appointments', sensitive: false },
+  'cashbook.view': { module: 'cashbook', sensitive: true },
+  'cashbook.create': { module: 'cashbook', sensitive: true },
+  'cashbook.approve': { module: 'cashbook', sensitive: true },
+  'cashbook.manage': { module: 'cashbook', sensitive: false },
+  'message.view': { module: 'reminders', sensitive: true },
+  'message.manage': { module: 'reminders', sensitive: false },
+  'booking.manage': { module: 'online_booking', sensitive: false },
 
   'menu.view': { module: 'menu', sensitive: false },
   'menu.manage': { module: 'menu', sensitive: false },

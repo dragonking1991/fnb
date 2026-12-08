@@ -26,3 +26,7 @@ export function orderWebOrigin(): string | null {
 /** Order page of a table; the token is the table's capability — never log it. */
 export const tableOrderUrl = (origin: string, token: string): string =>
   `${origin}/t/${encodeURIComponent(token)}`;
+
+/** Public booking page of a branch; the token is its capability — never log it. */
+export const bookingPageUrl = (origin: string, token: string): string =>
+  `${origin}/b/${encodeURIComponent(token)}`;

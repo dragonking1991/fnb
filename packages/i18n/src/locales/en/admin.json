@@ -227,6 +227,18 @@
     "appointments": {
       "name": "Appointments",
       "description": "Branch resources, working windows and conflict-protected bookings"
+    },
+    "cashbook": {
+      "description": "Non-sales income and expenses by category, with approval and reports",
+      "name": "Cashbook"
+    },
+    "reminders": {
+      "name": "Reminders & messages",
+      "description": "Automatically sends confirmations, reminders and cancellation notices to customers who opted in"
+    },
+    "online_booking": {
+      "name": "Online booking",
+      "description": "A public page where customers pick a free time and book an appointment"
     }
   },
   "settings": {
@@ -369,6 +381,19 @@
     "appointment": {
       "view": "View appointments",
       "edit": "Book, reschedule and update appointments"
+    },
+    "cashbook": {
+      "approve": "Approve cashbook entries",
+      "create": "Record income/expense entries",
+      "manage": "Manage cashbook categories",
+      "view": "View cashbook and reports"
+    },
+    "message": {
+      "view": "View the customer message queue",
+      "manage": "Cancel queued messages"
+    },
+    "booking": {
+      "manage": "Manage the online booking link and rules"
     }
   },
   "staff": {
@@ -1440,6 +1465,149 @@
       "appointment_not_booked": "Only booked appointments can be rescheduled. Reload to see its current status.",
       "invalid_appointment_transition": "This status change is not allowed. Reload the latest appointment.",
       "appointment_not_started": "This appointment has not started yet and cannot be marked no-show."
+    },
+    "online": "Booked online"
+  },
+  "cashbook": {
+    "add": "Add",
+    "all": "All",
+    "amount": "Amount (VND)",
+    "approve": "Approve",
+    "byCategory": "By category",
+    "categories": "Categories",
+    "categoriesHint": "Categories are shared by all branches. Hide instead of deleting to keep history.",
+    "category": "Category",
+    "categoryName": "Category name",
+    "chooseCategory": "Choose a category",
+    "confirm": "Check the amount and description before confirming. This cannot be undone.",
+    "entries": "Entries",
+    "errors": {
+      "cashbook_category_invalid": "The category is invalid or does not match income/expense.",
+      "cashbook_category_taken": "A category with this name already exists for this type.",
+      "occurred_on_out_of_range": "The date must be within the last year and not in the future.",
+      "stale_version": "Someone else just changed this category. Reload and try again."
+    },
+    "from": "From",
+    "hidden": "Hidden",
+    "hide": "Hide",
+    "hint": "Record income and expenses outside sales (rent, utilities, supplies…). An entry only counts after someone else approves it.",
+    "in": "Income",
+    "kind": "Type",
+    "method": "Method",
+    "methods": {
+      "bank_transfer": "Bank transfer",
+      "card": "Card",
+      "cash": "Cash",
+      "momo": "MoMo",
+      "other": "Other"
+    },
+    "net": "Net",
+    "netHint": "Sales receipts + approved income − approved expenses. Days follow the branch time zone.",
+    "newCategory": "Add category",
+    "newEntry": "New entry",
+    "noApproved": "No approved entries in this range.",
+    "noCategories": "No categories yet. A manager needs to create income/expense categories first.",
+    "occurredOn": "Date",
+    "otherIn": "Other income",
+    "otherOut": "Expenses",
+    "out": "Expense",
+    "ownOnly": "You only see entries you recorded.",
+    "pendingCount": "{count} entries awaiting approval (not counted)",
+    "range": "Date range",
+    "reason": "Description",
+    "reject": "Reject",
+    "sales": "Sales receipts",
+    "saved": "Entry submitted. It counts once someone else approves it.",
+    "shiftIn": "Shift cash in",
+    "shiftOut": "Shift cash out",
+    "show": "Use again",
+    "status": {
+      "approved": "Approved",
+      "pending": "Pending",
+      "rejected": "Rejected"
+    },
+    "statusFilter": "Status",
+    "submit": "Submit for approval",
+    "summary": "Approved totals",
+    "title": "Cashbook",
+    "to": "To",
+    "unknown": "Result unknown. Reload the list to check before recording a new entry."
+  },
+  "messages": {
+    "title": "Customer messages",
+    "hint": "Created automatically when appointments are booked, moved or cancelled. Only sent to customers who opted in.",
+    "templates": {
+      "appointment_confirmed": "Confirmation",
+      "appointment_reminder": "Reminder",
+      "appointment_cancelled": "Cancellation"
+    },
+    "statuses": {
+      "queued": "Queued",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped"
+    },
+    "reasons": {
+      "no_consent": "Customer withdrew consent",
+      "appointment_changed": "Appointment changed",
+      "expired": "Too late to send",
+      "provider_error": "Channel error"
+    },
+    "statusFilter": "Status",
+    "all": "All",
+    "customer": "Customer",
+    "template": "Type",
+    "sendAfter": "Send at",
+    "sentAt": "Sent at",
+    "attempts": "Attempts",
+    "cancel": "Cancel message",
+    "confirmCancel": "Cancel this message? The customer will not receive it.",
+    "cancelled": "Message cancelled",
+    "settings": {
+      "title": "Reminder settings",
+      "hint": "Quiet hours: nothing is sent in this window (branch time). Reminders move earlier to avoid it.",
+      "leadHours": "Remind before (hours)",
+      "quietStart": "Quiet hours start",
+      "quietEnd": "Quiet hours end",
+      "hourlyLimit": "Max messages per hour",
+      "save": "Save settings",
+      "saved": "Settings saved",
+      "noQuiet": "Set both hours equal to turn quiet hours off."
+    }
+  },
+  "bookingLink": {
+    "title": "Online booking",
+    "hint": "Share the link so customers can book free times at this branch. Their bookings show up in Appointments right away.",
+    "link": "Booking link",
+    "none": "This branch has no booking link yet.",
+    "create": "Create link",
+    "rotate": "Replace link",
+    "rotateConfirm": "The old link stops working at once. Anyone holding it can no longer book.",
+    "copy": "Copy",
+    "copied": "Link copied.",
+    "open": "Open booking page",
+    "enabled": "Accepting bookings",
+    "disabled": "Paused",
+    "enable": "Accept bookings",
+    "rotatedAt": "Created {time}",
+    "noOrigin": "ORDER_WEB_ORIGIN is not configured, so the booking page address cannot be shown.",
+    "unreadable": "The current link cannot be read because the encryption key changed. Replace the link to get a new address.",
+    "needsResources": "Customers only see free times of active resources that have opening hours.",
+    "settings": {
+      "title": "Booking rules",
+      "hint": "Apply to every branch. The server checks every booking again.",
+      "slotMinutes": "Length of each booking (minutes)",
+      "daysAhead": "Book at most this far ahead (days)",
+      "minNoticeMinutes": "Minimum notice (minutes)",
+      "maxActivePerPhone": "Upcoming bookings per phone number",
+      "dailyLimit": "Online bookings per day (per branch)",
+      "save": "Save rules",
+      "saved": "Booking rules saved."
+    },
+    "errors": {
+      "stale_version": "Someone else just changed this link. Reload the page and try again."
     }
   }
 }

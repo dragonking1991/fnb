@@ -135,6 +135,8 @@ export interface AppointmentView extends AppointmentRequest {
   readonly id: string;
   readonly branchId: string;
   readonly status: AppointmentStatus;
+  /** `online` when the customer booked through the public booking page. */
+  readonly source: 'staff' | 'online';
   readonly version: number;
 }
 export const appointmentListQuerySchema = z

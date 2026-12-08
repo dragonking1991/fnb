@@ -1,5 +1,6 @@
 import '../core/modules/module_registry.dart';
 import '../features/appointments/appointments_screen.dart';
+import '../features/cashbook/cashbook_screen.dart';
 import '../features/customers/customers_screen.dart';
 import '../features/kitchen/kitchen_screen.dart';
 import '../features/menu/sold_out_screen.dart';
@@ -16,6 +17,7 @@ import '../features/tables/tables_screen.dart';
 /// module + nav entry in packages/contracts (catalog), run `pnpm codegen`,
 /// then register its route here. See docs/MODULES.md.
 final ScreenRegistry kScreenRegistry = ScreenRegistry({
+  '/cashbook': (_) => const CashbookScreen(),
   '/cash-vouchers': (_) => const CashVouchersScreen(),
   '/dashboard': (_) => const ReportsScreen(overview: true),
   '/reports': (_) => const ReportsScreen(),

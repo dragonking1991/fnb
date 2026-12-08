@@ -80,18 +80,19 @@ Keep every 🔒 value in a secret manager, separate per environment, never in im
 repo. The API validates its configuration with zod at startup
 (`apps/api/src/config/config.ts`) and refuses to start when anything is missing or invalid.
 
-| App       | Variables                                                                                     | Notes                                                                                |
-| --------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| API       | `DATABASE_URL` 🔒, `MIGRATION_DATABASE_URL` 🔒 (migrate job only), `PLATFORM_DATABASE_URL` 🔒 | Each URL uses its role from §3.2                                                     |
-| API       | `REDIS_URL` 🔒                                                                                | `rediss://` in production                                                            |
-| API       | `JWT_ACCESS_SECRET` 🔒, `WEB_BFF_LOGIN_SECRET` 🔒                                             | ≥ 32 random bytes, base64url. Rotation forces sign-in again                          |
-| API       | `SECRETS_ENCRYPTION_KEY` 🔒                                                                   | Exactly 32 bytes base64; encrypts webhook/MoMo keys. **Losing it loses stored keys** |
-| API       | `CORS_ORIGINS`, `TRUST_PROXY`                                                                 | Exact https origins; load balancer IP ranges                                         |
-| API       | `PUBLIC_API_URL`, `MOMO_REDIRECT_URL`, `MOMO_ALLOW_SANDBOX`                                   | MoMo stays off while `PUBLIC_API_URL` is unset                                       |
-| API       | `WEBHOOK_IP_ALLOWLIST` (optional), `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT`              |                                                                                      |
-| admin-web | `API_URL`, `WEB_BFF_LOGIN_SECRET` 🔒, `APP_ORIGIN`, `ORDER_WEB_ORIGIN`, `TRUSTED_PROXY_HOPS`  | The https `ORDER_WEB_ORIGIN` prefixes every printed table QR                         |
-| order-web | `API_URL`, `APP_ORIGIN`, `TRUSTED_PROXY_HOPS`                                                 |                                                                                      |
-| App       | `--dart-define=API_URL=https://…`                                                             | Origin only, no path or credentials                                                  |
+| App       | Variables                                                                                     | Notes                                                                                          |
+| --------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| API       | `DATABASE_URL` 🔒, `MIGRATION_DATABASE_URL` 🔒 (migrate job only), `PLATFORM_DATABASE_URL` 🔒 | Each URL uses its role from §3.2                                                               |
+| API       | `REDIS_URL` 🔒                                                                                | `rediss://` in production                                                                      |
+| API       | `JWT_ACCESS_SECRET` 🔒, `WEB_BFF_LOGIN_SECRET` 🔒                                             | ≥ 32 random bytes, base64url. Rotation forces sign-in again                                    |
+| API       | `SECRETS_ENCRYPTION_KEY` 🔒                                                                   | Exactly 32 bytes base64; encrypts webhook/MoMo keys. **Losing it loses stored keys**           |
+| API       | `CORS_ORIGINS`, `TRUST_PROXY`                                                                 | Exact https origins; load balancer IP ranges                                                   |
+| API       | `PUBLIC_API_URL`, `MOMO_REDIRECT_URL`, `MOMO_ALLOW_SANDBOX`                                   | MoMo stays off while `PUBLIC_API_URL` is unset                                                 |
+| API       | `MESSAGING_PROVIDER` (`disabled`\|`log`), `MESSAGING_POLL_SECONDS` (5–600, default 30)        | Production must use `disabled` until a real provider exists (KL-29)                            |
+| API       | `WEBHOOK_IP_ALLOWLIST` (optional), `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT`              |                                                                                                |
+| admin-web | `API_URL`, `WEB_BFF_LOGIN_SECRET` 🔒, `APP_ORIGIN`, `ORDER_WEB_ORIGIN`, `TRUSTED_PROXY_HOPS`  | The https `ORDER_WEB_ORIGIN` prefixes every printed table QR and the `/b/<token>` booking link |
+| order-web | `API_URL`, `APP_ORIGIN`, `TRUSTED_PROXY_HOPS`                                                 |                                                                                                |
+| App       | `--dart-define=API_URL=https://…`                                                             | Origin only, no path or credentials                                                            |
 
 ### 3.5 Observability and alerts
 
@@ -103,13 +104,13 @@ repo. The API validates its configuration with zod at startup
 
 ## 4. External services
 
-| Service                        | Status  | What to prepare                                                                                                                |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| VietQR + SePay/Casso           | ✅ code | The shop's bank account and a SePay or Casso account; point the webhook to `https://<api>/v1/webhooks/<provider>/<endpointId>` |
-| MoMo                           | ✅ code | A MoMo Business contract per shop (partner code, access key, secret key entered in admin); https `PUBLIC_API_URL` for IPN      |
-| E-invoicing                    | ⬜      | Schema only; choose a provider (VNPT, Viettel, MISA…) and get an account                                                       |
-| Zalo ZNS / SMS / email / push  | ⬜      | Not built yet (M3.2); needs a Zalo OA, SMS brandname, email service, Firebase/APNs                                             |
-| Speech recognition, read-aloud | ✅ code | Uses the OS services (Google/Apple). Devices need the Vietnamese language pack and usually Internet                            |
+| Service                        | Status    | What to prepare                                                                                                                                                          |
+| ------------------------------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| VietQR + SePay/Casso           | ✅ code   | The shop's bank account and a SePay or Casso account; point the webhook to `https://<api>/v1/webhooks/<provider>/<endpointId>`                                           |
+| MoMo                           | ✅ code   | A MoMo Business contract per shop (partner code, access key, secret key entered in admin); https `PUBLIC_API_URL` for IPN                                                |
+| E-invoicing                    | ⬜        | Schema only; choose a provider (VNPT, Viettel, MISA…) and get an account                                                                                                 |
+| Zalo ZNS / SMS / email / push  | 🟡 outbox | Outbox, reminders and quiet hours are built (M3.1/M3.2); provider adapters remain: Zalo OA + approved ZNS templates, SMS brandname, email service, Firebase/APNs (KL-29) |
+| Speech recognition, read-aloud | ✅ code   | Uses the OS services (Google/Apple). Devices need the Vietnamese language pack and usually Internet                                                                      |
 
 ## 5. App release ⬜ (KL-26)
 

@@ -125,7 +125,10 @@
       "settings": "Thiết lập"
     },
     "roles": "Vai trò & quyền",
-    "audit": "Nhật ký hoạt động"
+    "audit": "Nhật ký hoạt động",
+    "cashbook": "Sổ thu chi",
+    "messages": "Tin nhắn khách",
+    "booking": "Đặt lịch online"
   },
   "auth": {
     "login": {

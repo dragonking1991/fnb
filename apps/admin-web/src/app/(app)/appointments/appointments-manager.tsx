@@ -8,7 +8,7 @@ import {
   type CustomerView,
   type ResourceView,
 } from '@fnb/contracts';
-import { Clock, Plus } from 'lucide-react';
+import { Clock, Globe, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
@@ -203,6 +203,11 @@ export function AppointmentsManager(props: Props) {
                   >
                     {t(`sharedScheduling.statuses.${appointment.status}`)}
                   </Badge>
+                  {appointment.source === 'online' ? (
+                    <Badge icon={<Globe className="size-3.5" aria-hidden="true" />}>
+                      {t('sharedScheduling.online')}
+                    </Badge>
+                  ) : null}
                   {canBook && appointment.status === 'booked' ? (
                     <Button
                       variant="secondary"

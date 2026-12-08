@@ -125,7 +125,10 @@
       "settings": "Setup"
     },
     "roles": "Roles & permissions",
-    "audit": "Activity log"
+    "audit": "Activity log",
+    "cashbook": "Cashbook",
+    "messages": "Customer messages",
+    "booking": "Online booking"
   },
   "auth": {
     "login": {

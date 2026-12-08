@@ -1,14 +1,19 @@
 'use server';
 
 import {
+  bookingTokenSchema,
   localeSchema,
+  publicBookingRequestSchema,
+  publicSlotsQuerySchema,
   publicLiveRequestSchema,
   publicOrderRequestSchema,
   publicQrServiceRequestSchema,
   qrTokenSchema,
   uuidSchema,
   voiceDraftRequestSchema,
+  type PublicBookingAccepted,
   type PublicOrderAccepted,
+  type PublicSlots,
   type PublicQrServiceRequestAccepted,
   type PublicTableLive,
   type VoiceDraftView,
@@ -202,4 +207,71 @@ export async function liveStatusAction(
     if (err.status === 429) return { ok: false, reason: 'too_many' };
     return { ok: false, reason: 'failed' };
   }
+}
+
+export type BookingFailure =
+  | 'invalid_link'
+  | 'unavailable'
+  | 'too_many'
+  | 'slot_unavailable'
+  | 'booking_limit_reached'
+  | 'daily_limit'
+  | 'invalid'
+  | 'failed';
+
+export type SlotsResult =
+  | { readonly ok: true; readonly slots: PublicSlots }
+  | { readonly ok: false; readonly reason: BookingFailure };
+
+export type BookResult =
+  | { readonly ok: true; readonly booking: PublicBookingAccepted }
+  | { readonly ok: false; readonly reason: BookingFailure };
+
+/** Free start times of one resource on one local day of the branch. */
+export async function bookingSlotsAction(
+  token: unknown,
+  resourceId: unknown,
+  date: unknown,
+): Promise<SlotsResult> {
+  const parsedToken = bookingTokenSchema.safeParse(token);
+  const query = publicSlotsQuerySchema.safeParse({ resourceId, date });
+  if (!parsedToken.success || !query.success) return { ok: false, reason: 'failed' };
+  try {
+    const slots = await publicApi<PublicSlots>(
+      `/v1/public/booking/${parsedToken.data}/slots?${new URLSearchParams(query.data).toString()}`,
+    );
+    return { ok: true, slots };
+  } catch (err) {
+    return { ok: false, reason: bookingFailure(err) };
+  }
+}
+
+/** The API recomputes the free times and only accepts one of them. */
+export async function bookAction(token: unknown, request: unknown): Promise<BookResult> {
+  const parsedToken = bookingTokenSchema.safeParse(token);
+  if (!parsedToken.success) return { ok: false, reason: 'failed' };
+  const body = publicBookingRequestSchema.safeParse(request);
+  if (!body.success) return { ok: false, reason: 'invalid' };
+  try {
+    const booking = await publicApi<PublicBookingAccepted>(
+      `/v1/public/booking/${parsedToken.data}/appointments`,
+      { method: 'POST', body: body.data },
+    );
+    return { ok: true, booking };
+  } catch (err) {
+    return { ok: false, reason: bookingFailure(err) };
+  }
+}
+
+function bookingFailure(err: unknown): BookingFailure {
+  if (!(err instanceof ApiProblem)) return 'failed';
+  if (err.status === 404) return 'invalid_link';
+  if (err.code === 'module_disabled') return 'unavailable';
+  if (err.status === 429)
+    return err.problem.detail === 'booking_daily_limit' ? 'daily_limit' : 'too_many';
+  if (err.status === 409 && err.problem.detail === 'slot_unavailable') return 'slot_unavailable';
+  if (err.status === 409 && err.problem.detail === 'booking_limit_reached')
+    return 'booking_limit_reached';
+  if (err.status === 422) return 'invalid';
+  return 'failed';
 }

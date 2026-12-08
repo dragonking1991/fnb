@@ -47,6 +47,9 @@ export const configSchema = z.object({
   SEPAY_SIGNATURE_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(900).default(300),
   LOGIN_MAX_FAILURES: z.coerce.number().int().min(3).max(20).default(5),
   LOGIN_LOCKOUT_SECONDS: z.coerce.number().int().min(60).max(86_400).default(900),
+  /** Customer message delivery. `log` only writes masked entries to the API log (development). */
+  MESSAGING_PROVIDER: z.enum(['disabled', 'log']).default('disabled'),
+  MESSAGING_POLL_SECONDS: z.coerce.number().int().min(5).max(600).default(30),
 });
 
 export type AppConfig = z.infer<typeof configSchema>;
@@ -70,6 +73,8 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     if (!config.REDIS_URL.startsWith('rediss://')) {
       throw new Error('Invalid configuration: REDIS_URL must use TLS (rediss://) in production');
     }
+    if (config.MESSAGING_PROVIDER === 'log')
+      throw new Error('Invalid configuration: MESSAGING_PROVIDER=log is for development only');
     for (const key of ['PUBLIC_API_URL', 'MOMO_REDIRECT_URL'] as const) {
       if (config[key] && !config[key].startsWith('https://'))
         throw new Error(`Invalid configuration: ${key} must be https in production`);

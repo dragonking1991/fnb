@@ -25,7 +25,10 @@ abstract final class ModuleKeys {
   static const String momo = 'momo';
   static const String customers = 'customers';
   static const String appointments = 'appointments';
-  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering', 'momo', 'customers', 'appointments'];
+  static const String cashbook = 'cashbook';
+  static const String reminders = 'reminders';
+  static const String onlineBooking = 'online_booking';
+  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering', 'momo', 'customers', 'appointments', 'cashbook', 'reminders', 'online_booking'];
 }
 
 class NavEntryDef {
@@ -106,6 +109,50 @@ const List<ModuleDef> kModuleCatalog = [
       NavEntryDef(surface: AppSurface.waiter, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
       NavEntryDef(surface: AppSurface.admin, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
       NavEntryDef(surface: AppSurface.admin, route: '/resources', labelKey: 'sharedScheduling.nav.resources', icon: 'layout-grid', requires: 'resource.view', order: 330),
+    ],
+  ),
+  ModuleDef(
+    key: 'cashbook',
+    layer: 'shared',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: [],
+    icon: 'book-open',
+    labelKey: 'modules.cashbook.name',
+    descriptionKey: 'modules.cashbook.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/cashbook', labelKey: 'nav.cashbook', icon: 'book-open', requires: 'cashbook.view', order: 340),
+      NavEntryDef(surface: AppSurface.pos, route: '/cashbook', labelKey: 'nav.cashbook', icon: 'book-open', requires: 'cashbook.create', order: 340),
+      NavEntryDef(surface: AppSurface.owner, route: '/cashbook', labelKey: 'nav.cashbook', icon: 'book-open', requires: 'cashbook.create', order: 340),
+    ],
+  ),
+  ModuleDef(
+    key: 'reminders',
+    layer: 'shared',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['appointments'],
+    icon: 'bell',
+    labelKey: 'modules.reminders.name',
+    descriptionKey: 'modules.reminders.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/messages', labelKey: 'nav.messages', icon: 'bell', requires: 'message.view', order: 350),
+    ],
+  ),
+  ModuleDef(
+    key: 'online_booking',
+    layer: 'shared',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['appointments'],
+    icon: 'calendar-check',
+    labelKey: 'modules.online_booking.name',
+    descriptionKey: 'modules.online_booking.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/booking', labelKey: 'nav.booking', icon: 'calendar-check', requires: 'booking.manage', order: 360),
     ],
   ),
   ModuleDef(

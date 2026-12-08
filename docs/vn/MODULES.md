@@ -11,6 +11,9 @@ giao diện chỉ phản ánh lại.
 | `core`           | core     | không (lõi)      | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
 | `customers`      | core     | có, mặc định tắt | —                    | admin, pos, waiter:/customers                                                                                                               |
 | `appointments`   | core     | có, mặc định tắt | customers            | admin:/resources, /appointments; pos, waiter:/appointments                                                                                  |
+| `cashbook`       | core     | có, mặc định tắt | —                    | admin:/cashbook · pos, owner:/cashbook                                                                                                      |
+| `reminders`      | core     | có, mặc định tắt | appointments         | admin:/messages                                                                                                                             |
+| `online_booking` | core     | có, mặc định tắt | appointments         | admin:/booking · trang khách `/b/<token>` trên order-web                                                                                    |
 | `menu`           | core     | không (lõi)      | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
 | `orders`         | core     | không (lõi)      | menu                 | admin, pos, waiter:/orders                                                                                                                  |
 | `tables`         | core     | có               | orders               | admin, pos, waiter:/tables                                                                                                                  |

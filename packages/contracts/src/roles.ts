@@ -36,6 +36,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<SystemRoleKey, readonly Permission
     'shift.open',
     'shift.close',
     'cash_voucher.create',
+    'cashbook.create',
     'qr_ordering.confirm',
     'einvoice.issue',
   ],

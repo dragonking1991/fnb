@@ -24,6 +24,7 @@ class Appointment {
     required this.endsAt,
     required this.status,
     required this.version,
+    this.online = false,
   });
 
   factory Appointment.fromJson(Object? value) {
@@ -36,6 +37,8 @@ class Appointment {
       'status': final String status,
       'version': final int version,
     }) {
+      // Servers before online booking send no source; their appointments are all staff-made.
+      final source = (value as Map)['source'] ?? 'staff';
       final start = DateTime.tryParse(startsAt);
       final end = DateTime.tryParse(endsAt);
       if (isUuid(id) &&
@@ -45,6 +48,7 @@ class Appointment {
           end != null &&
           end.isAfter(start) &&
           kAppointmentStatuses.contains(status) &&
+          (source == 'staff' || source == 'online') &&
           version > 0) {
         return Appointment(
           id: id,
@@ -54,6 +58,7 @@ class Appointment {
           endsAt: end.toUtc(),
           status: status,
           version: version,
+          online: source == 'online',
         );
       }
     }
@@ -67,6 +72,9 @@ class Appointment {
   final DateTime endsAt;
   final String status;
   final int version;
+
+  /// Booked by the customer on the public booking page.
+  final bool online;
 }
 
 class AppointmentPage {

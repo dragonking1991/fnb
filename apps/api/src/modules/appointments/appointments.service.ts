@@ -37,6 +37,7 @@ const appointmentView = (row: Selectable<AppointmentsTable>): AppointmentView =>
   startsAt: row.starts_at.toISOString(),
   endsAt: row.ends_at.toISOString(),
   status: row.status,
+  source: row.source,
   version: row.version,
 });
 

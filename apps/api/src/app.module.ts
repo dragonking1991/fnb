@@ -68,6 +68,15 @@ import { CashPaymentsController, ShiftsController } from './modules/shifts/shift
 import { ReportsController } from './modules/reports/reports.controller.js';
 import { DashboardController } from './modules/reports/dashboard.controller.js';
 import { CashVouchersController } from './modules/shifts/cash-vouchers.controller.js';
+import { CashbookController } from './modules/cashbook/cashbook.controller.js';
+import { MessageDispatcher } from './modules/messaging/message-dispatcher.js';
+import { messageProvider } from './modules/messaging/message-provider.js';
+import { MessagingController } from './modules/messaging/messaging.controller.js';
+import {
+  BookingLinkController,
+  PublicBookingController,
+} from './modules/booking/booking.controller.js';
+import { BookingService } from './modules/booking/booking.service.js';
 import { CustomersController } from './modules/customers/customers.controller.js';
 import { CustomersService } from './modules/customers/customers.service.js';
 import { AppointmentsController } from './modules/appointments/appointments.controller.js';
@@ -126,6 +135,24 @@ class ReportsModule {}
 
 @Module({ controllers: [AuditController] })
 class AuditModule {}
+
+@Module({ controllers: [CashbookController] })
+class CashbookModule {}
+
+/** Customer reminders: outbox API plus the background dispatcher. */
+@Module({
+  controllers: [MessagingController],
+  providers: [messageProvider, MessageDispatcher],
+  exports: [MessageDispatcher],
+})
+export class MessagingModule {}
+
+/** Public booking page of a branch and the link managers share. */
+@Module({
+  controllers: [PublicBookingController, BookingLinkController],
+  providers: [BookingService, QrProbeLimiter],
+})
+class BookingModule {}
 
 @Module({
   imports: [AuthModule],
@@ -222,6 +249,9 @@ export const FEATURE_MODULES = [
   ShiftsModule,
   ReportsModule,
   AuditModule,
+  CashbookModule,
+  MessagingModule,
+  BookingModule,
   AppConfigModule,
   StaffModule,
   CatalogModule,

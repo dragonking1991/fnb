@@ -23,6 +23,13 @@ abstract final class Perm {
   static const String resourceManage = 'resource.manage';
   static const String appointmentView = 'appointment.view';
   static const String appointmentEdit = 'appointment.edit';
+  static const String cashbookView = 'cashbook.view';
+  static const String cashbookCreate = 'cashbook.create';
+  static const String cashbookApprove = 'cashbook.approve';
+  static const String cashbookManage = 'cashbook.manage';
+  static const String messageView = 'message.view';
+  static const String messageManage = 'message.manage';
+  static const String bookingManage = 'booking.manage';
   static const String menuView = 'menu.view';
   static const String menuManage = 'menu.manage';
   static const String menuToggleAvailability = 'menu.toggle_availability';
@@ -68,6 +75,10 @@ const Set<String> kSensitivePermissions = {
   'device.manage',
   'module.configure',
   'customer.export',
+  'cashbook.view',
+  'cashbook.create',
+  'cashbook.approve',
+  'message.view',
   'order.void_item',
   'order.discount',
   'payment.refund',
@@ -100,6 +111,13 @@ const Map<String, String> kPermissionModule = {
   'resource.manage': 'appointments',
   'appointment.view': 'appointments',
   'appointment.edit': 'appointments',
+  'cashbook.view': 'cashbook',
+  'cashbook.create': 'cashbook',
+  'cashbook.approve': 'cashbook',
+  'cashbook.manage': 'cashbook',
+  'message.view': 'reminders',
+  'message.manage': 'reminders',
+  'booking.manage': 'online_booking',
   'menu.view': 'menu',
   'menu.manage': 'menu',
   'menu.toggle_availability': 'menu',

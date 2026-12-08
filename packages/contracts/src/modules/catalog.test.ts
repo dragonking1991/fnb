@@ -21,7 +21,15 @@ describe('module catalog invariants', () => {
       MODULE_CATALOG.filter((m) => m.layer === 'shared')
         .map((m) => m.key)
         .sort(),
-    ).toEqual(['appointments', 'customers', 'reports', 'shifts']);
+    ).toEqual([
+      'appointments',
+      'cashbook',
+      'customers',
+      'online_booking',
+      'reminders',
+      'reports',
+      'shifts',
+    ]);
     expect(MODULE_CATALOG.every((m) => ['core', 'shared', 'vertical'].includes(m.layer))).toBe(
       true,
     );

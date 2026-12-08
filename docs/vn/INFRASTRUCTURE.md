@@ -77,18 +77,19 @@ Mọi giá trị 🔒 để trong secret manager, cấp riêng cho từng môi t
 image hay repo. API kiểm cấu hình bằng zod khi khởi động (`apps/api/src/config/config.ts`);
 thiếu hoặc sai thì không chạy.
 
-| Ứng dụng  | Biến                                                                                         | Ghi chú                                                                   |
-| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| API       | `DATABASE_URL` 🔒, `MIGRATION_DATABASE_URL` 🔒 (chỉ job migrate), `PLATFORM_DATABASE_URL` 🔒 | Mỗi URL dùng đúng role ở §3.2                                             |
-| API       | `REDIS_URL` 🔒                                                                               | `rediss://` ở production                                                  |
-| API       | `JWT_ACCESS_SECRET` 🔒, `WEB_BFF_LOGIN_SECRET` 🔒                                            | ≥ 32 byte ngẫu nhiên, base64url. Đổi khoá buộc đăng nhập lại              |
-| API       | `SECRETS_ENCRYPTION_KEY` 🔒                                                                  | Đúng 32 byte base64; mã hoá khoá webhook/MoMo. **Mất là mất khoá đã lưu** |
-| API       | `CORS_ORIGINS`, `TRUST_PROXY`                                                                | Origin https chính xác; dải IP của load balancer                          |
-| API       | `PUBLIC_API_URL`, `MOMO_REDIRECT_URL`, `MOMO_ALLOW_SANDBOX`                                  | Bỏ trống `PUBLIC_API_URL` thì MoMo tắt                                    |
-| API       | `WEBHOOK_IP_ALLOWLIST` (tuỳ chọn), `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT`             |                                                                           |
-| admin-web | `API_URL`, `WEB_BFF_LOGIN_SECRET` 🔒, `APP_ORIGIN`, `ORDER_WEB_ORIGIN`, `TRUSTED_PROXY_HOPS` | `ORDER_WEB_ORIGIN` https là tiền tố in lên QR bàn                         |
-| order-web | `API_URL`, `APP_ORIGIN`, `TRUSTED_PROXY_HOPS`                                                |                                                                           |
-| App       | `--dart-define=API_URL=https://…`                                                            | Chỉ origin, không đường dẫn hay thông tin đăng nhập                       |
+| Ứng dụng  | Biến                                                                                         | Ghi chú                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| API       | `DATABASE_URL` 🔒, `MIGRATION_DATABASE_URL` 🔒 (chỉ job migrate), `PLATFORM_DATABASE_URL` 🔒 | Mỗi URL dùng đúng role ở §3.2                                                   |
+| API       | `REDIS_URL` 🔒                                                                               | `rediss://` ở production                                                        |
+| API       | `JWT_ACCESS_SECRET` 🔒, `WEB_BFF_LOGIN_SECRET` 🔒                                            | ≥ 32 byte ngẫu nhiên, base64url. Đổi khoá buộc đăng nhập lại                    |
+| API       | `SECRETS_ENCRYPTION_KEY` 🔒                                                                  | Đúng 32 byte base64; mã hoá khoá webhook/MoMo. **Mất là mất khoá đã lưu**       |
+| API       | `CORS_ORIGINS`, `TRUST_PROXY`                                                                | Origin https chính xác; dải IP của load balancer                                |
+| API       | `PUBLIC_API_URL`, `MOMO_REDIRECT_URL`, `MOMO_ALLOW_SANDBOX`                                  | Bỏ trống `PUBLIC_API_URL` thì MoMo tắt                                          |
+| API       | `MESSAGING_PROVIDER` (`disabled`\|`log`), `MESSAGING_POLL_SECONDS` (5–600, mặc định 30)      | Production bắt buộc `disabled` cho tới khi có nhà cung cấp thật (KL-29)         |
+| API       | `WEBHOOK_IP_ALLOWLIST` (tuỳ chọn), `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT`             |                                                                                 |
+| admin-web | `API_URL`, `WEB_BFF_LOGIN_SECRET` 🔒, `APP_ORIGIN`, `ORDER_WEB_ORIGIN`, `TRUSTED_PROXY_HOPS` | `ORDER_WEB_ORIGIN` https là tiền tố in lên QR bàn và link đặt lịch `/b/<token>` |
+| order-web | `API_URL`, `APP_ORIGIN`, `TRUSTED_PROXY_HOPS`                                                |                                                                                 |
+| App       | `--dart-define=API_URL=https://…`                                                            | Chỉ origin, không đường dẫn hay thông tin đăng nhập                             |
 
 ### 3.5 Quan sát và cảnh báo
 
@@ -99,13 +100,13 @@ thiếu hoặc sai thì không chạy.
 
 ## 4. Dịch vụ bên ngoài
 
-| Dịch vụ                        | Trạng thái | Cần chuẩn bị                                                                                                                 |
-| ------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| VietQR + SePay/Casso           | ✅ code    | Tài khoản ngân hàng của quán, tài khoản SePay hoặc Casso; trỏ webhook về `https://<api>/v1/webhooks/<provider>/<endpointId>` |
-| MoMo                           | ✅ code    | Hợp đồng MoMo Business mỗi quán (partner code, access key, secret key nhập ở admin); `PUBLIC_API_URL` https cho IPN          |
-| Hoá đơn điện tử                | ⬜         | Mới có schema; cần chọn nhà cung cấp (VNPT, Viettel, MISA…) và tài khoản                                                     |
-| Zalo ZNS / SMS / email / push  | ⬜         | Chưa làm (M3.2); cần OA Zalo, brandname SMS, dịch vụ email, Firebase/APNs                                                    |
-| Nhận dạng giọng nói, đọc phiếu | ✅ code    | Dùng dịch vụ của hệ điều hành (Google/Apple). Thiết bị cần gói tiếng Việt và thường cần Internet                             |
+| Dịch vụ                        | Trạng thái | Cần chuẩn bị                                                                                                                                               |
+| ------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| VietQR + SePay/Casso           | ✅ code    | Tài khoản ngân hàng của quán, tài khoản SePay hoặc Casso; trỏ webhook về `https://<api>/v1/webhooks/<provider>/<endpointId>`                               |
+| MoMo                           | ✅ code    | Hợp đồng MoMo Business mỗi quán (partner code, access key, secret key nhập ở admin); `PUBLIC_API_URL` https cho IPN                                        |
+| Hoá đơn điện tử                | ⬜         | Mới có schema; cần chọn nhà cung cấp (VNPT, Viettel, MISA…) và tài khoản                                                                                   |
+| Zalo ZNS / SMS / email / push  | 🟡 outbox  | Outbox, nhắc hẹn và giờ yên lặng đã có (M3.1/M3.2); còn adapter nhà cung cấp: OA Zalo + mẫu ZNS duyệt, brandname SMS, dịch vụ email, Firebase/APNs (KL-29) |
+| Nhận dạng giọng nói, đọc phiếu | ✅ code    | Dùng dịch vụ của hệ điều hành (Google/Apple). Thiết bị cần gói tiếng Việt và thường cần Internet                                                           |
 
 ## 5. Phát hành app ⬜ (KL-26)
 
