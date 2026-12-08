@@ -176,6 +176,15 @@ describe('shifts, cash payments and reports', () => {
     expect((await cashier.get(`${base}/shifts/current`)).json()).toMatchObject({
       expectedCashVnd: null,
     });
+    const snapshot = await owner.get(`${base}/dashboard`);
+    expect(snapshot.statusCode, snapshot.body).toBe(200);
+    expect(snapshot.json()).toMatchObject({
+      timezone: 'Asia/Ho_Chi_Minh',
+      netReceiptsVnd: 90000,
+      paidOrders: 1,
+      openTables: 0,
+    });
+    expect((await cashier.get(`${base}/dashboard`)).statusCode).toBe(403);
     const closeKey = idempotencyKey();
     const close = () =>
       cashier.send(

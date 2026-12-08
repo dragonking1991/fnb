@@ -470,6 +470,22 @@ export interface ShiftsTable {
   expected_cash_vnd: ColumnType<number | null, never, never>;
 }
 
+export interface CashVouchersTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  shift_id: string;
+  kind: 'in' | 'out' | 'handover';
+  amount_vnd: number;
+  category: string | null;
+  reason: string;
+  status: 'pending' | 'approved' | 'rejected' | 'confirmed';
+  created_by: string;
+  created_at: CreatedAt;
+  approved_by: Generated<string | null>;
+  approved_at: Generated<Date | null>;
+}
+
 export interface PrintJobsTable {
   id: Generated<string>;
   tenant_id: string;
@@ -573,5 +589,6 @@ export interface DB {
   momo_merchants: MomoMerchantsTable;
   momo_payments: MomoPaymentsTable;
   shifts: ShiftsTable;
+  cash_vouchers: CashVouchersTable;
   print_jobs: PrintJobsTable;
 }

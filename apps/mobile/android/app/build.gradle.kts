@@ -4,6 +4,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val internalRelease = providers.gradleProperty("fnbInternalRelease").orNull == "true"
+val keystorePath = System.getenv("FNB_ANDROID_KEYSTORE")
+fun signingSecret(name: String): String =
+    System.getenv(name)?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("Missing signing configuration: $name")
+if (internalRelease && keystorePath.isNullOrBlank()) {
+    throw GradleException("Internal releases require FNB_ANDROID_KEYSTORE; debug signing is forbidden")
+}
+
 android {
     namespace = "vn.fnbcloud.fnb_mobile"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +38,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!keystorePath.isNullOrBlank()) {
+            create("internal") {
+                storeFile = file(keystorePath)
+                storePassword = signingSecret("FNB_ANDROID_STORE_PASSWORD")
+                keyAlias = signingSecret("FNB_ANDROID_KEY_ALIAS")
+                keyPassword = signingSecret("FNB_ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Unsigned-for-distribution CI smoke builds retain their existing debug key.
+            signingConfig = signingConfigs.getByName(if (keystorePath.isNullOrBlank()) "debug" else "internal")
         }
     }
 }

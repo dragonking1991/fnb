@@ -380,8 +380,12 @@ describe('financial integrity (database rules)', () => {
       );
       const id = shift.rows[0]!.id;
       await c.query(
-        "INSERT INTO cash_vouchers (tenant_id, branch_id, shift_id, kind, amount_vnd, reason, status, created_by) VALUES ($1, $2, $3, 'out', 20000, 'mua đá', 'approved', $4)",
+        "INSERT INTO cash_vouchers (tenant_id, branch_id, shift_id, kind, amount_vnd, reason, status, created_by) VALUES ($1, $2, $3, 'out', 20000, 'mua đá', 'pending', $4)",
         [a.tenantId, a.branchIds[0], id, a.userIds.cashier],
+      );
+      await c.query(
+        "UPDATE cash_vouchers SET status = 'approved', approved_by = $2, approved_at = now() WHERE shift_id = $1",
+        [id, a.userIds.owner],
       );
       expect(
         await sqlState(
@@ -390,7 +394,7 @@ describe('financial integrity (database rules)', () => {
             [a.tenantId, a.branchIds[0], id, a.userIds.cashier],
           ),
         ),
-      ).toBe('23514');
+      ).toBe('FN409');
       await c.query(
         "UPDATE shifts SET status = 'closed', closed_by = $2, closed_at = now(), counted_cash_vnd = 480000 WHERE id = $1",
         [id, a.userIds.cashier],

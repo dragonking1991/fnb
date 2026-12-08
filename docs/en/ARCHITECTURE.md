@@ -180,3 +180,74 @@ The API files print jobs in the same transaction: kitchen tickets on send, a rec
 Environments: `dev` (local Docker Compose), `staging` (synthetic data, production-like),
 `production`. Environment configuration is validated with Zod at startup
 (`apps/api/src/config/config.ts`); missing or invalid values prevent startup.
+
+## 5. Operations acceptance runbook (Sprint 4.5)
+
+These steps have **no staging/production execution evidence yet**. Configuration or
+tool unit tests are not infrastructure acceptance.
+
+1. Choose provider, data region, staging domains and an operator. Use synthetic data
+   and a separate secret manager; never expose production secrets to local development
+   or PR CI.
+2. Enable managed PostgreSQL TLS, encryption at rest and PITR. Agree retention/RPO/RTO
+   before deployment. Restore into a **new database**, never over the live database;
+   verify tenant/RLS isolation, order balances, shift counts and migration checksums.
+   Record actual recovery time and reconciliation evidence; remove rehearsal databases
+   under the retention policy.
+3. Collect redacted JSON logs; monitor readiness, HTTP 5xx/429, request p95, DB pools,
+   Valkey/socket connections, payment confirmation latency and printing failures.
+   Start with alerts for sustained readiness failure, HTTP 5xx > 1%/5 minutes and
+   p95 > 1 second/5 minutes; calibrate under staging load and distinguish protective
+   429s from server errors. Test delivery to the on-call operator.
+4. Configure environment-specific rate limits/proxies using `apps/api/.env.example`;
+   do not disable rate limiting for load tests. Run `pnpm test:int` first to check
+   money invariants, RLS and idempotency.
+5. App-config smoke: prepare **50 synthetic tenants × 10 distinct device sessions**
+   with valid tokens. Keep a `0600` JSON file outside the repository containing an
+   array of `{ tenantId, token, surface }`. Never commit/upload/log it; revoke the
+   sessions and remove the fixture afterward.
+
+   ```sh
+   FNB_LOAD_ENV=staging \
+   FNB_LOAD_URL=https://staging-api.example.com \
+   FNB_LOAD_CONFIRM_HOST=staging-api.example.com \
+   FNB_LOAD_FIXTURES=/absolute/private/devices.json \
+   pnpm test:load:smoke
+   ```
+
+   The tool runs for 60 seconds with at most 20 in-flight requests, no redirects and
+   a 10-second request timeout. It only reads app-config, checks returned tenant IDs,
+   requires all 500 sessions to be visited, error rate ≤ 1% and p95 ≤ 1 second, and
+   exits nonzero on failure. It does not create accounts or relax rate limits.
+   This is **not** an ordering/payment/500-websocket load test.
+
+6. Before launch, run staging scenarios with 500 sockets, ordering/kitchen/payments,
+   network loss and reconnection. Measure sync p95 < 1 second, bank confirmation
+   < 5 seconds, no duplicate sends/collections and reconciled cash before/after.
+   Retain machine configuration, request/error counts, p95 and alert/PITR evidence;
+   two pilot restaurants must still complete the two-week trial.
+
+## 6. Internal release (Sprint 4.6)
+
+- Demo data: follow README to run `pnpm db:migrate` then `pnpm db:seed` in a dedicated
+  demo environment, never in an active production database.
+- Android: confirm application ID/Play Console ownership and increment the version
+  for each upload. Inject `FNB_ANDROID_KEYSTORE` (absolute path),
+  `FNB_ANDROID_STORE_PASSWORD`, `FNB_ANDROID_KEY_ALIAS`, `FNB_ANDROID_KEY_PASSWORD`
+  from the secret manager into a dedicated job, not password command-line arguments.
+  Keep the keystore outside the repository.
+- Set `FNB_PUBLIC_API_URL` to the staging HTTPS origin and `FLUTTER_BIN` when needed,
+  then run `pnpm mobile:internal:android`. It builds an AAB with
+  `fnbInternalRelease=true`; missing signing stops the build rather than using a
+  debug key. Performance CI APKs retain their existing debug signing and are **not
+  distribution builds**.
+- Verify AAB signature, package ID and version; upload to **Internal testing** with
+  a restricted tester group and test upgrades. Never expose AABs/signing keys/tokens
+  in public logs.
+- iOS needs Xcode/CocoaPods, a bundle ID/team, secret-managed certificates/profiles
+  and App Store Connect access. Build a signed IPA with Flutter/Xcode and upload to
+  internal TestFlight. No account configuration or build/upload is verified here.
+- On physical Android/iOS devices, test login/enrollment, permissions/module-off,
+  offline/retries, non-duplicate orders/payments, camera/TTS/printing, 130–200% text,
+  startup and scrolling. Mark release complete only after testers install from the
+  internal store and results are recorded.

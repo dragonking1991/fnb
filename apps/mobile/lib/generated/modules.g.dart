@@ -250,6 +250,8 @@ const List<ModuleDef> kModuleCatalog = [
     labelKey: 'modules.shifts.name',
     descriptionKey: 'modules.shifts.description',
     nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/cash-vouchers', labelKey: 'nav.cashVouchers', icon: 'wallet', requires: 'cash_voucher.approve', order: 305),
+      NavEntryDef(surface: AppSurface.pos, route: '/cash-vouchers', labelKey: 'nav.cashVouchers', icon: 'wallet', requires: 'cash_voucher.create', order: 305),
       NavEntryDef(surface: AppSurface.admin, route: '/shifts', labelKey: 'nav.shifts', icon: 'clock', requires: 'shift.view_all', order: 300),
       NavEntryDef(surface: AppSurface.pos, route: '/shift', labelKey: 'nav.shift', icon: 'clock', requires: 'shift.open', order: 80),
     ],

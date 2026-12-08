@@ -1,6 +1,15 @@
 import { z } from 'zod';
 import type { PaymentMethod } from './payments.js';
 
+export interface DashboardView {
+  readonly day: string;
+  readonly timezone: string;
+  readonly generatedAt: string;
+  readonly netReceiptsVnd: number;
+  readonly paidOrders: number;
+  readonly openTables: number;
+}
+
 export const salesReportQuerySchema = z
   .strictObject({
     from: z.iso.date(),

@@ -129,6 +129,12 @@ liệt kê (`apps/admin-web/src/lib/module-switches.ts`), để không có công
 - Áp dụng ở mọi nơi: web quản trị, app (sau khi tải app-config), trang QR của khách (chỉ
   nhận các khoá `qr.*`, `common.*`). Chi tiết: [I18N.md](I18N.md).
 
+Sprint 4: module `shifts` có `/cash-vouchers` trên POS (`cash_voucher.create`) và
+admin (`cash_voucher.approve`). Mọi số tiền đều cần người khác duyệt; chưa áp dụng
+ngưỡng tự duyệt hoặc luồng bàn giao tiền. Module `reports` có màn `/reports` thật trên
+app chủ quán; CSV vẫn xuất ở web. `/dashboard` trên app dùng `dashboard.view`, không
+phụ thuộc module báo cáo và không hiển thị tiền mẫu.
+
 ## 6. Gói ngành & thuật ngữ (đa ngành — triển khai từng phần)
 
 > Trạng thái: **nền tảng đã có, chưa hoàn tất gói ngành**. Thiết kế: [ADR 0009](adr/0009-multi-industry.md);

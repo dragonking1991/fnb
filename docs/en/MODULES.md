@@ -135,6 +135,12 @@ switches that do nothing.
 - Applied everywhere: admin web, app (after loading app-config), and guest QR page (only
   `qr.*`, `common.*`). See [I18N.md](I18N.md).
 
+Sprint 4: `shifts` exposes `/cash-vouchers` on POS (`cash_voucher.create`) and admin
+(`cash_voucher.approve`). Every amount needs another approver; no auto-approval
+threshold or cash-handover flow is implemented. `reports` now has a real owner-app
+`/reports` screen; CSV export remains on web. App `/dashboard` requires
+`dashboard.view`, is independent of the reports module and never shows sample money.
+
 ## 6. Industry packs & terminology (multi-industry — partially implemented)
 
 > Status: **foundation implemented; industry packs incomplete**. Design: [ADR 0009](adr/0009-multi-industry.md);

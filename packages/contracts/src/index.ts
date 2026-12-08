@@ -14,6 +14,7 @@ export * from './schemas/app-config.js';
 export * from './schemas/industries.js';
 export * from './schemas/orders.js';
 export * from './schemas/shifts.js';
+export * from './schemas/cash-vouchers.js';
 export * from './schemas/reports.js';
 export * from './schemas/menu.js';
 export * from './schemas/payments.js';

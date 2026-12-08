@@ -156,6 +156,13 @@ export class ShiftsController {
       if (!shift) throw ApiError.notFound();
       if (shift.opened_by !== principal.userId) throw ApiError.forbidden();
       if (shift.status !== 'open') throw ApiError.conflict();
+      const pending = await trx
+        .selectFrom('cash_vouchers')
+        .select('id')
+        .where('shift_id', '=', shift.id)
+        .where('status', '=', 'pending')
+        .executeTakeFirst();
+      if (pending) throw ApiError.conflict('conflict', 'shift_pending_vouchers');
       await trx
         .updateTable('shifts')
         .set({

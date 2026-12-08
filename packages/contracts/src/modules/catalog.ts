@@ -490,6 +490,17 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     dependsOn: ['payments'],
     icon: 'clock',
     nav: [
+      ...(['admin', 'pos'] as const).map((surface) => ({
+        surface,
+        route: '/cash-vouchers',
+        labelKey: 'nav.cashVouchers',
+        icon: 'wallet' as const,
+        requires:
+          surface === 'admin'
+            ? ('cash_voucher.approve' as const)
+            : ('cash_voucher.create' as const),
+        order: 305,
+      })),
       {
         surface: 'admin',
         route: '/shifts',

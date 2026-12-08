@@ -69,6 +69,34 @@
     "results": "Available screens",
     "empty": "No matching screens."
   },
+  "cashVouchers": {
+    "closeBlocked": "This shift has pending cash vouchers. Ask another authorized person to approve or reject them, then close the shift again.",
+    "title": "Cash vouchers",
+    "hint": "Record drawer cash in or out, not a sale. Another authorized person must approve or reject it before the shift can close.",
+    "amount": "Amount (VND)",
+    "category": "Category",
+    "reason": "Reason",
+    "in": "Cash in",
+    "out": "Cash out",
+    "pending": "Pending approval",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "approve": "Approve",
+    "reject": "Reject",
+    "confirm": "Review the amount and reason before confirming. This decision cannot be undone.",
+    "create": "Submit for approval",
+    "saved": "Voucher submitted. It affects drawer cash only after approval.",
+    "openShift": "Open your shift on the POS before creating a voucher.",
+    "unknown": "The result is uncertain. Retry the same request without changing its details, or refresh the list before starting another voucher."
+  },
+  "ownerOverview": {
+    "title": "Live overview",
+    "hint": "Branch-local day; net receipts are money received, not accounting revenue. Updates on events, reconnect and every 30 seconds while this screen is visible.",
+    "paidOrders": "Fully paid orders today",
+    "openTables": "Occupied tables now",
+    "updated": "Snapshot time (UTC)",
+    "reportHint": "Dates use the selected branch timezone; the initial selection is today in UTC. Export CSV from the admin web."
+  },
   "reports": {
     "title": "Sales reports",
     "description": "Net receipts by day, payment method and shift. Top dishes count only fully paid orders. Dates use the branch's time zone.",

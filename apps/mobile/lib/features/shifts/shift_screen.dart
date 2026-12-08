@@ -99,11 +99,13 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
         _amount.clear();
       });
       ref.invalidate(currentShiftProvider(branch));
-    } on ApiProblem {
+    } on ApiProblem catch (problem) {
       if (!mounted) return;
       setState(() {
         _busy = false;
-        _error = t(T.shiftsSaveFailed);
+        _error = problem.detail == 'shift_pending_vouchers'
+            ? t('cashVouchers.closeBlocked')
+            : t(T.shiftsSaveFailed);
       });
     } on NetworkFailure {
       if (!mounted) return;

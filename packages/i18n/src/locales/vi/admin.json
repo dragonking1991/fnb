@@ -69,6 +69,34 @@
     "results": "Màn hình được phép truy cập",
     "empty": "Không tìm thấy màn hình phù hợp."
   },
+  "cashVouchers": {
+    "closeBlocked": "Ca còn phiếu thu/chi chờ duyệt. Nhờ người khác có quyền duyệt hoặc từ chối, sau đó đóng ca lại.",
+    "title": "Phiếu thu/chi",
+    "hint": "Ghi nhận tiền vào/ra két, không phải bán hàng. Người khác có quyền phải duyệt hoặc từ chối trước khi đóng ca.",
+    "amount": "Số tiền (VND)",
+    "category": "Danh mục",
+    "reason": "Lý do",
+    "in": "Thu vào két",
+    "out": "Chi khỏi két",
+    "pending": "Chờ duyệt",
+    "approved": "Đã duyệt",
+    "rejected": "Đã từ chối",
+    "approve": "Duyệt",
+    "reject": "Từ chối",
+    "confirm": "Kiểm tra số tiền và lý do trước khi xác nhận. Quyết định không thể hoàn tác.",
+    "create": "Gửi duyệt",
+    "saved": "Đã gửi phiếu. Chỉ tính vào tiền két sau khi được duyệt.",
+    "openShift": "Mở ca của bạn trên POS trước khi lập phiếu.",
+    "unknown": "Chưa rõ kết quả. Thử lại đúng yêu cầu, không đổi nội dung, hoặc tải lại danh sách trước khi lập phiếu mới."
+  },
+  "ownerOverview": {
+    "title": "Tổng quan trực tiếp",
+    "hint": "Ngày theo chi nhánh; thực thu là tiền nhận được, không phải doanh thu kế toán. Cập nhật theo sự kiện, nối lại mạng và mỗi 30 giây khi đang xem màn này.",
+    "paidOrders": "Đơn đã thanh toán đủ hôm nay",
+    "openTables": "Bàn đang có khách",
+    "updated": "Thời điểm chụp dữ liệu (UTC)",
+    "reportHint": "Ngày tính theo múi giờ chi nhánh đã chọn; lựa chọn ban đầu là hôm nay theo UTC. Xuất CSV trên web quản trị."
+  },
   "reports": {
     "title": "Báo cáo bán hàng",
     "description": "Tiền thực thu theo ngày, phương thức và ca. Món bán chạy chỉ tính đơn đã thanh toán đủ. Ngày tính theo múi giờ chi nhánh.",

@@ -263,3 +263,31 @@ Benchmark frame/jank, iOS và bundle web vẫn chưa có; theo dõi [KL-12/KL-20
   công toàn bộ hay tự thử lại.
 - **Hướng dẫn tại chỗ:** bàn trống/lỗi/quyền và lỗi/404 admin có bước tiếp theo bằng vi/en,
   tuỳ chỉnh được chữ; link trở về dùng nav được phép, không gợi ý lặp giao dịch chưa rõ kết quả.
+
+## 12. Hướng dẫn MVP: thu/chi và app chủ quán
+
+1. Quản lý bật module **Ca làm việc** và **Báo cáo**, gán chi nhánh cùng quyền phù hợp.
+   POS cần `shift.open`, `cash_voucher.create`; người duyệt cần `cash_voucher.approve`.
+2. Nhân viên mở ca trên POS, vào **Phiếu thu/chi**, chọn chi nhánh, thu/chi, số tiền,
+   danh mục và lý do rồi **Gửi duyệt**. Đây là tiền vào/ra két, không phải tiền bán hàng.
+   Số tiền nào cũng phải duyệt; không tự duyệt theo ngưỡng.
+3. Nếu gửi chưa rõ kết quả, trường nhập bị khoá. Bấm **Thử lại** sẽ gửi cùng nội dung
+   và khoá chống trùng. Không lập phiếu mới để thay cho một lần gửi chưa rõ kết quả.
+   Nếu đã rời màn/khởi động lại, tải danh sách và kiểm phiếu trước; khoá thử lại không
+   được lưu bền trên máy.
+4. Người khác đăng nhập web quản trị → **Phiếu thu/chi**, chọn chi nhánh, kiểm số tiền/
+   danh mục/lý do, chọn **Duyệt** hoặc **Từ chối**, xác nhận lần nữa. Không tự xử lý
+   phiếu mình lập; quyết định là cuối cùng. Phiếu duyệt mới vào tiền két; phiếu từ chối
+   không ảnh hưởng tiền. Không dùng phiếu này thay luồng chuyển tiền bàn giao.
+5. Đóng ca: xử lý hết phiếu chờ trước, sau đó nhập tiền đếm thực tế. Chỉ sau khi đóng
+   thành công mới xem số dự kiến/chênh lệch; không mở endpoint số dự kiến giữa ca.
+6. App chế độ **Chủ quán** → **Tổng quan**: chọn chi nhánh để xem tiền thực thu, đơn trả
+   đủ hôm nay và bàn có khách. Ngày theo múi giờ chi nhánh; có thời điểm chụp UTC,
+   cập nhật theo sự kiện/nối lại mạng và tối đa 30 giây khi đang xem. Không phải số
+   doanh thu kế toán hay màn thay thế đối soát thanh toán.
+7. **Báo cáo**: chọn khoảng ngày tối đa 93 ngày và chi nhánh. Khoảng ban đầu là hôm nay
+   UTC, nhưng API tính ngày theo chi nhánh. Xem theo ngày/phương thức, ca, món trả đủ;
+   xuất CSV trên web bằng tài khoản có `report.export`. Lỗi tải được báo rõ, không
+   hiển thị số 0 hoặc số mẫu như thể dữ liệu thật.
+8. Quán một người cần thêm người duyệt được uỷ quyền; không bỏ quy tắc khác người.
+   Cần kiểm thiết bị thật và hoàn tất phát hành theo [ARCHITECTURE §6](ARCHITECTURE.md).

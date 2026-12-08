@@ -247,6 +247,24 @@ const Map<String, Map<String, String>> kMessages = {
     'branches.title': 'Chi nhánh',
     'bulkResult.failedItems': 'Không lưu được nhóm mục: {names}. Kiểm tra danh sách hiện tại trước khi thử lại.',
     'bulkResult.partial': 'Đã lưu {completed}/{total} mục. Chưa thực hiện các thay đổi còn lại.',
+    'cashVouchers.amount': 'Số tiền (VND)',
+    'cashVouchers.approve': 'Duyệt',
+    'cashVouchers.approved': 'Đã duyệt',
+    'cashVouchers.category': 'Danh mục',
+    'cashVouchers.closeBlocked': 'Ca còn phiếu thu/chi chờ duyệt. Nhờ người khác có quyền duyệt hoặc từ chối, sau đó đóng ca lại.',
+    'cashVouchers.confirm': 'Kiểm tra số tiền và lý do trước khi xác nhận. Quyết định không thể hoàn tác.',
+    'cashVouchers.create': 'Gửi duyệt',
+    'cashVouchers.hint': 'Ghi nhận tiền vào/ra két, không phải bán hàng. Người khác có quyền phải duyệt hoặc từ chối trước khi đóng ca.',
+    'cashVouchers.in': 'Thu vào két',
+    'cashVouchers.openShift': 'Mở ca của bạn trên POS trước khi lập phiếu.',
+    'cashVouchers.out': 'Chi khỏi két',
+    'cashVouchers.pending': 'Chờ duyệt',
+    'cashVouchers.reason': 'Lý do',
+    'cashVouchers.reject': 'Từ chối',
+    'cashVouchers.rejected': 'Đã từ chối',
+    'cashVouchers.saved': 'Đã gửi phiếu. Chỉ tính vào tiền két sau khi được duyệt.',
+    'cashVouchers.title': 'Phiếu thu/chi',
+    'cashVouchers.unknown': 'Chưa rõ kết quả. Thử lại đúng yêu cầu, không đổi nội dung, hoặc tải lại danh sách trước khi lập phiếu mới.',
     'commandPalette.empty': 'Không tìm thấy màn hình phù hợp.',
     'commandPalette.hint': 'Tìm kiếm, dùng ↑/↓ để chọn, Enter để mở hoặc Esc để đóng.',
     'commandPalette.open': 'Điều hướng nhanh',
@@ -938,6 +956,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.audit': 'Nhật ký hoạt động',
     'nav.bankAccounts': 'Tài khoản nhận tiền',
     'nav.branches': 'Chi nhánh',
+    'nav.cashVouchers': 'Phiếu thu/chi',
     'nav.dashboard': 'Tổng quan',
     'nav.deviceSettings': 'Cài đặt',
     'nav.devices': 'Thiết bị',
@@ -1039,6 +1058,12 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.unsupported': 'Thiết bị này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
     'orders.voidItem': 'Huỷ món',
     'orders.voidReason': 'Lý do huỷ',
+    'ownerOverview.hint': 'Ngày theo chi nhánh; thực thu là tiền nhận được, không phải doanh thu kế toán. Cập nhật theo sự kiện, nối lại mạng và mỗi 30 giây khi đang xem màn này.',
+    'ownerOverview.openTables': 'Bàn đang có khách',
+    'ownerOverview.paidOrders': 'Đơn đã thanh toán đủ hôm nay',
+    'ownerOverview.reportHint': 'Ngày tính theo múi giờ chi nhánh đã chọn; lựa chọn ban đầu là hôm nay theo UTC. Xuất CSV trên web quản trị.',
+    'ownerOverview.title': 'Tổng quan trực tiếp',
+    'ownerOverview.updated': 'Thời điểm chụp dữ liệu (UTC)',
     'paymentReview.account': 'TK ••{tail}',
     'paymentReview.book': 'Ghi vào đơn…',
     'paymentReview.bookSuggested': 'Ghi vào đơn gợi ý',
@@ -1933,6 +1958,24 @@ const Map<String, Map<String, String>> kMessages = {
     'branches.title': 'Branches',
     'bulkResult.failedItems': 'Could not save this batch: {names}. Review the current list before retrying.',
     'bulkResult.partial': '{completed}/{total} items saved. No further changes were attempted.',
+    'cashVouchers.amount': 'Amount (VND)',
+    'cashVouchers.approve': 'Approve',
+    'cashVouchers.approved': 'Approved',
+    'cashVouchers.category': 'Category',
+    'cashVouchers.closeBlocked': 'This shift has pending cash vouchers. Ask another authorized person to approve or reject them, then close the shift again.',
+    'cashVouchers.confirm': 'Review the amount and reason before confirming. This decision cannot be undone.',
+    'cashVouchers.create': 'Submit for approval',
+    'cashVouchers.hint': 'Record drawer cash in or out, not a sale. Another authorized person must approve or reject it before the shift can close.',
+    'cashVouchers.in': 'Cash in',
+    'cashVouchers.openShift': 'Open your shift on the POS before creating a voucher.',
+    'cashVouchers.out': 'Cash out',
+    'cashVouchers.pending': 'Pending approval',
+    'cashVouchers.reason': 'Reason',
+    'cashVouchers.reject': 'Reject',
+    'cashVouchers.rejected': 'Rejected',
+    'cashVouchers.saved': 'Voucher submitted. It affects drawer cash only after approval.',
+    'cashVouchers.title': 'Cash vouchers',
+    'cashVouchers.unknown': 'The result is uncertain. Retry the same request without changing its details, or refresh the list before starting another voucher.',
     'commandPalette.empty': 'No matching screens.',
     'commandPalette.hint': 'Search, use ↑/↓ to choose, Enter to open, or Esc to close.',
     'commandPalette.open': 'Quick navigation',
@@ -2624,6 +2667,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.audit': 'Activity log',
     'nav.bankAccounts': 'Payout accounts',
     'nav.branches': 'Branches',
+    'nav.cashVouchers': 'Cash vouchers',
     'nav.dashboard': 'Dashboard',
     'nav.deviceSettings': 'Settings',
     'nav.devices': 'Devices',
@@ -2725,6 +2769,12 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.unsupported': 'This device can\'t take voice input — you can type the order below.',
     'orders.voidItem': 'Void item',
     'orders.voidReason': 'Void reason',
+    'ownerOverview.hint': 'Branch-local day; net receipts are money received, not accounting revenue. Updates on events, reconnect and every 30 seconds while this screen is visible.',
+    'ownerOverview.openTables': 'Occupied tables now',
+    'ownerOverview.paidOrders': 'Fully paid orders today',
+    'ownerOverview.reportHint': 'Dates use the selected branch timezone; the initial selection is today in UTC. Export CSV from the admin web.',
+    'ownerOverview.title': 'Live overview',
+    'ownerOverview.updated': 'Snapshot time (UTC)',
     'paymentReview.account': 'Acct ••{tail}',
     'paymentReview.book': 'Book to an order…',
     'paymentReview.bookSuggested': 'Book to suggested order',
@@ -3716,6 +3766,24 @@ abstract final class T {
   static const String branchesTitle = 'branches.title';
   static const String bulkResultFailedItems = 'bulkResult.failedItems';
   static const String bulkResultPartial = 'bulkResult.partial';
+  static const String cashVouchersAmount = 'cashVouchers.amount';
+  static const String cashVouchersApprove = 'cashVouchers.approve';
+  static const String cashVouchersApproved = 'cashVouchers.approved';
+  static const String cashVouchersCategory = 'cashVouchers.category';
+  static const String cashVouchersCloseBlocked = 'cashVouchers.closeBlocked';
+  static const String cashVouchersConfirm = 'cashVouchers.confirm';
+  static const String cashVouchersCreate = 'cashVouchers.create';
+  static const String cashVouchersHint = 'cashVouchers.hint';
+  static const String cashVouchersIn = 'cashVouchers.in';
+  static const String cashVouchersOpenShift = 'cashVouchers.openShift';
+  static const String cashVouchersOut = 'cashVouchers.out';
+  static const String cashVouchersPending = 'cashVouchers.pending';
+  static const String cashVouchersReason = 'cashVouchers.reason';
+  static const String cashVouchersReject = 'cashVouchers.reject';
+  static const String cashVouchersRejected = 'cashVouchers.rejected';
+  static const String cashVouchersSaved = 'cashVouchers.saved';
+  static const String cashVouchersTitle = 'cashVouchers.title';
+  static const String cashVouchersUnknown = 'cashVouchers.unknown';
   static const String commandPaletteEmpty = 'commandPalette.empty';
   static const String commandPaletteHint = 'commandPalette.hint';
   static const String commandPaletteOpen = 'commandPalette.open';
@@ -4407,6 +4475,7 @@ abstract final class T {
   static const String navAudit = 'nav.audit';
   static const String navBankAccounts = 'nav.bankAccounts';
   static const String navBranches = 'nav.branches';
+  static const String navCashVouchers = 'nav.cashVouchers';
   static const String navDashboard = 'nav.dashboard';
   static const String navDeviceSettings = 'nav.deviceSettings';
   static const String navDevices = 'nav.devices';
@@ -4508,6 +4577,12 @@ abstract final class T {
   static const String ordersVoiceUnsupported = 'orders.voice.unsupported';
   static const String ordersVoidItem = 'orders.voidItem';
   static const String ordersVoidReason = 'orders.voidReason';
+  static const String ownerOverviewHint = 'ownerOverview.hint';
+  static const String ownerOverviewOpenTables = 'ownerOverview.openTables';
+  static const String ownerOverviewPaidOrders = 'ownerOverview.paidOrders';
+  static const String ownerOverviewReportHint = 'ownerOverview.reportHint';
+  static const String ownerOverviewTitle = 'ownerOverview.title';
+  static const String ownerOverviewUpdated = 'ownerOverview.updated';
   static const String paymentReviewAccount = 'paymentReview.account';
   static const String paymentReviewBook = 'paymentReview.book';
   static const String paymentReviewBookSuggested = 'paymentReview.bookSuggested';

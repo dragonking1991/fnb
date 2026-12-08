@@ -171,3 +171,63 @@ API tạo lệnh in trong cùng giao dịch: phiếu bếp khi gửi bếp, biê
 Môi trường: `dev` (docker compose local), `staging` (dữ liệu giả, giống prod),
 `production`. Cấu hình qua biến môi trường được validate bằng zod khi khởi động
 (`apps/api/src/config/config.ts`) — thiếu/sai là không khởi động.
+
+## 5. Runbook nghiệm thu vận hành (Sprint 4.5)
+
+Các bước này **chưa có bằng chứng chạy trên staging/production**; không coi cấu hình
+hay unit test của công cụ là nghiệm thu hạ tầng.
+
+1. Chọn nhà cung cấp, vùng dữ liệu, domain staging và người chịu trách nhiệm. Dùng dữ
+   liệu giả, secret manager riêng; không đưa production secret vào local hoặc CI PR.
+2. Bật TLS, mã hoá at-rest và PITR ở dịch vụ PostgreSQL managed. Đặt retention/RPO/RTO
+   theo yêu cầu vận hành trước khi triển khai. Khôi phục vào **DB mới**, không ghi đè DB
+   đang chạy; kiểm tenant/RLS, số dư đơn và kết ca, checksum migration. Lưu thời gian
+   phục hồi thực tế và bằng chứng đối soát; xoá DB diễn tập theo chính sách lưu giữ.
+3. Thu log JSON đã che bí mật; theo dõi readiness, tỷ lệ HTTP 5xx/429, p95 request,
+   pool DB, kết nối Valkey/socket, độ trễ xác nhận thanh toán và lỗi in. Khởi tạo alert
+   readiness lỗi liên tục, HTTP 5xx > 1%/5 phút, p95 > 1 giây/5 phút; hiệu chỉnh bằng
+   tải staging, phân biệt 429 do bảo vệ khỏi lỗi server. Thử gửi alert tới người trực.
+4. Cấu hình rate-limit/proxy theo môi trường trong `apps/api/.env.example`; không tắt
+   rate-limit khi đo tải. Chạy `pnpm test:int` trước để kiểm số tiền/RLS/idempotency.
+5. Smoke app-config: tạo **50 tenant giả × 10 phiên thiết bị khác nhau**, token còn hạn.
+   File JSON ngoài repository, quyền `0600`, chứa mảng `{ tenantId, token, surface }`.
+   Không commit/upload/log file; thu hồi token và xoá fixture khi xong.
+
+   ```sh
+   FNB_LOAD_ENV=staging \
+   FNB_LOAD_URL=https://staging-api.example.com \
+   FNB_LOAD_CONFIRM_HOST=staging-api.example.com \
+   FNB_LOAD_FIXTURES=/absolute/private/devices.json \
+   pnpm test:load:smoke
+   ```
+
+   Công cụ chạy 60 giây, tối đa 20 request đồng thời, không theo redirect, timeout
+   10 giây/request. Chỉ đọc app-config; kiểm tenant trả về, đủ 500 phiên được gọi,
+   lỗi ≤ 1%, p95 ≤ 1 giây; trả exit khác 0 nếu không đạt. Không tự tạo tài khoản hay
+   nới rate-limit. Đây **không phải** kiểm tải gọi món/thanh toán/500 websocket.
+
+6. Trước khi mở bán, bổ sung kịch bản 500 socket, gọi món/gửi bếp/thanh toán, mất mạng
+   và reconnect trên staging; đo p95 đồng bộ < 1 giây, xác nhận chuyển khoản < 5 giây,
+   không thu/gửi trùng và đối soát tiền trước/sau. Lưu cấu hình máy, số request, lỗi,
+   p95 và bằng chứng alert/PITR; hai quán thí điểm vẫn phải chạy đủ hai tuần.
+
+## 6. Phát hành nội bộ (Sprint 4.6)
+
+- Dữ liệu demo: chạy `pnpm db:migrate` rồi `pnpm db:seed` theo README trên môi trường
+  dành riêng cho demo; không seed vào production đang dùng.
+- Android: xác nhận application ID/quyền sở hữu Play Console và tăng version trước
+  mỗi lần upload. Nạp `FNB_ANDROID_KEYSTORE` (đường dẫn tuyệt đối), `FNB_ANDROID_STORE_PASSWORD`,
+  `FNB_ANDROID_KEY_ALIAS`, `FNB_ANDROID_KEY_PASSWORD` từ secret manager vào môi trường
+  job riêng, không dùng tham số dòng lệnh cho mật khẩu. Tệp khoá nằm ngoài repository.
+- Đặt `FNB_PUBLIC_API_URL` là HTTPS origin staging, `FLUTTER_BIN` nếu Flutter không ở
+  PATH, rồi chạy `pnpm mobile:internal:android`. Lệnh tạo AAB, bật
+  `fnbInternalRelease=true`; thiếu signing sẽ dừng, không rơi về debug key. APK của
+  CI đo hiệu năng vẫn dùng debug key như trước, **không phải bản phân phối**.
+- Kiểm chữ ký, package ID và version của AAB; upload **Internal testing**, giới hạn
+  nhóm tester, kiểm nâng cấp từ bản trước. Không đưa AAB/khoá ký/token vào log công khai.
+- iOS: cần Xcode/CocoaPods, bundle ID/team, certificate/profile trong secret manager
+  và App Store Connect. Build IPA đã ký bằng Flutter/Xcode, upload TestFlight internal;
+  chưa có cấu hình tài khoản hoặc lần build/upload nào được xác nhận trong repository.
+- Thử trên Android/iOS thật: đăng nhập/ghép máy, phân quyền/module tắt, offline/retry,
+  gọi món/thanh toán không trùng, camera/TTS/in, chữ 130–200%, mở app và cuộn. Chỉ đánh
+  dấu phát hành hoàn tất sau khi tester cài từ store nội bộ và lưu kết quả.

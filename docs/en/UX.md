@@ -292,3 +292,31 @@ track [KL-12/KL-20](KNOWN_LIMITATIONS.md).
 - **Context:** app table empty/error/access states and admin errors/404 give a next step
   in customizable vi/en text. Return links use permitted nav; guidance never suggests
   blindly repeating an unknown-outcome transaction.
+
+## 12. MVP guide: cash vouchers and owner app
+
+1. A manager enables **Shifts** and **Reports**, assigns branches and permissions.
+   POS needs `shift.open`, `cash_voucher.create`; the approver needs `cash_voucher.approve`.
+2. Staff open their shift on POS, then **Cash vouchers**: select branch, in/out, amount,
+   category and reason, then **Submit for approval**. This records drawer movements,
+   not sales. Every amount needs approval; no threshold-based auto-approval.
+3. An uncertain result locks the fields. **Try again** sends the identical payload/
+   idempotency key. Never create a replacement voucher blindly. After leaving the
+   screen/restarting, refresh and check the list first; retry keys are not persisted.
+4. A different person signs into admin → **Cash vouchers**, selects the branch, checks
+   amount/category/reason, chooses **Approve** or **Reject**, then confirms again.
+   Self-decisions are forbidden and decisions are final. Only approved vouchers affect
+   drawer cash; rejected vouchers do not. This is not a cash-handover workflow.
+5. Before closing, resolve pending vouchers, then enter the actual counted cash.
+   Expected cash/difference appear only after a successful close; there is no mid-shift
+   expected-cash endpoint.
+6. In **Owner** mode → **Dashboard**, select a branch for net receipts, fully paid
+   orders today and occupied tables. Dates use the branch timezone; UTC snapshot time
+   is shown. Refresh follows events/reconnect and at most 30 seconds while visible.
+   These are not accounting revenue or a substitute for payment reconciliation.
+7. **Reports** supports branch/date ranges up to 93 days. Initial dates are today in
+   UTC; the API interprets report dates in the branch timezone. View day/method, shift
+   and paid-item sections; export CSV on web with `report.export`. Loading failures
+   are explicit, never replaced with zero or sample values disguised as real data.
+8. A single-person shop needs another authorized approver; do not bypass four-eyes.
+   Physical-device checks and internal release remain per [ARCHITECTURE §6](ARCHITECTURE.md).
