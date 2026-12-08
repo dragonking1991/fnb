@@ -35,6 +35,15 @@ export const configSchema = z.object({
   CORS_ORIGINS: csv.pipe(z.array(z.url({ protocol: /^https?$/ })).max(20)),
   TRUST_PROXY: z.string().default('loopback'),
   WEBHOOK_IP_ALLOWLIST: csv.pipe(z.array(z.union([z.ipv4(), z.ipv6()])).max(50)),
+  /** Public base URL of this API (MoMo calls `${PUBLIC_API_URL}/v1/webhooks/momo/...`). */
+  PUBLIC_API_URL: z
+    .url({ protocol: /^https?$/ })
+    .transform((u) => u.replace(/\/+$/, ''))
+    .optional(),
+  /** Page MoMo sends the payer back to after a web checkout (defaults to PUBLIC_API_URL). */
+  MOMO_REDIRECT_URL: z.url({ protocol: /^https?$/ }).optional(),
+  /** Sandbox credentials mark orders paid with test money: off by default in production. */
+  MOMO_ALLOW_SANDBOX: z.enum(['true', 'false']).optional(),
   SEPAY_SIGNATURE_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(900).default(300),
   LOGIN_MAX_FAILURES: z.coerce.number().int().min(3).max(20).default(5),
   LOGIN_LOCKOUT_SECONDS: z.coerce.number().int().min(60).max(86_400).default(900),
@@ -60,6 +69,10 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       throw new Error('Invalid configuration: CORS_ORIGINS must be https in production');
     if (!config.REDIS_URL.startsWith('rediss://')) {
       throw new Error('Invalid configuration: REDIS_URL must use TLS (rediss://) in production');
+    }
+    for (const key of ['PUBLIC_API_URL', 'MOMO_REDIRECT_URL'] as const) {
+      if (config[key] && !config[key].startsWith('https://'))
+        throw new Error(`Invalid configuration: ${key} must be https in production`);
     }
   }
   return config;

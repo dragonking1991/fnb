@@ -1,12 +1,15 @@
 import { Body, Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import {
+  publicLiveRequestSchema,
   publicOrderRequestSchema,
   qrTokenSchema,
   voiceDraftRequestSchema,
   type PublicMenuView,
   type PublicOrderAccepted,
+  type PublicLiveRequest,
   type PublicOrderRequest,
+  type PublicTableLive,
   type VoiceDraftRequest,
   type VoiceDraftView,
 } from '@fnb/contracts';
@@ -39,6 +42,19 @@ export class PublicQrController {
     @Client() client: ClientMeta,
   ): Promise<PublicOrderAccepted> {
     return this.qr.placeOrder(token, body, client.ip, client.requestId);
+  }
+
+  /** Polled by the table page; POST keeps the order tickets out of URLs and access logs. */
+  @Post('live')
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { limit: 120, ttl: 60_000 } })
+  live(
+    @Param('token', { schema: qrTokenSchema }) token: string,
+    @Body({ schema: publicLiveRequestSchema }) body: PublicLiveRequest,
+    @Client() client: ClientMeta,
+  ): Promise<PublicTableLive> {
+    return this.qr.live(token, body.tickets, client.ip);
   }
 
   @Post('voice-drafts')

@@ -80,7 +80,12 @@ immediately.
    order versions.
 3. The API publishes `order.created` / `qr.order_requested` to the branch staff room; a
    confirmed order also sends `kitchen.ticket` to the kitchen room and, when the `printing`
-   module is on, files a kitchen-ticket job and sends `print.job` to the print hubs.
+   module is on, files a kitchen-ticket job and sends `print.job` to the print hubs. QR guests
+   have **no** socket: the table page calls `POST /v1/public/qr/:token/live` every 15 s while an
+   order is in progress (30 s otherwise, paused while hidden) with the **order tickets** (HMAC of
+   shop + table + order, key derived with HKDF from `SECRETS_ENCRYPTION_KEY`) returned when it
+   ordered; the API answers with a `menuStamp` (the page reloads the menu when it changes: sold
+   out, prices, texts) and the progress of **only that browser's orders** from the last 12 hours.
 4. KDS loads `GET /v1/branches/:id/kitchen/tickets` (up to 100 tickets from the last 24
    hours) and adds tickets as `kitchen.ticket` arrives (reading them aloud if enabled). The
    kitchen moves items with `PATCH /v1/branches/:id/kitchen/items` → the API publishes

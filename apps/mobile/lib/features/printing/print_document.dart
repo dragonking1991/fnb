@@ -22,7 +22,7 @@ enum PrintKind {
 /// `PRINT_LIMITS.copiesMax`.
 const int kPrintCopiesMax = 20;
 
-const _paymentMethods = {'cash', 'bank_transfer', 'card', 'other'};
+const _paymentMethods = {'cash', 'bank_transfer', 'card', 'other', 'momo'};
 
 int _copy(Object? value) {
   if (value is! int || value < 1 || value > kPrintCopiesMax) throw const FormatException('copy');

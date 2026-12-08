@@ -143,7 +143,12 @@ tìm thấy lỗ hổng khai thác được.** Đã kiểm:
   được; tuỳ chọn trùng bị schema bỏ và index unique chặn.
 - **Khách QR:** token được kiểm trước khi dùng; khách chỉ thấy món không bị ẩn của chi nhánh có
   bàn đó (món/tuỳ chọn đã hết hiện là "Đã hết", không chọn được), đúng giá của chi nhánh đó, không
-  có giá vốn; khách không có kết nối realtime.
+  có giá vốn; khách không có kết nối realtime (socket chỉ dành cho nhân viên đã xác thực).
+- **Trạng thái đơn cho khách (`/live`):** chỉ trả đơn có **vé** HMAC hợp lệ gắn với shop + bàn +
+  đơn (vé của bàn/quán khác hoặc bị sửa bị bỏ qua), nguồn `qr`, trong 12 giờ; tối đa 10 vé/lượt,
+  120 lượt/phút theo bàn + IP; chỉ tên món, số lượng, trạng thái bếp, trạng thái đơn và tổng —
+  không ghi chú, tên nhân viên hay thanh toán. Khách sau dùng lại link QR không thấy đơn khách
+  trước. Vé đi bằng POST (không nằm trong URL/log), lưu `localStorage` theo bàn.
 - **Realtime:** `menu.changed` chỉ mang `{}` (phòng của quán) hoặc `{branchId}` (phòng nhân viên
   của chi nhánh đó).
 - **Hiển thị & đọc to:** React/Flutter tự escape văn bản; tên món, tuỳ chọn, ghi chú được làm sạch
@@ -214,8 +219,26 @@ Ghi nhận:
 - Khoá thêm văn bản `vietqr.*`, `paymentReview.*`, `payoutAccounts.*`: tenant không sửa được
   chữ trên các màn chuyển tiền (chống lừa đảo, H2).
 
+### MoMo (3.6, `0016`)
+
+- Chỉ chủ quán có `momo.manage`; lưu cần nhập lại mật khẩu (`reauth_required`). `secretKey`
+  mã hoá AES-256-GCM, AAD `momo:<tenant>:<id>`; role `fnb_app` không có quyền SELECT cột
+  `secret_ciphertext`, API không bao giờ trả lại secret (chỉ 4 ký tự cuối của accessKey).
+- Thông tin production có hiệu lực sau **24 giờ** (trigger DB, không rút ngắn được); mỗi lúc
+  chỉ một thay đổi chờ (`momo_change_pending`); tắt là vĩnh viễn. Sandbox mặc định bị chặn ở
+  production (`MOMO_ALLOW_SANDBOX`). Mọi bước ghi audit và báo realtime.
+- Tạo giao dịch: server tính số tiền từ các lượt chưa thu theo ảnh chụp `{orderId, version}`,
+  ghi dòng trước rồi mới gọi MoMo; MoMo lỗi → huỷ dòng, 503. Phản hồi MoMo được kiểm
+  (`payUrl` https, deeplink `momo://`, khớp orderId/số tiền).
+- IPN `POST /v1/webhooks/momo/:merchantId`: công khai nhưng giới hạn 300/phút, body ≤ 16 KB,
+  kiểm partnerCode + chữ ký HMAC-SHA256 (so sánh hằng thời gian), sai → 401. Xử lý idempotent
+  theo `momo_order_id`; chỉ khớp đúng số tiền và đúng phiên bản đơn mới ghi thanh toán, còn lại
+  `needs_review` (không bao giờ tự đóng đơn). Nút kiểm tra trạng thái giới hạn 20/phút.
+- Khoá văn bản `momo.*`, `momoSettings.*`. Rủi ro còn lại: KL-14, KL-15 trong
+  [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
 ## 5. Còn lại theo lộ trình
 
-Ký sự kiện offline, MFA cho owner, cổng MoMo, màn VietQR cho khách, dọn `print_jobs` cũ, cache principal (hiện
+Ký sự kiện offline, MFA cho owner, màn VietQR cho khách, dọn `print_jobs` cũ, cache principal (hiện
 tải lại từ DB mỗi request — an toàn nhưng tốn), giới hạn tốc độ theo tenant. Xem
 [ROADMAP.md](ROADMAP.md) và [EXTENSIONS.md](EXTENSIONS.md).

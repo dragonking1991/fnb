@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { uuidSchema } from './common.js';
 
-export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'card', 'other'] as const;
+export const PAYMENT_METHODS = ['cash', 'bank_transfer', 'card', 'other', 'momo'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const PAYMENT_PROVIDERS = ['sepay', 'casso'] as const;

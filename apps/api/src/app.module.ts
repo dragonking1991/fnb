@@ -43,6 +43,14 @@ import { PayoutAccountsController } from './modules/payments/payout-accounts.con
 import { PayoutAccountsService } from './modules/payments/payout-accounts.service.js';
 import { SettlementService } from './modules/payments/settlement.service.js';
 import { WebhooksController } from './modules/payments/webhooks.controller.js';
+import { MOMO_GATEWAY, MomoGateway } from './modules/payments/momo-gateway.js';
+import { MomoMerchantsService } from './modules/payments/momo-merchants.service.js';
+import { MomoPaymentsService } from './modules/payments/momo-payments.service.js';
+import {
+  MomoPaymentsController,
+  MomoSettingsController,
+  MomoWebhookController,
+} from './modules/payments/momo.controller.js';
 import { PrintingController } from './modules/printing/printing.controller.js';
 import { PublicQrController } from './modules/public-qr/public-qr.controller.js';
 import { PublicQrService } from './modules/public-qr/public-qr.service.js';
@@ -153,8 +161,18 @@ class OrdersModule {}
     WebhooksController,
     PaymentReviewController,
     PayoutAccountsController,
+    MomoPaymentsController,
+    MomoSettingsController,
+    MomoWebhookController,
   ],
-  providers: [SettlementService, PaymentReviewService, PayoutAccountsService],
+  providers: [
+    SettlementService,
+    PaymentReviewService,
+    PayoutAccountsService,
+    MomoMerchantsService,
+    MomoPaymentsService,
+    { provide: MOMO_GATEWAY, useFactory: () => new MomoGateway() },
+  ],
 })
 class PaymentsModule {}
 

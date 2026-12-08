@@ -30,6 +30,7 @@ export function testConfig(): AppConfig {
     SECRETS_ENCRYPTION_KEY: ENCRYPTION_KEY,
     CORS_ORIGINS: 'http://localhost:3000',
     TRUST_PROXY: 'false',
+    PUBLIC_API_URL: 'https://api.fnb.test',
   });
 }
 

@@ -79,6 +79,7 @@ const MODULE_LAYERS: Record<ModuleKey, ModuleLayer> = {
   qr_ordering: 'vertical',
   einvoice: 'vertical',
   voice_ordering: 'vertical',
+  momo: 'vertical',
 };
 
 const def = (
@@ -565,6 +566,26 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       /** Guests may dictate on the QR menu (needs `qr_ordering` too). */
       guestVoice: z.boolean().default(true),
     }),
+  }),
+  def({
+    key: 'momo',
+    tier: 'standard',
+    canDisable: true,
+    // Needs the shop's own MoMo Business credentials first.
+    defaultEnabled: false,
+    dependsOn: ['payments'],
+    icon: 'wallet',
+    nav: [
+      {
+        surface: 'admin',
+        route: '/settings/momo',
+        labelKey: 'nav.momo',
+        icon: 'wallet',
+        requires: 'momo.manage',
+        order: 935,
+      },
+    ],
+    settings: z.strictObject({ paymentTtlMinutes: z.int().min(2).max(30).default(10) }),
   }),
 ];
 

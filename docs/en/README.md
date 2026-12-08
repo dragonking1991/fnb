@@ -1,7 +1,7 @@
 # Documentation (English)
 
 English versions of the project documentation. The Vietnamese originals remain in
-[`../`](../).
+[`../vn/`](../vn/).
 
 ## Core documentation
 

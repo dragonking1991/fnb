@@ -9,7 +9,7 @@ const List<String> kSupportedLocales = ['vi', 'en'];
 const String kDefaultLocale = 'vi';
 
 /// Keys tenants may not override (sign-in, errors, payments: anti-phishing).
-const List<String> kLockedKeyPrefixes = ['auth.', 'errors.', 'payments.', 'vietqr.', 'paymentReview.', 'payoutAccounts.'];
+const List<String> kLockedKeyPrefixes = ['auth.', 'errors.', 'payments.', 'vietqr.', 'paymentReview.', 'payoutAccounts.', 'momo.', 'momoSettings.'];
 const int kMaxOverrideLength = 200;
 
 /// Keys shown to customers on the QR pages; they may not carry payment details.
@@ -75,12 +75,15 @@ const Map<String, Map<String, String>> kMessages = {
     'auditLog.actions.payment.cash_collected': 'Thu tiền mặt',
     'auditLog.actions.payment.collected': 'Thu tiền',
     'auditLog.actions.payment.intent_created': 'Tạo mã VietQR',
+    'auditLog.actions.payment.momo_created': 'Tạo mã MoMo',
     'auditLog.actions.payment.review_dismissed': 'Bỏ qua giao dịch',
     'auditLog.actions.payment.review_matched': 'Duyệt giao dịch vào đơn',
     'auditLog.actions.payment.review_required': 'Giao dịch cần duyệt',
-    'auditLog.actions.payment.succeeded': 'Nhận chuyển khoản tự động',
+    'auditLog.actions.payment.succeeded': 'Thanh toán tự xác nhận',
     'auditLog.actions.payout_account.created': 'Thêm tài khoản nhận tiền',
     'auditLog.actions.payout_account.disabled': 'Tắt tài khoản nhận tiền',
+    'auditLog.actions.payout_account.momo_disabled': 'Tắt tài khoản MoMo',
+    'auditLog.actions.payout_account.momo_requested': 'Lưu thông tin MoMo',
     'auditLog.actions.payout_account.verified': 'Xác minh tài khoản nhận tiền',
     'auditLog.actions.print.bill_requested': 'In phiếu tạm tính',
     'auditLog.actions.print.reprinted': 'In lại',
@@ -396,10 +399,14 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.module_disabled': 'Tính năng này đang tắt.',
     'errors.module_has_dependents': 'Có tính năng khác đang phụ thuộc vào tính năng này.',
     'errors.module_missing_dependencies': 'Hãy bật các tính năng bắt buộc trước.',
+    'errors.momo_amount_out_of_range': 'MoMo chỉ nhận từ 1.000 ₫ đến 50.000.000 ₫ mỗi giao dịch.',
+    'errors.momo_change_pending': 'Đang có một thay đổi MoMo chờ kích hoạt. Đợi xong hoặc tắt nó trước.',
+    'errors.momo_not_configured': 'Chưa thiết lập MoMo. Chủ quán cài đặt ở mục Ví MoMo.',
     'errors.not_found': 'Không tìm thấy dữ liệu.',
     'errors.option_group_name_taken': 'Đã có nhóm tuỳ chọn cùng tên.',
     'errors.option_name_taken': 'Nhóm đã có tuỳ chọn cùng tên.',
     'errors.payload_too_large': 'Dữ liệu gửi lên quá lớn.',
+    'errors.payment_provider_unavailable': 'Cổng thanh toán đang không phản hồi. Thử lại sau ít phút hoặc chọn cách thu khác.',
     'errors.payout_account_exists': 'Tài khoản này đã có trong danh sách.',
     'errors.payout_request_expired': 'Yêu cầu đã quá hạn duyệt. Hãy tạo lại yêu cầu mới.',
     'errors.plan_upgrade_required': 'Nâng cấp gói dịch vụ để dùng tính năng này.',
@@ -766,6 +773,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.kitchen.name': 'Màn hình bếp',
     'modules.menu.description': 'Món, danh mục, tuỳ chọn (size, topping) và giá bán',
     'modules.menu.name': 'Thực đơn',
+    'modules.momo.description': 'Khách quét QR MoMo đúng số tiền, tự xác nhận khi thanh toán xong',
+    'modules.momo.name': 'Thanh toán ví MoMo',
     'modules.orders.description': 'Gọi món, ghi chú, tách và gộp hoá đơn',
     'modules.orders.name': 'Bán hàng',
     'modules.page.alwaysOn': 'Luôn bật',
@@ -811,6 +820,61 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.voice_ordering.description': 'Đọc tên món để lên đơn nhanh, kiểm tra rồi gửi; bếp nghe máy đọc đơn',
     'modules.voice_ordering.name': 'Gọi món bằng giọng nói',
     'modules.voice_ordering.settings.guestVoice': 'Khách được gọi món bằng giọng nói trên menu QR',
+    'momo.action': 'MoMo',
+    'momo.check': 'Kiểm tra trạng thái',
+    'momo.createFailed': 'Không tạo được mã MoMo. Kiểm tra kết nối rồi thử lại.',
+    'momo.expired': 'Mã đã hết hạn. Tạo mã mới nếu khách chưa trả.',
+    'momo.expiresIn': 'Hết hạn sau {time}',
+    'momo.failed': 'Khách huỷ hoặc thanh toán không thành công. Tạo mã mới nếu khách muốn thử lại.',
+    'momo.hint': 'Đưa khách quét mã bằng app MoMo. Mã có sẵn đúng số tiền và tự xác nhận khi khách trả xong.',
+    'momo.lateNote': 'Nếu khách đã trả, tiền sẽ được chuyển cho chủ quán kiểm tra — đừng thu lại lần nữa.',
+    'momo.notYet': 'MoMo chưa ghi nhận thanh toán.',
+    'momo.offline': 'Mất kết nối — xác nhận sẽ hiện khi app kết nối lại.',
+    'momo.paid': 'Đã nhận {amount} qua MoMo',
+    'momo.qrLabel': 'Mã MoMo {amount}',
+    'momo.renew': 'Tạo mã mới',
+    'momo.review': 'MoMo đã nhận tiền nhưng lượt đã thay đổi. Giao dịch được chuyển cho chủ quán kiểm tra — đừng thu lại.',
+    'momo.sandbox': 'Tài khoản thử nghiệm — không phải tiền thật',
+    'momo.title': 'MoMo · {table}',
+    'momo.waiting': 'Đang chờ khách thanh toán…',
+    'momoSettings.activatesAt': 'Dùng từ {time}',
+    'momoSettings.add': 'Kết nối MoMo',
+    'momoSettings.description': 'Nhận tiền qua MoMo bằng tài khoản MoMo Business của quán. Khoá bí mật được mã hoá và không ai xem lại được; đổi tài khoản thật phải chờ 24 giờ để không ai lén chuyển hướng tiền.',
+    'momoSettings.disable': 'Tắt',
+    'momoSettings.disableDialog.description': 'Mã MoMo đang chờ sẽ bị huỷ và nhân viên không tạo được mã mới cho tới khi có tài khoản khác.',
+    'momoSettings.disableDialog.title': 'Tắt tài khoản MoMo {code}?',
+    'momoSettings.disabledNotice': 'Đã tắt tài khoản MoMo. Các mã đang chờ bị huỷ.',
+    'momoSettings.empty': 'Chưa kết nối MoMo. Nhân viên chưa thể thu tiền qua MoMo.',
+    'momoSettings.env.production': 'Thật',
+    'momoSettings.env.sandbox': 'Thử nghiệm (sandbox)',
+    'momoSettings.form.accessKey': 'Access key',
+    'momoSettings.form.description': 'Sao chép đúng từ trang MoMo Business. Không chia sẻ Secret key cho ai.',
+    'momoSettings.form.environment': 'Môi trường',
+    'momoSettings.form.partnerCode': 'Partner code',
+    'momoSettings.form.productionNote': 'Tài khoản thật chỉ bắt đầu dùng sau 24 giờ. Trong thời gian đó tài khoản cũ (nếu có) vẫn hoạt động.',
+    'momoSettings.form.sandboxDisabled': 'Máy chủ này chỉ cho phép tài khoản thật.',
+    'momoSettings.form.secretHelp': 'Chỉ dùng để ký giao dịch; sau khi lưu không ai xem lại được.',
+    'momoSettings.form.secretKey': 'Secret key',
+    'momoSettings.form.submit': 'Lưu',
+    'momoSettings.form.title': 'Kết nối MoMo Business',
+    'momoSettings.inUse': 'Đang dùng cho mã MoMo',
+    'momoSettings.lastIpn': 'MoMo báo kết quả gần nhất: {time}',
+    'momoSettings.noIpn': 'Chưa nhận kết quả nào từ MoMo',
+    'momoSettings.replace': 'Đổi tài khoản',
+    'momoSettings.saved': 'Đã lưu. Tài khoản thật sẽ được dùng sau 24 giờ.',
+    'momoSettings.savedBy': 'Lưu bởi {name} lúc {time}',
+    'momoSettings.savedSandbox': 'Đã lưu tài khoản thử nghiệm — dùng được ngay.',
+    'momoSettings.secretHint': 'Secret key ••••{hint}',
+    'momoSettings.serverNotReady': 'Máy chủ chưa có địa chỉ công khai (PUBLIC_API_URL) nên MoMo không gửi được kết quả thanh toán về. Liên hệ người quản trị hệ thống.',
+    'momoSettings.someone': 'không rõ',
+    'momoSettings.state.cooling_off': 'Sắp kích hoạt',
+    'momoSettings.state.disabled': 'Đã tắt',
+    'momoSettings.state.live': 'Đang dùng được',
+    'momoSettings.steps.cooling': 'Tài khoản thật được dùng sau 24 giờ. Mọi thay đổi đều báo cho các chủ quán và ghi nhật ký.',
+    'momoSettings.steps.portal': 'Lấy Partner code, Access key và Secret key trong trang MoMo Business của quán.',
+    'momoSettings.steps.save': 'Nhập ở đây kèm mật khẩu của bạn. Secret key được mã hoá ngay, chỉ hiện 4 ký tự cuối.',
+    'momoSettings.steps.title': 'Cách kết nối an toàn',
+    'momoSettings.title': 'Ví MoMo',
     'nav.audit': 'Nhật ký hoạt động',
     'nav.bankAccounts': 'Tài khoản nhận tiền',
     'nav.branches': 'Chi nhánh',
@@ -822,6 +886,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.kitchen': 'Bếp & Bar',
     'nav.menu': 'Thực đơn',
     'nav.modules': 'Tính năng',
+    'nav.momo': 'Ví MoMo',
     'nav.orders': 'Đơn hàng',
     'nav.paymentReview': 'Chuyển khoản cần xử lý',
     'nav.printers': 'Máy in',
@@ -948,6 +1013,7 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.method.bank_transfer': 'Chuyển khoản',
     'payments.method.card': 'Thẻ',
     'payments.method.cash': 'Tiền mặt',
+    'payments.method.momo': 'Ví MoMo',
     'payments.method.other': 'Khác',
     'payments.vietqr.doNotEdit': 'Không sửa nội dung chuyển khoản để hệ thống tự xác nhận.',
     'payments.vietqr.expiresIn': 'Mã hết hạn sau {minutes} phút',
@@ -1008,6 +1074,7 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.menu.toggle_availability': 'Báo hết/còn món',
     'permissions.menu.view': 'Xem thực đơn',
     'permissions.module.configure': 'Bật/tắt tính năng',
+    'permissions.momo.manage': 'Quản lý tài khoản MoMo',
     'permissions.order.create': 'Tạo đơn',
     'permissions.order.discount': 'Giảm giá',
     'permissions.order.split_merge': 'Tách/gộp hoá đơn',
@@ -1056,6 +1123,7 @@ const Map<String, Map<String, String>> kMessages = {
     'printing.doc.method.bank_transfer': 'Chuyển khoản',
     'printing.doc.method.card': 'Thẻ',
     'printing.doc.method.cash': 'Tiền mặt',
+    'printing.doc.method.momo': 'Ví MoMo',
     'printing.doc.method.other': 'Khác',
     'printing.doc.notReceipt': 'Phiếu tạm tính - chưa phải hoá đơn thanh toán',
     'printing.doc.note': 'Ghi chú: {note}',
@@ -1133,6 +1201,22 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.invalidLink.title': 'Mã QR không hợp lệ',
     'qr.landing.description': 'Quét mã QR trên bàn để xem thực đơn và gọi món.',
     'qr.landing.title': 'Gọi món bằng mã QR',
+    'qr.live.announce': 'Đơn {code}: {status}',
+    'qr.live.item.pending': 'Đang chờ',
+    'qr.live.item.preparing': 'Đang làm',
+    'qr.live.item.ready': 'Đã xong',
+    'qr.live.item.served': 'Đã phục vụ',
+    'qr.live.item.voided': 'Đã bỏ',
+    'qr.live.order': 'Đơn {code}',
+    'qr.live.stage.awaitingPayment': 'Chờ thanh toán',
+    'qr.live.stage.cancelled': 'Đã huỷ',
+    'qr.live.stage.confirming': 'Chờ nhân viên xác nhận',
+    'qr.live.stage.paid': 'Đã thanh toán',
+    'qr.live.stage.preparing': 'Đang chế biến',
+    'qr.live.stage.ready': 'Sẵn sàng phục vụ',
+    'qr.live.stage.sent': 'Đã gửi bếp',
+    'qr.live.stage.served': 'Đã phục vụ',
+    'qr.live.title': 'Đơn của bạn',
     'qr.menu': 'Thực đơn',
     'qr.noteLabel': 'Ghi chú cho {name}',
     'qr.options.add': 'Thêm',
@@ -1436,12 +1520,15 @@ const Map<String, Map<String, String>> kMessages = {
     'auditLog.actions.payment.cash_collected': 'Collected cash',
     'auditLog.actions.payment.collected': 'Collected payment',
     'auditLog.actions.payment.intent_created': 'Created VietQR code',
+    'auditLog.actions.payment.momo_created': 'Created MoMo code',
     'auditLog.actions.payment.review_dismissed': 'Dismissed transfer',
     'auditLog.actions.payment.review_matched': 'Matched transfer to order',
-    'auditLog.actions.payment.review_required': 'Transfer needs review',
-    'auditLog.actions.payment.succeeded': 'Transfer confirmed automatically',
+    'auditLog.actions.payment.review_required': 'Payment needs review',
+    'auditLog.actions.payment.succeeded': 'Payment confirmed automatically',
     'auditLog.actions.payout_account.created': 'Added payout account',
     'auditLog.actions.payout_account.disabled': 'Disabled payout account',
+    'auditLog.actions.payout_account.momo_disabled': 'Disabled MoMo account',
+    'auditLog.actions.payout_account.momo_requested': 'Saved MoMo credentials',
     'auditLog.actions.payout_account.verified': 'Verified payout account',
     'auditLog.actions.print.bill_requested': 'Printed provisional bill',
     'auditLog.actions.print.reprinted': 'Reprinted',
@@ -1757,10 +1844,14 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.module_disabled': 'This feature is turned off.',
     'errors.module_has_dependents': 'Other features depend on this one.',
     'errors.module_missing_dependencies': 'Turn on the required features first.',
+    'errors.momo_amount_out_of_range': 'MoMo accepts 1,000 ₫ to 50,000,000 ₫ per payment.',
+    'errors.momo_change_pending': 'A MoMo change is already waiting to go live. Wait for it or disable it first.',
+    'errors.momo_not_configured': 'MoMo is not set up yet. The owner connects it under MoMo wallet.',
     'errors.not_found': 'Not found.',
     'errors.option_group_name_taken': 'An option group with this name already exists.',
     'errors.option_name_taken': 'The group already has an option with this name.',
     'errors.payload_too_large': 'The request is too large.',
+    'errors.payment_provider_unavailable': 'The payment provider is not responding. Try again in a few minutes or take payment another way.',
     'errors.payout_account_exists': 'This account is already on the list.',
     'errors.payout_request_expired': 'The approval window has passed. Create a new request.',
     'errors.plan_upgrade_required': 'Upgrade your plan to use this feature.',
@@ -2127,6 +2218,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.kitchen.name': 'Kitchen display',
     'modules.menu.description': 'Products, categories, options (size, toppings) and prices',
     'modules.menu.name': 'Menu',
+    'modules.momo.description': 'Guests scan a MoMo QR with the exact amount, confirmed automatically once paid',
+    'modules.momo.name': 'MoMo wallet payments',
     'modules.orders.description': 'Take orders, add notes, split and merge bills',
     'modules.orders.name': 'Ordering',
     'modules.page.alwaysOn': 'Always on',
@@ -2172,6 +2265,61 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.voice_ordering.description': 'Say the items to build an order fast, review, then send; the kitchen can have orders read aloud',
     'modules.voice_ordering.name': 'Voice ordering',
     'modules.voice_ordering.settings.guestVoice': 'Guests can dictate their order on the QR menu',
+    'momo.action': 'MoMo',
+    'momo.check': 'Check status',
+    'momo.createFailed': 'Could not create the MoMo code. Check the connection and try again.',
+    'momo.expired': 'This code has expired. Make a new one if the guest has not paid.',
+    'momo.expiresIn': 'Expires in {time}',
+    'momo.failed': 'The guest cancelled or the payment failed. Make a new code if they want to try again.',
+    'momo.hint': 'Let the guest scan this code with the MoMo app. It carries the exact amount and confirms itself once paid.',
+    'momo.lateNote': 'If the guest already paid, the money goes to the owner for review — do not collect it again.',
+    'momo.notYet': 'MoMo has not recorded a payment yet.',
+    'momo.offline': 'Connection lost — the confirmation appears once the app reconnects.',
+    'momo.paid': 'Received {amount} by MoMo',
+    'momo.qrLabel': 'MoMo code for {amount}',
+    'momo.renew': 'New code',
+    'momo.review': 'MoMo took the money but the round changed. The payment goes to the owner for review — do not collect again.',
+    'momo.sandbox': 'Test account — not real money',
+    'momo.title': 'MoMo · {table}',
+    'momo.waiting': 'Waiting for the guest to pay…',
+    'momoSettings.activatesAt': 'In use from {time}',
+    'momoSettings.add': 'Connect MoMo',
+    'momoSettings.description': 'Take MoMo payments with the shop’s own MoMo Business account. The secret key is encrypted and can never be read back; switching the live account waits 24 hours so nobody can quietly redirect your money.',
+    'momoSettings.disable': 'Disable',
+    'momoSettings.disableDialog.description': 'Waiting MoMo codes are cancelled and staff cannot make new ones until another account is ready.',
+    'momoSettings.disableDialog.title': 'Disable MoMo account {code}?',
+    'momoSettings.disabledNotice': 'MoMo account disabled. Waiting codes were cancelled.',
+    'momoSettings.empty': 'MoMo is not connected. Staff cannot take MoMo payments yet.',
+    'momoSettings.env.production': 'Live',
+    'momoSettings.env.sandbox': 'Test (sandbox)',
+    'momoSettings.form.accessKey': 'Access key',
+    'momoSettings.form.description': 'Copy the values exactly from the MoMo Business portal. Never share the secret key.',
+    'momoSettings.form.environment': 'Environment',
+    'momoSettings.form.partnerCode': 'Partner code',
+    'momoSettings.form.productionNote': 'A live account is only used after 24 hours. Until then the current account (if any) keeps working.',
+    'momoSettings.form.sandboxDisabled': 'This server only allows live accounts.',
+    'momoSettings.form.secretHelp': 'Used only to sign payments; nobody can view it after saving.',
+    'momoSettings.form.secretKey': 'Secret key',
+    'momoSettings.form.submit': 'Save',
+    'momoSettings.form.title': 'Connect MoMo Business',
+    'momoSettings.inUse': 'Used for MoMo codes',
+    'momoSettings.lastIpn': 'Last result from MoMo: {time}',
+    'momoSettings.noIpn': 'No result from MoMo yet',
+    'momoSettings.replace': 'Change account',
+    'momoSettings.saved': 'Saved. The live account will be used in 24 hours.',
+    'momoSettings.savedBy': 'Saved by {name} at {time}',
+    'momoSettings.savedSandbox': 'Test account saved — ready to use now.',
+    'momoSettings.secretHint': 'Secret key ••••{hint}',
+    'momoSettings.serverNotReady': 'The server has no public address (PUBLIC_API_URL), so MoMo cannot report payment results back. Contact your system administrator.',
+    'momoSettings.someone': 'unknown',
+    'momoSettings.state.cooling_off': 'Activating soon',
+    'momoSettings.state.disabled': 'Disabled',
+    'momoSettings.state.live': 'Ready',
+    'momoSettings.steps.cooling': 'A live account is used after 24 hours. Every change notifies all owners and is audited.',
+    'momoSettings.steps.portal': 'Get the Partner code, Access key and Secret key from the shop’s MoMo Business portal.',
+    'momoSettings.steps.save': 'Enter them here with your password. The secret key is encrypted at once; only its last 4 characters are shown.',
+    'momoSettings.steps.title': 'How a safe connection works',
+    'momoSettings.title': 'MoMo wallet',
     'nav.audit': 'Activity log',
     'nav.bankAccounts': 'Payout accounts',
     'nav.branches': 'Branches',
@@ -2183,6 +2331,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.kitchen': 'Kitchen & bar',
     'nav.menu': 'Menu',
     'nav.modules': 'Features',
+    'nav.momo': 'MoMo wallet',
     'nav.orders': 'Orders',
     'nav.paymentReview': 'Transfers to review',
     'nav.printers': 'Printers',
@@ -2309,6 +2458,7 @@ const Map<String, Map<String, String>> kMessages = {
     'payments.method.bank_transfer': 'Bank transfer',
     'payments.method.card': 'Card',
     'payments.method.cash': 'Cash',
+    'payments.method.momo': 'MoMo wallet',
     'payments.method.other': 'Other',
     'payments.vietqr.doNotEdit': 'Don\'t edit the transfer note so the payment is confirmed automatically.',
     'payments.vietqr.expiresIn': 'Code expires in {minutes} min',
@@ -2369,6 +2519,7 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.menu.toggle_availability': 'Mark items sold out/available',
     'permissions.menu.view': 'View menu',
     'permissions.module.configure': 'Turn features on/off',
+    'permissions.momo.manage': 'Manage MoMo account',
     'permissions.order.create': 'Create orders',
     'permissions.order.discount': 'Apply discounts',
     'permissions.order.split_merge': 'Split/merge bills',
@@ -2417,6 +2568,7 @@ const Map<String, Map<String, String>> kMessages = {
     'printing.doc.method.bank_transfer': 'Bank transfer',
     'printing.doc.method.card': 'Card',
     'printing.doc.method.cash': 'Cash',
+    'printing.doc.method.momo': 'MoMo wallet',
     'printing.doc.method.other': 'Other',
     'printing.doc.notReceipt': 'Provisional - not a payment receipt',
     'printing.doc.note': 'Note: {note}',
@@ -2494,6 +2646,22 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.invalidLink.title': 'This QR code is not valid',
     'qr.landing.description': 'Scan the QR code on your table to see the menu and order.',
     'qr.landing.title': 'Order with a QR code',
+    'qr.live.announce': 'Order {code}: {status}',
+    'qr.live.item.pending': 'Waiting',
+    'qr.live.item.preparing': 'Preparing',
+    'qr.live.item.ready': 'Ready',
+    'qr.live.item.served': 'Served',
+    'qr.live.item.voided': 'Removed',
+    'qr.live.order': 'Order {code}',
+    'qr.live.stage.awaitingPayment': 'Waiting for payment',
+    'qr.live.stage.cancelled': 'Cancelled',
+    'qr.live.stage.confirming': 'Waiting for staff',
+    'qr.live.stage.paid': 'Paid',
+    'qr.live.stage.preparing': 'Being prepared',
+    'qr.live.stage.ready': 'Ready to serve',
+    'qr.live.stage.sent': 'Sent to the kitchen',
+    'qr.live.stage.served': 'Served',
+    'qr.live.title': 'Your orders',
     'qr.menu': 'Menu',
     'qr.noteLabel': 'Note for {name}',
     'qr.options.add': 'Add',
@@ -2894,12 +3062,15 @@ abstract final class T {
   static const String auditLogActionsPaymentCashCollected = 'auditLog.actions.payment.cash_collected';
   static const String auditLogActionsPaymentCollected = 'auditLog.actions.payment.collected';
   static const String auditLogActionsPaymentIntentCreated = 'auditLog.actions.payment.intent_created';
+  static const String auditLogActionsPaymentMomoCreated = 'auditLog.actions.payment.momo_created';
   static const String auditLogActionsPaymentReviewDismissed = 'auditLog.actions.payment.review_dismissed';
   static const String auditLogActionsPaymentReviewMatched = 'auditLog.actions.payment.review_matched';
   static const String auditLogActionsPaymentReviewRequired = 'auditLog.actions.payment.review_required';
   static const String auditLogActionsPaymentSucceeded = 'auditLog.actions.payment.succeeded';
   static const String auditLogActionsPayoutAccountCreated = 'auditLog.actions.payout_account.created';
   static const String auditLogActionsPayoutAccountDisabled = 'auditLog.actions.payout_account.disabled';
+  static const String auditLogActionsPayoutAccountMomoDisabled = 'auditLog.actions.payout_account.momo_disabled';
+  static const String auditLogActionsPayoutAccountMomoRequested = 'auditLog.actions.payout_account.momo_requested';
   static const String auditLogActionsPayoutAccountVerified = 'auditLog.actions.payout_account.verified';
   static const String auditLogActionsPrintBillRequested = 'auditLog.actions.print.bill_requested';
   static const String auditLogActionsPrintReprinted = 'auditLog.actions.print.reprinted';
@@ -3215,10 +3386,14 @@ abstract final class T {
   static const String errorsModuleDisabled = 'errors.module_disabled';
   static const String errorsModuleHasDependents = 'errors.module_has_dependents';
   static const String errorsModuleMissingDependencies = 'errors.module_missing_dependencies';
+  static const String errorsMomoAmountOutOfRange = 'errors.momo_amount_out_of_range';
+  static const String errorsMomoChangePending = 'errors.momo_change_pending';
+  static const String errorsMomoNotConfigured = 'errors.momo_not_configured';
   static const String errorsNotFound = 'errors.not_found';
   static const String errorsOptionGroupNameTaken = 'errors.option_group_name_taken';
   static const String errorsOptionNameTaken = 'errors.option_name_taken';
   static const String errorsPayloadTooLarge = 'errors.payload_too_large';
+  static const String errorsPaymentProviderUnavailable = 'errors.payment_provider_unavailable';
   static const String errorsPayoutAccountExists = 'errors.payout_account_exists';
   static const String errorsPayoutRequestExpired = 'errors.payout_request_expired';
   static const String errorsPlanUpgradeRequired = 'errors.plan_upgrade_required';
@@ -3585,6 +3760,8 @@ abstract final class T {
   static const String modulesKitchenName = 'modules.kitchen.name';
   static const String modulesMenuDescription = 'modules.menu.description';
   static const String modulesMenuName = 'modules.menu.name';
+  static const String modulesMomoDescription = 'modules.momo.description';
+  static const String modulesMomoName = 'modules.momo.name';
   static const String modulesOrdersDescription = 'modules.orders.description';
   static const String modulesOrdersName = 'modules.orders.name';
   static const String modulesPageAlwaysOn = 'modules.page.alwaysOn';
@@ -3630,6 +3807,61 @@ abstract final class T {
   static const String modulesVoiceOrderingDescription = 'modules.voice_ordering.description';
   static const String modulesVoiceOrderingName = 'modules.voice_ordering.name';
   static const String modulesVoiceOrderingSettingsGuestVoice = 'modules.voice_ordering.settings.guestVoice';
+  static const String momoAction = 'momo.action';
+  static const String momoCheck = 'momo.check';
+  static const String momoCreateFailed = 'momo.createFailed';
+  static const String momoExpired = 'momo.expired';
+  static const String momoExpiresIn = 'momo.expiresIn';
+  static const String momoFailed = 'momo.failed';
+  static const String momoHint = 'momo.hint';
+  static const String momoLateNote = 'momo.lateNote';
+  static const String momoNotYet = 'momo.notYet';
+  static const String momoOffline = 'momo.offline';
+  static const String momoPaid = 'momo.paid';
+  static const String momoQrLabel = 'momo.qrLabel';
+  static const String momoRenew = 'momo.renew';
+  static const String momoReview = 'momo.review';
+  static const String momoSandbox = 'momo.sandbox';
+  static const String momoTitle = 'momo.title';
+  static const String momoWaiting = 'momo.waiting';
+  static const String momoSettingsActivatesAt = 'momoSettings.activatesAt';
+  static const String momoSettingsAdd = 'momoSettings.add';
+  static const String momoSettingsDescription = 'momoSettings.description';
+  static const String momoSettingsDisable = 'momoSettings.disable';
+  static const String momoSettingsDisableDialogDescription = 'momoSettings.disableDialog.description';
+  static const String momoSettingsDisableDialogTitle = 'momoSettings.disableDialog.title';
+  static const String momoSettingsDisabledNotice = 'momoSettings.disabledNotice';
+  static const String momoSettingsEmpty = 'momoSettings.empty';
+  static const String momoSettingsEnvProduction = 'momoSettings.env.production';
+  static const String momoSettingsEnvSandbox = 'momoSettings.env.sandbox';
+  static const String momoSettingsFormAccessKey = 'momoSettings.form.accessKey';
+  static const String momoSettingsFormDescription = 'momoSettings.form.description';
+  static const String momoSettingsFormEnvironment = 'momoSettings.form.environment';
+  static const String momoSettingsFormPartnerCode = 'momoSettings.form.partnerCode';
+  static const String momoSettingsFormProductionNote = 'momoSettings.form.productionNote';
+  static const String momoSettingsFormSandboxDisabled = 'momoSettings.form.sandboxDisabled';
+  static const String momoSettingsFormSecretHelp = 'momoSettings.form.secretHelp';
+  static const String momoSettingsFormSecretKey = 'momoSettings.form.secretKey';
+  static const String momoSettingsFormSubmit = 'momoSettings.form.submit';
+  static const String momoSettingsFormTitle = 'momoSettings.form.title';
+  static const String momoSettingsInUse = 'momoSettings.inUse';
+  static const String momoSettingsLastIpn = 'momoSettings.lastIpn';
+  static const String momoSettingsNoIpn = 'momoSettings.noIpn';
+  static const String momoSettingsReplace = 'momoSettings.replace';
+  static const String momoSettingsSaved = 'momoSettings.saved';
+  static const String momoSettingsSavedBy = 'momoSettings.savedBy';
+  static const String momoSettingsSavedSandbox = 'momoSettings.savedSandbox';
+  static const String momoSettingsSecretHint = 'momoSettings.secretHint';
+  static const String momoSettingsServerNotReady = 'momoSettings.serverNotReady';
+  static const String momoSettingsSomeone = 'momoSettings.someone';
+  static const String momoSettingsStateCoolingOff = 'momoSettings.state.cooling_off';
+  static const String momoSettingsStateDisabled = 'momoSettings.state.disabled';
+  static const String momoSettingsStateLive = 'momoSettings.state.live';
+  static const String momoSettingsStepsCooling = 'momoSettings.steps.cooling';
+  static const String momoSettingsStepsPortal = 'momoSettings.steps.portal';
+  static const String momoSettingsStepsSave = 'momoSettings.steps.save';
+  static const String momoSettingsStepsTitle = 'momoSettings.steps.title';
+  static const String momoSettingsTitle = 'momoSettings.title';
   static const String navAudit = 'nav.audit';
   static const String navBankAccounts = 'nav.bankAccounts';
   static const String navBranches = 'nav.branches';
@@ -3641,6 +3873,7 @@ abstract final class T {
   static const String navKitchen = 'nav.kitchen';
   static const String navMenu = 'nav.menu';
   static const String navModules = 'nav.modules';
+  static const String navMomo = 'nav.momo';
   static const String navOrders = 'nav.orders';
   static const String navPaymentReview = 'nav.paymentReview';
   static const String navPrinters = 'nav.printers';
@@ -3767,6 +4000,7 @@ abstract final class T {
   static const String paymentsMethodBankTransfer = 'payments.method.bank_transfer';
   static const String paymentsMethodCard = 'payments.method.card';
   static const String paymentsMethodCash = 'payments.method.cash';
+  static const String paymentsMethodMomo = 'payments.method.momo';
   static const String paymentsMethodOther = 'payments.method.other';
   static const String paymentsVietqrDoNotEdit = 'payments.vietqr.doNotEdit';
   static const String paymentsVietqrExpiresIn = 'payments.vietqr.expiresIn';
@@ -3827,6 +4061,7 @@ abstract final class T {
   static const String permissionsMenuToggleAvailability = 'permissions.menu.toggle_availability';
   static const String permissionsMenuView = 'permissions.menu.view';
   static const String permissionsModuleConfigure = 'permissions.module.configure';
+  static const String permissionsMomoManage = 'permissions.momo.manage';
   static const String permissionsOrderCreate = 'permissions.order.create';
   static const String permissionsOrderDiscount = 'permissions.order.discount';
   static const String permissionsOrderSplitMerge = 'permissions.order.split_merge';
@@ -3875,6 +4110,7 @@ abstract final class T {
   static const String printingDocMethodBankTransfer = 'printing.doc.method.bank_transfer';
   static const String printingDocMethodCard = 'printing.doc.method.card';
   static const String printingDocMethodCash = 'printing.doc.method.cash';
+  static const String printingDocMethodMomo = 'printing.doc.method.momo';
   static const String printingDocMethodOther = 'printing.doc.method.other';
   static const String printingDocNotReceipt = 'printing.doc.notReceipt';
   static const String printingDocNote = 'printing.doc.note';
@@ -3952,6 +4188,22 @@ abstract final class T {
   static const String qrInvalidLinkTitle = 'qr.invalidLink.title';
   static const String qrLandingDescription = 'qr.landing.description';
   static const String qrLandingTitle = 'qr.landing.title';
+  static const String qrLiveAnnounce = 'qr.live.announce';
+  static const String qrLiveItemPending = 'qr.live.item.pending';
+  static const String qrLiveItemPreparing = 'qr.live.item.preparing';
+  static const String qrLiveItemReady = 'qr.live.item.ready';
+  static const String qrLiveItemServed = 'qr.live.item.served';
+  static const String qrLiveItemVoided = 'qr.live.item.voided';
+  static const String qrLiveOrder = 'qr.live.order';
+  static const String qrLiveStageAwaitingPayment = 'qr.live.stage.awaitingPayment';
+  static const String qrLiveStageCancelled = 'qr.live.stage.cancelled';
+  static const String qrLiveStageConfirming = 'qr.live.stage.confirming';
+  static const String qrLiveStagePaid = 'qr.live.stage.paid';
+  static const String qrLiveStagePreparing = 'qr.live.stage.preparing';
+  static const String qrLiveStageReady = 'qr.live.stage.ready';
+  static const String qrLiveStageSent = 'qr.live.stage.sent';
+  static const String qrLiveStageServed = 'qr.live.stage.served';
+  static const String qrLiveTitle = 'qr.live.title';
   static const String qrMenu = 'qr.menu';
   static const String qrNoteLabel = 'qr.noteLabel';
   static const String qrOptionsAdd = 'qr.options.add';

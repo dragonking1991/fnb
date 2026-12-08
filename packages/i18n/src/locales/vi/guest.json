@@ -4,7 +4,8 @@
       "cash": "Tiền mặt",
       "bank_transfer": "Chuyển khoản",
       "card": "Thẻ",
-      "other": "Khác"
+      "other": "Khác",
+      "momo": "Ví MoMo"
     },
     "vietqr": {
       "scanToPay": "Quét mã để thanh toán {amount}",
@@ -101,6 +102,28 @@
       "blocked": "Micro đang bị chặn. Hãy cho phép trang này dùng micro trong cài đặt trình duyệt, hoặc gõ món bên dưới.",
       "privacy": "Trình duyệt chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của trình duyệt). Chỉ phần chữ được gửi đi để tìm món và không được lưu lại.",
       "optionsHint": "Tuỳ chọn được chọn sẵn — bạn có thể đổi khi xem lại món đã chọn."
+    },
+    "live": {
+      "title": "Đơn của bạn",
+      "order": "Đơn {code}",
+      "announce": "Đơn {code}: {status}",
+      "stage": {
+        "confirming": "Chờ nhân viên xác nhận",
+        "sent": "Đã gửi bếp",
+        "preparing": "Đang chế biến",
+        "ready": "Sẵn sàng phục vụ",
+        "served": "Đã phục vụ",
+        "awaitingPayment": "Chờ thanh toán",
+        "paid": "Đã thanh toán",
+        "cancelled": "Đã huỷ"
+      },
+      "item": {
+        "pending": "Đang chờ",
+        "preparing": "Đang làm",
+        "ready": "Đã xong",
+        "served": "Đã phục vụ",
+        "voided": "Đã bỏ"
+      }
     }
   }
 }

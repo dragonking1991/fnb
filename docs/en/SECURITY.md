@@ -155,7 +155,14 @@ and option sheet. **No exploitable vulnerabilities were found.** Checked:
   index.
 - **QR guests:** the token is validated before use; guests only see items that are not hidden
   in the table's branch (sold-out items/options show as "Sold out" and cannot be picked), at
-  that branch's prices, with no cost data; guests have no realtime connection.
+  that branch's prices, with no cost data; guests have no realtime connection (sockets are for
+  authenticated staff only).
+- **Guest order status (`/live`):** only orders with a valid HMAC **ticket** bound to shop +
+  table + order are returned (tickets of other tables/shops or tampered ones are ignored),
+  source `qr`, within 12 hours; at most 10 tickets per call, 120 calls/min per table + IP; only
+  item names, quantities, kitchen status, order status and total — no notes, staff names or
+  payments. The next party reusing the QR link cannot see earlier guests' orders. Tickets travel
+  in a POST body (never in URLs/logs) and are kept in `localStorage` per table.
 - **Realtime:** `menu.changed` only carries `{}` (the store's room) or `{branchId}` (that
   branch's staff room).
 - **Display & read-aloud:** React/Flutter escape text; item, option and note text is cleaned
@@ -236,8 +243,27 @@ Observations:
 - `vietqr.*`, `paymentReview.*` and `payoutAccounts.*` text is now locked: tenants cannot reword
   money-routing screens (anti-phishing, H2).
 
+### MoMo (3.6, `0016`)
+
+- Only the owner has `momo.manage`; saving needs a password re-entry (`reauth_required`).
+  `secretKey` is sealed with AES-256-GCM, AAD `momo:<tenant>:<id>`; the `fnb_app` role cannot
+  SELECT `secret_ciphertext` and the API never returns the secret (only the accessKey's last 4).
+- Production credentials go live after **24 hours** (DB trigger, cannot be shortened); one
+  pending change at a time (`momo_change_pending`); disabling is final. Sandbox is blocked in
+  production by default (`MOMO_ALLOW_SANDBOX`). Every step is audited and pushed in realtime.
+- Creating a payment: the server computes the amount from unpaid rounds against a
+  `{orderId, version}` snapshot, writes the row first, then calls MoMo; on failure the row is
+  cancelled and 503 returned. MoMo's response is checked (https `payUrl`, `momo://` deeplink,
+  matching orderId/amount).
+- IPN `POST /v1/webhooks/momo/:merchantId`: public but limited to 300/min, body ≤ 16 KB,
+  partnerCode + HMAC-SHA256 signature checked (constant time), otherwise 401. Idempotent per
+  `momo_order_id`; only an exact amount on the same order version records a payment, anything
+  else is `needs_review` (never closes the order). The status check is limited to 20/min.
+- `momo.*` and `momoSettings.*` texts are locked. Residual risk: KL-14, KL-15 in
+  [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
 ## 5. Remaining roadmap items
 
-Signing offline events, owner MFA, the MoMo gateway, a customer-facing VietQR display, cleanup of old `print_jobs`, principal
+Signing offline events, owner MFA, a customer-facing VietQR display, cleanup of old `print_jobs`, principal
 caching (currently reloaded from DB every request — secure but costly), and per-tenant rate
 limits. See [ROADMAP.md](ROADMAP.md) and [EXTENSIONS.md](EXTENSIONS.md).

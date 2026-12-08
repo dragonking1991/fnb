@@ -105,6 +105,10 @@
       "core": "Basic",
       "standard": "Standard",
       "pro": "Pro"
+    },
+    "momo": {
+      "name": "MoMo wallet payments",
+      "description": "Guests scan a MoMo QR with the exact amount, confirmed automatically once paid"
     }
   },
   "settings": {
@@ -231,6 +235,9 @@
     "einvoice": {
       "issue": "Issue e-invoices",
       "configure": "Configure e-invoices"
+    },
+    "momo": {
+      "manage": "Manage MoMo account"
     }
   },
   "staff": {
@@ -948,10 +955,11 @@
         "cash_collected": "Collected cash",
         "collected": "Collected payment",
         "intent_created": "Created VietQR code",
-        "succeeded": "Transfer confirmed automatically",
-        "review_required": "Transfer needs review",
+        "succeeded": "Payment confirmed automatically",
+        "review_required": "Payment needs review",
         "review_matched": "Matched transfer to order",
-        "review_dismissed": "Dismissed transfer"
+        "review_dismissed": "Dismissed transfer",
+        "momo_created": "Created MoMo code"
       },
       "print": {
         "reprinted": "Reprinted",
@@ -960,7 +968,9 @@
       "payout_account": {
         "created": "Added payout account",
         "verified": "Verified payout account",
-        "disabled": "Disabled payout account"
+        "disabled": "Disabled payout account",
+        "momo_requested": "Saved MoMo credentials",
+        "momo_disabled": "Disabled MoMo account"
       },
       "shift": {
         "opened": "Opened shift",
@@ -1134,6 +1144,56 @@
       "title": "Disable account {account}?",
       "description": "New VietQR codes will stop using this account. Using it again needs a new request and approval.",
       "lastLive": "This is the only live account — guests cannot pay by VietQR until a new one is live."
+    }
+  },
+  "momoSettings": {
+    "title": "MoMo wallet",
+    "description": "Take MoMo payments with the shop’s own MoMo Business account. The secret key is encrypted and can never be read back; switching the live account waits 24 hours so nobody can quietly redirect your money.",
+    "add": "Connect MoMo",
+    "replace": "Change account",
+    "empty": "MoMo is not connected. Staff cannot take MoMo payments yet.",
+    "serverNotReady": "The server has no public address (PUBLIC_API_URL), so MoMo cannot report payment results back. Contact your system administrator.",
+    "steps": {
+      "title": "How a safe connection works",
+      "portal": "Get the Partner code, Access key and Secret key from the shop’s MoMo Business portal.",
+      "save": "Enter them here with your password. The secret key is encrypted at once; only its last 4 characters are shown.",
+      "cooling": "A live account is used after 24 hours. Every change notifies all owners and is audited."
+    },
+    "env": {
+      "sandbox": "Test (sandbox)",
+      "production": "Live"
+    },
+    "state": {
+      "cooling_off": "Activating soon",
+      "live": "Ready",
+      "disabled": "Disabled"
+    },
+    "inUse": "Used for MoMo codes",
+    "secretHint": "Secret key ••••{hint}",
+    "savedBy": "Saved by {name} at {time}",
+    "activatesAt": "In use from {time}",
+    "lastIpn": "Last result from MoMo: {time}",
+    "noIpn": "No result from MoMo yet",
+    "someone": "unknown",
+    "disable": "Disable",
+    "saved": "Saved. The live account will be used in 24 hours.",
+    "savedSandbox": "Test account saved — ready to use now.",
+    "disabledNotice": "MoMo account disabled. Waiting codes were cancelled.",
+    "form": {
+      "title": "Connect MoMo Business",
+      "description": "Copy the values exactly from the MoMo Business portal. Never share the secret key.",
+      "environment": "Environment",
+      "sandboxDisabled": "This server only allows live accounts.",
+      "partnerCode": "Partner code",
+      "accessKey": "Access key",
+      "secretKey": "Secret key",
+      "secretHelp": "Used only to sign payments; nobody can view it after saving.",
+      "productionNote": "A live account is only used after 24 hours. Until then the current account (if any) keeps working.",
+      "submit": "Save"
+    },
+    "disableDialog": {
+      "title": "Disable MoMo account {code}?",
+      "description": "Waiting MoMo codes are cancelled and staff cannot make new ones until another account is ready."
     }
   }
 }

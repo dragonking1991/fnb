@@ -4,7 +4,8 @@
       "cash": "Cash",
       "bank_transfer": "Bank transfer",
       "card": "Card",
-      "other": "Other"
+      "other": "Other",
+      "momo": "MoMo wallet"
     },
     "vietqr": {
       "scanToPay": "Scan to pay {amount}",
@@ -101,6 +102,28 @@
       "blocked": "The microphone is blocked. Allow it for this page in your browser settings, or type below.",
       "privacy": "Your browser turns speech into text (it may use its maker's online service). Only the text is sent to find your dishes, and it isn't kept.",
       "optionsHint": "Options are preselected — you can change them when you review your order."
+    },
+    "live": {
+      "title": "Your orders",
+      "order": "Order {code}",
+      "announce": "Order {code}: {status}",
+      "stage": {
+        "confirming": "Waiting for staff",
+        "sent": "Sent to the kitchen",
+        "preparing": "Being prepared",
+        "ready": "Ready to serve",
+        "served": "Served",
+        "awaitingPayment": "Waiting for payment",
+        "paid": "Paid",
+        "cancelled": "Cancelled"
+      },
+      "item": {
+        "pending": "Waiting",
+        "preparing": "Preparing",
+        "ready": "Ready",
+        "served": "Served",
+        "voided": "Removed"
+      }
     }
   }
 }

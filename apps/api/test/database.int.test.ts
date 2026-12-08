@@ -11,6 +11,7 @@ const DEFINER_ALLOWLIST = new Set([
   'resolve_tenant',
   'resolve_qr_token',
   'resolve_webhook_endpoint',
+  'resolve_momo_merchant',
 ]);
 const APPEND_ONLY = [
   'payments',

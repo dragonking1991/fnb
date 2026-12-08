@@ -408,13 +408,52 @@ export interface PaymentsTable {
   order_id: string;
   shift_id: string | null;
   kind: 'payment' | 'refund';
-  method: 'cash' | 'bank_transfer' | 'card' | 'other';
+  method: 'cash' | 'bank_transfer' | 'card' | 'other' | 'momo';
   amount_vnd: number;
   bank_transaction_id: string | null;
   payment_intent_id: string | null;
+  momo_payment_id: Generated<string | null>;
   approved_by: string | null;
   received_by: string | null;
   created_at: CreatedAt;
+}
+
+export interface MomoMerchantsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  environment: 'sandbox' | 'production';
+  partner_code: string;
+  access_key: string;
+  secret_ciphertext: ColumnType<never, Buffer, never>;
+  secret_hint: string;
+  status: Generated<'active' | 'disabled'>;
+  activates_at: Timestamp;
+  created_by: string;
+  created_at: CreatedAt;
+  disabled_by: string | null;
+  disabled_at: Timestamp | null;
+  last_ipn_at: Timestamp | null;
+}
+
+export interface MomoPaymentsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  order_id: string;
+  order_version: number;
+  merchant_id: string;
+  momo_order_id: string;
+  amount_vnd: number;
+  status: Generated<'pending' | 'succeeded' | 'failed' | 'cancelled' | 'needs_review'>;
+  qr_code: Generated<string | null>;
+  pay_url: Generated<string | null>;
+  deeplink: Generated<string | null>;
+  expires_at: Timestamp;
+  created_by: string | null;
+  created_at: CreatedAt;
+  trans_id: Generated<number | null>;
+  result_code: Generated<number | null>;
+  settled_at: Generated<Date | null>;
 }
 
 export interface ShiftsTable {
@@ -480,6 +519,8 @@ export interface DB {
   bank_transactions: BankTransactionsTable;
   payment_intents: PaymentIntentsTable;
   payments: PaymentsTable;
+  momo_merchants: MomoMerchantsTable;
+  momo_payments: MomoPaymentsTable;
   shifts: ShiftsTable;
   print_jobs: PrintJobsTable;
 }

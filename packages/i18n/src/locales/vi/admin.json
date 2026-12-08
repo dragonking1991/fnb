@@ -105,6 +105,10 @@
       "core": "Cơ bản",
       "standard": "Tiêu chuẩn",
       "pro": "Chuyên nghiệp"
+    },
+    "momo": {
+      "name": "Thanh toán ví MoMo",
+      "description": "Khách quét QR MoMo đúng số tiền, tự xác nhận khi thanh toán xong"
     }
   },
   "settings": {
@@ -231,6 +235,9 @@
     "einvoice": {
       "issue": "Xuất hoá đơn điện tử",
       "configure": "Cấu hình hoá đơn điện tử"
+    },
+    "momo": {
+      "manage": "Quản lý tài khoản MoMo"
     }
   },
   "staff": {
@@ -948,10 +955,11 @@
         "cash_collected": "Thu tiền mặt",
         "collected": "Thu tiền",
         "intent_created": "Tạo mã VietQR",
-        "succeeded": "Nhận chuyển khoản tự động",
+        "succeeded": "Thanh toán tự xác nhận",
         "review_required": "Giao dịch cần duyệt",
         "review_matched": "Duyệt giao dịch vào đơn",
-        "review_dismissed": "Bỏ qua giao dịch"
+        "review_dismissed": "Bỏ qua giao dịch",
+        "momo_created": "Tạo mã MoMo"
       },
       "print": {
         "reprinted": "In lại",
@@ -960,7 +968,9 @@
       "payout_account": {
         "created": "Thêm tài khoản nhận tiền",
         "verified": "Xác minh tài khoản nhận tiền",
-        "disabled": "Tắt tài khoản nhận tiền"
+        "disabled": "Tắt tài khoản nhận tiền",
+        "momo_requested": "Lưu thông tin MoMo",
+        "momo_disabled": "Tắt tài khoản MoMo"
       },
       "shift": {
         "opened": "Mở ca",
@@ -1134,6 +1144,56 @@
       "title": "Tắt tài khoản {account}?",
       "description": "Mã VietQR mới sẽ không dùng tài khoản này nữa. Muốn dùng lại phải gửi yêu cầu và duyệt lại từ đầu.",
       "lastLive": "Đây là tài khoản duy nhất đang hoạt động — khách sẽ không thanh toán VietQR được cho tới khi có tài khoản mới."
+    }
+  },
+  "momoSettings": {
+    "title": "Ví MoMo",
+    "description": "Nhận tiền qua MoMo bằng tài khoản MoMo Business của quán. Khoá bí mật được mã hoá và không ai xem lại được; đổi tài khoản thật phải chờ 24 giờ để không ai lén chuyển hướng tiền.",
+    "add": "Kết nối MoMo",
+    "replace": "Đổi tài khoản",
+    "empty": "Chưa kết nối MoMo. Nhân viên chưa thể thu tiền qua MoMo.",
+    "serverNotReady": "Máy chủ chưa có địa chỉ công khai (PUBLIC_API_URL) nên MoMo không gửi được kết quả thanh toán về. Liên hệ người quản trị hệ thống.",
+    "steps": {
+      "title": "Cách kết nối an toàn",
+      "portal": "Lấy Partner code, Access key và Secret key trong trang MoMo Business của quán.",
+      "save": "Nhập ở đây kèm mật khẩu của bạn. Secret key được mã hoá ngay, chỉ hiện 4 ký tự cuối.",
+      "cooling": "Tài khoản thật được dùng sau 24 giờ. Mọi thay đổi đều báo cho các chủ quán và ghi nhật ký."
+    },
+    "env": {
+      "sandbox": "Thử nghiệm (sandbox)",
+      "production": "Thật"
+    },
+    "state": {
+      "cooling_off": "Sắp kích hoạt",
+      "live": "Đang dùng được",
+      "disabled": "Đã tắt"
+    },
+    "inUse": "Đang dùng cho mã MoMo",
+    "secretHint": "Secret key ••••{hint}",
+    "savedBy": "Lưu bởi {name} lúc {time}",
+    "activatesAt": "Dùng từ {time}",
+    "lastIpn": "MoMo báo kết quả gần nhất: {time}",
+    "noIpn": "Chưa nhận kết quả nào từ MoMo",
+    "someone": "không rõ",
+    "disable": "Tắt",
+    "saved": "Đã lưu. Tài khoản thật sẽ được dùng sau 24 giờ.",
+    "savedSandbox": "Đã lưu tài khoản thử nghiệm — dùng được ngay.",
+    "disabledNotice": "Đã tắt tài khoản MoMo. Các mã đang chờ bị huỷ.",
+    "form": {
+      "title": "Kết nối MoMo Business",
+      "description": "Sao chép đúng từ trang MoMo Business. Không chia sẻ Secret key cho ai.",
+      "environment": "Môi trường",
+      "sandboxDisabled": "Máy chủ này chỉ cho phép tài khoản thật.",
+      "partnerCode": "Partner code",
+      "accessKey": "Access key",
+      "secretKey": "Secret key",
+      "secretHelp": "Chỉ dùng để ký giao dịch; sau khi lưu không ai xem lại được.",
+      "productionNote": "Tài khoản thật chỉ bắt đầu dùng sau 24 giờ. Trong thời gian đó tài khoản cũ (nếu có) vẫn hoạt động.",
+      "submit": "Lưu"
+    },
+    "disableDialog": {
+      "title": "Tắt tài khoản MoMo {code}?",
+      "description": "Mã MoMo đang chờ sẽ bị huỷ và nhân viên không tạo được mã mới cho tới khi có tài khoản khác."
     }
   }
 }

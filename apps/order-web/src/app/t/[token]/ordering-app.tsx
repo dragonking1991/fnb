@@ -36,12 +36,13 @@ import {
   type NewLine,
 } from '@/lib/cart';
 import { CartSheet, optionsButtonId, type CartItem } from './cart-sheet';
+import { MyOrders, useTableLive } from './my-orders';
 import { OptionSheet, type OptionTarget } from './option-sheet';
 import { VoiceSheet } from './voice-sheet';
 
 export type GuestMenu = Pick<
   PublicMenuView,
-  'branchName' | 'tableName' | 'categories' | 'optionGroups' | 'voiceOrdering'
+  'branchName' | 'tableName' | 'categories' | 'optionGroups' | 'voiceOrdering' | 'menuStamp'
 >;
 type Product = GuestMenu['categories'][number]['products'][number];
 type Failure = Extract<PlaceOrderResult, { ok: false }>;
@@ -92,6 +93,7 @@ export function OrderingApp({
   const [pending, startTransition] = useTransition();
   // Same payload → same clientRequestId, so a retried submit can never create a second order.
   const attemptRef = useRef<{ fingerprint: string; id: string } | null>(null);
+  const live = useTableLive(token, menu.menuStamp);
 
   const categories = useMemo(
     () => menu.categories.filter((category) => category.products.length > 0),
@@ -253,6 +255,7 @@ export function OrderingApp({
         attemptRef.current = null;
         store.update(() => ({}));
         setAccepted(result.order);
+        live.track(result.order.ticket);
         return;
       }
       if (result.reason === 'sold_out') {
@@ -313,6 +316,7 @@ export function OrderingApp({
         id="main"
         className={cx('mx-auto max-w-2xl px-4 pt-3', count > 0 || voice ? 'pb-32' : 'pb-12')}
       >
+        <MyOrders orders={live.orders} />
         {categories.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-24 text-center text-fg-muted">
             <UtensilsCrossed aria-hidden className="size-10" />

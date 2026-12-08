@@ -38,8 +38,10 @@ const PUBLIC_ROUTES = new Set([
   'AuthController.webLogin',
   'DevicesController.enroll',
   'WebhooksController.receive',
+  'MomoWebhookController.ipn',
   'PublicQrController.menu',
   'PublicQrController.order',
+  'PublicQrController.live',
   'PublicQrController.voiceDraft',
 ]);
 

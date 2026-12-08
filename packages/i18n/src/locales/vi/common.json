@@ -108,6 +108,7 @@
     "modules": "Tính năng",
     "texts": "Tuỳ chỉnh văn bản",
     "bankAccounts": "Tài khoản nhận tiền",
+    "momo": "Ví MoMo",
     "paymentReview": "Chuyển khoản cần xử lý",
     "deviceSettings": "Cài đặt",
     "sections": {
@@ -220,7 +221,11 @@
     "payout_request_expired": "Yêu cầu đã quá hạn duyệt. Hãy tạo lại yêu cầu mới.",
     "device_approval_required": "Hãy duyệt trên một thiết bị đã ghép (POS hoặc app chủ quán), khác thiết bị đã gửi yêu cầu.",
     "qr_round_pending": "Bàn còn đơn QR chờ xác nhận. Hãy xác nhận hoặc từ chối đơn đó trước.",
-    "print_job_claimed": "Một máy in hub khác đã in phiếu này."
+    "print_job_claimed": "Một máy in hub khác đã in phiếu này.",
+    "momo_not_configured": "Chưa thiết lập MoMo. Chủ quán cài đặt ở mục Ví MoMo.",
+    "momo_amount_out_of_range": "MoMo chỉ nhận từ 1.000 ₫ đến 50.000.000 ₫ mỗi giao dịch.",
+    "momo_change_pending": "Đang có một thay đổi MoMo chờ kích hoạt. Đợi xong hoặc tắt nó trước.",
+    "payment_provider_unavailable": "Cổng thanh toán đang không phản hồi. Thử lại sau ít phút hoặc chọn cách thu khác."
   },
   "terms": {
     "client": "Khách hàng",

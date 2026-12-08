@@ -76,7 +76,11 @@ khoá user hay tắt module có hiệu lực ngay.
 2. API tính giá từ catalog, trigger DB tính tổng/phiên bản đơn.
 3. API phát `order.created` / `qr.order_requested` tới phòng nhân viên của chi nhánh; đơn đã
    xác nhận còn phát `kitchen.ticket` tới phòng bếp và, nếu bật module `printing`, tạo lệnh
-   in phiếu bếp rồi phát `print.job` tới trạm in.
+   in phiếu bếp rồi phát `print.job` tới trạm in. Khách QR **không** có socket: trang bàn hỏi
+   `POST /v1/public/qr/:token/live` mỗi 15 s khi còn đơn đang làm (30 s khi không, dừng khi ẩn
+   trang) kèm **vé đơn** (HMAC của shop + bàn + đơn, khoá dẫn xuất HKDF từ
+   `SECRETS_ENCRYPTION_KEY`) mà API trả lúc gửi đơn; API trả `menuStamp` (trang tải lại thực đơn
+   khi đổi: hết món, giá, chữ) và tiến độ **chỉ các đơn của trình duyệt đó** trong 12 giờ.
 4. KDS tải `GET /v1/branches/:id/kitchen/tickets` (tối đa 100 phiếu trong 24 giờ), thêm
    phiếu mới khi nhận `kitchen.ticket` (đọc to nếu bật). Bếp chuyển trạng thái món bằng
    `PATCH /v1/branches/:id/kitchen/items` → API phát `kitchen.item_updated` tới bếp và nhân

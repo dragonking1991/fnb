@@ -10,6 +10,7 @@ const MANAGER_EXCLUDED: readonly PermissionKey[] = [
   'branch.manage',
   'module.configure',
   'payout_account.manage',
+  'momo.manage',
   'einvoice.configure',
 ];
 

@@ -9,6 +9,7 @@ import 'package:fnb_mobile/core/network/api_client.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
 import 'package:fnb_mobile/core/realtime/realtime_client.dart';
 import 'package:fnb_mobile/core/theme/app_theme.dart';
+import 'package:fnb_mobile/features/tables/momo_sheet.dart';
 import 'package:fnb_mobile/features/tables/table_bill.dart';
 import 'package:fnb_mobile/features/tables/table_bill_screen.dart';
 import 'package:fnb_mobile/features/tables/vietqr_sheet.dart';
@@ -23,6 +24,19 @@ const _round = '33333333-3333-4333-8333-333333333333';
 const _qrRound = '44444444-4444-4444-8444-444444444444';
 const _latte = '55555555-5555-4555-8555-555555555555';
 const _espresso = '66666666-6666-4666-8666-666666666666';
+const _momoId = '77777777-7777-4777-8777-777777777777';
+
+Map<String, Object?> _momo({String status = 'pending'}) => {
+  'id': _momoId,
+  'status': status,
+  'amountVnd': 100000,
+  'orderVersion': 2,
+  'expiresAt': DateTime.now().add(const Duration(minutes: 9, seconds: 30)).toIso8601String(),
+  'qrCode': '00020101021226110007vn.momo38${'0' * 40}',
+  'payUrl': 'https://test-payment.momo.vn/pay/x',
+  'deeplink': null,
+  'sandbox': false,
+};
 const _product = '77777777-7777-4777-8777-777777777777';
 const _option = '88888888-8888-4888-8888-888888888888';
 
@@ -534,6 +548,68 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('No payout account is live yet'), findsOneWidget);
     expect(find.byType(QrImageView), findsNothing);
+  });
+
+  test('a MoMo payment is checked field by field before it is shown', () {
+    final payment = MomoPayment.fromJson(_momo());
+    expect(payment.amountVnd, 100000);
+    expect(payment.sandbox, isFalse);
+    for (final broken in [
+      {..._momo(), 'qrCode': 'momo\nqr-payload-0001'},
+      {..._momo(), 'status': 'paid'},
+      {..._momo(), 'amountVnd': 0},
+      {..._momo(), 'sandbox': 'no'},
+    ]) {
+      expect(() => MomoPayment.fromJson(broken), throwsFormatException);
+    }
+  });
+
+  testWidgets('MoMo shows the QR and settles from a status check when the IPN is late', (
+    tester,
+  ) async {
+    final realtime = _realtime();
+    final posts = <_Post>[];
+    await _pump(
+      tester,
+      permissions: _cashier,
+      modules: const {'tables', 'momo'},
+      realtime: realtime,
+      onPost: (post) {
+        posts.add(post);
+        final checking = post.path.endsWith('/check');
+        return http.Response(
+          jsonEncode(_momo(status: checking ? 'succeeded' : 'pending')),
+          checking ? 200 : 201,
+        );
+      },
+    );
+    expect(find.text('VietQR'), findsNothing);
+    await tester.tap(find.text('MoMo'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(posts.single.path, '/v1/branches/$_branch/orders/$_round/momo-payments');
+    expect(find.byType(QrImageView), findsOneWidget);
+    expect(find.textContaining('Expires in 09:'), findsOneWidget);
+
+    // A VietQR transfer for the same round is not this MoMo payment.
+    realtime.debugReceive(
+      const RealtimeEvent('payment.succeeded', {
+        'branchId': _branch,
+        'orderId': _round,
+        'amountVnd': 100000,
+        'method': 'bank_transfer',
+      }),
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(QrImageView), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Check status'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(posts.last.path, '/v1/branches/$_branch/orders/$_round/momo-payments/$_momoId/check');
+    expect(find.byType(QrImageView), findsNothing);
+    expect(find.text('Received ₫100,000 by MoMo'), findsOneWidget);
   });
 
   testWidgets('a waiter can order more but not take payment, split or move', (tester) async {

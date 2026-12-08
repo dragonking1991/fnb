@@ -1,17 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
+  GUEST_LIVE_LIMITS,
   GUEST_TEXT_PREFIXES,
   ORDER_LIMITS,
   type KitchenTicketView,
   type PublicMenuView,
   type PublicOrderAccepted,
   type PublicOrderRequest,
+  type PublicOrderLive,
+  type PublicTableLive,
   type PrintJobEvent,
   type VoiceDraftView,
 } from '@fnb/contracts';
 import { sql } from 'kysely';
 import { ApiError } from '../../common/http/api-error.js';
 import { sha256 } from '../../common/security/crypto.js';
+import { APP_CONFIG, type AppConfig } from '../../config/config.js';
 import { Database, type Tx } from '../../infra/database/database.js';
 import { loadModuleState, moduleSetting, type ModuleState } from '../app-config/module-state.js';
 import { loadTextOverrides } from '../app-config/text-overrides.js';
@@ -28,6 +32,7 @@ import {
 import { OrdersService } from '../orders/orders.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { parseVoiceOrder } from '../voice/voice-parser.js';
+import { GuestTickets } from './guest-tickets.js';
 import { QrProbeLimiter } from './qr-probe-limiter.js';
 
 interface ResolvedTable {
@@ -43,6 +48,14 @@ const MAX_PENDING_QR_ORDERS = 5;
 /** QR orders one table may send per 10 minutes whatever their status (auto-confirm included). */
 const MAX_RECENT_QR_ORDERS = 10;
 
+type GuestMenuView = Omit<PublicMenuView, 'menuStamp'>;
+
+/** Short digest of everything the guest page renders from the menu. */
+const stampMenu = (view: GuestMenuView): PublicMenuView => ({
+  ...view,
+  menuStamp: sha256(JSON.stringify(view)).subarray(0, 12).toString('base64url'),
+});
+
 const guestVoice = (modules: ModuleState): boolean =>
   modules.enabled.has('voice_ordering') &&
   moduleSetting(modules, 'voice_ordering', 'guestVoice', true);
@@ -54,30 +67,106 @@ const guestVoice = (modules: ModuleState): boolean =>
  */
 @Injectable()
 export class PublicQrService {
+  private readonly tickets: GuestTickets;
+
   constructor(
+    @Inject(APP_CONFIG) config: AppConfig,
     private readonly db: Database,
     private readonly orders: OrdersService,
     private readonly audit: AuditService,
     private readonly realtime: RealtimeService,
     private readonly probes: QrProbeLimiter,
-  ) {}
+  ) {
+    this.tickets = new GuestTickets(config.SECRETS_ENCRYPTION_KEY);
+  }
 
   async menu(token: string, ip: string): Promise<PublicMenuView> {
     const table = await this.resolve(token, ip);
     return this.db.withTenant(
       { tenantId: table.tenantId, branches: [table.branchId] },
+      async (trx) => this.readGuestMenu(trx, table, await this.assertEnabled(trx, table)),
+    );
+  }
+
+  /**
+   * What the table page polls: the menu stamp (it reloads the menu when that
+   * changes: sold out, prices, texts) and the progress of the orders this
+   * browser placed. Tickets of other tables, shops or older visits are ignored.
+   */
+  async live(token: string, tickets: readonly string[], ip: string): Promise<PublicTableLive> {
+    const table = await this.resolve(token, ip);
+    const byOrder = new Map<string, string>();
+    for (const ticket of tickets.slice(0, GUEST_LIVE_LIMITS.ticketsMax)) {
+      const orderId = this.tickets.verify(table.tenantId, table.tableId, ticket);
+      if (orderId) byOrder.set(orderId, ticket);
+    }
+    return this.db.withTenant(
+      { tenantId: table.tenantId, branches: [table.branchId] },
       async (trx) => {
         const modules = await this.assertEnabled(trx, table);
-        const menu = await readMenu(trx, table.branchId);
+        const { menuStamp } = await this.readGuestMenu(trx, table, modules);
+        if (byOrder.size === 0) return { menuStamp, orders: [] };
+        const orders = await trx
+          .selectFrom('orders')
+          .select(['id', 'code', 'status', 'total_vnd', 'created_at'])
+          .where('id', 'in', [...byOrder.keys()])
+          .where('table_id', '=', table.tableId)
+          .where('branch_id', '=', table.branchId)
+          .where('source', '=', 'qr')
+          .where(
+            'created_at',
+            '>',
+            sql<Date>`now() - make_interval(hours => ${GUEST_LIVE_LIMITS.windowHours})`,
+          )
+          .orderBy('created_at', 'desc')
+          .execute();
+        const items =
+          orders.length === 0
+            ? []
+            : await trx
+                .selectFrom('order_items')
+                .select(['order_id', 'name_snapshot', 'quantity', 'kitchen_status'])
+                .where(
+                  'order_id',
+                  'in',
+                  orders.map((o) => o.id),
+                )
+                .orderBy('created_at')
+                .orderBy('id')
+                .execute();
         return {
-          ...menu,
-          branchName: table.branchName,
-          tableName: table.tableName,
-          textOverrides: await loadTextOverrides(trx, GUEST_TEXT_PREFIXES),
-          voiceOrdering: guestVoice(modules),
+          menuStamp,
+          orders: orders.map((o): PublicOrderLive => ({
+            ticket: byOrder.get(o.id)!,
+            orderCode: o.code,
+            status: o.status,
+            totalVnd: Number(o.total_vnd),
+            createdAt: new Date(o.created_at).toISOString(),
+            items: items
+              .filter((i) => i.order_id === o.id)
+              .map((i) => ({
+                name: i.name_snapshot,
+                quantity: i.quantity,
+                kitchenStatus: i.kitchen_status,
+              })),
+          })),
         };
       },
     );
+  }
+
+  private async readGuestMenu(
+    trx: Tx,
+    table: ResolvedTable,
+    modules: ModuleState,
+  ): Promise<PublicMenuView> {
+    return stampMenu({
+      ...(await readMenu(trx, table.branchId)),
+      branchName: table.branchName,
+      tableName: table.tableName,
+      textOverrides: await loadTextOverrides(trx, GUEST_TEXT_PREFIXES),
+      voiceOrdering: guestVoice(modules),
+    });
   }
 
   /** Dictated order → draft for the guest to check. No side effects, nothing stored. */
@@ -111,10 +200,10 @@ export class PublicQrService {
       async (
         trx,
       ): Promise<
-        PublicOrderAccepted & {
+        Omit<PublicOrderAccepted, 'ticket'> & {
           orderId: string;
           replay: boolean;
-          ticket?: KitchenTicketView | undefined;
+          kitchenTicket?: KitchenTicketView | undefined;
           print?: PrintJobEvent | null;
         }
       > => {
@@ -147,7 +236,9 @@ export class PublicQrService {
         if (!session && requireSession) throw ApiError.conflict('conflict', 'table_not_open');
 
         const scope = `qr:${session?.id ?? table.tableId}`;
-        const claim = await claimIdempotencyKey<PublicOrderAccepted & { orderId: string }>(
+        const claim = await claimIdempotencyKey<
+          Omit<PublicOrderAccepted, 'ticket'> & { orderId: string }
+        >(
           trx,
           table.tenantId,
           scope,
@@ -211,11 +302,11 @@ export class PublicQrService {
           requestId,
         });
         // Auto-confirmed rounds go straight to the kitchen; others wait for staff.
-        const [ticket] =
+        const [kitchenTicket] =
           accepted.status === 'open'
             ? await readKitchenTickets(trx, table.branchId, { orderId: order.id })
             : [];
-        const print = ticket
+        const print = kitchenTicket
           ? await queueAutoPrint(
               trx,
               {
@@ -228,7 +319,7 @@ export class PublicQrService {
               'printKitchenTicketOnSend',
             )
           : null;
-        return { ...accepted, replay: false, ticket, print };
+        return { ...accepted, replay: false, kitchenTicket, print };
       },
     );
 
@@ -239,15 +330,20 @@ export class PublicQrService {
         tableId: table.tableId,
         tableName: table.tableName,
       });
-      if (result.ticket) {
+      if (result.kitchenTicket) {
         announceKitchenTicket(this.realtime, table.tenantId, {
           branchId: table.branchId,
-          ...result.ticket,
+          ...result.kitchenTicket,
         });
       }
       announcePrintJob(this.realtime, table.tenantId, result.print);
     }
-    return { orderCode: result.orderCode, status: result.status, totalVnd: result.totalVnd };
+    return {
+      orderCode: result.orderCode,
+      status: result.status,
+      totalVnd: result.totalVnd,
+      ticket: this.tickets.issue(table.tenantId, table.tableId, result.orderId),
+    };
   }
 
   private async resolve(token: string, ip: string): Promise<ResolvedTable> {

@@ -14,6 +14,7 @@ export const MODULE_KEYS = [
   'qr_ordering',
   'einvoice',
   'voice_ordering',
+  'momo',
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

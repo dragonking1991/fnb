@@ -233,7 +233,8 @@
         "cash": "Cash",
         "bank_transfer": "Bank transfer",
         "card": "Card",
-        "other": "Other"
+        "other": "Other",
+        "momo": "MoMo wallet"
       },
       "notReceipt": "Provisional - not a payment receipt",
       "thanks": "Thank you and see you again!"
@@ -350,5 +351,24 @@
       "disabled": "Account disabled",
       "disableTitle": "Disable this payout account?"
     }
+  },
+  "momo": {
+    "action": "MoMo",
+    "title": "MoMo · {table}",
+    "hint": "Let the guest scan this code with the MoMo app. It carries the exact amount and confirms itself once paid.",
+    "qrLabel": "MoMo code for {amount}",
+    "sandbox": "Test account — not real money",
+    "expiresIn": "Expires in {time}",
+    "waiting": "Waiting for the guest to pay…",
+    "offline": "Connection lost — the confirmation appears once the app reconnects.",
+    "expired": "This code has expired. Make a new one if the guest has not paid.",
+    "renew": "New code",
+    "check": "Check status",
+    "notYet": "MoMo has not recorded a payment yet.",
+    "paid": "Received {amount} by MoMo",
+    "failed": "The guest cancelled or the payment failed. Make a new code if they want to try again.",
+    "review": "MoMo took the money but the round changed. The payment goes to the owner for review — do not collect again.",
+    "lateNote": "If the guest already paid, the money goes to the owner for review — do not collect it again.",
+    "createFailed": "Could not create the MoMo code. Check the connection and try again."
   }
 }

@@ -233,7 +233,8 @@
         "cash": "Tiền mặt",
         "bank_transfer": "Chuyển khoản",
         "card": "Thẻ",
-        "other": "Khác"
+        "other": "Khác",
+        "momo": "Ví MoMo"
       },
       "notReceipt": "Phiếu tạm tính - chưa phải hoá đơn thanh toán",
       "thanks": "Cảm ơn quý khách, hẹn gặp lại!"
@@ -350,5 +351,24 @@
       "disabled": "Đã tắt tài khoản",
       "disableTitle": "Tắt tài khoản nhận tiền này?"
     }
+  },
+  "momo": {
+    "action": "MoMo",
+    "title": "MoMo · {table}",
+    "hint": "Đưa khách quét mã bằng app MoMo. Mã có sẵn đúng số tiền và tự xác nhận khi khách trả xong.",
+    "qrLabel": "Mã MoMo {amount}",
+    "sandbox": "Tài khoản thử nghiệm — không phải tiền thật",
+    "expiresIn": "Hết hạn sau {time}",
+    "waiting": "Đang chờ khách thanh toán…",
+    "offline": "Mất kết nối — xác nhận sẽ hiện khi app kết nối lại.",
+    "expired": "Mã đã hết hạn. Tạo mã mới nếu khách chưa trả.",
+    "renew": "Tạo mã mới",
+    "check": "Kiểm tra trạng thái",
+    "notYet": "MoMo chưa ghi nhận thanh toán.",
+    "paid": "Đã nhận {amount} qua MoMo",
+    "failed": "Khách huỷ hoặc thanh toán không thành công. Tạo mã mới nếu khách muốn thử lại.",
+    "review": "MoMo đã nhận tiền nhưng lượt đã thay đổi. Giao dịch được chuyển cho chủ quán kiểm tra — đừng thu lại.",
+    "lateNote": "Nếu khách đã trả, tiền sẽ được chuyển cho chủ quán kiểm tra — đừng thu lại lần nữa.",
+    "createFailed": "Không tạo được mã MoMo. Kiểm tra kết nối rồi thử lại."
   }
 }

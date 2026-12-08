@@ -22,7 +22,8 @@ abstract final class ModuleKeys {
   static const String qrOrdering = 'qr_ordering';
   static const String einvoice = 'einvoice';
   static const String voiceOrdering = 'voice_ordering';
-  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering'];
+  static const String momo = 'momo';
+  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering', 'momo'];
 }
 
 class NavEntryDef {
@@ -290,5 +291,19 @@ const List<ModuleDef> kModuleCatalog = [
     labelKey: 'modules.voice_ordering.name',
     descriptionKey: 'modules.voice_ordering.description',
     nav: [],
+  ),
+  ModuleDef(
+    key: 'momo',
+    layer: 'vertical',
+    tier: 'standard',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['payments'],
+    icon: 'wallet',
+    labelKey: 'modules.momo.name',
+    descriptionKey: 'modules.momo.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/settings/momo', labelKey: 'nav.momo', icon: 'wallet', requires: 'momo.manage', order: 935),
+    ],
   ),
 ];

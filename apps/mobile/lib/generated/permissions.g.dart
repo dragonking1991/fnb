@@ -35,6 +35,7 @@ abstract final class Perm {
   static const String kitchenUpdateStatus = 'kitchen.update_status';
   static const String payoutAccountManage = 'payout_account.manage';
   static const String paymentConfirmManualTransfer = 'payment.confirm_manual_transfer';
+  static const String momoManage = 'momo.manage';
   static const String shiftOpen = 'shift.open';
   static const String shiftClose = 'shift.close';
   static const String shiftViewAll = 'shift.view_all';
@@ -64,6 +65,7 @@ const Set<String> kSensitivePermissions = {
   'payment.refund',
   'payout_account.manage',
   'payment.confirm_manual_transfer',
+  'momo.manage',
   'cash_voucher.create',
   'cash_voucher.approve',
   'report.export',
@@ -102,6 +104,7 @@ const Map<String, String> kPermissionModule = {
   'kitchen.update_status': 'kitchen',
   'payout_account.manage': 'vietqr',
   'payment.confirm_manual_transfer': 'vietqr',
+  'momo.manage': 'momo',
   'shift.open': 'shifts',
   'shift.close': 'shifts',
   'shift.view_all': 'shifts',

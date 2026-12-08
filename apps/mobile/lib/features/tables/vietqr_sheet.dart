@@ -125,11 +125,15 @@ List<BillRound> vietQrRounds(TableBill bill) => [
 /// still be billable at the version the amount was taken from.
 enum IntentFreshness { fresh, changed, closed }
 
-IntentFreshness freshnessOf(PaymentIntent intent, String roundId, TableBill? bill) {
+IntentFreshness freshnessOf(PaymentIntent intent, String roundId, TableBill? bill) =>
+    roundFreshness(intent.orderVersion, roundId, bill);
+
+/// [freshnessOf] for any code made from a round at [orderVersion] (VietQR, MoMo).
+IntentFreshness roundFreshness(int orderVersion, String roundId, TableBill? bill) {
   if (bill == null) return IntentFreshness.fresh;
   for (final round in bill.payableRounds) {
     if (round.id != roundId) continue;
-    return round.version == intent.orderVersion ? IntentFreshness.fresh : IntentFreshness.changed;
+    return round.version == orderVersion ? IntentFreshness.fresh : IntentFreshness.changed;
   }
   return IntentFreshness.closed;
 }

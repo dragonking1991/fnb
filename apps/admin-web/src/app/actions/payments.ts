@@ -2,11 +2,14 @@
 
 import {
   createPayoutAccountRequestSchema,
+  disableMomoMerchantRequestSchema,
   disablePayoutAccountRequestSchema,
   dismissBankTransactionRequestSchema,
   idempotencyKeySchema,
   matchBankTransactionRequestSchema,
+  saveMomoMerchantRequestSchema,
   uuidSchema,
+  type MomoMerchantView,
   type PaymentReviewCandidateView,
   type PaymentReviewResolvedView,
   type PayoutAccountView,
@@ -17,6 +20,7 @@ import { apiFetch } from '@/lib/api';
 
 const REVIEW = '/payments/review';
 const ACCOUNTS = '/settings/bank-accounts';
+const MOMO = '/settings/momo';
 
 export async function reviewCandidatesAction(
   transferId: string,
@@ -106,6 +110,43 @@ export async function disablePayoutAccountAction(
       body: body.data,
     });
     revalidatePath(ACCOUNTS);
+    return { ok: true, data };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+export async function saveMomoMerchantAction(
+  input: unknown,
+): Promise<ActionResult<MomoMerchantView>> {
+  const body = saveMomoMerchantRequestSchema.safeParse(input);
+  if (!body.success) return invalid(body.error);
+  try {
+    const data = await apiFetch<MomoMerchantView>('/v1/payments/momo', {
+      method: 'POST',
+      body: body.data,
+    });
+    revalidatePath(MOMO);
+    return { ok: true, data };
+  } catch (err) {
+    return failure(err);
+  }
+}
+
+export async function disableMomoMerchantAction(
+  merchantId: string,
+  input: unknown,
+): Promise<ActionResult<MomoMerchantView>> {
+  const id = uuidSchema.safeParse(merchantId);
+  const body = disableMomoMerchantRequestSchema.safeParse(input);
+  if (!id.success) return invalid();
+  if (!body.success) return invalid(body.error);
+  try {
+    const data = await apiFetch<MomoMerchantView>(`/v1/payments/momo/${id.data}/disable`, {
+      method: 'POST',
+      body: body.data,
+    });
+    revalidatePath(MOMO);
     return { ok: true, data };
   } catch (err) {
     return failure(err);

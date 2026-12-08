@@ -108,6 +108,7 @@
     "modules": "Features",
     "texts": "Custom texts",
     "bankAccounts": "Payout accounts",
+    "momo": "MoMo wallet",
     "paymentReview": "Transfers to review",
     "deviceSettings": "Settings",
     "sections": {
@@ -220,7 +221,11 @@
     "payout_request_expired": "The approval window has passed. Create a new request.",
     "device_approval_required": "Approve on an enrolled device (POS or owner app) other than the one that sent the request.",
     "qr_round_pending": "The table has a QR order waiting for confirmation. Confirm or reject it first.",
-    "print_job_claimed": "Another print hub has already printed this."
+    "print_job_claimed": "Another print hub has already printed this.",
+    "momo_not_configured": "MoMo is not set up yet. The owner connects it under MoMo wallet.",
+    "momo_amount_out_of_range": "MoMo accepts 1,000 ₫ to 50,000,000 ₫ per payment.",
+    "momo_change_pending": "A MoMo change is already waiting to go live. Wait for it or disable it first.",
+    "payment_provider_unavailable": "The payment provider is not responding. Try again in a few minutes or take payment another way."
   },
   "terms": {
     "client": "Customer",

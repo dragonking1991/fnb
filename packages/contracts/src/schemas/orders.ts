@@ -143,10 +143,51 @@ export interface PublicMenuView extends MenuView {
   readonly textOverrides: TextOverrides;
   /** Guests may dictate their order (`voice_ordering` with `guestVoice`). */
   readonly voiceOrdering: boolean;
+  /** Changes whenever anything above changes; the live status reports the current one. */
+  readonly menuStamp: string;
 }
+
+/**
+ * Proof that this browser placed an order at this table: an order id with an
+ * HMAC bound to the shop and the table. Guests only ever see their own orders.
+ */
+export const guestOrderTicketSchema = z.string().regex(/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/);
 
 export interface PublicOrderAccepted {
   readonly orderCode: string;
   readonly status: 'pending_confirmation' | 'open';
   readonly totalVnd: number;
+  readonly ticket: string;
+}
+
+export const GUEST_LIVE_LIMITS = {
+  /** Tickets one status request may carry (the newest orders of the visit). */
+  ticketsMax: 10,
+  /** Orders older than this drop off the guest's status list. */
+  windowHours: 12,
+} as const;
+
+export const publicLiveRequestSchema = z.strictObject({
+  tickets: z.array(guestOrderTicketSchema).max(GUEST_LIVE_LIMITS.ticketsMax),
+});
+export type PublicLiveRequest = z.infer<typeof publicLiveRequestSchema>;
+
+/** A guest's own order as the table page shows it. No staff names, notes or payments. */
+export interface PublicOrderLive {
+  readonly ticket: string;
+  readonly orderCode: string;
+  readonly status: OrderStatus;
+  readonly totalVnd: number;
+  readonly createdAt: string;
+  readonly items: readonly {
+    readonly name: string;
+    readonly quantity: number;
+    readonly kitchenStatus: KitchenStatus;
+  }[];
+}
+
+export interface PublicTableLive {
+  readonly menuStamp: string;
+  /** Newest first; unknown, foreign and expired tickets are left out. */
+  readonly orders: readonly PublicOrderLive[];
 }

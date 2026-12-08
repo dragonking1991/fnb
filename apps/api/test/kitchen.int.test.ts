@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
+  GUEST_LIVE_LIMITS,
   KITCHEN_LIMITS,
+  type PublicMenuView,
+  type PublicTableLive,
   type KitchenTicketView,
   type OrderView,
   type PendingQrOrderView,
@@ -10,7 +13,9 @@ import {
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { inject } from 'vitest';
+import { GuestTickets } from '../src/modules/public-qr/guest-tickets.js';
 import {
+  ENCRYPTION_KEY,
   api,
   asTenant,
   idempotencyKey,
@@ -377,5 +382,125 @@ describe('kitchen progress', () => {
       expect(res.statusCode, JSON.stringify(body)).toBe(400);
     }
     expect((await move(shop, [id], 'ready')).statusCode).toBe(404);
+  });
+});
+
+describe('guest live status', () => {
+  const live = (s: Shop, table: string, tickets: unknown) =>
+    app.inject({
+      method: 'POST',
+      url: `/v1/public/qr/${s.qrTokens[table]}/live`,
+      remoteAddress: randomIp(),
+      payload: { tickets },
+    });
+  const liveOk = async (s: Shop, table: string, tickets: string[]) => {
+    const res = await live(s, table, tickets);
+    expect(res.statusCode, res.body).toBe(200);
+    return res.json<PublicTableLive>();
+  };
+  const menuStamp = async (s: Shop, table: string) => {
+    const res = await app.inject({
+      method: 'GET',
+      url: `/v1/public/qr/${s.qrTokens[table]}/menu`,
+      remoteAddress: randomIp(),
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    return res.json<PublicMenuView>().menuStamp;
+  };
+
+  it("shows a guest only their own orders' progress, at their table", async () => {
+    const s = await provisionShop(platform);
+    await placeOrder(s, 'waiter', [latte(s)], { tableId: s.tableIds.T1 });
+    const mine = await guestOrder(s, 'T1', [espresso(s), latte(s, 2)]);
+    expect(mine.ticket).toMatch(/^[\w-]{22}\.[\w-]{22}$/);
+
+    let view = await liveOk(s, 'T1', [mine.ticket]);
+    expect(view.menuStamp).toBe(await menuStamp(s, 'T1'));
+    // Staff rounds and other guests' rounds at the same table stay out of sight.
+    expect(view.orders).toEqual([
+      {
+        ticket: mine.ticket,
+        orderCode: mine.orderCode,
+        status: 'pending_confirmation',
+        totalVnd: mine.totalVnd,
+        createdAt: expect.any(String),
+        items: [
+          { name: 'Espresso', quantity: 1, kitchenStatus: 'pending' },
+          { name: 'Latte', quantity: 2, kitchenStatus: 'pending' },
+        ],
+      },
+    ]);
+
+    // Confirmed and cooking: the guest sees each step.
+    const staff = await as(s, 'waiter');
+    const base = `/v1/branches/${s.branchIds[0]}/orders`;
+    const pending = (await staff.get(`${base}/pending-qr`))
+      .json<PendingQrOrderView[]>()
+      .find((o) => o.code === mine.orderCode)!;
+    const confirmed = await staff.send(
+      'POST',
+      `${base}/${pending.id}/confirm`,
+      { version: pending.version },
+      { 'idempotency-key': idempotencyKey() },
+    );
+    expect(confirmed.statusCode, confirmed.body).toBe(200);
+    const lines = (await ticketOf(s, pending.id))!.items;
+    expect((await move(s, [lines[0]!.id], 'ready')).statusCode).toBe(200);
+    view = await liveOk(s, 'T1', [mine.ticket]);
+    expect(view.orders[0]).toMatchObject({
+      status: 'open',
+      items: [{ kitchenStatus: 'ready' }, { kitchenStatus: 'pending' }],
+    });
+
+    // The ticket is bound to its table: another table's link ignores it.
+    expect((await liveOk(s, 'T2', [mine.ticket])).orders).toEqual([]);
+    // …and to its shop.
+    const other = await provisionShop(platform);
+    expect((await liveOk(other, 'T1', [mine.ticket])).orders).toEqual([]);
+    // A well-formed but forged ticket is ignored; a malformed one is refused.
+    const [id] = mine.ticket.split('.');
+    expect((await liveOk(s, 'T1', [`${id}.${'A'.repeat(22)}`])).orders).toEqual([]);
+    expect((await live(s, 'T1', ['not-a-ticket'])).statusCode).toBe(400);
+    expect(
+      (await live(s, 'T1', Array(GUEST_LIVE_LIMITS.ticketsMax + 1).fill(mine.ticket))).statusCode,
+    ).toBe(400);
+
+    // Orders of an earlier visit drop off (created_at is pinned, so insert an old one).
+    const old = await inTenant(platform, s.tenantId, async (c) => {
+      const { rows } = await c.query<{ id: string }>(
+        `INSERT INTO orders (tenant_id, branch_id, code, source, table_id, created_at)
+         VALUES ($1, $2, 'OLD-0001', 'qr', $3, now() - make_interval(hours => $4))
+         RETURNING id`,
+        [s.tenantId, s.branchIds[0], s.tableIds.T1, GUEST_LIVE_LIMITS.windowHours + 1],
+      );
+      return rows[0]!.id;
+    });
+    const oldTicket = new GuestTickets(ENCRYPTION_KEY).issue(s.tenantId, s.tableIds.T1!, old);
+    view = await liveOk(s, 'T1', [oldTicket, mine.ticket]);
+    expect(view.orders.map((o) => o.orderCode)).toEqual([mine.orderCode]);
+  });
+
+  it('changes the menu stamp when a dish sells out', async () => {
+    const s = await provisionShop(platform);
+    const before = (await liveOk(s, 'T1', [])).menuStamp;
+    expect(before).toBe(await menuStamp(s, 'T1'));
+    const res = await (
+      await as(s, 'kitchen')
+    ).send('PUT', `/v1/branches/${s.branchIds[0]}/menu/availability`, {
+      items: [{ kind: 'product', id: s.productIds.Espresso, available: false }],
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const after = (await liveOk(s, 'T1', [])).menuStamp;
+    expect(after).not.toBe(before);
+    expect(after).toBe(await menuStamp(s, 'T1'));
+  });
+
+  it('switches off with QR ordering', async () => {
+    const s = await provisionShop(platform);
+    const off = await (
+      await as(s, 'owner')
+    ).send('PATCH', '/v1/settings/modules/qr_ordering', { enabled: false });
+    expect(off.statusCode, off.body).toBe(200);
+    expect((await live(s, 'T1', [])).statusCode).toBe(403);
   });
 });

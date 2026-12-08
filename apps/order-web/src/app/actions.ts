@@ -2,11 +2,13 @@
 
 import {
   localeSchema,
+  publicLiveRequestSchema,
   publicOrderRequestSchema,
   qrTokenSchema,
   uuidSchema,
   voiceDraftRequestSchema,
   type PublicOrderAccepted,
+  type PublicTableLive,
   type VoiceDraftView,
 } from '@fnb/contracts';
 import { LOCALE_COOKIE, THEME_COOKIE, THEME_PREFERENCES } from '@fnb/web-kit';
@@ -124,6 +126,39 @@ export async function voiceDraftAction(
       { method: 'POST', body: body.data },
     );
     return { ok: true, draft };
+  } catch (err) {
+    if (!(err instanceof ApiProblem)) return { ok: false, reason: 'failed' };
+    if (err.status === 404) return { ok: false, reason: 'invalid_link' };
+    if (err.code === 'module_disabled') return { ok: false, reason: 'unavailable' };
+    if (err.status === 429) return { ok: false, reason: 'too_many' };
+    return { ok: false, reason: 'failed' };
+  }
+}
+
+export type LiveStatusResult =
+  | { readonly ok: true; readonly live: PublicTableLive }
+  | {
+      readonly ok: false;
+      readonly reason: Extract<
+        PlaceOrderFailure,
+        'invalid_link' | 'unavailable' | 'too_many' | 'failed'
+      >;
+    };
+
+/** Menu stamp + progress of the orders this browser placed (polled by the table page). */
+export async function liveStatusAction(
+  token: unknown,
+  tickets: unknown,
+): Promise<LiveStatusResult> {
+  const parsedToken = qrTokenSchema.safeParse(token);
+  const body = publicLiveRequestSchema.safeParse({ tickets });
+  if (!parsedToken.success || !body.success) return { ok: false, reason: 'failed' };
+  try {
+    const live = await publicApi<PublicTableLive>(`/v1/public/qr/${parsedToken.data}/live`, {
+      method: 'POST',
+      body: body.data,
+    });
+    return { ok: true, live };
   } catch (err) {
     if (!(err instanceof ApiProblem)) return { ok: false, reason: 'failed' };
     if (err.status === 404) return { ok: false, reason: 'invalid_link' };

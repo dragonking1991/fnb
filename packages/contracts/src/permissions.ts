@@ -50,6 +50,7 @@ export const PERMISSIONS = {
 
   'payout_account.manage': { module: 'vietqr', sensitive: true },
   'payment.confirm_manual_transfer': { module: 'vietqr', sensitive: true },
+  'momo.manage': { module: 'momo', sensitive: true },
 
   'shift.open': { module: 'shifts', sensitive: false },
   'shift.close': { module: 'shifts', sensitive: false },

@@ -19,6 +19,7 @@ import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
 import '../kitchen/kitchen_tickets.dart';
 import '../orders/order_cart.dart';
+import 'momo_sheet.dart';
 import 'table_bill.dart';
 import 'tables_screen.dart';
 import 'vietqr_sheet.dart';
@@ -458,6 +459,12 @@ class _BillFooter extends ConsumerWidget {
     );
   }
 
+  Future<void> _momo(BuildContext context, Translator t) async {
+    final paid = await _openSheet<int>(context, MomoSheet(target: target, bill: bill));
+    if (paid == null || !context.mounted) return;
+    _toast(context, LucideIcons.circleCheck, t(T.momoPaid, {'amount': formatVnd(t.locale, paid)}));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translatorProvider);
@@ -468,6 +475,10 @@ class _BillFooter extends ConsumerWidget {
     final canPay = bill.dueVnd > 0 && config.can(Perm.paymentCollect) && config.can(Perm.shiftOpen);
     final canVietQr =
         config.modules.contains('vietqr') &&
+        config.can(Perm.paymentCollect) &&
+        vietQrRounds(bill).isNotEmpty;
+    final canMomo =
+        config.modules.contains('momo') &&
         config.can(Perm.paymentCollect) &&
         vietQrRounds(bill).isNotEmpty;
     return Material(
@@ -533,6 +544,14 @@ class _BillFooter extends ConsumerWidget {
                         ),
                       ),
                   ],
+                ),
+              ],
+              if (canMomo) ...[
+                const SizedBox(height: FnbSpacing.s2),
+                FilledButton.tonalIcon(
+                  onPressed: () => unawaited(_momo(context, t)),
+                  icon: const Icon(LucideIcons.wallet),
+                  label: Text(t(T.momoAction)),
                 ),
               ],
             ],
