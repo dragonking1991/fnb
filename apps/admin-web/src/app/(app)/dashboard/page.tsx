@@ -4,6 +4,7 @@ import { ArrowRight, Languages, Puzzle, Receipt, TrendingUp, Users, Wallet } fro
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Icon } from '@/components/icons';
+import { SetupChecklist } from '@/components/setup-checklist';
 import { Badge, Card, PageHeader } from '@/components/ui';
 import { getAppConfig, getI18n } from '@/lib/server-context';
 
@@ -39,6 +40,7 @@ export default async function DashboardPage() {
         description={config.tenant.name}
         icon={<Icon name="layout-dashboard" className="size-6" />}
       />
+      <SetupChecklist config={config} />
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-sm font-semibold text-fg-muted">{t('dashboard.today')}</h2>
         <Badge tone="warning">{t('dashboard.sampleData')}</Badge>

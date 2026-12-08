@@ -16,6 +16,7 @@ import '../../generated/design_tokens.g.dart';
 import '../../generated/i18n.g.dart';
 import '../../generated/order_rules.g.dart';
 import '../common/widgets.dart';
+import 'draft_recovery.dart';
 import 'menu.dart';
 import 'order_draft.dart';
 import 'voice_draft.dart';
@@ -270,6 +271,7 @@ class _VoiceOrderSheetState extends ConsumerState<VoiceOrderSheet> {
               title: t(T.commonVoiceTitle),
               onClose: () => Navigator.of(context).maybePop(),
             ),
+            DraftUndoBar(target: widget.target),
             Expanded(
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(FnbSpacing.s5, 0, FnbSpacing.s5, FnbSpacing.s4),

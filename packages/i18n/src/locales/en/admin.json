@@ -1,4 +1,74 @@
 {
+  "industrySettings": {
+    "title": "Business type",
+    "hint": "Choose a preset, preview the changes, then confirm. Your data and custom text are kept.",
+    "select": "Business type",
+    "planned": "In development",
+    "preview": "Preview changes",
+    "preserved": "Business data, roles, module settings and text customizations are preserved.",
+    "notAvailable": "This business pack is not ready yet. Preview only; it cannot be enabled.",
+    "enable": "Modules to enable",
+    "disable": "Modules to hide",
+    "none": "No changes",
+    "terms": "Terminology changes",
+    "staleHint": "If settings change elsewhere, close this preview and load a fresh one before applying.",
+    "apply": "Confirm business type",
+    "saved": "Business type updated."
+  },
+  "tableScan": {
+    "action": "Scan table QR",
+    "camera": "Use camera",
+    "privacy": "Images stay on this device and are not saved.",
+    "cameraFailed": "Camera unavailable or permission denied",
+    "pasteHint": "Or paste the table QR link",
+    "lookup": "Find table",
+    "invalid": "Scan a table QR or paste a valid table link.",
+    "confirmTitle": "Open this table?",
+    "confirmHint": "Table {table} · {branch}. Nothing is ordered until you review and send.",
+    "open": "Open table",
+    "notFound": "This QR is no longer valid or belongs to another shop or branch. Check the selected branch.",
+    "failed": "Could not look up the table. Check your connection and try again."
+  },
+  "pinned": {
+    "title": "Pinned screens",
+    "customize": "Choose pinned screens",
+    "hint": "Saved in this browser for this account. Screens without access are hidden.",
+    "failed": "This browser could not save pinned screens. Check browser storage permissions and try again.",
+    "invalid": "Saved pins are damaged. Reset them to choose screens again.",
+    "reset": "Reset pins"
+  },
+  "setup": {
+    "title": "Getting started",
+    "progress": "{completed}/{total} steps complete · {percent}%",
+    "scope": "Based on saved data in branches you can access. Only steps you may manage are shown; not a certification that the shop is ready to trade.",
+    "branches": "Create a branch",
+    "branchesHint": "At least one active branch.",
+    "menu": "Build your menu",
+    "menuHint": "At least one active dish in an active category.",
+    "tables": "Set up tables and QR codes",
+    "tablesHint": "Active tables in each accessible branch; printable codes when QR ordering is on.",
+    "staff": "Invite a teammate",
+    "staffHint": "Optional for a one-person shop: add another active staff account.",
+    "payments": "Activate bank payments",
+    "paymentsHint": "A verified, live payout account selected for VietQR.",
+    "register": "Activate a register",
+    "registerHint": "Enroll an active POS device to take payments.",
+    "unavailable": "Could not check this step. Open the screen to check access and retry.",
+    "done": "Complete",
+    "pending": "Not complete"
+  },
+  "bulkResult": {
+    "partial": "{completed}/{total} items saved. No further changes were attempted.",
+    "failedItems": "Could not save this batch: {names}. Review the current list before retrying."
+  },
+  "commandPalette": {
+    "open": "Quick navigation",
+    "title": "Go to a screen",
+    "hint": "Search, use ↑/↓ to choose, Enter to open, or Esc to close.",
+    "search": "Search screens",
+    "results": "Available screens",
+    "empty": "No matching screens."
+  },
   "reports": {
     "title": "Sales reports",
     "description": "Net receipts by day, payment method and shift. Top dishes count only fully paid orders. Dates use the branch's time zone.",
@@ -121,6 +191,14 @@
     "momo": {
       "name": "MoMo wallet payments",
       "description": "Guests scan a MoMo QR with the exact amount, confirmed automatically once paid"
+    },
+    "customers": {
+      "name": "Customers",
+      "description": "Customer profiles, tags, notes and messaging consent"
+    },
+    "appointments": {
+      "name": "Appointments",
+      "description": "Branch resources, working windows and conflict-protected bookings"
     }
   },
   "settings": {
@@ -250,6 +328,19 @@
     },
     "momo": {
       "manage": "Manage MoMo account"
+    },
+    "customer": {
+      "view": "View customers",
+      "edit": "Create and edit customers",
+      "export": "Export customer data"
+    },
+    "resource": {
+      "view": "View resources and working windows",
+      "manage": "Manage resources and working windows"
+    },
+    "appointment": {
+      "view": "View appointments",
+      "edit": "Book, reschedule and update appointments"
     }
   },
   "staff": {
@@ -1206,6 +1297,106 @@
     "disableDialog": {
       "title": "Disable MoMo account {code}?",
       "description": "Waiting MoMo codes are cancelled and staff cannot make new ones until another account is ready."
+    }
+  },
+  "sharedScheduling": {
+    "nav": {
+      "customers": "Customers",
+      "resources": "Resources",
+      "appointments": "Appointments"
+    },
+    "customersHint": "Search by name without accents or by phone. Customer records are shared across this account's branches.",
+    "resourcesHint": "Manage people, rooms, chairs and equipment. A resource needs working windows before it can be booked.",
+    "appointmentsHint": "Live saved bookings, not a calendar preview. Results are paged in creation order; filter the period and refresh to see changes.",
+    "branch": "Branch",
+    "apply": "Apply filters",
+    "name": "Name",
+    "phone": "Phone",
+    "phoneHint": "Vietnamese numbers such as 0912345678 are saved as +84912345678. Other countries need a +country code.",
+    "tags": "Tags",
+    "tagsHint": "Separate with commas. Up to 20 tags, 40 characters each; duplicates are rejected.",
+    "notes": "Notes",
+    "consentLabel": "The customer has agreed to receive messages. Leave unchecked without their consent.",
+    "consented": "Messaging allowed",
+    "noConsent": "No messaging consent",
+    "consentUpdated": "Consent last changed (UTC)",
+    "searchCustomer": "Find a customer by name or phone",
+    "search": "Search",
+    "addCustomer": "Add customer",
+    "customerDetails": "Customer details",
+    "details": "View / edit",
+    "noCustomers": "No customers found. Try a different search or add a customer.",
+    "export": "Export JSON",
+    "readOnly": "You have view-only access. Changes require separate permissions.",
+    "saved": "Saved.",
+    "firstPage": "First page",
+    "nextPage": "Next page",
+    "version": "Version {version}",
+    "reloadDiscard": "Discard changes and reload",
+    "noBranch": "No accessible active branch. Ask an owner to assign a branch or create one.",
+    "timezone": "Branch timezone: {timezone}",
+    "offsetHint": "Use a full timestamp with seconds and an explicit offset, for example 2027-01-15T09:00:00+07:00 or 2027-01-15T02:00:00Z. Your device timezone is not inferred.",
+    "startsAt": "Starts at (with offset)",
+    "endsAt": "Ends at (with offset)",
+    "kind": "Resource type",
+    "kinds": {
+      "person": "Person",
+      "room": "Room",
+      "chair": "Chair",
+      "equipment": "Equipment"
+    },
+    "active": "Active",
+    "inactive": "Inactive",
+    "deactivateHint": "Deactivation keeps history. Cancel or finish booked and checked-in appointments before deactivating.",
+    "addResource": "Add resource",
+    "editResource": "Edit resource",
+    "edit": "Edit",
+    "noResources": "No resources in this branch. Add one, then define its working windows.",
+    "availability": "Working windows",
+    "windowsHint": "These are dated windows, not recurring rules. Saving replaces all windows. Up to 100 non-overlapping windows, each at most 31 days; existing active bookings must remain covered.",
+    "noWindows": "No working windows: this resource cannot accept bookings.",
+    "window": "Window {number}",
+    "addWindow": "Add window",
+    "removeWindow": "Remove window",
+    "loading": "Loading…",
+    "resource": "Resource",
+    "customer": "Customer",
+    "allResources": "All resources",
+    "refresh": "Refresh saved data",
+    "rangeHint": "Filter up to 31 days using full timestamps with explicit offsets. The initial range is today in UTC. Displayed times use the branch timezone; UTC timestamps are also shown.",
+    "invalidRange": "Enter a valid period of up to 31 days, with an explicit offset on both timestamps.",
+    "bookingPermissions": "Booking and rescheduling also need customer.view and resource.view. You can still update statuses with appointment.edit.",
+    "noAppointments": "No saved appointments in this period.",
+    "addAppointment": "Book appointment",
+    "reschedule": "Reschedule",
+    "changeStatus": "Change status",
+    "selectCustomer": "Select customer",
+    "selectResource": "Select active resource",
+    "customerSearchHint": "Shows up to 20 matching customers. Refine the name or phone to find more.",
+    "checkWindows": "Check the resource's working windows before booking:",
+    "currentStatus": "Current status",
+    "newStatus": "New status",
+    "statusHint": "No-show is allowed only after the appointment starts. Completed, cancelled and no-show appointments cannot be reopened.",
+    "statuses": {
+      "booked": "Booked",
+      "checked_in": "Checked in",
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "no_show": "No-show"
+    },
+    "errors": {
+      "stale_version": "Someone changed this record. Your changes were not saved. Discard this form and reload the latest version.",
+      "customer_phone_taken": "A customer already uses this phone number. Search for the existing record.",
+      "export_limit_exceeded": "JSON export supports at most 5,000 customers. This account exceeds that limit.",
+      "resource_name_taken": "Another resource in this branch has this name.",
+      "resource_has_appointments": "This resource still has booked or checked-in appointments. Cancel or finish them first.",
+      "availability_has_appointments": "These windows would leave an active appointment outside working hours. Keep its window or reschedule it first.",
+      "resource_inactive": "This resource is inactive. Choose an active resource.",
+      "outside_resource_availability": "The appointment must fit entirely inside one working window.",
+      "appointment_overlap": "The resource is already booked during this period. Choose another period or resource.",
+      "appointment_not_booked": "Only booked appointments can be rescheduled. Reload to see its current status.",
+      "invalid_appointment_transition": "This status change is not allowed. Reload the latest appointment.",
+      "appointment_not_started": "This appointment has not started yet and cannot be marked no-show."
     }
   }
 }

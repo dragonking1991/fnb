@@ -138,6 +138,17 @@ export interface FloorView {
   readonly tables: readonly FloorTableView[];
 }
 
+export const resolveTableQrRequestSchema = z.strictObject({
+  token: z.string().regex(/^[A-Za-z0-9_-]{22,64}$/),
+});
+
+export interface TableQrView {
+  readonly branchId: string;
+  readonly branchName: string;
+  readonly tableId: string;
+  readonly tableName: string;
+}
+
 // ---------------------------------------------------------------------------
 // Table QR codes
 // ---------------------------------------------------------------------------

@@ -19,6 +19,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:ci": "node --test tools/scripts/build-android-ci.test.mjs",
     "test:int": "turbo run test:int",
     "codegen": "turbo run codegen",
     "codegen:check": "turbo run codegen:check",

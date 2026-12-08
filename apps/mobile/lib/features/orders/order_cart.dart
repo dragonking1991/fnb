@@ -172,6 +172,24 @@ class OrderCart {
     });
   }
 
+  /// Restores a removed line in place, merging rather than replacing later edits.
+  OrderCart restore(CartLine line, int index) {
+    final key = lineKey(line.productId, line.optionIds);
+    final merged = add(
+      NewLine(
+        productId: line.productId,
+        name: line.name,
+        quantity: line.quantity,
+        note: line.note,
+        optionIds: line.optionIds,
+      ),
+    );
+    if (_lines.containsKey(key) || !merged._lines.containsKey(key)) return merged;
+    final entries = _lines.entries.toList();
+    entries.insert(index.clamp(0, entries.length), MapEntry(key, merged._lines[key]!));
+    return OrderCart._(Map.fromEntries(entries));
+  }
+
   /// Drops every line of these dishes (sold out, or gone from the menu).
   OrderCart withoutProducts(Iterable<String> productIds) {
     final remove = productIds.toSet();

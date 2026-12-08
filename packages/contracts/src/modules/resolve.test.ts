@@ -62,6 +62,21 @@ describe('checkModuleToggle', () => {
 });
 
 describe('navigation & permissions', () => {
+  it('only exposes mobile customers when both the module and view permission allow it', () => {
+    for (const surface of ['pos', 'waiter'] as const) {
+      const modules = resolveEnabledModules('standard', [{ key: 'customers', enabled: true }]);
+      expect(
+        buildNavigation(surface, modules, new Set(['customer.view'])).map((n) => n.route),
+      ).toContain('/customers');
+      expect(
+        buildNavigation(surface, modules, new Set(['customer.edit'])).map((n) => n.route),
+      ).not.toContain('/customers');
+      modules.delete('customers');
+      expect(
+        buildNavigation(surface, modules, new Set(['customer.view'])).map((n) => n.route),
+      ).not.toContain('/customers');
+    }
+  });
   const enabled = resolveEnabledModules('standard', []);
 
   it('builds a cashier POS menu without admin-only entries', () => {

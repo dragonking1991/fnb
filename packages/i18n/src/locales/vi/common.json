@@ -28,6 +28,14 @@
       "online": "Đã kết nối",
       "syncing": "Đang đồng bộ…"
     },
+    "guidance": {
+      "loadFailure": "Kiểm tra kết nối rồi tải lại màn hình. Trước khi lặp thao tác đã gửi, hãy kiểm tra kết quả.",
+      "noAccess": "Nhờ quản lý kiểm tra vai trò và quyền chi nhánh, hoặc đổi đúng chế độ thiết bị trong Cài đặt.",
+      "noTables": "Chi nhánh chưa có bàn hoạt động. Nhờ quản lý thêm hoặc bật lại bàn trên sơ đồ bàn admin, sau đó tải lại.",
+      "notFound": "Trang có thể đã đổi hoặc bạn chưa có quyền truy cập. Chọn màn hình được phép trong menu.",
+      "reload": "Tải lại màn hình",
+      "return": "Mở màn hình được phép"
+    },
     "theme": {
       "label": "Giao diện",
       "light": "Sáng",

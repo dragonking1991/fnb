@@ -8,7 +8,41 @@
       "owner": "Owner"
     },
     "switchSurface": "Switch work mode",
-    "offlineBanner": "Offline — orders are kept on this device and will sync automatically",
+    "offlineBanner": "Cannot reach the server. Retry failed actions when the connection returns.",
+    "accessibility": {
+      "title": "Device accessibility",
+      "oneHand": "One-hand mode",
+      "oneHandHint": "Move the phone workspace down within thumb reach. Full height returns while typing.",
+      "largeText": "Large text",
+      "largeTextHint": "Use at least 130% text size. Larger system text is kept."
+    },
+    "undo": {
+      "removed": "Removed {name} · undo within 5 seconds",
+      "action": "Undo",
+      "voidPending": "The void request will be sent in 5 seconds. Undo or close this sheet to cancel. Manager approval is still required.",
+      "unavailable": "Could not restore the line. The draft is full or has already changed."
+    },
+    "network": {
+      "offline": "Server unreachable",
+      "pending": "{count} kitchen sends awaiting retry",
+      "queueHint": "Kept until sign-out or app restart. Nothing retries automatically. Payments are never queued.",
+      "reviewRetry": "Open order to retry",
+      "orderPending": "No confirmed result. This kitchen send is held on this device until sign-out or restart. Retry sends the same request, not a second order. Editing is locked until the result is known."
+    },
+    "guestTotal": {
+      "title": "Show total to guest",
+      "due": "Amount due",
+      "read": "Read total aloud",
+      "stop": "Stop reading",
+      "stopFailed": "Could not stop the device voice. Mute the device and try again.",
+      "spoken": "The amount due is {amount} Vietnamese dong.",
+      "unavailable": "Could not read aloud. Check that the device has a voice for this language."
+    },
+    "pins": {
+      "title": "Pinned shortcuts",
+      "pin": "Pin this screen",
+      "unpin": "Unpin this screen"
+    },
     "printHubActive": "Print hub active",
     "noAccess": "Your account has no access to this mode yet.",
     "chooseSurface": "What will this device be used for?",

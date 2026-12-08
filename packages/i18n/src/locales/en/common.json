@@ -28,6 +28,14 @@
       "online": "Online",
       "syncing": "Syncing…"
     },
+    "guidance": {
+      "loadFailure": "Check your connection, then reload this screen. Before repeating an action you already sent, check its result.",
+      "noAccess": "Ask a manager to check your role and branch access, or switch to the correct device mode in Settings.",
+      "noTables": "There are no active tables in this branch. Ask a manager to add or reactivate tables in the admin table map, then refresh.",
+      "notFound": "This page may have moved, or you may not have access. Choose an available screen from the menu.",
+      "reload": "Reload screen",
+      "return": "Open an available screen"
+    },
     "theme": {
       "label": "Theme",
       "light": "Light",

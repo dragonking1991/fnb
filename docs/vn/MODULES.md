@@ -6,22 +6,24 @@ giao diện chỉ phản ánh lại.
 
 ## 1. Catalog hiện có
 
-| Module           | Gói      | Tắt được    | Phụ thuộc            | Điều hướng (surface:route)                                                                                                                  |
-| ---------------- | -------- | ----------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`           | core     | không (lõi) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `menu`           | core     | không (lõi) | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
-| `orders`         | core     | không (lõi) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
-| `tables`         | core     | có          | orders               | admin, pos, waiter:/tables                                                                                                                  |
-| `payments`       | core     | không (lõi) | orders               | —                                                                                                                                           |
-| `printing`       | core     | có          | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
-| `kitchen`        | standard | có          | orders               | kds:/kitchen                                                                                                                                |
-| `vietqr`         | standard | có          | payments             | admin:/settings/bank-accounts                                                                                                               |
-| `shifts`         | standard | có          | payments             | admin:/shifts · pos:/shift                                                                                                                  |
-| `reports`        | standard | có          | orders               | admin, owner:/reports                                                                                                                       |
-| `inventory`      | pro      | có          | menu                 | admin:/inventory                                                                                                                            |
-| `qr_ordering`    | pro      | có          | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
-| `einvoice`       | pro      | có          | payments             | admin:/einvoices                                                                                                                            |
-| `voice_ordering` | standard | có          | orders, menu         | — (nút micro trong màn gọi món, menu QR của khách; nút "Đọc to" ở màn bếp)                                                                  |
+| Module           | Gói      | Tắt được         | Phụ thuộc            | Điều hướng (surface:route)                                                                                                                  |
+| ---------------- | -------- | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`           | core     | không (lõi)      | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `customers`      | core     | có, mặc định tắt | —                    | admin, pos, waiter:/customers                                                                                                               |
+| `appointments`   | core     | có, mặc định tắt | customers            | admin:/resources, /appointments                                                                                                             |
+| `menu`           | core     | không (lõi)      | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
+| `orders`         | core     | không (lõi)      | menu                 | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`         | core     | có               | orders               | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`       | core     | không (lõi)      | orders               | —                                                                                                                                           |
+| `printing`       | core     | có               | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`        | standard | có               | orders               | kds:/kitchen                                                                                                                                |
+| `vietqr`         | standard | có               | payments             | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`         | standard | có               | payments             | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`        | standard | có               | orders               | admin, owner:/reports                                                                                                                       |
+| `inventory`      | pro      | có               | menu                 | admin:/inventory                                                                                                                            |
+| `qr_ordering`    | pro      | có               | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`       | pro      | có               | payments             | admin:/einvoices                                                                                                                            |
+| `voice_ordering` | standard | có               | orders, menu         | — (nút micro trong màn gọi món, menu QR của khách; nút "Đọc to" ở màn bếp)                                                                  |
 
 Quy tắc bật/tắt (`checkModuleToggle`, có test): không bật được module ngoài gói; không
 bật khi thiếu phụ thuộc; không tắt khi còn module khác phụ thuộc; không tắt module lõi.
@@ -127,10 +129,33 @@ liệt kê (`apps/admin-web/src/lib/module-switches.ts`), để không có công
 - Áp dụng ở mọi nơi: web quản trị, app (sau khi tải app-config), trang QR của khách (chỉ
   nhận các khoá `qr.*`, `common.*`). Chi tiết: [I18N.md](I18N.md).
 
-## 6. Gói ngành & thuật ngữ (đa ngành — kế hoạch)
+## 6. Gói ngành & thuật ngữ (đa ngành — triển khai từng phần)
 
-> Trạng thái: **kế hoạch**, chưa triển khai. Thiết kế: [ADR 0009](adr/0009-multi-industry.md);
+> Trạng thái: **nền tảng đã có, chưa hoàn tất gói ngành**. Thiết kế: [ADR 0009](adr/0009-multi-industry.md);
 > lộ trình: [ROADMAP.md — Giai đoạn 2B](ROADMAP.md).
+
+Đã có module tuỳ chọn `customers`, `appointments` với API và trang admin
+`/customers`, `/resources`, `/appointments`. Quyền xem/sửa/xuất khách và xem/sửa lịch,
+quản lý tài nguyên tách riêng; tài nguyên/lịch giới hạn theo chi nhánh.
+Flutter POS/Waiter đã có `/customers`: tìm kiếm phía server, 30 hồ sơ/trang, tạo/sửa
+và đồng ý nhận tin (mặc định tắt). Cần `customer.view` để mở, thêm `customer.edit`
+để lưu; tắt module thì màn bị chặn. Xung đột phiên bản giữ nội dung đang sửa,
+chỉ thay bằng bản mới khi bấm **Bỏ thay đổi và tải lại**. Có nút tải lại dữ liệu;
+chưa tự đồng bộ khách qua realtime. Xuất hồ sơ vẫn chỉ trên web, cần `customer.export`.
+Chưa có Flutter tài nguyên/lịch hẹn, sổ thu chi chung, nhắc hẹn, báo tin và cổng đặt lịch.
+
+Tại **Tính năng → Loại hình kinh doanh**, người có `settings.manage` có thể chọn gói và
+**Xem trước** module/thuật ngữ đổi. API:
+
+- `GET /v1/settings/industries`: ngành hiện tại, phiên bản và catalog.
+- `POST /v1/settings/industry/preview` với `{ industryKey }`: bản xem trước.
+- `PUT /v1/settings/industry` với `{ industryKey, configVersion, currentPassword? }`:
+  nhập lại mật khẩu theo cơ chế step-up, kiểm phiên bản và ghi audit.
+
+Gói `planned` chỉ xem trước, **không thể bật**. Đổi ngành không xoá dữ liệu hay ghi đè cấu
+hình module, vai trò hoặc chữ tuỳ chỉnh. Việc chọn ngành khi đăng ký, preset cấu hình/nav/
+vai trò/dữ liệu mẫu và các module đặc thù vẫn thuộc kế hoạch bên dưới; xem
+[KL-13, KL-21, KL-22](KNOWN_LIMITATIONS.md).
 
 - Catalog chia 3 tầng: `core` (nền tảng), `shared` (dùng mọi ngành: `customers`,
   `appointments`, `cashbook`, `reminders`, `messaging`, `shifts`, `reports`) và `vertical`

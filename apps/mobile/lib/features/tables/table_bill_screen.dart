@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/session.dart';
 import '../../core/config/app_config.dart';
+import '../../core/feedback/success_feedback.dart';
 import '../../core/format/money.dart';
 import '../../core/i18n/translator.dart';
 import '../../core/network/api_problem.dart';
@@ -19,6 +20,7 @@ import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
 import '../kitchen/kitchen_tickets.dart';
 import '../orders/order_cart.dart';
+import 'guest_total_screen.dart';
 import 'momo_sheet.dart';
 import 'table_bill.dart';
 import 'tables_screen.dart';
@@ -92,6 +94,13 @@ class TableBillScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(t(T.billTitle, {'table': loaded?.tableName ?? ''})),
         actions: [
+          if (loaded != null)
+            IconButton(
+              tooltip: t('pos.guestTotal.title'),
+              icon: const Icon(LucideIcons.maximize),
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => GuestTotalScreen(target: _target))),
+            ),
           if (loaded != null &&
               loaded.payableRounds.isNotEmpty &&
               config.modules.contains('printing') &&
@@ -581,9 +590,12 @@ class _SumRow extends ConsumerWidget {
     return Row(
       children: [
         Expanded(child: Text(label, style: style)),
-        Text(
-          amount < 0 ? '−${formatVnd(t.locale, -amount)}' : formatVnd(t.locale, amount),
-          style: style,
+        Flexible(
+          child: Text(
+            amount < 0 ? '−${formatVnd(t.locale, -amount)}' : formatVnd(t.locale, amount),
+            style: style,
+            textAlign: TextAlign.end,
+          ),
         ),
       ],
     );
@@ -809,12 +821,14 @@ class _VoidSheetState extends ConsumerState<_VoidSheet> with _BillRequest {
   final _reason = TextEditingController();
   final _username = TextEditingController();
   final _password = TextEditingController();
+  Timer? _pendingVoid;
 
   @override
   BillTarget get target => widget.target;
 
   @override
   void dispose() {
+    _pendingVoid?.cancel();
     _reason.dispose();
     _username.dispose();
     _password.dispose();
@@ -822,15 +836,31 @@ class _VoidSheetState extends ConsumerState<_VoidSheet> with _BillRequest {
   }
 
   Future<void> _submit() async {
+    if (busy || _pendingVoid != null) return;
     final t = ref.read(translatorProvider);
     final reason = _reason.text.trim();
     if (reason.isEmpty || _username.text.trim().isEmpty || _password.text.isEmpty) {
       fail(t(T.errorsValidationFailed));
       return;
     }
+    setState(() {
+      error = null;
+      _pendingVoid = Timer(const Duration(seconds: 5), () {
+        setState(() => _pendingVoid = null);
+        unawaited(_applyVoid());
+      });
+    });
+  }
+
+  void _undoVoid() {
+    _pendingVoid?.cancel();
+    setState(() => _pendingVoid = null);
+  }
+
+  Future<void> _applyVoid() async {
     final result = await send('orders/${widget.round.id}/items/${widget.line.id}/void', {
       'version': widget.round.version,
-      'reason': reason,
+      'reason': _reason.text.trim(),
       'approval': _approval(_username, _password),
     });
     if (result != null && mounted) Navigator.of(context).pop(true);
@@ -840,6 +870,7 @@ class _VoidSheetState extends ConsumerState<_VoidSheet> with _BillRequest {
   Widget build(BuildContext context) {
     final t = ref.watch(translatorProvider);
     final line = widget.line;
+    final waiting = _pendingVoid != null;
     return _ActionSheet(
       icon: LucideIcons.ban,
       title: t(T.billVoidTitle, {'name': line.name}),
@@ -850,9 +881,13 @@ class _VoidSheetState extends ConsumerState<_VoidSheet> with _BillRequest {
           backgroundColor: context.palette.danger,
           foregroundColor: context.palette.onDanger,
         ),
-        onPressed: busy ? null : () => unawaited(_submit()),
-        icon: const Icon(LucideIcons.ban),
-        label: Text(t(T.ordersVoidItem)),
+        onPressed: busy
+            ? null
+            : waiting
+            ? _undoVoid
+            : () => unawaited(_submit()),
+        icon: Icon(waiting ? LucideIcons.undo2 : LucideIcons.ban),
+        label: Text(t(waiting ? 'pos.undo.action' : T.ordersVoidItem)),
       ),
       children: [
         Text(
@@ -860,9 +895,13 @@ class _VoidSheetState extends ConsumerState<_VoidSheet> with _BillRequest {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: FnbSpacing.s3),
+        if (waiting) ...[
+          Notice(tone: FnbTone.warning, text: t('pos.undo.voidPending')),
+          const SizedBox(height: FnbSpacing.s3),
+        ],
         TextField(
           controller: _reason,
-          enabled: !busy,
+          enabled: !busy && !waiting,
           maxLength: _reasonMax,
           textInputAction: TextInputAction.next,
           decoration: InputDecoration(
@@ -874,7 +913,7 @@ class _VoidSheetState extends ConsumerState<_VoidSheet> with _BillRequest {
         _ApprovalFields(
           username: _username,
           password: _password,
-          enabled: !busy,
+          enabled: !busy && !waiting,
           onChanged: () => setState(edited),
         ),
       ],
@@ -1261,7 +1300,9 @@ class _PaySheetState extends ConsumerState<_PaySheet> with _BillRequest {
     });
     if (result == null || !mounted) return;
     try {
-      Navigator.of(context).pop(_PaymentResult.fromJson(result));
+      final paid = _PaymentResult.fromJson(result);
+      successFeedback();
+      Navigator.of(context).pop(paid);
     } on FormatException {
       // Recorded, but the reply was unexpected: the bill reloads either way.
       Navigator.of(context).pop();

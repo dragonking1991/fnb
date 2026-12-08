@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../env.dart';
 import '../network/api_client.dart';
 import '../network/api_problem.dart';
+import '../network/pending_orders.dart';
 import 'device_identity.dart';
 import 'token_store.dart';
 
@@ -89,8 +90,12 @@ class SessionController extends AsyncNotifier<SessionState> {
       // Already revoked or offline: forgetting the tokens locally is enough.
     }
     await ref.read(tokenStoreProvider).clear();
+    ref.read(pendingOrdersProvider.notifier).clear();
     state = const AsyncData(SignedOut());
   }
 
-  void sessionEnded() => state = const AsyncData(SignedOut(expired: true));
+  void sessionEnded() {
+    ref.read(pendingOrdersProvider.notifier).clear();
+    state = const AsyncData(SignedOut(expired: true));
+  }
 }

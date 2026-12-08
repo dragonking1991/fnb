@@ -3,11 +3,15 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/session.dart';
+import '../../core/feedback/success_feedback.dart';
 import '../../core/i18n/translator.dart';
 import '../../core/network/api_problem.dart';
+import '../../core/network/pending_orders.dart';
 import '../../generated/i18n.g.dart';
 import '../../generated/order_rules.g.dart';
 import '../tables/table_bill.dart';
+import '../tables/tables_screen.dart';
+import 'draft_recovery.dart';
 import 'frequent_items.dart';
 import 'menu.dart';
 import 'order_cart.dart';
@@ -25,7 +29,7 @@ final class OfflineFailure extends OrderFailure {
   const OfflineFailure();
 
   @override
-  String describe(Translator t) => t(T.ordersSendFailed);
+  String describe(Translator t) => t('pos.network.orderPending');
 }
 
 /// These dishes sold out and were taken off the order; nothing was sent.
@@ -81,6 +85,7 @@ class OrderDraft {
     this.sending = false,
     this.failure,
     this.sentCode,
+    this.awaitingRetry = false,
   });
 
   final OrderCart cart;
@@ -90,6 +95,8 @@ class OrderDraft {
 
   /// Set by the state right after a send succeeded: the new order's code.
   final String? sentCode;
+  final bool awaitingRetry;
+  bool get locked => sending || awaitingRetry;
 
   /// Nothing would be lost by leaving.
   bool get isBlank => cart.isEmpty && voice.isEmpty;
@@ -125,7 +132,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
   /// in flight).
   bool addDish(NewLine line) {
     final draft = state;
-    if (draft.sending) return false;
+    if (draft.locked) return false;
     final cart = draft.cart.add(line);
     if (identical(cart, draft.cart)) return false;
     state = OrderDraft(cart: cart, voice: draft.voice);
@@ -135,7 +142,18 @@ class OrderDraftController extends Notifier<OrderDraft> {
   /// New quantity for the line [key]; 0 or less removes it.
   void setQuantity(String key, int quantity) {
     final draft = state;
-    if (draft.sending) return;
+    if (draft.locked) return;
+    final removed = draft.cart[key];
+    if (quantity <= 0 && removed != null) {
+      final index = draft.cart.keys.toList().indexOf(key);
+      ref.read(draftRecoveryProvider(target).notifier).remember(removed.name, () {
+        if (!ref.mounted || state.locked) return false;
+        final restored = state.cart.restore(removed, index);
+        if (identical(restored, state.cart)) return false;
+        state = OrderDraft(cart: restored, voice: state.voice);
+        return true;
+      });
+    }
     state = OrderDraft(cart: draft.cart.withQuantity(key, quantity), voice: draft.voice);
   }
 
@@ -143,13 +161,13 @@ class OrderDraftController extends Notifier<OrderDraft> {
   /// joins the line that already has them.
   void changeOptions(String key, List<String> optionIds, int quantity) {
     final draft = state;
-    if (draft.sending) return;
+    if (draft.locked) return;
     state = OrderDraft(cart: draft.cart.withOptions(key, optionIds, quantity), voice: draft.voice);
   }
 
   void setNote(String key, String note) {
     final draft = state;
-    if (draft.sending) return;
+    if (draft.locked) return;
     state = OrderDraft(
       cart: draft.cart.withNote(key, note),
       voice: draft.voice,
@@ -159,7 +177,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
 
   void clearFailure() {
     final draft = state;
-    if (draft.failure == null) return;
+    if (draft.failure == null || draft.awaitingRetry) return;
     state = OrderDraft(cart: draft.cart, voice: draft.voice, sending: draft.sending);
   }
 
@@ -168,6 +186,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
   /// False when the review list was already full and lines were dropped.
   bool appendVoice(Iterable<VoiceDraftLine> lines, {required bool unsure, required Menu menu}) {
     final draft = state;
+    if (draft.locked) return false;
     final found = [
       for (final line in lines)
         if (menu.isAvailable(line.product.productId))
@@ -196,6 +215,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
 
   void updateVoice(int key, VoiceLine Function(VoiceLine line) change) {
     final draft = state;
+    if (draft.locked) return;
     state = OrderDraft(
       cart: draft.cart,
       voice: [for (final line in draft.voice) line.key == key ? change(line) : line],
@@ -206,6 +226,17 @@ class OrderDraftController extends Notifier<OrderDraft> {
 
   void removeVoice(int key) {
     final draft = state;
+    if (draft.locked) return;
+    final index = draft.voice.indexWhere((line) => line.key == key);
+    if (index < 0) return;
+    final removed = draft.voice[index];
+    ref.read(draftRecoveryProvider(target).notifier).remember(removed.product.name, () {
+      if (!ref.mounted || state.locked || state.voice.length >= OrderLimits.itemsMax) return false;
+      final voice = [...state.voice];
+      voice.insert(index.clamp(0, voice.length), removed);
+      state = OrderDraft(cart: state.cart, voice: voice);
+      return true;
+    });
     state = OrderDraft(
       cart: draft.cart,
       voice: [
@@ -223,7 +254,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
   /// dishes added, or why none were.
   ({int added, OrderFailure? failure}) addVoice(Menu menu) {
     final draft = state;
-    if (draft.sending || draft.voice.isEmpty) return (added: 0, failure: null);
+    if (draft.locked || draft.voice.isEmpty) return (added: 0, failure: null);
     final onMenu = [
       for (final line in draft.voice)
         if (menu.product(line.product.productId) case final product? when product.available)
@@ -257,7 +288,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
   ({int added, OrderFailure? failure}) repeatRound(BillRound round, Menu menu) {
     final draft = state;
     final lines = round.liveLines;
-    if (draft.sending || lines.isEmpty) return (added: 0, failure: null);
+    if (draft.locked || lines.isEmpty) return (added: 0, failure: null);
     final onMenu = [
       for (final line in lines)
         if (line.productId case final id?)
@@ -291,7 +322,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
       for (final id in draft.cart.productIds)
         if (!menu.isAvailable(id)) id,
     ];
-    if (gone.isNotEmpty) {
+    if (!draft.awaitingRetry && gone.isNotEmpty) {
       state = OrderDraft(
         cart: draft.cart.withoutProducts(gone),
         voice: draft.voice,
@@ -299,7 +330,8 @@ class OrderDraftController extends Notifier<OrderDraft> {
       );
       return null;
     }
-    if (draft.cart.lines.any((entry) => optionProblems(menu, entry.value).isNotEmpty)) {
+    if (!draft.awaitingRetry &&
+        draft.cart.lines.any((entry) => optionProblems(menu, entry.value).isNotEmpty)) {
       state = OrderDraft(
         cart: draft.cart,
         voice: draft.voice,
@@ -315,6 +347,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
         ? previous
         : (fingerprint: fingerprint, key: newIdempotencyKey());
     _attempt = attempt;
+    ref.read(draftRecoveryProvider(target).notifier).clear();
     state = OrderDraft(cart: draft.cart, voice: draft.voice, sending: true);
 
     try {
@@ -323,6 +356,11 @@ class OrderDraftController extends Notifier<OrderDraft> {
           .post('/v1/branches/${target.branchId}/orders', body: body, idempotencyKey: attempt.key);
       if (!ref.mounted) return null;
       _attempt = null;
+      ref.read(pendingOrdersProvider.notifier).remove(target.branchId, target.tableId);
+      ref
+        ..invalidate(tablesProvider(target.branchId))
+        ..invalidate(tableBillProvider(target));
+      successFeedback();
       ref.read(frequentItemsProvider.notifier).record(draft.cart.productIds);
       final code = json is Map<String, Object?> ? json['code'] : null;
       final sent = code is String ? code : '';
@@ -330,10 +368,15 @@ class OrderDraftController extends Notifier<OrderDraft> {
       return sent;
     } on ApiProblem catch (problem) {
       if (!ref.mounted) return null;
-      state = _rejected(problem);
+      if (problem.status >= 500 || problem.code == 'idempotency_conflict') {
+        _holdForRetry();
+      } else {
+        ref.read(pendingOrdersProvider.notifier).remove(target.branchId, target.tableId);
+        state = _rejected(problem);
+      }
     } on NetworkFailure {
       if (!ref.mounted) return null;
-      state = OrderDraft(cart: state.cart, voice: state.voice, failure: const OfflineFailure());
+      _holdForRetry();
     } finally {
       // Anything unexpected still ends the send, so the order can be retried.
       if (ref.mounted && state.sending) {
@@ -345,6 +388,33 @@ class OrderDraftController extends Notifier<OrderDraft> {
       }
     }
     return null;
+  }
+
+  void _holdForRetry() {
+    final link = ref.keepAlive();
+    final queue = ref.read(pendingOrdersProvider.notifier);
+    if (queue.contains(target.branchId, target.tableId)) {
+      link.close();
+    } else {
+      queue.add(
+        PendingOrder(
+          branchId: target.branchId,
+          tableId: target.tableId,
+          release: link.close,
+          discard: () {
+            _attempt = null;
+            link.close();
+            if (ref.mounted) ref.invalidateSelf();
+          },
+        ),
+      );
+    }
+    state = OrderDraft(
+      cart: state.cart,
+      voice: state.voice,
+      failure: const OfflineFailure(),
+      awaitingRetry: true,
+    );
   }
 
   OrderDraft _rejected(ApiProblem problem) {
@@ -377,6 +447,6 @@ class OrderDraftController extends Notifier<OrderDraft> {
   }
 }
 
-/// One draft per table, dropped when the composer closes.
+/// One draft per table; failed sends remain until resolved or sign-out.
 final orderDraftProvider = NotifierProvider.autoDispose
     .family<OrderDraftController, OrderDraft, OrderTarget>(OrderDraftController.new);

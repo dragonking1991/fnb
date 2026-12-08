@@ -164,7 +164,22 @@ export function SoldOutManager({
     if (filter === 'sold-out') setKept((ids) => new Set([...ids, ...items.map((i) => i.id)]));
     let restored = 0;
     for (const run of chunks(items, MENU_LIMITS.itemsPerUpdate)) {
-      if (!(await save(run))) break;
+      if (!(await save(run))) {
+        const names = new Map([...outProducts, ...outOptions].map((item) => [item.id, item.name]));
+        setNotice(null);
+        setError((message) =>
+          [
+            message,
+            t('bulkResult.partial', { completed: restored, total: items.length }),
+            t('bulkResult.failedItems', {
+              names: run.map((item) => names.get(item.id) ?? item.id).join(', '),
+            }),
+          ]
+            .filter(Boolean)
+            .join(' '),
+        );
+        break;
+      }
       restored += run.length;
     }
     setRestoring(false);
@@ -285,6 +300,7 @@ export function SoldOutManager({
                 variant="secondary"
                 className="min-h-9 self-start px-3 lg:self-auto"
                 onClick={() => setConfirming(true)}
+                disabled={pending.size > 0}
                 busy={restoring}
               >
                 <RotateCcw className="size-4" aria-hidden="true" />

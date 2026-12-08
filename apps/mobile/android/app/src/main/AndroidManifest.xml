@@ -4,6 +4,8 @@
     <!-- Voice ordering: asked at runtime on the first tap of the microphone.
          No Bluetooth permissions: the recogniser runs with androidNoBluetooth. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
     <!-- allowBackup=false: secure-storage keys must never leave the device via
          cloud/adb backups. networkSecurityConfig: TLS only, system CAs only. -->

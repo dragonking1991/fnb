@@ -24,6 +24,13 @@ export const PERMISSIONS = {
   'module.configure': { module: 'core', sensitive: true },
   'text.customize': { module: 'core', sensitive: false },
   'audit.view': { module: 'core', sensitive: false },
+  'customer.view': { module: 'customers', sensitive: false },
+  'customer.edit': { module: 'customers', sensitive: false },
+  'customer.export': { module: 'customers', sensitive: true },
+  'resource.view': { module: 'appointments', sensitive: false },
+  'resource.manage': { module: 'appointments', sensitive: false },
+  'appointment.view': { module: 'appointments', sensitive: false },
+  'appointment.edit': { module: 'appointments', sensitive: false },
 
   'menu.view': { module: 'menu', sensitive: false },
   'menu.manage': { module: 'menu', sensitive: false },

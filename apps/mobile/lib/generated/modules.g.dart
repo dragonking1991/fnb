@@ -23,7 +23,9 @@ abstract final class ModuleKeys {
   static const String einvoice = 'einvoice';
   static const String voiceOrdering = 'voice_ordering';
   static const String momo = 'momo';
-  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering', 'momo'];
+  static const String customers = 'customers';
+  static const String appointments = 'appointments';
+  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering', 'momo', 'customers', 'appointments'];
 }
 
 class NavEntryDef {
@@ -73,6 +75,37 @@ class ModuleDef {
 }
 
 const List<ModuleDef> kModuleCatalog = [
+  ModuleDef(
+    key: 'customers',
+    layer: 'shared',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: [],
+    icon: 'users',
+    labelKey: 'modules.customers.name',
+    descriptionKey: 'modules.customers.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.pos, route: '/customers', labelKey: 'sharedScheduling.nav.customers', icon: 'users', requires: 'customer.view', order: 310),
+      NavEntryDef(surface: AppSurface.waiter, route: '/customers', labelKey: 'sharedScheduling.nav.customers', icon: 'users', requires: 'customer.view', order: 310),
+      NavEntryDef(surface: AppSurface.admin, route: '/customers', labelKey: 'sharedScheduling.nav.customers', icon: 'users', requires: 'customer.view', order: 310),
+    ],
+  ),
+  ModuleDef(
+    key: 'appointments',
+    layer: 'shared',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['customers'],
+    icon: 'clock',
+    labelKey: 'modules.appointments.name',
+    descriptionKey: 'modules.appointments.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
+      NavEntryDef(surface: AppSurface.admin, route: '/resources', labelKey: 'sharedScheduling.nav.resources', icon: 'layout-grid', requires: 'resource.view', order: 330),
+    ],
+  ),
   ModuleDef(
     key: 'core',
     layer: 'core',

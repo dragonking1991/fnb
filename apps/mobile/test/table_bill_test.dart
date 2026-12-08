@@ -1,13 +1,16 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fnb_mobile/core/auth/session.dart';
 import 'package:fnb_mobile/core/auth/token_store.dart';
 import 'package:fnb_mobile/core/config/app_config.dart';
 import 'package:fnb_mobile/core/network/api_client.dart';
+import 'package:fnb_mobile/core/network/pending_orders.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
 import 'package:fnb_mobile/core/realtime/realtime_client.dart';
+import 'package:fnb_mobile/core/speech/speaker.dart';
 import 'package:fnb_mobile/core/theme/app_theme.dart';
 import 'package:fnb_mobile/features/tables/momo_sheet.dart';
 import 'package:fnb_mobile/features/tables/table_bill.dart';
@@ -119,6 +122,29 @@ Map<String, Object?> _bill({int version = 2}) => {
 
 typedef _Post = ({String path, Map<String, Object?> body, String? key});
 
+class _RecordingSpeaker implements Speaker {
+  @override
+  final ValueNotifier<bool> speaking = ValueNotifier(false);
+  final readings = <({String text, String locale})>[];
+  bool available = true;
+  bool stopFails = false;
+  int stops = 0;
+
+  @override
+  Future<bool> speak(String text, {required String locale}) async {
+    readings.add((text: text, locale: locale));
+    speaking.value = available;
+    return available;
+  }
+
+  @override
+  Future<void> stop() async {
+    stops++;
+    if (stopFails) throw Exception('Device stop failed');
+    speaking.value = false;
+  }
+}
+
 Future<ProviderContainer> _pump(
   WidgetTester tester, {
   required Set<String> permissions,
@@ -127,6 +153,7 @@ Future<ProviderContainer> _pump(
   Map<String, Object?> Function()? bill,
   Set<String> modules = const {'tables'},
   RealtimeClient? realtime,
+  Speaker? speaker,
 }) async {
   tester.view
     ..physicalSize = const Size(1080, 2400)
@@ -146,6 +173,7 @@ Future<ProviderContainer> _pump(
   });
   final container = ProviderContainer(
     overrides: [
+      if (speaker != null) speakerProvider.overrideWithValue(speaker),
       preferencesProvider.overrideWith(_English.new),
       realtimeProvider.overrideWithValue(realtime),
       appConfigProvider.overrideWith(
@@ -227,6 +255,100 @@ RealtimeClient _realtime() {
 }
 
 void main() {
+  testWidgets('guest total explicitly reports a device voice stop failure', (tester) async {
+    final speaker = _RecordingSpeaker();
+    await _pump(
+      tester,
+      permissions: _cashier,
+      onPost: (_) => throw StateError('guest total must not send payments'),
+      speaker: speaker,
+    );
+    await tester.tap(find.byTooltip('Show total to guest'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read total aloud'));
+    await tester.pumpAndSettle();
+    speaker.stopFails = true;
+    await tester.tap(find.text('Stop reading'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not stop the device voice'), findsOneWidget);
+    speaker.stopFails = false;
+  });
+
+  testWidgets(
+    'guest total reads the current amount, stops on bill changes and reports missing voices',
+    (tester) async {
+      var due = 100000;
+      final speaker = _RecordingSpeaker();
+      final container = await _pump(
+        tester,
+        permissions: _cashier,
+        onPost: (_) => throw StateError('guest total must not send payments'),
+        bill: () => _bill()..['dueVnd'] = due,
+        speaker: speaker,
+      );
+      await tester.tap(find.byTooltip('Show total to guest'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('guest-total-amount'))).data,
+        '₫100,000',
+      );
+      await tester.tap(find.text('Read total aloud'));
+      await tester.pumpAndSettle();
+      expect(speaker.readings.single, (
+        text: 'The amount due is 100000 Vietnamese dong.',
+        locale: 'en-US',
+      ));
+      expect(find.text('Stop reading'), findsOneWidget);
+      due = 40000;
+      container.invalidate(tableBillProvider((branchId: _branch, tableId: _table)));
+      await container.read(tableBillProvider((branchId: _branch, tableId: _table)).future);
+      await tester.pumpAndSettle();
+      expect(speaker.speaking.value, isFalse);
+      expect(tester.widget<Text>(find.byKey(const ValueKey('guest-total-amount'))).data, '₫40,000');
+      speaker.available = false;
+      await tester.tap(find.text('Read total aloud'));
+      await tester.pumpAndSettle();
+      expect(speaker.readings.last.text, contains('40000'));
+      expect(find.textContaining('Could not read aloud'), findsOneWidget);
+      final before = speaker.stops;
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(speaker.stops, greaterThan(before));
+    },
+  );
+
+  testWidgets(
+    'payments are never queued or retried automatically; an explicit retry keeps its key',
+    (tester) async {
+      final posts = <_Post>[];
+      final container = await _pump(
+        tester,
+        permissions: _cashier,
+        onPost: (post) {
+          posts.add(post);
+          throw http.ClientException('offline');
+        },
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Take payment'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Cash received'), '100000');
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is FilledButton && w.onPressed != null).last,
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 30));
+      expect(posts, hasLength(1));
+      expect(container.read(pendingOrdersProvider), isEmpty);
+      await tester.tap(
+        find.byWidgetPredicate((w) => w is FilledButton && w.onPressed != null).last,
+      );
+      await tester.pumpAndSettle();
+      expect(posts, hasLength(2));
+      expect(posts.last.key, posts.first.key);
+      expect(posts.last.body, posts.first.body);
+    },
+  );
+
   test('the snapshot names payable rounds only; options count in each unit', () {
     final bill = TableBill.fromJson(_bill());
     expect(bill.snapshot, [
@@ -246,6 +368,19 @@ void main() {
   });
 
   testWidgets('takes a partial cash tender against the rounds on screen', (tester) async {
+    var haptics = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'HapticFeedback.vibrate') haptics++;
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     final posts = <_Post>[];
     await _pump(
       tester,
@@ -289,6 +424,38 @@ void main() {
       'receivedCashVnd': 100000,
     });
     expect(find.textContaining('Remaining'), findsOneWidget);
+    expect(haptics, 1);
+  });
+
+  testWidgets('void waits five seconds and undo or closing prevents any request', (tester) async {
+    final posts = <_Post>[];
+    await _pump(
+      tester,
+      permissions: _cashier,
+      onPost: (post) {
+        posts.add(post);
+        return http.Response('{}', 200);
+      },
+    );
+    await tester.tap(find.byTooltip('Void · Latte'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Void reason'), 'Wrong dish');
+    await tester.enterText(find.widgetWithText(TextField, 'Approver username'), 'manager');
+    await tester.enterText(find.widgetWithText(TextField, 'Approver password'), 'approved');
+    await tester.tap(find.widgetWithText(FilledButton, 'Void item'));
+    await tester.pump(const Duration(milliseconds: 4999));
+    expect(posts, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Undo'));
+    await tester.pump(const Duration(seconds: 6));
+    expect(posts, isEmpty);
+    expect(find.text('Void reason'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Void item'));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 6));
+    expect(posts, isEmpty);
+    expect(find.text('Void reason'), findsNothing);
   });
 
   testWidgets('a wrong approver password is shown in the sheet; a corrected one voids', (
@@ -311,11 +478,13 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Approver username'), ' Manager ');
     await tester.enterText(find.widgetWithText(TextField, 'Approver password'), 'wrong');
     await tester.tap(find.widgetWithText(FilledButton, 'Void item'));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
     expect(find.text('The approver’s username or password is incorrect.'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextField, 'Approver password'), 'right');
     await tester.tap(find.widgetWithText(FilledButton, 'Void item'));
+    await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
 
     expect(posts, hasLength(2));

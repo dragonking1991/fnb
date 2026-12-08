@@ -1,4 +1,74 @@
 {
+  "industrySettings": {
+    "title": "Ngành kinh doanh",
+    "hint": "Chọn gói ngành, xem trước thay đổi rồi xác nhận. Giữ nguyên dữ liệu và văn bản đã tuỳ chỉnh.",
+    "select": "Ngành kinh doanh",
+    "planned": "Đang phát triển",
+    "preview": "Xem trước thay đổi",
+    "preserved": "Giữ nguyên dữ liệu nghiệp vụ, vai trò, cài đặt module và văn bản tuỳ chỉnh.",
+    "notAvailable": "Gói ngành này chưa sẵn sàng. Chỉ xem trước, chưa thể kích hoạt.",
+    "enable": "Module sẽ bật",
+    "disable": "Module sẽ ẩn",
+    "none": "Không thay đổi",
+    "terms": "Thay đổi thuật ngữ",
+    "staleHint": "Nếu cài đặt đổi trên máy khác, đóng và tải lại bản xem trước trước khi áp dụng.",
+    "apply": "Xác nhận ngành",
+    "saved": "Đã cập nhật ngành kinh doanh."
+  },
+  "tableScan": {
+    "action": "Quét QR mở bàn",
+    "camera": "Dùng camera",
+    "privacy": "Hình ảnh chỉ xử lý trên máy, không lưu lại.",
+    "cameraFailed": "Camera không dùng được hoặc chưa được cấp quyền",
+    "pasteHint": "Hoặc dán đường dẫn QR của bàn",
+    "lookup": "Tìm bàn",
+    "invalid": "Quét QR bàn hoặc dán đường dẫn bàn hợp lệ.",
+    "confirmTitle": "Mở đúng bàn này?",
+    "confirmHint": "Bàn {table} · {branch}. Chưa gọi món cho đến khi bạn kiểm tra và bấm gửi.",
+    "open": "Mở bàn",
+    "notFound": "QR đã vô hiệu hoặc thuộc quán/chi nhánh khác. Kiểm tra chi nhánh đang chọn.",
+    "failed": "Chưa tìm được bàn. Kiểm tra kết nối rồi thử lại."
+  },
+  "pinned": {
+    "title": "Màn hình đã ghim",
+    "customize": "Chọn màn hình ghim",
+    "hint": "Lưu trên trình duyệt này cho tài khoản hiện tại. Mục mất quyền sẽ tự ẩn.",
+    "failed": "Trình duyệt không lưu được màn hình ghim. Kiểm tra quyền lưu trữ rồi thử lại.",
+    "invalid": "Dữ liệu ghim đã hỏng. Đặt lại để chọn màn hình mới.",
+    "reset": "Đặt lại ghim"
+  },
+  "setup": {
+    "title": "Thiết lập ban đầu",
+    "progress": "Đã xong {completed}/{total} bước · {percent}%",
+    "scope": "Dựa trên dữ liệu đã lưu ở chi nhánh bạn được truy cập. Chỉ hiện bước bạn được quản lý; không phải chứng nhận quán đã sẵn sàng kinh doanh.",
+    "branches": "Tạo chi nhánh",
+    "branchesHint": "Có ít nhất một chi nhánh đang hoạt động.",
+    "menu": "Tạo thực đơn",
+    "menuHint": "Có ít nhất một món đang bán trong danh mục đang dùng.",
+    "tables": "Thiết lập bàn và QR",
+    "tablesHint": "Mỗi chi nhánh được truy cập có bàn hoạt động; in lại được QR nếu bật gọi món QR.",
+    "staff": "Thêm đồng đội",
+    "staffHint": "Tuỳ chọn với quán một người: thêm một tài khoản nhân viên hoạt động.",
+    "payments": "Kích hoạt thanh toán ngân hàng",
+    "paymentsHint": "Có tài khoản nhận tiền đã duyệt, đang dùng được cho VietQR.",
+    "register": "Kích hoạt máy POS",
+    "registerHint": "Ghép một máy POS hoạt động để thu tiền.",
+    "unavailable": "Chưa kiểm tra được bước này. Mở màn hình để kiểm tra quyền và thử lại.",
+    "done": "Hoàn tất",
+    "pending": "Chưa hoàn tất"
+  },
+  "bulkResult": {
+    "partial": "Đã lưu {completed}/{total} mục. Chưa thực hiện các thay đổi còn lại.",
+    "failedItems": "Không lưu được nhóm mục: {names}. Kiểm tra danh sách hiện tại trước khi thử lại."
+  },
+  "commandPalette": {
+    "open": "Điều hướng nhanh",
+    "title": "Mở màn hình",
+    "hint": "Tìm kiếm, dùng ↑/↓ để chọn, Enter để mở hoặc Esc để đóng.",
+    "search": "Tìm màn hình",
+    "results": "Màn hình được phép truy cập",
+    "empty": "Không tìm thấy màn hình phù hợp."
+  },
   "reports": {
     "title": "Báo cáo bán hàng",
     "description": "Tiền thực thu theo ngày, phương thức và ca. Món bán chạy chỉ tính đơn đã thanh toán đủ. Ngày tính theo múi giờ chi nhánh.",
@@ -121,6 +191,14 @@
     "momo": {
       "name": "Thanh toán ví MoMo",
       "description": "Khách quét QR MoMo đúng số tiền, tự xác nhận khi thanh toán xong"
+    },
+    "customers": {
+      "name": "Khách hàng",
+      "description": "Hồ sơ khách, nhãn, ghi chú và đồng ý nhận tin"
+    },
+    "appointments": {
+      "name": "Lịch hẹn",
+      "description": "Tài nguyên, khung giờ làm và đặt lịch chống trùng theo chi nhánh"
     }
   },
   "settings": {
@@ -250,6 +328,19 @@
     },
     "momo": {
       "manage": "Quản lý tài khoản MoMo"
+    },
+    "customer": {
+      "view": "Xem khách hàng",
+      "edit": "Tạo và sửa khách hàng",
+      "export": "Xuất dữ liệu khách hàng"
+    },
+    "resource": {
+      "view": "Xem tài nguyên và khung giờ làm",
+      "manage": "Quản lý tài nguyên và khung giờ làm"
+    },
+    "appointment": {
+      "view": "Xem lịch hẹn",
+      "edit": "Đặt, dời và cập nhật lịch hẹn"
     }
   },
   "staff": {
@@ -1206,6 +1297,106 @@
     "disableDialog": {
       "title": "Tắt tài khoản MoMo {code}?",
       "description": "Mã MoMo đang chờ sẽ bị huỷ và nhân viên không tạo được mã mới cho tới khi có tài khoản khác."
+    }
+  },
+  "sharedScheduling": {
+    "nav": {
+      "customers": "Khách hàng",
+      "resources": "Tài nguyên",
+      "appointments": "Lịch hẹn"
+    },
+    "customersHint": "Tìm theo tên không dấu hoặc số điện thoại. Hồ sơ khách dùng chung giữa các chi nhánh của tài khoản.",
+    "resourcesHint": "Quản lý người, phòng, ghế và thiết bị. Cần tạo khung giờ làm trước khi nhận lịch hẹn.",
+    "appointmentsHint": "Danh sách lịch đã lưu thực tế, không phải lịch minh hoạ. Phân trang theo thứ tự tạo; lọc khoảng thời gian và tải lại để xem thay đổi.",
+    "branch": "Chi nhánh",
+    "apply": "Áp dụng bộ lọc",
+    "name": "Tên",
+    "phone": "Số điện thoại",
+    "phoneHint": "Số Việt Nam như 0912345678 được lưu thành +84912345678. Số nước khác cần dấu + và mã quốc gia.",
+    "tags": "Nhãn",
+    "tagsHint": "Cách nhau bằng dấu phẩy. Tối đa 20 nhãn, mỗi nhãn 40 ký tự; không nhận nhãn trùng.",
+    "notes": "Ghi chú",
+    "consentLabel": "Khách đã đồng ý nhận tin nhắn. Không đánh dấu nếu chưa có sự đồng ý.",
+    "consented": "Đồng ý nhận tin",
+    "noConsent": "Chưa đồng ý nhận tin",
+    "consentUpdated": "Lần đổi đồng ý nhận tin gần nhất (UTC)",
+    "searchCustomer": "Tìm khách theo tên hoặc số điện thoại",
+    "search": "Tìm kiếm",
+    "addCustomer": "Thêm khách hàng",
+    "customerDetails": "Chi tiết khách hàng",
+    "details": "Xem / sửa",
+    "noCustomers": "Không tìm thấy khách. Thử từ khoá khác hoặc thêm khách mới.",
+    "export": "Xuất JSON",
+    "readOnly": "Bạn chỉ có quyền xem. Thay đổi cần quyền riêng.",
+    "saved": "Đã lưu.",
+    "firstPage": "Trang đầu",
+    "nextPage": "Trang tiếp",
+    "version": "Phiên bản {version}",
+    "reloadDiscard": "Bỏ thay đổi và tải lại",
+    "noBranch": "Chưa có chi nhánh đang hoạt động trong quyền truy cập. Nhờ chủ tài khoản phân chi nhánh hoặc tạo mới.",
+    "timezone": "Múi giờ chi nhánh: {timezone}",
+    "offsetHint": "Nhập đủ ngày giờ, giây và độ lệch múi giờ, ví dụ 2027-01-15T09:00:00+07:00 hoặc 2027-01-15T02:00:00Z. Không tự suy ra múi giờ thiết bị.",
+    "startsAt": "Bắt đầu (kèm độ lệch múi giờ)",
+    "endsAt": "Kết thúc (kèm độ lệch múi giờ)",
+    "kind": "Loại tài nguyên",
+    "kinds": {
+      "person": "Người",
+      "room": "Phòng",
+      "chair": "Ghế",
+      "equipment": "Thiết bị"
+    },
+    "active": "Đang hoạt động",
+    "inactive": "Ngừng hoạt động",
+    "deactivateHint": "Ngừng hoạt động vẫn giữ lịch sử. Cần huỷ hoặc hoàn thành các lịch đã đặt và đã đến trước khi tắt.",
+    "addResource": "Thêm tài nguyên",
+    "editResource": "Sửa tài nguyên",
+    "edit": "Sửa",
+    "noResources": "Chi nhánh chưa có tài nguyên. Thêm tài nguyên rồi tạo khung giờ làm.",
+    "availability": "Khung giờ làm",
+    "windowsHint": "Khung giờ gắn ngày cụ thể, không tự lặp. Lưu sẽ thay toàn bộ khung giờ. Tối đa 100 khung không chồng nhau, mỗi khung không quá 31 ngày; lịch đang hoạt động phải còn nằm trong khung.",
+    "noWindows": "Chưa có khung giờ làm: tài nguyên chưa nhận được lịch hẹn.",
+    "window": "Khung giờ {number}",
+    "addWindow": "Thêm khung giờ",
+    "removeWindow": "Bỏ khung giờ",
+    "loading": "Đang tải…",
+    "resource": "Tài nguyên",
+    "customer": "Khách hàng",
+    "allResources": "Mọi tài nguyên",
+    "refresh": "Tải lại dữ liệu đã lưu",
+    "rangeHint": "Lọc tối đa 31 ngày bằng ngày giờ đầy đủ kèm độ lệch múi giờ. Khoảng ban đầu là hôm nay theo UTC. Giờ hiển thị theo múi giờ chi nhánh, kèm mốc UTC bên dưới.",
+    "invalidRange": "Nhập khoảng hợp lệ không quá 31 ngày, cả hai mốc đều kèm độ lệch múi giờ.",
+    "bookingPermissions": "Đặt và dời lịch còn cần customer.view và resource.view. Bạn vẫn đổi được trạng thái nếu có appointment.edit.",
+    "noAppointments": "Không có lịch đã lưu trong khoảng này.",
+    "addAppointment": "Đặt lịch hẹn",
+    "reschedule": "Dời lịch",
+    "changeStatus": "Đổi trạng thái",
+    "selectCustomer": "Chọn khách hàng",
+    "selectResource": "Chọn tài nguyên đang hoạt động",
+    "customerSearchHint": "Hiển thị tối đa 20 khách phù hợp. Nhập tên hoặc số điện thoại cụ thể hơn để tìm tiếp.",
+    "checkWindows": "Kiểm tra khung giờ làm trước khi đặt lịch:",
+    "currentStatus": "Trạng thái hiện tại",
+    "newStatus": "Trạng thái mới",
+    "statusHint": "Chỉ đánh dấu vắng sau giờ bắt đầu. Lịch đã hoàn thành, đã huỷ hoặc vắng mặt không mở lại được.",
+    "statuses": {
+      "booked": "Đã đặt",
+      "checked_in": "Đã đến",
+      "completed": "Hoàn thành",
+      "cancelled": "Đã huỷ",
+      "no_show": "Vắng mặt"
+    },
+    "errors": {
+      "stale_version": "Bản ghi đã được người khác sửa. Thay đổi của bạn chưa được lưu. Bỏ biểu mẫu và tải lại phiên bản mới.",
+      "customer_phone_taken": "Đã có khách dùng số điện thoại này. Hãy tìm hồ sơ hiện có.",
+      "export_limit_exceeded": "Xuất JSON hỗ trợ tối đa 5.000 khách. Tài khoản hiện vượt giới hạn này.",
+      "resource_name_taken": "Chi nhánh đã có tài nguyên trùng tên.",
+      "resource_has_appointments": "Tài nguyên còn lịch đã đặt hoặc đã đến. Huỷ hoặc hoàn thành các lịch đó trước.",
+      "availability_has_appointments": "Khung giờ mới sẽ để lịch đang hoạt động nằm ngoài giờ làm. Giữ khung cũ hoặc dời lịch trước.",
+      "resource_inactive": "Tài nguyên đã ngừng hoạt động. Chọn tài nguyên đang hoạt động.",
+      "outside_resource_availability": "Lịch hẹn phải nằm trọn trong một khung giờ làm.",
+      "appointment_overlap": "Tài nguyên đã có lịch trong khoảng này. Chọn giờ hoặc tài nguyên khác.",
+      "appointment_not_booked": "Chỉ dời được lịch ở trạng thái đã đặt. Tải lại để xem trạng thái hiện tại.",
+      "invalid_appointment_transition": "Không được chuyển sang trạng thái này. Tải lại lịch hẹn mới nhất.",
+      "appointment_not_started": "Chưa đến giờ bắt đầu nên chưa thể đánh dấu vắng mặt."
     }
   }
 }

@@ -17,6 +17,7 @@ import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
 import '../tables/table_bill.dart';
 import '../tables/tables_screen.dart';
+import 'draft_recovery.dart';
 import 'frequent_items.dart';
 import 'menu.dart';
 import 'option_sheet.dart';
@@ -107,7 +108,7 @@ class _OrderComposerScreenState extends ConsumerState<OrderComposerScreen> {
         : null;
 
     return PopScope(
-      canPop: draft.isBlank,
+      canPop: draft.isBlank || draft.awaitingRetry,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && !draft.sending) unawaited(_confirmDiscard());
       },
@@ -120,7 +121,7 @@ class _OrderComposerScreenState extends ConsumerState<OrderComposerScreen> {
             if (lastRound != null && menu.value != null)
               IconButton(
                 tooltip: t(T.ordersRepeatAction),
-                onPressed: draft.sending ? null : () => _repeat(lastRound, menu.value!),
+                onPressed: draft.locked ? null : () => _repeat(lastRound, menu.value!),
                 icon: const Icon(LucideIcons.repeat2),
               ),
           ],
@@ -152,15 +153,20 @@ class _OrderComposerScreenState extends ConsumerState<OrderComposerScreen> {
             }),
           ),
         ),
-        bottomNavigationBar: menu.value == null
-            ? null
-            : _OrderBar(
+        bottomNavigationBar: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DraftUndoBar(target: _target),
+            if (menu.value != null)
+              _OrderBar(
                 target: _target,
                 menu: menu.value!,
                 voice: voice,
                 onReview: () => unawaited(_openReview()),
                 onVoice: () => unawaited(_openVoice()),
               ),
+          ],
+        ),
       ),
     );
   }
@@ -416,7 +422,7 @@ class _ProductRow extends ConsumerWidget {
             : draft.cart[lineKey(product.id, const [])]?.quantity ?? 0,
       ),
     );
-    final sending = ref.watch(orderDraftProvider(target).select((draft) => draft.sending));
+    final sending = ref.watch(orderDraftProvider(target).select((draft) => draft.locked));
     final controller = ref.read(orderDraftProvider(target).notifier);
     final groupNames = [for (final group in menu.groupsOf(product)) group.name];
 
@@ -598,7 +604,7 @@ class _OrderBar extends ConsumerWidget {
                   isLabelVisible: draft.voice.isNotEmpty,
                   label: Text('${draft.voice.length}'),
                   child: IconButton.filledTonal(
-                    onPressed: menu.categories.isEmpty ? null : onVoice,
+                    onPressed: menu.categories.isEmpty || draft.locked ? null : onVoice,
                     tooltip: t(T.commonVoiceTitle),
                     constraints: const BoxConstraints.tightFor(
                       width: FnbTouchTarget.pos,
@@ -622,7 +628,11 @@ class _OrderBar extends ConsumerWidget {
                       const SizedBox(width: FnbSpacing.s2),
                       Expanded(
                         child: Text(
-                          count == 0 ? t(T.ordersReview) : t.plural('orders.itemCount', count),
+                          draft.awaitingRetry
+                              ? t('pos.network.reviewRetry')
+                              : count == 0
+                              ? t(T.ordersReview)
+                              : t.plural('orders.itemCount', count),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -704,7 +714,7 @@ class _ReviewSheet extends ConsumerWidget {
                         lineKey: lineKey,
                         line: line,
                         menu: menu,
-                        enabled: !draft.sending,
+                        enabled: !draft.locked,
                         onQuantity: (quantity) => controller.setQuantity(lineKey, quantity),
                         onNote: (note) => controller.setNote(lineKey, note),
                       ),
@@ -724,6 +734,7 @@ class _ReviewSheet extends ConsumerWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    DraftUndoBar(target: target),
                     Row(
                       children: [
                         Text(t(T.ordersSubtotal), style: TextStyle(color: palette.fgMuted)),
@@ -756,7 +767,9 @@ class _ReviewSheet extends ConsumerWidget {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(LucideIcons.send, size: 20),
-                      label: Text(t(T.ordersSendToKitchen)),
+                      label: Text(
+                        t(draft.awaitingRetry ? T.commonActionsRetry : T.ordersSendToKitchen),
+                      ),
                     ),
                   ],
                 ),

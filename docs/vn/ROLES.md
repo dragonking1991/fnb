@@ -108,6 +108,13 @@ Thực đơn (module `menu`, `apps/api/src/modules/catalog`, test `apps/api/test
 
 ## 3. Ma trận quyền
 
+Module tuỳ chọn `customers`/`appointments` hiện có màn admin, mặc định tắt. Khách dùng
+`customer.view`/`customer.edit`; CSV cần thêm `customer.export` và được audit. Tài nguyên
+dùng `resource.view`/`resource.manage`, lịch hẹn dùng `appointment.view`/`appointment.edit`.
+API vẫn kiểm tenant/chi nhánh, module và phiên bản cho thay đổi; realtime lịch hẹn chỉ gửi
+ID cho kết nối có quyền. Xem trước/đổi ngành cần `settings.manage`; áp dụng cần step-up,
+không xoá dữ liệu hay bỏ qua quyền module.
+
 Luồng mới: POS/phục vụ xác nhận QR cần `qr_ordering.confirm` và `order.view` để đọc
 chi tiết. Màn ca và API thu tiền chỉ dùng ca riêng; quyền `shift.view_all` chưa có màn
 lịch sử ca. Thu tiền mặt cần `payment.collect` + `shift.open`; báo cáo web cần
@@ -116,50 +123,57 @@ lịch sử ca. Thu tiền mặt cần `payment.collect` + `shift.open`; báo c�
 ⚠ = quyền nhạy cảm: hành động ghi audit; các thao tác tiền/kho cần **người duyệt khác
 người thực hiện** (four-eyes, được ràng buộc ở DB).
 
-| Quyền                             | Module      | ⚠   | owner | manager | cashier | waiter | kitchen |
-| --------------------------------- | ----------- | --- | ----- | ------- | ------- | ------ | ------- |
-| `dashboard.view`                  | core        |     | ✓     | ✓       |         |        |         |
-| `settings.manage`                 | core        | ⚠   | ✓     |         |         |        |         |
-| `staff.manage`                    | core        | ⚠   | ✓     | ✓       |         |        |         |
-| `role.manage`                     | core        | ⚠   | ✓     |         |         |        |         |
-| `branch.manage`                   | core        | ⚠   | ✓     |         |         |        |         |
-| `device.manage`                   | core        | ⚠   | ✓     | ✓       |         |        |         |
-| `module.configure`                | core        | ⚠   | ✓     |         |         |        |         |
-| `text.customize`                  | core        |     | ✓     | ✓       |         |        |         |
-| `audit.view`                      | core        |     | ✓     | ✓       |         |        |         |
-| `menu.view`                       | menu        |     | ✓     | ✓       | ✓       | ✓      | ✓       |
-| `menu.manage`                     | menu        |     | ✓     | ✓       |         |        |         |
-| `menu.toggle_availability`        | menu        |     | ✓     | ✓       | ✓       |        | ✓       |
-| `order.view`                      | orders      |     | ✓     | ✓       | ✓       | ✓      | ✓       |
-| `order.create`                    | orders      |     | ✓     | ✓       | ✓       | ✓      |         |
-| `order.update`                    | orders      |     | ✓     | ✓       | ✓       | ✓      |         |
-| `order.split_merge`               | orders      |     | ✓     | ✓       | ✓       |        |         |
-| `order.void_item`                 | orders      | ⚠   | ✓     | ✓       |         |        |         |
-| `order.discount`                  | orders      | ⚠   | ✓     | ✓       |         |        |         |
-| `table.view`                      | tables      |     | ✓     | ✓       | ✓       | ✓      |         |
-| `table.manage`                    | tables      |     | ✓     | ✓       |         |        |         |
-| `table.transfer`                  | tables      |     | ✓     | ✓       | ✓       | ✓      |         |
-| `payment.collect`                 | payments    |     | ✓     | ✓       | ✓       |        |         |
-| `payment.refund`                  | payments    | ⚠   | ✓     | ✓       |         |        |         |
-| `payment.confirm_manual_transfer` | vietqr      | ⚠   | ✓     | ✓       |         |        |         |
-| `printer.manage`                  | printing    |     | ✓     | ✓       |         |        |         |
-| `kitchen.view`                    | kitchen     |     | ✓     | ✓       | ✓       | ✓      | ✓       |
-| `kitchen.update_status`           | kitchen     |     | ✓     | ✓       |         |        | ✓       |
-| `payout_account.manage`           | vietqr      | ⚠   | ✓     |         |         |        |         |
-| `shift.open`                      | shifts      |     | ✓     | ✓       | ✓       |        |         |
-| `shift.close`                     | shifts      |     | ✓     | ✓       | ✓       |        |         |
-| `shift.view_all`                  | shifts      |     | ✓     | ✓       |         |        |         |
-| `cash_voucher.create`             | shifts      | ⚠   | ✓     | ✓       | ✓       |        |         |
-| `cash_voucher.approve`            | shifts      | ⚠   | ✓     | ✓       |         |        |         |
-| `report.view`                     | reports     |     | ✓     | ✓       |         |        |         |
-| `report.export`                   | reports     | ⚠   | ✓     | ✓       |         |        |         |
-| `inventory.view`                  | inventory   |     | ✓     | ✓       |         |        |         |
-| `inventory.manage`                | inventory   |     | ✓     | ✓       |         |        |         |
-| `inventory.adjust`                | inventory   | ⚠   | ✓     | ✓       |         |        |         |
-| `qr_ordering.manage`              | qr_ordering |     | ✓     | ✓       |         |        |         |
-| `qr_ordering.confirm`             | qr_ordering |     | ✓     | ✓       | ✓       | ✓      |         |
-| `einvoice.issue`                  | einvoice    | ⚠   | ✓     | ✓       | ✓       |        |         |
-| `einvoice.configure`              | einvoice    | ⚠   | ✓     |         |         |        |         |
+| Quyền                             | Module       | ⚠   | owner | manager | cashier | waiter | kitchen |
+| --------------------------------- | ------------ | --- | ----- | ------- | ------- | ------ | ------- |
+| `dashboard.view`                  | core         |     | ✓     | ✓       |         |        |         |
+| `settings.manage`                 | core         | ⚠   | ✓     |         |         |        |         |
+| `staff.manage`                    | core         | ⚠   | ✓     | ✓       |         |        |         |
+| `role.manage`                     | core         | ⚠   | ✓     |         |         |        |         |
+| `branch.manage`                   | core         | ⚠   | ✓     |         |         |        |         |
+| `device.manage`                   | core         | ⚠   | ✓     | ✓       |         |        |         |
+| `module.configure`                | core         | ⚠   | ✓     |         |         |        |         |
+| `text.customize`                  | core         |     | ✓     | ✓       |         |        |         |
+| `audit.view`                      | core         |     | ✓     | ✓       |         |        |         |
+| `customer.view`                   | customers    |     | ✓     | ✓       |         |        |         |
+| `customer.edit`                   | customers    |     | ✓     | ✓       |         |        |         |
+| `customer.export`                 | customers    | ⚠   | ✓     | ✓       |         |        |         |
+| `resource.view`                   | appointments |     | ✓     | ✓       |         |        |         |
+| `resource.manage`                 | appointments |     | ✓     | ✓       |         |        |         |
+| `appointment.view`                | appointments |     | ✓     | ✓       |         |        |         |
+| `appointment.edit`                | appointments |     | ✓     | ✓       |         |        |         |
+| `menu.view`                       | menu         |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `menu.manage`                     | menu         |     | ✓     | ✓       |         |        |         |
+| `menu.toggle_availability`        | menu         |     | ✓     | ✓       | ✓       |        | ✓       |
+| `order.view`                      | orders       |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `order.create`                    | orders       |     | ✓     | ✓       | ✓       | ✓      |         |
+| `order.update`                    | orders       |     | ✓     | ✓       | ✓       | ✓      |         |
+| `order.split_merge`               | orders       |     | ✓     | ✓       | ✓       |        |         |
+| `order.void_item`                 | orders       | ⚠   | ✓     | ✓       |         |        |         |
+| `order.discount`                  | orders       | ⚠   | ✓     | ✓       |         |        |         |
+| `table.view`                      | tables       |     | ✓     | ✓       | ✓       | ✓      |         |
+| `table.manage`                    | tables       |     | ✓     | ✓       |         |        |         |
+| `table.transfer`                  | tables       |     | ✓     | ✓       | ✓       | ✓      |         |
+| `payment.collect`                 | payments     |     | ✓     | ✓       | ✓       |        |         |
+| `payment.refund`                  | payments     | ⚠   | ✓     | ✓       |         |        |         |
+| `payment.confirm_manual_transfer` | vietqr       | ⚠   | ✓     | ✓       |         |        |         |
+| `printer.manage`                  | printing     |     | ✓     | ✓       |         |        |         |
+| `kitchen.view`                    | kitchen      |     | ✓     | ✓       | ✓       | ✓      | ✓       |
+| `kitchen.update_status`           | kitchen      |     | ✓     | ✓       |         |        | ✓       |
+| `payout_account.manage`           | vietqr       | ⚠   | ✓     |         |         |        |         |
+| `shift.open`                      | shifts       |     | ✓     | ✓       | ✓       |        |         |
+| `shift.close`                     | shifts       |     | ✓     | ✓       | ✓       |        |         |
+| `shift.view_all`                  | shifts       |     | ✓     | ✓       |         |        |         |
+| `cash_voucher.create`             | shifts       | ⚠   | ✓     | ✓       | ✓       |        |         |
+| `cash_voucher.approve`            | shifts       | ⚠   | ✓     | ✓       |         |        |         |
+| `report.view`                     | reports      |     | ✓     | ✓       |         |        |         |
+| `report.export`                   | reports      | ⚠   | ✓     | ✓       |         |        |         |
+| `inventory.view`                  | inventory    |     | ✓     | ✓       |         |        |         |
+| `inventory.manage`                | inventory    |     | ✓     | ✓       |         |        |         |
+| `inventory.adjust`                | inventory    | ⚠   | ✓     | ✓       |         |        |         |
+| `qr_ordering.manage`              | qr_ordering  |     | ✓     | ✓       |         |        |         |
+| `qr_ordering.confirm`             | qr_ordering  |     | ✓     | ✓       | ✓       | ✓      |         |
+| `einvoice.issue`                  | einvoice     | ⚠   | ✓     | ✓       | ✓       |        |         |
+| `einvoice.configure`              | einvoice     | ⚠   | ✓     |         |         |        |         |
 
 ## 4. Quyền được tính thế nào (mỗi request)
 

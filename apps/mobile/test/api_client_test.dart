@@ -104,12 +104,20 @@ void main() {
   });
 
   test('network failures and timeouts surface as NetworkFailure', () async {
+    var reachable = false;
     final client = ApiClient(
       baseUrl: base,
       tokens: MemoryTokenStore(),
-      httpClient: MockClient((_) async => throw http.ClientException('offline')),
+      httpClient: MockClient((_) async {
+        if (!reachable) throw http.ClientException('offline');
+        return json(403, {'code': 'forbidden'});
+      }),
     );
     await expectLater(client.get('/v1/a'), throwsA(isA<NetworkFailure>()));
+    expect(client.offline.value, isTrue);
+    reachable = true;
+    await expectLater(client.get('/v1/a'), throwsA(isA<ApiProblem>()));
+    expect(client.offline.value, isFalse);
   });
 
   test('release builds require an https API origin', () {

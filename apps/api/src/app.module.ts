@@ -66,6 +66,10 @@ import { DevicesController } from './modules/devices/devices.controller.js';
 import { DevicesService } from './modules/devices/devices.service.js';
 import { CashPaymentsController, ShiftsController } from './modules/shifts/shifts.controller.js';
 import { ReportsController } from './modules/reports/reports.controller.js';
+import { CustomersController } from './modules/customers/customers.controller.js';
+import { CustomersService } from './modules/customers/customers.service.js';
+import { AppointmentsController } from './modules/appointments/appointments.controller.js';
+import { AppointmentsService } from './modules/appointments/appointments.service.js';
 
 /** Infrastructure shared by every feature module. */
 @Global()
@@ -128,8 +132,18 @@ class AuditModule {}
 })
 class StaffModule {}
 
-@Module({ controllers: [AppConfigController], providers: [TenantConfigService] })
+@Module({
+  imports: [AuthModule],
+  controllers: [AppConfigController],
+  providers: [TenantConfigService],
+})
 class AppConfigModule {}
+
+@Module({
+  controllers: [CustomersController, AppointmentsController],
+  providers: [CustomersService, AppointmentsService],
+})
+class SharedSchedulingModule {}
 
 /** Branch menus, tables, and menu management. */
 @Module({
@@ -217,6 +231,7 @@ export const FEATURE_MODULES = [
   VoiceModule,
   KitchenModule,
   PrintingModule,
+  SharedSchedulingModule,
 ];
 
 @Module({})

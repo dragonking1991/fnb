@@ -8,9 +8,18 @@ import { useState } from 'react';
 import { Icon } from '@/components/icons';
 import { useI18n } from '@/components/i18n-provider';
 import { cx } from '@/components/ui';
+import { PinnedNavigation } from './pinned-navigation';
 
 /** Navigation is data: it comes from the API (enabled modules ∩ user permissions). */
-export function Sidebar({ nav, tenantName }: { nav: readonly NavItemDto[]; tenantName: string }) {
+export function Sidebar({
+  nav,
+  tenantName,
+  pinScope,
+}: {
+  nav: readonly NavItemDto[];
+  tenantName: string;
+  pinScope: string;
+}) {
   const { t } = useI18n();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -51,7 +60,7 @@ export function Sidebar({ nav, tenantName }: { nav: readonly NavItemDto[]; tenan
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed top-3 left-3 z-30 inline-flex size-11 items-center justify-center rounded-md border border-line bg-surface lg:hidden print:hidden"
+        className="fixed top-2.5 left-3 z-30 inline-flex size-11 items-center justify-center rounded-md border border-line bg-surface lg:hidden print:hidden"
         aria-label={t('common.a11y.openMenu')}
       >
         <Menu className="size-5" aria-hidden="true" />
@@ -87,6 +96,11 @@ export function Sidebar({ nav, tenantName }: { nav: readonly NavItemDto[]; tenan
           aria-label={t('common.a11y.mainNavigation')}
           className="flex-1 overflow-y-auto px-3 pb-6"
         >
+          <PinnedNavigation
+            nav={nav}
+            storageKey={`fnb.pins.${pinScope}`}
+            onNavigate={() => setOpen(false)}
+          />
           {section(t('nav.sections.management'), management)}
           {section(t('nav.sections.settings'), setup)}
         </nav>

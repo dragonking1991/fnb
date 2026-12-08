@@ -84,6 +84,8 @@ const MODULE_LAYERS: Record<ModuleKey, ModuleLayer> = {
   einvoice: 'vertical',
   voice_ordering: 'vertical',
   momo: 'vertical',
+  customers: 'shared',
+  appointments: 'shared',
 };
 
 const def = (
@@ -96,6 +98,58 @@ const def = (
 });
 
 export const MODULE_CATALOG: readonly ModuleDefinition[] = [
+  def({
+    key: 'customers',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: [],
+    icon: 'users',
+    nav: [
+      ...(['pos', 'waiter'] as const).map((surface) => ({
+        surface,
+        route: '/customers',
+        labelKey: 'sharedScheduling.nav.customers',
+        icon: 'users' as const,
+        requires: 'customer.view' as const,
+        order: 310,
+      })),
+      {
+        surface: 'admin',
+        route: '/customers',
+        labelKey: 'sharedScheduling.nav.customers',
+        icon: 'users',
+        requires: 'customer.view',
+        order: 310,
+      },
+    ],
+  }),
+  def({
+    key: 'appointments',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['customers'],
+    icon: 'clock',
+    nav: [
+      {
+        surface: 'admin',
+        route: '/appointments',
+        labelKey: 'sharedScheduling.nav.appointments',
+        icon: 'clock',
+        requires: 'appointment.view',
+        order: 320,
+      },
+      {
+        surface: 'admin',
+        route: '/resources',
+        labelKey: 'sharedScheduling.nav.resources',
+        icon: 'layout-grid',
+        requires: 'resource.view',
+        order: 330,
+      },
+    ],
+  }),
   def({
     key: 'core',
     tier: 'core',

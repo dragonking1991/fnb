@@ -16,6 +16,13 @@ abstract final class Perm {
   static const String moduleConfigure = 'module.configure';
   static const String textCustomize = 'text.customize';
   static const String auditView = 'audit.view';
+  static const String customerView = 'customer.view';
+  static const String customerEdit = 'customer.edit';
+  static const String customerExport = 'customer.export';
+  static const String resourceView = 'resource.view';
+  static const String resourceManage = 'resource.manage';
+  static const String appointmentView = 'appointment.view';
+  static const String appointmentEdit = 'appointment.edit';
   static const String menuView = 'menu.view';
   static const String menuManage = 'menu.manage';
   static const String menuToggleAvailability = 'menu.toggle_availability';
@@ -60,6 +67,7 @@ const Set<String> kSensitivePermissions = {
   'branch.manage',
   'device.manage',
   'module.configure',
+  'customer.export',
   'order.void_item',
   'order.discount',
   'payment.refund',
@@ -85,6 +93,13 @@ const Map<String, String> kPermissionModule = {
   'module.configure': 'core',
   'text.customize': 'core',
   'audit.view': 'core',
+  'customer.view': 'customers',
+  'customer.edit': 'customers',
+  'customer.export': 'customers',
+  'resource.view': 'appointments',
+  'resource.manage': 'appointments',
+  'appointment.view': 'appointments',
+  'appointment.edit': 'appointments',
   'menu.view': 'menu',
   'menu.manage': 'menu',
   'menu.toggle_availability': 'menu',

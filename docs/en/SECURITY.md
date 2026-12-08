@@ -37,11 +37,18 @@ with CI tests.
 - pnpm: install only releases ≥ 3 days old (`minimumReleaseAge`), `trustPolicy:
 no-downgrade`, block unknown dependency sources (git/tarball), allowlist build scripts,
   require lockfile (`--frozen-lockfile`).
+- CI still blocks high/critical audit findings. The affected `cross-spawn` 7.x range is
+  overridden to `7.1.1` for GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and
+  GHSA-w3gc-668g-rf8f; no advisory is ignored.
 - Flutter: commit `pubspec.lock`; CI runs `pub get --enforce-lockfile`; minimize
   dependencies and prefer `flutter.dev` / `dart.dev` publishers.
 - GitHub Actions: pin actions to **commit SHAs**, use `permissions: contents: read` and
   `persist-credentials: false`; CodeQL (JS/TS + workflows), dependency review (block
   high+), gitleaks; Dependabot has a 7-day `cooldown`.
+- Android builds use the official Gradle cache action, writable only from main. Transient
+  dependency downloads (429/5xx/timeouts) get at most three attempts with 30/60-second
+  backoff; compilation errors are not retried. Exhaustion still fails CI; repositories and
+  APK/cold-start checks are unchanged. Run `pnpm test:ci` for SDK-free retry fixture tests.
 
 ## 3. Pre-production checklist
 

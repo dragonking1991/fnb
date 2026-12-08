@@ -1,3 +1,4 @@
+import { createHash, randomBytes } from 'node:crypto';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import type {
   OrderView,
@@ -75,6 +76,55 @@ const snapshot = (b: TableBillView) =>
 const manager = { username: 'manager', password: PASSWORD };
 
 describe('table bill operations', () => {
+  it('resolves scanned QR only inside the active tenant and branch without opening or ordering', async () => {
+    const shop = await provisionShop(platform);
+    const other = await provisionShop(platform);
+    const { waiter } = await staff(shop);
+    const token = randomBytes(24).toString('base64url');
+    const hash = createHash('sha256').update(token).digest('hex');
+    await asTenant(
+      platform,
+      shop.tenantId,
+      "UPDATE dining_tables SET qr_token_hash = decode($1, 'hex') WHERE id = $2",
+      [hash, shop.tableIds.T1],
+    );
+    const url = `/v1/branches/${shop.branchIds[0]}/tables/resolve-qr`;
+    const found = await waiter.send('POST', url, { token });
+    expect(found.statusCode, found.body).toBe(200);
+    expect(found.json()).toMatchObject({
+      branchId: shop.branchIds[0],
+      tableId: shop.tableIds.T1,
+      tableName: 'T1',
+    });
+    expect((await api(app).send('POST', url, { token })).statusCode).toBe(401);
+    expect((await waiter.send('POST', url, { token: 'bad' })).statusCode).toBe(400);
+    const outsider = api(app, await tokenFor(app, other.code, 'waiter'));
+    expect(
+      (
+        await outsider.send('POST', `/v1/branches/${other.branchIds[0]}/tables/resolve-qr`, {
+          token,
+        })
+      ).statusCode,
+    ).toBe(404);
+    expect(
+      (await waiter.send('POST', `/v1/branches/${shop.branchIds[1]}/tables/resolve-qr`, { token }))
+        .statusCode,
+    ).toBe(403);
+    const rows = await asTenant<{ count: number }>(
+      platform,
+      shop.tenantId,
+      'SELECT count(*) FROM orders',
+    );
+    expect(rows.rows[0]?.count).toBe(0);
+    await asTenant(
+      platform,
+      shop.tenantId,
+      'UPDATE dining_tables SET is_active = false WHERE id = $1',
+      [shop.tableIds.T1],
+    );
+    expect((await waiter.send('POST', url, { token })).statusCode).toBe(404);
+  });
+
   it('voids a line only with a different colleague who may approve it', async () => {
     const shop = await provisionShop(platform);
     const { cashier } = await staff(shop);

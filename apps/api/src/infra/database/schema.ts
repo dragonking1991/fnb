@@ -484,7 +484,58 @@ export interface PrintJobsTable {
   created_at: CreatedAt;
 }
 
+export interface CustomersTable {
+  id: Generated<string>;
+  tenant_id: string;
+  name: string;
+  phone: string;
+  search_key: string;
+  tags: string[];
+  notes: string;
+  messaging_consent: boolean;
+  consent_updated_at: Generated<Date>;
+  version: Generated<number>;
+  created_at: CreatedAt;
+}
+
+export interface ResourcesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  name: string;
+  kind: 'person' | 'room' | 'chair' | 'equipment';
+  is_active: boolean;
+  version: Generated<number>;
+}
+
+export interface ResourceAvailabilityTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  resource_id: string;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+}
+
+export interface AppointmentsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  customer_id: string;
+  resource_id: string;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+  status: Generated<import('@fnb/contracts').AppointmentStatus>;
+  version: Generated<number>;
+  created_by: string;
+  created_at: CreatedAt;
+}
+
 export interface DB {
+  customers: CustomersTable;
+  resources: ResourcesTable;
+  resource_availability: ResourceAvailabilityTable;
+  appointments: AppointmentsTable;
   tenants: TenantsTable;
   branches: BranchesTable;
   users: UsersTable;

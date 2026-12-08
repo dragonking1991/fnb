@@ -13,6 +13,7 @@ import '../../generated/design_tokens.g.dart';
 import '../../generated/i18n.g.dart';
 import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
+import 'table_qr_scanner.dart';
 
 class TableInfo {
   const TableInfo({
@@ -131,7 +132,11 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
     final t = ref.watch(translatorProvider);
     final config = ref.watch(appConfigProvider).requireValue;
     if (config.branches.isEmpty) {
-      return StateMessage(icon: LucideIcons.store, title: t(T.posNoAccess));
+      return StateMessage(
+        icon: LucideIcons.store,
+        title: t(T.posNoAccess),
+        description: t('common.guidance.noAccess'),
+      );
     }
     final branchId = config.branches.any((b) => b.id == _selectedBranch)
         ? _selectedBranch!
@@ -142,6 +147,13 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (config.modules.contains('qr_ordering') &&
+            config.can(Perm.tableView) &&
+            (config.can(Perm.orderView) || config.can(Perm.orderCreate)))
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: FnbSpacing.s4),
+            child: TableQrScanButton(branchId: branchId),
+          ),
         if (config.branches.length > 1)
           Padding(
             padding: const EdgeInsets.fromLTRB(FnbSpacing.s4, FnbSpacing.s3, FnbSpacing.s4, 0),
@@ -163,6 +175,7 @@ class _TablesScreenState extends ConsumerState<TablesScreen> {
             error: (_, _) => StateMessage(
               icon: LucideIcons.cloudOff,
               title: t(T.commonStatesError),
+              description: t('common.guidance.loadFailure'),
               action: FilledButton.icon(
                 onPressed: () => ref.invalidate(tablesProvider(branchId)),
                 icon: const Icon(LucideIcons.refreshCw),
@@ -202,7 +215,16 @@ class _TableGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = ref.watch(translatorProvider);
     if (tables.isEmpty) {
-      return StateMessage(icon: LucideIcons.layoutGrid, title: t(T.tablesEmpty));
+      return StateMessage(
+        icon: LucideIcons.layoutGrid,
+        title: t(T.tablesEmpty),
+        description: t('common.guidance.noTables'),
+        action: FilledButton.icon(
+          onPressed: () => ref.invalidate(tablesProvider(branchId)),
+          icon: const Icon(LucideIcons.refreshCw),
+          label: Text(t('common.guidance.reload')),
+        ),
+      );
     }
     final areas = {for (final table in tables) table.areaName}.whereType<String>().toList();
     // A renamed or deleted area (live floor changes) falls back to all tables.
@@ -285,7 +307,7 @@ class _TableCard extends ConsumerWidget {
             ? () => unawaited(context.push(route))
             : () =>
                   ScaffoldMessenger.of(context)
-                      .showSnackBar(SnackBar(content: Text(t(T.posNoAccess)))),
+                      .showSnackBar(SnackBar(content: Text(t('common.guidance.noAccess')))),
         child: Padding(
           padding: const EdgeInsets.all(FnbSpacing.s3),
           child: Column(

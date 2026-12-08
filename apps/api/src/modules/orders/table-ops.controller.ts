@@ -1,6 +1,8 @@
 import { Body, Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
 import {
   idempotencyKeySchema,
+  branchParamsSchema,
+  resolveTableQrRequestSchema,
   moveTableRequestSchema,
   orderItemParamsSchema,
   splitOrderRequestSchema,
@@ -19,11 +21,13 @@ import {
   type TablePaymentRequest,
   type TablePaymentView,
   type VoidItemRequest,
+  type TableQrView,
 } from '@fnb/contracts';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
 import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
-import { RequirePermissions } from '../../common/security/access.js';
+import { RequireModule, RequirePermissions } from '../../common/security/access.js';
+import { sha256 } from '../../common/security/crypto.js';
 import { contextOf, type Principal } from '../../common/security/principal.js';
 import { Database, type Tx } from '../../infra/database/database.js';
 import { AuditService } from '../audit/audit.service.js';
@@ -84,6 +88,36 @@ export class TableOpsController {
     private readonly audit: AuditService,
     private readonly realtime: RealtimeService,
   ) {}
+
+  @Post('tables/resolve-qr')
+  @HttpCode(200)
+  @RequireModule('qr_ordering')
+  @RequirePermissions('table.view')
+  resolveQr(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: branchParamsSchema }) params: { branchId: string },
+    @Body({ schema: resolveTableQrRequestSchema })
+    body: z.infer<typeof resolveTableQrRequestSchema>,
+  ): Promise<TableQrView> {
+    return this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const table = await trx
+        .selectFrom('dining_tables as t')
+        .innerJoin('branches as b', 'b.id', 't.branch_id')
+        .select([
+          't.id as tableId',
+          't.name as tableName',
+          'b.id as branchId',
+          'b.name as branchName',
+        ])
+        .where('t.branch_id', '=', params.branchId)
+        .where('t.is_active', '=', true)
+        .where('b.is_active', '=', true)
+        .where('t.qr_token_hash', '=', sha256(body.token))
+        .executeTakeFirst();
+      if (!table) throw new ApiError(404, 'not_found');
+      return table;
+    });
+  }
 
   @Get('tables/:tableId/bill')
   @RequirePermissions('order.view')

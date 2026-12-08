@@ -75,6 +75,8 @@ export class RealtimeGateway implements OnGatewayInit<Server>, OnGatewayConnecti
       if (surface === 'kds' && principal.permissions.has('kitchen.view'))
         joined.push(rooms.branchKitchen(t, branchId));
       if (hub) joined.push(rooms.branchPrintHub(t, branchId));
+      if (principal.permissions.has('appointment.view'))
+        joined.push(rooms.branchAppointments(t, branchId));
     }
     if (principal.permissions.has('payment.confirm_manual_transfer'))
       joined.push(rooms.paymentsReview(t));

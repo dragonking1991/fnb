@@ -1,13 +1,197 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fnb_mobile/app/app.dart';
 import 'package:fnb_mobile/app/router.dart';
 import 'package:fnb_mobile/core/auth/session.dart';
 import 'package:fnb_mobile/core/config/app_config.dart';
 import 'package:fnb_mobile/core/modules/module_registry.dart';
+import 'package:fnb_mobile/core/preferences/pinned_navigation.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
+import 'package:fnb_mobile/core/realtime/realtime_client.dart';
+import 'package:fnb_mobile/core/theme/app_theme.dart';
+import 'package:fnb_mobile/features/printing/print_hub.dart';
+import 'package:fnb_mobile/features/shell/app_shell.dart';
 import 'package:fnb_mobile/generated/modules.g.dart';
-import 'package:material_ui/material_ui.dart' show ThemeMode;
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class _MemoryPreferences extends Fake implements SharedPreferencesWithCache {
+  final values = <String, Object>{};
+  @override
+  String? getString(String key) => values[key] as String?;
+  @override
+  bool? getBool(String key) => values[key] as bool?;
+  @override
+  Future<void> setString(String key, String value) async => values[key] = value;
+  @override
+  Future<void> setBool(String key, bool value) async => values[key] = value;
+  @override
+  Future<void> remove(String key) async => values.remove(key);
+}
+
+class _SignedInSession extends SessionController {
+  @override
+  Future<SessionState> build() async => const SignedIn();
+}
 
 void main() {
+  testWidgets('pin menu hides routes no longer returned by the RBAC-filtered config', (
+    tester,
+  ) async {
+    final store = _MemoryPreferences()..values[PrefKeys.locale] = 'en';
+    const config = AppConfig(
+      tenantId: 'tenant',
+      userId: 'user',
+      industryKey: 'fnb',
+      tenantName: 'Demo',
+      userDisplayName: 'Cashier',
+      roles: [],
+      permissions: {},
+      branches: [],
+      modules: {},
+      nav: [
+        NavItem(
+          moduleKey: 'tables',
+          route: '/tables',
+          labelKey: 'nav.tables',
+          icon: 'layout-grid',
+          order: 1,
+        ),
+        NavItem(
+          moduleKey: 'core',
+          route: '/settings',
+          labelKey: 'nav.deviceSettings',
+          icon: 'settings',
+          order: 2,
+        ),
+      ],
+      textOverrides: {},
+      configVersion: '1',
+    );
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(store),
+        appConfigProvider.overrideWith((_) async => config),
+        sessionProvider.overrideWith(_SignedInSession.new),
+        realtimeProvider.overrideWithValue(null),
+        printHubProvider.overrideWithValue(null),
+      ],
+    );
+    addTearDown(container.dispose);
+    const scope = (tenantId: 'tenant', userId: 'user');
+    final pins = container.read(pinnedNavigationProvider(scope).notifier);
+    await pins.toggle('/shifts', ['/shifts']);
+    await pins.toggle('/tables', ['/tables']);
+    await container.read(appConfigProvider.future);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: AppShell(
+            location: '/tables',
+            registry: ScreenRegistry({'/tables': (_) => const SizedBox.expand()}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Pinned shortcuts'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unpin this screen'), findsOneWidget);
+    expect(
+      find.byType(PopupMenuItem<String>),
+      findsNWidgets(2),
+      reason: 'only the current visible table shortcut and pin toggle are shown',
+    );
+    await tester.tap(find.text('Unpin this screen'));
+    await tester.pumpAndSettle();
+    expect(container.read(pinnedNavigationProvider(scope)), ['/shifts']);
+  });
+
+  testWidgets('one-hand mode lowers phone workspace and large text respects system scaling', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(400, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    double? height;
+    double? textSize;
+    Widget app({double systemScale = 1, double keyboard = 0}) => MaterialApp(
+      home: MediaQuery(
+        data: MediaQueryData(
+          size: const Size(400, 800),
+          textScaler: TextScaler.linear(systemScale),
+          viewInsets: EdgeInsets.only(bottom: keyboard),
+        ),
+        child: DeviceAccessibility(
+          oneHand: true,
+          largeText: true,
+          child: Builder(
+            builder: (context) {
+              height = MediaQuery.sizeOf(context).height;
+              textSize = MediaQuery.textScalerOf(context).scale(16);
+              return const SizedBox.expand(key: ValueKey('workspace'));
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(app());
+    expect(tester.getTopLeft(find.byKey(const ValueKey('workspace'))).dy, 160);
+    expect(height, 640);
+    expect(textSize, 20.8);
+    await tester.pumpWidget(app(systemScale: 2, keyboard: 300));
+    expect(height, 800);
+    expect(textSize, 32);
+  });
+  test('device accessibility settings persist across other preference edits and reload', () async {
+    final store = _MemoryPreferences();
+    final container = ProviderContainer(
+      overrides: [sharedPreferencesProvider.overrideWithValue(store)],
+    );
+    addTearDown(container.dispose);
+    final controller = container.read(preferencesProvider.notifier);
+    await controller.setOneHand(true);
+    await controller.setLargeText(true);
+    await controller.setThemeMode(ThemeMode.dark);
+    await controller.setLocale('en');
+    await controller.setSurface(AppSurface.waiter);
+    await controller.setSurface(null);
+    container.invalidate(preferencesProvider);
+    final restored = container.read(preferencesProvider);
+    expect(restored.oneHand, isTrue);
+    expect(restored.largeText, isTrue);
+    expect(restored.locale, 'en');
+    expect(restored.themeMode, ThemeMode.dark);
+    expect(restored.surface, isNull);
+  });
+
+  test(
+    'navigation pins are stored per tenant/user and only accessible routes can be added',
+    () async {
+      final store = _MemoryPreferences();
+      final container = ProviderContainer(
+        overrides: [sharedPreferencesProvider.overrideWithValue(store)],
+      );
+      addTearDown(container.dispose);
+      const first = (tenantId: 'tenant-a', userId: 'user-a');
+      const otherUser = (tenantId: 'tenant-a', userId: 'user-b');
+      const otherTenant = (tenantId: 'tenant-b', userId: 'user-a');
+      final pins = container.read(pinnedNavigationProvider(first).notifier);
+      await pins.toggle('/tables', ['/tables']);
+      await pins.toggle('/payments', ['/tables']);
+      await pins.toggle('/order/customer-id', ['/order/customer-id']);
+      expect(container.read(pinnedNavigationProvider(first)), ['/tables']);
+      expect(container.read(pinnedNavigationProvider(otherUser)), isEmpty);
+      expect(container.read(pinnedNavigationProvider(otherTenant)), isEmpty);
+      container.invalidate(pinnedNavigationProvider(first));
+      expect(container.read(pinnedNavigationProvider(first)), ['/tables']);
+      await container.read(pinnedNavigationProvider(first).notifier).toggle('/tables', ['/tables']);
+      expect(container.read(pinnedNavigationProvider(first)), isEmpty);
+    },
+  );
   test('maps every icon of the shared module catalog to the same Lucide icon as the web', () {
     final names = {
       for (final module in kModuleCatalog) ...[
@@ -73,6 +257,7 @@ void main() {
     test('parses the server config and orders navigation', () {
       final config = AppConfig.fromJson(sample());
       expect(config.nav.map((n) => n.route), ['/tables', '/settings']);
+      expect((config.tenantId, config.userId), ('t', 'u'));
       expect(config.can('table.view'), isTrue);
       expect(config.modules, {'tables', 'printing'});
       expect(config.moduleSettings['printing'], {'paperWidthMm': 58});

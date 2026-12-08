@@ -16,13 +16,18 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       >
         {t('common.a11y.skipToContent')}
       </a>
-      <Sidebar nav={config.nav} tenantName={config.tenant.name} />
+      <Sidebar
+        nav={config.nav}
+        tenantName={config.tenant.name}
+        pinScope={`${config.tenant.id}.${config.user.id}`}
+      />
       <div className="lg:pl-64 print:pl-0">
         <Topbar
           t={t}
           theme={theme}
           displayName={config.user.displayName}
           roles={config.user.roles}
+          nav={config.nav}
         />
         <main
           id="main"

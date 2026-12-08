@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../auth/token_store.dart';
@@ -19,6 +20,8 @@ class ApiClient {
   final Uri baseUrl;
   final TokenStore tokens;
   final http.Client _http;
+  final ValueNotifier<bool> offline = ValueNotifier(false);
+  bool _closed = false;
 
   /// Called when the refresh token is rejected: the user must sign in again.
   void Function()? onSessionEnded;
@@ -78,11 +81,14 @@ class ApiClient {
     try {
       response = await _http.send(request).then(http.Response.fromStream).timeout(_timeout);
     } on TimeoutException {
+      if (!_closed) offline.value = true;
       throw const NetworkFailure('timeout');
     } on http.ClientException catch (error) {
+      if (!_closed) offline.value = true;
       throw NetworkFailure(error.message);
     }
 
+    if (!_closed) offline.value = false;
     final decoded = _decode(response.body);
     if (response.statusCode >= 200 && response.statusCode < 300) return decoded;
     final problem = ApiProblem.fromBody(response.statusCode, decoded);
@@ -138,5 +144,9 @@ class ApiClient {
     }
   }
 
-  void close() => _http.close();
+  void close() {
+    _http.close();
+    if (!_closed) offline.dispose();
+    _closed = true;
+  }
 }

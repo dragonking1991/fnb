@@ -1,12 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import {
   MODULE_CATALOG,
+  INDUSTRY_CATALOG,
   buildNavigation,
   checkModuleToggle,
   getModule,
+  getIndustry,
   isEntitled,
   parseModuleSettings,
   type AppConfig,
+  type ChangeIndustryRequest,
+  type IndustryChangePreview,
+  type IndustryKey,
+  type IndustrySettingsView,
   type Locale,
   type ModuleAdminView,
   type ModuleKey,
@@ -22,9 +28,11 @@ import { assertDeviceSurface, contextOf, type Principal } from '../../common/sec
 import { Database, type Tx } from '../../infra/database/database.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
+import { NEEDS_STEP_UP, StepUpService } from '../auth/step-up.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { loadModuleState, type ModuleState } from './module-state.js';
 import { loadTextOverrides } from './text-overrides.js';
+import { industryPreview } from './industry-preview.js';
 
 const TOGGLE_ERRORS = {
   not_entitled: 'plan_upgrade_required',
@@ -39,7 +47,124 @@ export class TenantConfigService {
     private readonly db: Database,
     private readonly audit: AuditService,
     private readonly realtime: RealtimeService,
+    private readonly stepUp: StepUpService,
   ) {}
+
+  listIndustries(principal: Principal): Promise<IndustrySettingsView> {
+    return this.db.withTenant(contextOf(principal), async (trx) => {
+      const tenant = await this.industryTenant(trx, principal.tenantId);
+      return {
+        industryKey: tenant.industry_key,
+        configVersion: String(tenant.config_version),
+        industries: INDUSTRY_CATALOG,
+      };
+    });
+  }
+
+  previewIndustry(principal: Principal, key: IndustryKey): Promise<IndustryChangePreview> {
+    return this.db.withTenant(contextOf(principal), async (trx) => {
+      await lockTenantConfig(trx);
+      return this.buildIndustryPreview(trx, principal, key);
+    });
+  }
+
+  async changeIndustry(
+    principal: Principal,
+    input: ChangeIndustryRequest,
+    meta: ClientMeta,
+  ): Promise<IndustryChangePreview> {
+    const result = await this.stepUp.guard(principal, input.currentPassword, meta, (steppedUp) =>
+      this.db.withTenant(contextOf(principal), async (trx) => {
+        await lockTenantConfig(trx);
+        const preview = await this.buildIndustryPreview(trx, principal, input.industryKey);
+        if (preview.configVersion !== input.configVersion) throw new ApiError(409, 'stale_version');
+        if (!preview.available)
+          throw new ApiError(409, 'conflict', { meta: { reason: 'industry_unavailable' } });
+        if (preview.previousIndustryKey === input.industryKey) return { preview, changed: false };
+        if (!steppedUp) return NEEDS_STEP_UP;
+
+        const preset = getIndustry(input.industryKey);
+        // Change only visibility toggles: settings, navigation order and all business rows survive.
+        for (const module of MODULE_CATALOG.filter((module) => module.canDisable)) {
+          const enabled = preset.moduleDefaults[module.key] ?? module.defaultEnabled;
+          await trx
+            .insertInto('tenant_modules')
+            .values({
+              tenant_id: principal.tenantId,
+              module_key: module.key,
+              enabled,
+              updated_by: principal.userId,
+            })
+            .onConflict((oc) =>
+              oc.columns(['tenant_id', 'module_key']).doUpdateSet({
+                enabled,
+                updated_at: new Date(),
+                updated_by: principal.userId,
+              }),
+            )
+            .execute();
+        }
+        await trx
+          .updateTable('tenants')
+          .set((eb) => ({
+            industry_key: input.industryKey,
+            config_version: eb('config_version', '+', 1),
+          }))
+          .where('id', '=', principal.tenantId)
+          .execute();
+        await this.audit.record(trx, principal.tenantId, {
+          action: 'settings.industry_changed',
+          actorType: 'user',
+          actorId: principal.userId,
+          entityType: 'tenant',
+          entityId: principal.tenantId,
+          data: {
+            from: preview.previousIndustryKey,
+            to: input.industryKey,
+            modulesEnabled: preview.modulesToEnable,
+            modulesDisabled: preview.modulesToDisable,
+          },
+          ip: meta.ip,
+          requestId: meta.requestId,
+        });
+        const tenant = await this.industryTenant(trx, principal.tenantId);
+        return {
+          preview: { ...preview, configVersion: String(tenant.config_version) },
+          changed: true,
+        };
+      }),
+    );
+    if (result.changed)
+      this.realtime.emit(rooms.tenant(principal.tenantId), 'config.changed', {
+        reason: 'industry',
+      });
+    return result.preview;
+  }
+
+  private industryTenant(trx: Tx, tenantId: string) {
+    return trx
+      .selectFrom('tenants')
+      .select(['industry_key', 'config_version'])
+      .where('id', '=', tenantId)
+      .executeTakeFirstOrThrow();
+  }
+
+  private async buildIndustryPreview(
+    trx: Tx,
+    principal: Principal,
+    key: IndustryKey,
+  ): Promise<IndustryChangePreview> {
+    const tenant = await this.industryTenant(trx, principal.tenantId);
+    const state = await loadModuleState(trx, principal.plan);
+    return industryPreview(
+      tenant.industry_key,
+      key,
+      principal.plan,
+      String(tenant.config_version),
+      state.enabled,
+      await loadTextOverrides(trx),
+    );
+  }
 
   /** Everything a client needs to render its surface for this user. */
   appConfig(principal: Principal, surface: Surface): Promise<AppConfig> {
@@ -209,9 +334,13 @@ export class TenantConfigService {
   listTexts(principal: Principal, locale: Locale, q?: string): Promise<TextEntryView[]> {
     return this.db.withTenant(contextOf(principal), async (trx) => {
       const overrides = (await loadTextOverrides(trx))[locale] ?? {};
+      const tenant = await this.industryTenant(trx, principal.tenantId);
+      const terminology: Readonly<Record<string, string>> = getIndustry(tenant.industry_key)
+        .terminology[locale];
       const needle = q?.trim().toLowerCase();
       const entries: TextEntryView[] = [];
-      for (const [key, defaultValue] of FLAT_MESSAGES[locale]) {
+      for (const [key, baseValue] of FLAT_MESSAGES[locale]) {
+        const defaultValue = terminology[key] ?? baseValue;
         const override = overrides[key] ?? null;
         if (
           needle &&

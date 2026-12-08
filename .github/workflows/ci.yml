@@ -34,6 +34,7 @@ jobs:
       # Lockfile + pnpm-workspace.yaml policies (release age, trust, build allowlist) are enforced here.
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
+      - run: pnpm test:ci
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
@@ -84,8 +85,11 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib/app lib/core lib/features lib/main.dart test
       - run: flutter analyze
       - run: flutter test
+      - uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5.0.2
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Build split Android release APKs
-        run: flutter build apk --release --split-per-abi
+        run: bash ../../tools/scripts/build-android-ci.sh
       - name: Enforce Android APK size budget
         shell: bash
         run: |

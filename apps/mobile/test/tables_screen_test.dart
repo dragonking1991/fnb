@@ -50,6 +50,37 @@ TableInfo _table(String name, String area) =>
     TableInfo(id: name, name: name, areaName: area, seats: 4, status: 'available');
 
 void main() {
+  testWidgets('empty tables explain the next step and allow an explicit refresh', (tester) async {
+    var tables = <TableInfo>[];
+    final container = ProviderContainer(
+      overrides: [
+        preferencesProvider.overrideWith(_Vietnamese.new),
+        tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
+        realtimeProvider.overrideWithValue(null),
+        appConfigProvider.overrideWith((ref) async => _config()),
+        tablesProvider.overrideWith((ref, branchId) async => tables),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(appConfigProvider.future);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: const Scaffold(body: TablesScreen()),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Nhờ quản lý thêm hoặc bật lại bàn'), findsOneWidget);
+    expect(find.text('Quét QR mở bàn'), findsNothing);
+    tables = [_table('B1', 'Tầng 1')];
+    await tester.tap(find.text('Tải lại màn hình'));
+    await tester.pumpAndSettle();
+    expect(find.text('B1'), findsOneWidget);
+  });
+
   testWidgets('shows every table again when the selected area is renamed or removed', (
     tester,
   ) async {

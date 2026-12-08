@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fnb_mobile/core/auth/session.dart';
@@ -8,11 +9,13 @@ import 'package:fnb_mobile/core/auth/token_store.dart';
 import 'package:fnb_mobile/core/config/app_config.dart';
 import 'package:fnb_mobile/core/format/money.dart';
 import 'package:fnb_mobile/core/network/api_client.dart';
+import 'package:fnb_mobile/core/network/pending_orders.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
 import 'package:fnb_mobile/core/realtime/realtime_client.dart';
 import 'package:fnb_mobile/core/speech/speech_input.dart';
 import 'package:fnb_mobile/core/speech/speech_reading.dart';
 import 'package:fnb_mobile/core/theme/app_theme.dart';
+import 'package:fnb_mobile/features/orders/draft_recovery.dart';
 import 'package:fnb_mobile/features/orders/frequent_items.dart';
 import 'package:fnb_mobile/features/orders/menu.dart';
 import 'package:fnb_mobile/features/orders/order_cart.dart';
@@ -297,44 +300,154 @@ Future<ProviderContainer> _openComposer(
 }
 
 void main() {
-  test('a retried send reuses its idempotency key until the order changes', () async {
+  testWidgets('removed draft lines restore options, notes and position for five seconds', (
+    tester,
+  ) async {
+    final container = _container(MockClient((_) async => _json(201, {'code': 'sent'})));
+    container.listen(draftRecoveryProvider(_target), (_, _) {});
+    final controller = container.read(orderDraftProvider(_target).notifier)
+      ..addDish(
+        const NewLine(
+          productId: _traSua,
+          name: 'Trà sữa',
+          quantity: 2,
+          optionIds: [_sizeL, _pearl],
+          note: 'ít đá',
+        ),
+      )
+      ..addDish(const NewLine(productId: _tra, name: 'Trà đá', quantity: 1));
+    final key = lineKey(_traSua, [_sizeL, _pearl]);
+    controller.setQuantity(key, 0);
+    controller.setQuantity(_tra, 3);
+    await tester.pump(const Duration(milliseconds: 4900));
+    container.read(draftRecoveryProvider(_target).notifier).undo();
+    final cart = container.read(orderDraftProvider(_target)).cart;
+    expect(cart.keys.first, key);
+    expect(cart[key]?.quantity, 2);
+    expect(cart[key]?.optionIds, [_sizeL, _pearl]..sort());
+    expect(cart[key]?.note, 'ít đá');
+    expect(cart[_tra]?.quantity, 3);
+    controller.setQuantity(key, 0);
+    await tester.pump(const Duration(seconds: 5));
+    expect(container.read(draftRecoveryProvider(_target)), isNull);
+    container.read(draftRecoveryProvider(_target).notifier).undo();
+    expect(container.read(orderDraftProvider(_target)).cart[key], isNull);
+  });
+
+  testWidgets('a failed send survives closing its draft without retrying itself', (tester) async {
+    var sends = 0;
+    final container = ProviderContainer(
+      overrides: [
+        apiClientProvider.overrideWithValue(
+          _api(
+            MockClient((_) async {
+              sends++;
+              throw http.ClientException('offline');
+            }),
+          ),
+        ),
+      ],
+    );
+
+    addTearDown(container.dispose);
+    final subscription = container.listen(orderDraftProvider(_target), (_, _) {});
+    final controller = container.read(orderDraftProvider(_target).notifier)
+      ..addDish(const NewLine(productId: _pho, name: 'Phở bò', quantity: 1));
+    await controller.send(Menu.fromJson(_menuJson()));
+    subscription.close();
+    await tester.pump(const Duration(seconds: 30));
+    expect(sends, 1);
+    expect(container.read(pendingOrdersProvider), hasLength(1));
+    expect(container.read(orderDraftProvider(_target)).cart[_pho]?.quantity, 1);
+    container.read(pendingOrdersProvider.notifier).clear();
+    await tester.pump();
+    expect(container.read(orderDraftProvider(_target)).cart.isEmpty, isTrue);
+  });
+
+  test('server uncertainty remains queued, while a definite refusal unlocks the draft', () async {
+    var status = 503;
     final keys = <String?>[];
-    final bodies = <Object?>[];
-    var online = false;
     final container = _container(
       MockClient((request) async {
         keys.add(request.headers['idempotency-key']);
-        bodies.add(jsonDecode(request.body));
-        if (!online) throw http.ClientException('offline');
-        return _json(201, {'id': 'o1', 'code': '260514-0001'});
+        return _json(status, {'code': status == 503 ? 'internal_error' : 'forbidden'});
       }),
     );
+    final controller = container.read(orderDraftProvider(_target).notifier)
+      ..addDish(const NewLine(productId: _pho, name: 'Phở bò', quantity: 1));
     final menu = Menu.fromJson(_menuJson());
-    final drafts = container.read(orderDraftProvider(_target).notifier)
-      ..addDish(const NewLine(productId: _pho, name: 'Phở bò', quantity: 2))
-      ..setNote(_pho, '  ít hành ');
-
-    expect(await drafts.send(menu), isNull);
-    expect(container.read(orderDraftProvider(_target)).failure, isA<OfflineFailure>());
-    expect(await drafts.send(menu), isNull);
-    drafts.addDish(const NewLine(productId: _tra, name: 'Trà đá', quantity: 1));
-    online = true;
-    expect(await drafts.send(menu), '260514-0001');
-
-    expect(keys[0], matches(RegExp(r'^[A-Za-z0-9_-]{32}$')));
-    expect(keys[1], keys[0]);
-    expect(keys[2], isNot(keys[0]));
-    expect(bodies.last, {
-      'tableId': _table,
-      'items': [
-        {'productId': _pho, 'quantity': 2, 'note': 'ít hành'},
-        {'productId': _tra, 'quantity': 1},
-      ],
-    });
-    final draft = container.read(orderDraftProvider(_target));
-    expect(draft.cart.isEmpty, isTrue);
-    expect(draft.sentCode, '260514-0001');
+    await controller.send(menu);
+    expect(container.read(pendingOrdersProvider), hasLength(1));
+    status = 403;
+    await controller.send(menu);
+    expect(keys.last, keys.first);
+    expect(container.read(pendingOrdersProvider), isEmpty);
+    expect(container.read(orderDraftProvider(_target)).locked, isFalse);
+    expect(controller.addDish(const NewLine(productId: _tra, name: 'Trà đá', quantity: 1)), isTrue);
   });
+
+  testWidgets('undo is visible for a removed review line and expires after five seconds', (
+    tester,
+  ) async {
+    await _openComposer(tester, MockClient((_) async => _json(200, _menuJson())));
+    await tester.tap(find.text('Phở bò'));
+    await tester.pump();
+    await tester.tap(find.text('1 món'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Bỏ Phở bò').last);
+    await tester.pump();
+    expect(find.text('Hoàn tác').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('Hoàn tác').hitTestable());
+    await tester.pump();
+    expect(find.text('Phở bò').hitTestable(), findsOneWidget);
+    await tester.tap(find.byTooltip('Bỏ Phở bò').last);
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.text('Hoàn tác'), findsNothing);
+  });
+
+  test(
+    'an uncertain send locks edits and retries the exact request even after menu changes',
+    () async {
+      final keys = <String?>[];
+      final bodies = <Object?>[];
+      var online = false;
+      final container = _container(
+        MockClient((request) async {
+          keys.add(request.headers['idempotency-key']);
+          bodies.add(jsonDecode(request.body));
+          if (!online) throw http.ClientException('offline');
+          return _json(201, {'id': 'o1', 'code': '260514-0001'});
+        }),
+      );
+      final menu = Menu.fromJson(_menuJson());
+      final drafts = container.read(orderDraftProvider(_target).notifier)
+        ..addDish(const NewLine(productId: _pho, name: 'Phở bò', quantity: 2))
+        ..setNote(_pho, '  ít hành ');
+
+      expect(await drafts.send(menu), isNull);
+      expect(container.read(orderDraftProvider(_target)).failure, isA<OfflineFailure>());
+      expect(container.read(pendingOrdersProvider), hasLength(1));
+      expect(container.read(orderDraftProvider(_target)).awaitingRetry, isTrue);
+      expect(await drafts.send(menu), isNull);
+      drafts.addDish(const NewLine(productId: _tra, name: 'Trà đá', quantity: 1));
+      online = true;
+      expect(await drafts.send(Menu.fromJson(_menuJson(phoAvailable: false))), '260514-0001');
+
+      expect(keys[0], matches(RegExp(r'^[A-Za-z0-9_-]{32}$')));
+      expect(keys[1], keys[0]);
+      expect(keys[2], keys[0]);
+      expect(bodies.last, {
+        'tableId': _table,
+        'items': [
+          {'productId': _pho, 'quantity': 2, 'note': 'ít hành'},
+        ],
+      });
+      final draft = container.read(orderDraftProvider(_target));
+      expect(draft.cart.isEmpty, isTrue);
+      expect(draft.sentCode, '260514-0001');
+      expect(container.read(pendingOrdersProvider), isEmpty);
+    },
+  );
 
   test('a dish sold out meanwhile is taken off the order and the menu reloaded', () async {
     var menuLoads = 0;
@@ -602,6 +715,19 @@ void main() {
   testWidgets('a picked order is noted, reviewed and sent once the network is back', (
     tester,
   ) async {
+    var haptics = 0;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+      call,
+    ) async {
+      if (call.method == 'HapticFeedback.vibrate') haptics++;
+      return null;
+    });
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     final keys = <String?>[];
     Object? sent;
     var online = false;
@@ -637,10 +763,11 @@ void main() {
 
     await tester.tap(find.text('Gửi bếp'));
     await tester.pumpAndSettle();
-    expect(find.text('Chưa gửi được đơn. Kiểm tra kết nối rồi thử lại.'), findsOneWidget);
+    expect(find.textContaining('Tạm khoá sửa đơn'), findsOneWidget);
+    expect(haptics, 0);
 
     online = true;
-    await tester.tap(find.text('Gửi bếp'));
+    await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
 
     expect(find.text('open'), findsOneWidget);
@@ -656,6 +783,7 @@ void main() {
     });
     // Only the successful send counts towards "often ordered".
     expect(container.read(frequentItemsProvider), {_pho: 1, _tra: 1});
+    expect(haptics, 1);
   });
 
   testWidgets('the last round is copied into the draft, without dishes gone from the menu', (

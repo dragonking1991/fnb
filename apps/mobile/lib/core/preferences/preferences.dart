@@ -20,6 +20,9 @@ abstract final class PrefKeys {
   static const theme = 'fnb.theme';
   static const locale = 'fnb.locale';
   static const surface = 'fnb.surface';
+  static const oneHand = 'fnb.accessibility.oneHand';
+  static const largeText = 'fnb.accessibility.largeText';
+  static const pinnedNavigation = 'fnb.navigation.pins';
   static const printerHost = 'fnb.printer.host';
   static const printerPaper = 'fnb.printer.paper';
   static const kitchenPrinterHost = 'fnb.printer.kitchen.host';
@@ -34,6 +37,9 @@ abstract final class PrefKeys {
     theme,
     locale,
     surface,
+    oneHand,
+    largeText,
+    pinnedNavigation,
     printerHost,
     printerPaper,
     kitchenPrinterHost,
@@ -48,11 +54,28 @@ abstract final class PrefKeys {
 }
 
 class Preferences {
-  const Preferences({required this.themeMode, required this.locale, this.surface});
+  const Preferences({
+    required this.themeMode,
+    required this.locale,
+    this.surface,
+    this.oneHand = false,
+    this.largeText = false,
+  });
 
   final ThemeMode themeMode;
   final String locale;
   final AppSurface? surface;
+  final bool oneHand;
+  final bool largeText;
+
+  Preferences copyWith({ThemeMode? themeMode, String? locale, bool? oneHand, bool? largeText}) =>
+      Preferences(
+        themeMode: themeMode ?? this.themeMode,
+        locale: locale ?? this.locale,
+        surface: surface,
+        oneHand: oneHand ?? this.oneHand,
+        largeText: largeText ?? this.largeText,
+      );
 }
 
 /// Overridden in `main()` with an instance limited to [PrefKeys.all].
@@ -79,6 +102,8 @@ class PreferencesController extends Notifier<Preferences> {
           _supported(PlatformDispatcher.instance.locale.languageCode) ??
           kDefaultLocale,
       surface: surfaces[store.getString(PrefKeys.surface)],
+      oneHand: store.getBool(PrefKeys.oneHand) ?? false,
+      largeText: store.getBool(PrefKeys.largeText) ?? false,
     );
   }
 
@@ -87,13 +112,23 @@ class PreferencesController extends Notifier<Preferences> {
 
   Future<void> setThemeMode(ThemeMode mode) async {
     await _store.setString(PrefKeys.theme, mode.name);
-    state = Preferences(themeMode: mode, locale: state.locale, surface: state.surface);
+    state = state.copyWith(themeMode: mode);
   }
 
   Future<void> setLocale(String locale) async {
     if (_supported(locale) == null) return;
     await _store.setString(PrefKeys.locale, locale);
-    state = Preferences(themeMode: state.themeMode, locale: locale, surface: state.surface);
+    state = state.copyWith(locale: locale);
+  }
+
+  Future<void> setOneHand(bool value) async {
+    await _store.setBool(PrefKeys.oneHand, value);
+    state = state.copyWith(oneHand: value);
+  }
+
+  Future<void> setLargeText(bool value) async {
+    await _store.setBool(PrefKeys.largeText, value);
+    state = state.copyWith(largeText: value);
   }
 
   Future<void> setSurface(AppSurface? surface) async {
@@ -103,6 +138,12 @@ class PreferencesController extends Notifier<Preferences> {
     } else {
       await _store.setString(PrefKeys.surface, surface.name);
     }
-    state = Preferences(themeMode: state.themeMode, locale: state.locale, surface: surface);
+    state = Preferences(
+      themeMode: state.themeMode,
+      locale: state.locale,
+      surface: surface,
+      oneHand: state.oneHand,
+      largeText: state.largeText,
+    );
   }
 }

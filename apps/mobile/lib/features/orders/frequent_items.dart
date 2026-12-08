@@ -104,7 +104,7 @@ class FrequentItemsRow extends ConsumerWidget {
     if (products.isEmpty) return const SizedBox.shrink();
     final t = ref.watch(translatorProvider);
     final palette = context.palette;
-    final sending = ref.watch(orderDraftProvider(target).select((draft) => draft.sending));
+    final sending = ref.watch(orderDraftProvider(target).select((draft) => draft.locked));
 
     void add(MenuProduct product) {
       if (product.hasOptions) {

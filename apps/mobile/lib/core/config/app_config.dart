@@ -53,6 +53,8 @@ class AppConfig {
     required this.textOverrides,
     required this.configVersion,
     this.moduleSettings = const {},
+    this.tenantId,
+    this.userId,
   });
 
   /// Defensive parsing: unexpected shapes throw [FormatException].
@@ -66,6 +68,8 @@ class AppConfig {
       throw const FormatException('tenant.industryKey: unsupported value');
     }
     return AppConfig(
+      tenantId: tenant['id'] is String ? tenant['id']! as String : null,
+      userId: user['id'] is String ? user['id']! as String : null,
       industryKey: industryKey,
       tenantName: _string(tenant['name'], 'tenant.name'),
       userDisplayName: _string(user['displayName'], 'user.displayName'),
@@ -123,6 +127,8 @@ class AppConfig {
   }
 
   final String tenantName;
+  final String? tenantId;
+  final String? userId;
   final String industryKey;
   final String userDisplayName;
   final List<RoleLabel> roles;

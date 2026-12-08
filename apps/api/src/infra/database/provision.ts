@@ -179,7 +179,7 @@ export async function provisionTenant(
         await q('INSERT INTO tenant_modules (tenant_id, module_key, enabled) VALUES ($1, $2, $3)', [
           tenantId,
           m.key,
-          m.defaultEnabled,
+          industry.moduleDefaults[m.key] ?? m.defaultEnabled,
         ]);
       }
     }

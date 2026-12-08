@@ -21,7 +21,7 @@ describe('module catalog invariants', () => {
       MODULE_CATALOG.filter((m) => m.layer === 'shared')
         .map((m) => m.key)
         .sort(),
-    ).toEqual(['reports', 'shifts']);
+    ).toEqual(['appointments', 'customers', 'reports', 'shifts']);
     expect(MODULE_CATALOG.every((m) => ['core', 'shared', 'vertical'].includes(m.layer))).toBe(
       true,
     );
@@ -56,7 +56,7 @@ describe('module catalog invariants', () => {
     for (const m of MODULE_CATALOG) {
       for (const n of m.nav) {
         expect(n.route.startsWith('/')).toBe(true);
-        expect(n.labelKey.startsWith('nav.')).toBe(true);
+        expect(n.labelKey).toMatch(/^(?:[a-z][A-Za-z0-9]*\.)?nav\./);
         const id = `${n.surface}:${n.route}`;
         expect(seen.has(id), `duplicate nav ${id}`).toBe(false);
         seen.add(id);

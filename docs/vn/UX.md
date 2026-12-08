@@ -227,5 +227,39 @@ Quy tắc trình bày cho mobile:
 - Không chặn luồng UI bằng việc nặng (phân tích JSON lớn, tạo PDF/ảnh in) — chạy ở isolate.
 
 Cách kiểm: Flutter DevTools (profile mode) và trace của integration test cho thời gian mở/cuộn;
-Lighthouse cho web. **Chưa có trong CI** — việc cần thêm: đo cold start và kích thước bundle
-web trong CI, cảnh báo khi vượt ngân sách.
+Lighthouse cho web. CI đã khai báo smoke gate Android: arm64 APK ≤ 50 MiB và trung vị
+5 lần `am start -W` ≤ 5 giây trên emulator. Đây **không phải** phép đo Flutter tới màn
+dùng được ≤ 2 giây trên máy thật, cũng chưa xác nhận lần CI đầu sau khi thêm scanner.
+Benchmark frame/jank, iOS và bundle web vẫn chưa có; theo dõi [KL-12/KL-20](KNOWN_LIMITATIONS.md).
+
+## 11. Tiện ích thao tác và phục hồi
+
+- **Header admin:** nút cao 44 px, icon không bị co, nhãn không xuống dòng; chừa riêng
+  chỗ cho menu trên màn nhỏ. Tên/vai trò dài được rút gọn, vẫn có tên đầy đủ cho trình đọc
+  màn hình và tooltip. Tìm kiếm và đăng xuất dùng icon trên màn hẹp; giao diện dùng bộ chọn
+  native trên điện thoại, nhóm ba icon trên desktop; ngôn ngữ hiện VI/EN.
+- **Thiết lập ban đầu:** dashboard chỉ kiểm các bước người dùng được quản lý, trong chi
+  nhánh được truy cập. Phần trăm dựa trên dữ liệu thật; API lỗi hiện rõ và không tính bước
+  đó hoàn tất. Đây không phải chứng nhận đủ điều kiện mở bán.
+- **Hoàn tác:** dòng nháp/giọng nói có 5 giây khôi phục. Huỷ món đã gọi chờ 5 giây trước
+  khi gửi; hoàn tác hoặc đóng bảng sẽ huỷ hẹn gửi, không bỏ qua người duyệt khác tài khoản.
+- **Mất mạng:** trạng thái máy chủ và hàng chờ hiện rõ; mở lại lần gửi bếp chưa rõ kết quả
+  để thử lại đúng payload/Idempotency-Key. Không cho sửa trong khi chưa rõ kết quả,
+  không tự gửi lại và không đưa thanh toán vào hàng chờ. Hàng chờ chỉ giữ trong phiên
+  ([KL-19](KNOWN_LIMITATIONS.md)), không phải offline-first đầy đủ.
+- **Một tay/chữ lớn:** cài đặt từng máy; một tay đưa vùng nội dung xuống thấp khi bàn phím
+  đóng; chữ lớn tối thiểu 130% và không thu nhỏ cỡ chữ hệ thống. Gửi bếp/thu tiền thành công
+  mới rung phản hồi.
+- **Tổng tiền cho khách:** mở từ hoá đơn bàn; số tiền lớn luôn lấy số còn nợ hiện tại.
+  Đọc theo ngôn ngữ giao diện; dừng khi tổng đổi, app ra nền hoặc rời màn; không có giọng
+  đọc/lỗi dừng đều báo rõ. Không thay thế màn thanh toán QR.
+- **Quét bàn:** camera hoặc dán link; không truy cập URL quét được. API chỉ tra token trên
+  tenant/chi nhánh đã chọn, bàn còn hoạt động; luôn xác nhận tên chi nhánh/bàn trước khi
+  mở; kiểm lại quyền/module sau xác nhận; không tạo phiên hay gửi đơn.
+- **Ghim:** chỉ lưu route theo tenant/tài khoản và thiết bị/trình duyệt; nav hiện tại quyết
+  định mục được hiển thị. Có bỏ ghim; admin báo lỗi storage và cho reset dữ liệu hỏng.
+- **Thao tác hàng loạt:** xem số lượng và tên trước khi xác nhận. Nếu một batch bán lại
+  trên admin lỗi, dừng ngay, báo số đã lưu và các tên thuộc batch lỗi; không hiện thành
+  công toàn bộ hay tự thử lại.
+- **Hướng dẫn tại chỗ:** bàn trống/lỗi/quyền và lỗi/404 admin có bước tiếp theo bằng vi/en,
+  tuỳ chỉnh được chữ; link trở về dùng nav được phép, không gợi ý lặp giao dịch chưa rõ kết quả.

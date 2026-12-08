@@ -250,6 +250,45 @@ Mobile presentation rules:
 - Never block the UI thread with heavy work (large JSON parsing, PDF/print image rendering) —
   run it in an isolate.
 
-How to check: Flutter DevTools (profile mode) and integration-test traces for start-up and
-scrolling; Lighthouse for web. **Not in CI yet** — to add: measure cold start and web bundle
-size in CI and warn when a budget is exceeded.
+How to check: Flutter DevTools (profile mode) and integration-test traces for start/scroll
+times; Lighthouse for web. CI declares Android smoke gates: arm64 APK ≤ 50 MiB and the
+median of five emulator `am start -W` runs ≤ 5 seconds. This is **not** a measurement of
+Flutter reaching a usable screen within 2 seconds on hardware; the first CI run after
+adding the scanner is also unverified. Frame/jank, iOS and web-bundle benchmarks remain;
+track [KL-12/KL-20](KNOWN_LIMITATIONS.md).
+
+## 11. Convenience and recovery
+
+- **Admin header:** 44 px controls, non-shrinking icons and single-line labels; mobile
+  navigation has reserved space. Long names/roles truncate visually but retain full
+  accessible names and tooltips. Search/sign-out use icons on narrow screens; themes use
+  a native mobile selector or three desktop icons; languages display as VI/EN.
+- **Setup:** the dashboard checks only steps the user may manage, within accessible
+  branches. Percent complete comes from saved data; API failures are explicit and never
+  count as complete. This is not a certification that the shop is ready to trade.
+- **Undo:** draft/voice-line removal has a five-second recovery window. Voids wait five
+  seconds before sending; undo or sheet dismissal cancels the send without bypassing the
+  separate approver.
+- **Network loss:** server status and pending kitchen sends are explicit. Open an
+  unknown-outcome send to retry its unchanged payload/Idempotency-Key. Editing stays
+  locked; no automatic retries or payment queue. The queue is session-only
+  ([KL-19](KNOWN_LIMITATIONS.md)), not complete offline-first support.
+- **One-hand/large text:** per-device controls; one-hand mode lowers content when the
+  keyboard is closed; large text is at least 130% without shrinking system text. Haptics
+  follow successful kitchen sends/payments only.
+- **Guest total:** open from a table bill; the large amount follows the live balance due.
+  Speech uses the UI language and stops when the amount changes, the app backgrounds or
+  the screen closes; unavailable voices and stop failures are explicit. This is not a
+  payment QR display.
+- **Scan table:** camera or pasted link; never fetch the scanned URL. The API resolves
+  only an active table token in the selected tenant/branch. Always confirm branch/table
+  names, recheck modules/permissions and never create a session or send an order.
+- **Pins:** store routes only, scoped to tenant/user and device/browser; current nav
+  determines visible entries. Unpin is available; admin exposes storage errors and
+  corrupt-data reset.
+- **Bulk changes:** preview affected count and names. If an admin restore batch fails,
+  stop immediately and show the saved count and failed batch names; no full-success
+  message or automatic retry.
+- **Context:** app table empty/error/access states and admin errors/404 give a next step
+  in customizable vi/en text. Return links use permitted nav; guidance never suggests
+  blindly repeating an unknown-outcome transaction.

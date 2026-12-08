@@ -245,6 +245,14 @@ const Map<String, Map<String, String>> kMessages = {
     'branches.status.inactive': 'Tạm đóng',
     'branches.summary': 'Chi nhánh đang hoạt động: {active}/{total}',
     'branches.title': 'Chi nhánh',
+    'bulkResult.failedItems': 'Không lưu được nhóm mục: {names}. Kiểm tra danh sách hiện tại trước khi thử lại.',
+    'bulkResult.partial': 'Đã lưu {completed}/{total} mục. Chưa thực hiện các thay đổi còn lại.',
+    'commandPalette.empty': 'Không tìm thấy màn hình phù hợp.',
+    'commandPalette.hint': 'Tìm kiếm, dùng ↑/↓ để chọn, Enter để mở hoặc Esc để đóng.',
+    'commandPalette.open': 'Điều hướng nhanh',
+    'commandPalette.results': 'Màn hình được phép truy cập',
+    'commandPalette.search': 'Tìm màn hình',
+    'commandPalette.title': 'Mở màn hình',
     'common.a11y.closeMenu': 'Đóng menu',
     'common.a11y.mainNavigation': 'Điều hướng chính',
     'common.a11y.openMenu': 'Mở menu',
@@ -266,6 +274,12 @@ const Map<String, Map<String, String>> kMessages = {
     'common.appName': 'FnB Cloud',
     'common.comingSoon.description': 'Tính năng đã bật nhưng màn hình này đang được xây dựng.',
     'common.comingSoon.title': 'Sắp ra mắt',
+    'common.guidance.loadFailure': 'Kiểm tra kết nối rồi tải lại màn hình. Trước khi lặp thao tác đã gửi, hãy kiểm tra kết quả.',
+    'common.guidance.noAccess': 'Nhờ quản lý kiểm tra vai trò và quyền chi nhánh, hoặc đổi đúng chế độ thiết bị trong Cài đặt.',
+    'common.guidance.noTables': 'Chi nhánh chưa có bàn hoạt động. Nhờ quản lý thêm hoặc bật lại bàn trên sơ đồ bàn admin, sau đó tải lại.',
+    'common.guidance.notFound': 'Trang có thể đã đổi hoặc bạn chưa có quyền truy cập. Chọn màn hình được phép trong menu.',
+    'common.guidance.reload': 'Tải lại màn hình',
+    'common.guidance.return': 'Mở màn hình được phép',
     'common.labels.allBranches': 'Tất cả chi nhánh',
     'common.labels.branch': 'Chi nhánh',
     'common.labels.name': 'Tên',
@@ -544,6 +558,20 @@ const Map<String, Map<String, String>> kMessages = {
     'floor.unprintable.action': 'Tạo mã QR',
     'floor.unprintable.text.one': '{count} bàn chưa có mã QR để in.',
     'floor.unprintable.text.other': '{count} bàn chưa có mã QR để in.',
+    'industrySettings.apply': 'Xác nhận ngành',
+    'industrySettings.disable': 'Module sẽ ẩn',
+    'industrySettings.enable': 'Module sẽ bật',
+    'industrySettings.hint': 'Chọn gói ngành, xem trước thay đổi rồi xác nhận. Giữ nguyên dữ liệu và văn bản đã tuỳ chỉnh.',
+    'industrySettings.none': 'Không thay đổi',
+    'industrySettings.notAvailable': 'Gói ngành này chưa sẵn sàng. Chỉ xem trước, chưa thể kích hoạt.',
+    'industrySettings.planned': 'Đang phát triển',
+    'industrySettings.preserved': 'Giữ nguyên dữ liệu nghiệp vụ, vai trò, cài đặt module và văn bản tuỳ chỉnh.',
+    'industrySettings.preview': 'Xem trước thay đổi',
+    'industrySettings.saved': 'Đã cập nhật ngành kinh doanh.',
+    'industrySettings.select': 'Ngành kinh doanh',
+    'industrySettings.staleHint': 'Nếu cài đặt đổi trên máy khác, đóng và tải lại bản xem trước trước khi áp dụng.',
+    'industrySettings.terms': 'Thay đổi thuật ngữ',
+    'industrySettings.title': 'Ngành kinh doanh',
     'kitchen.allReady': 'Báo xong cả phiếu',
     'kitchen.autoRead': 'Tự đọc phiếu mới',
     'kitchen.autoReadHint': 'Chỉ áp dụng cho thiết bị này.',
@@ -781,8 +809,12 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.tabs.products': 'Món & danh mục',
     'menu.tabs.soldOut': 'Hết món',
     'menu.title': 'Thực đơn',
+    'modules.appointments.description': 'Tài nguyên, khung giờ làm và đặt lịch chống trùng theo chi nhánh',
+    'modules.appointments.name': 'Lịch hẹn',
     'modules.core.description': 'Nhân viên, chi nhánh, thiết bị và cài đặt chung',
     'modules.core.name': 'Nền tảng',
+    'modules.customers.description': 'Hồ sơ khách, nhãn, ghi chú và đồng ý nhận tin',
+    'modules.customers.name': 'Khách hàng',
     'modules.einvoice.description': 'Xuất hoá đơn qua Viettel, VNPT, MISA…',
     'modules.einvoice.name': 'Hoá đơn điện tử',
     'modules.inventory.description': 'Sổ kho, tự trừ nguyên liệu theo công thức món',
@@ -1098,10 +1130,15 @@ const Map<String, Map<String, String>> kMessages = {
     'payoutAccounts.steps.title': 'Quy trình đổi tài khoản an toàn',
     'payoutAccounts.title': 'Tài khoản nhận tiền',
     'payoutAccounts.verified': 'Duyệt bởi {name} trên {device} lúc {time}',
+    'permissions.appointment.edit': 'Đặt, dời và cập nhật lịch hẹn',
+    'permissions.appointment.view': 'Xem lịch hẹn',
     'permissions.audit.view': 'Xem nhật ký hoạt động',
     'permissions.branch.manage': 'Quản lý chi nhánh',
     'permissions.cash_voucher.approve': 'Duyệt phiếu thu/chi',
     'permissions.cash_voucher.create': 'Lập phiếu thu/chi',
+    'permissions.customer.edit': 'Tạo và sửa khách hàng',
+    'permissions.customer.export': 'Xuất dữ liệu khách hàng',
+    'permissions.customer.view': 'Xem khách hàng',
     'permissions.dashboard.view': 'Xem tổng quan',
     'permissions.device.manage': 'Quản lý thiết bị',
     'permissions.einvoice.configure': 'Cấu hình hoá đơn điện tử',
@@ -1131,6 +1168,8 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.qr_ordering.manage': 'Quản lý gọi món QR',
     'permissions.report.export': 'Xuất báo cáo',
     'permissions.report.view': 'Xem báo cáo',
+    'permissions.resource.manage': 'Quản lý tài nguyên và khung giờ làm',
+    'permissions.resource.view': 'Xem tài nguyên và khung giờ làm',
     'permissions.role.manage': 'Quản lý vai trò & quyền',
     'permissions.settings.manage': 'Quản lý cài đặt chung',
     'permissions.shift.close': 'Đóng ca',
@@ -1141,10 +1180,36 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.table.transfer': 'Chuyển/gộp bàn',
     'permissions.table.view': 'Xem sơ đồ bàn',
     'permissions.text.customize': 'Tuỳ chỉnh văn bản',
+    'pinned.customize': 'Chọn màn hình ghim',
+    'pinned.failed': 'Trình duyệt không lưu được màn hình ghim. Kiểm tra quyền lưu trữ rồi thử lại.',
+    'pinned.hint': 'Lưu trên trình duyệt này cho tài khoản hiện tại. Mục mất quyền sẽ tự ẩn.',
+    'pinned.invalid': 'Dữ liệu ghim đã hỏng. Đặt lại để chọn màn hình mới.',
+    'pinned.reset': 'Đặt lại ghim',
+    'pinned.title': 'Màn hình đã ghim',
+    'pos.accessibility.largeText': 'Chữ lớn',
+    'pos.accessibility.largeTextHint': 'Cỡ chữ tối thiểu 130%. Giữ nguyên nếu chữ hệ thống đã lớn hơn.',
+    'pos.accessibility.oneHand': 'Chế độ một tay',
+    'pos.accessibility.oneHandHint': 'Hạ vùng làm việc trên điện thoại xuống trong tầm ngón tay. Dùng toàn màn hình khi nhập.',
+    'pos.accessibility.title': 'Hỗ trợ sử dụng trên máy này',
     'pos.chooseSurface': 'Thiết bị này dùng để làm gì?',
     'pos.chooseSurfaceHint': 'Có thể đổi lại bất cứ lúc nào trong Cài đặt thiết bị.',
+    'pos.guestTotal.due': 'Số tiền cần trả',
+    'pos.guestTotal.read': 'Đọc tổng tiền',
+    'pos.guestTotal.spoken': 'Số tiền cần thanh toán là {amount} đồng.',
+    'pos.guestTotal.stop': 'Dừng đọc',
+    'pos.guestTotal.stopFailed': 'Chưa dừng được giọng đọc trên máy. Hãy tắt âm lượng rồi thử lại.',
+    'pos.guestTotal.title': 'Hiện tổng tiền cho khách',
+    'pos.guestTotal.unavailable': 'Không đọc được. Hãy kiểm tra máy đã có giọng đọc cho ngôn ngữ này.',
+    'pos.network.offline': 'Không kết nối được máy chủ',
+    'pos.network.orderPending': 'Chưa xác định được kết quả. Lần gửi bếp được giữ trên máy đến khi đăng xuất hoặc khởi động lại. Thử lại dùng cùng yêu cầu, không tạo đơn thứ hai. Tạm khoá sửa đơn đến khi biết kết quả.',
+    'pos.network.pending': '{count} lần gửi bếp đang chờ thử lại',
+    'pos.network.queueHint': 'Giữ đến khi đăng xuất hoặc khởi động lại ứng dụng. Không tự gửi lại. Không xếp hàng thanh toán.',
+    'pos.network.reviewRetry': 'Mở đơn để thử lại',
     'pos.noAccess': 'Tài khoản của bạn chưa được cấp quyền cho chế độ này.',
-    'pos.offlineBanner': 'Mất mạng — đơn được lưu tạm trên máy và sẽ tự đồng bộ',
+    'pos.offlineBanner': 'Không kết nối được máy chủ. Hãy thử lại thao tác lỗi khi có mạng.',
+    'pos.pins.pin': 'Ghim màn hình này',
+    'pos.pins.title': 'Lối tắt đã ghim',
+    'pos.pins.unpin': 'Bỏ ghim màn hình này',
     'pos.printHubActive': 'Trạm in đang hoạt động',
     'pos.qrBillToast': 'Bàn {table} vừa xin hoá đơn',
     'pos.qrCallStaffToast': 'Bàn {table}: khách đang gọi nhân viên',
@@ -1159,6 +1224,10 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.surfaceHint.pos': 'Gọi món, thanh toán và in hoá đơn tại quầy',
     'pos.surfaceHint.waiter': 'Gọi món tại bàn và nhận yêu cầu từ mã QR',
     'pos.switchSurface': 'Đổi chế độ làm việc',
+    'pos.undo.action': 'Hoàn tác',
+    'pos.undo.removed': 'Đã xoá {name} · hoàn tác trong 5 giây',
+    'pos.undo.unavailable': 'Không khôi phục được dòng món. Đơn đã đầy hoặc đã thay đổi.',
+    'pos.undo.voidPending': 'Yêu cầu huỷ sẽ được gửi sau 5 giây. Hoàn tác hoặc đóng bảng để dừng. Vẫn cần người quản lý duyệt.',
     'printing.add': 'Thêm máy in',
     'printing.billQueued': 'Chưa có trạm in nào hoạt động. Phiếu sẽ in khi trạm in kết nối.',
     'printing.billSent': 'Đã gửi phiếu tạm tính tới máy in',
@@ -1388,6 +1457,114 @@ const Map<String, Map<String, String>> kMessages = {
     'settings.texts.searchPlaceholder': 'Tìm theo khoá hoặc nội dung…',
     'settings.texts.title': 'Tuỳ chỉnh văn bản',
     'settings.texts.unsaved': '{count} thay đổi chưa lưu',
+    'setup.branches': 'Tạo chi nhánh',
+    'setup.branchesHint': 'Có ít nhất một chi nhánh đang hoạt động.',
+    'setup.done': 'Hoàn tất',
+    'setup.menu': 'Tạo thực đơn',
+    'setup.menuHint': 'Có ít nhất một món đang bán trong danh mục đang dùng.',
+    'setup.payments': 'Kích hoạt thanh toán ngân hàng',
+    'setup.paymentsHint': 'Có tài khoản nhận tiền đã duyệt, đang dùng được cho VietQR.',
+    'setup.pending': 'Chưa hoàn tất',
+    'setup.progress': 'Đã xong {completed}/{total} bước · {percent}%',
+    'setup.register': 'Kích hoạt máy POS',
+    'setup.registerHint': 'Ghép một máy POS hoạt động để thu tiền.',
+    'setup.scope': 'Dựa trên dữ liệu đã lưu ở chi nhánh bạn được truy cập. Chỉ hiện bước bạn được quản lý; không phải chứng nhận quán đã sẵn sàng kinh doanh.',
+    'setup.staff': 'Thêm đồng đội',
+    'setup.staffHint': 'Tuỳ chọn với quán một người: thêm một tài khoản nhân viên hoạt động.',
+    'setup.tables': 'Thiết lập bàn và QR',
+    'setup.tablesHint': 'Mỗi chi nhánh được truy cập có bàn hoạt động; in lại được QR nếu bật gọi món QR.',
+    'setup.title': 'Thiết lập ban đầu',
+    'setup.unavailable': 'Chưa kiểm tra được bước này. Mở màn hình để kiểm tra quyền và thử lại.',
+    'sharedScheduling.active': 'Đang hoạt động',
+    'sharedScheduling.addAppointment': 'Đặt lịch hẹn',
+    'sharedScheduling.addCustomer': 'Thêm khách hàng',
+    'sharedScheduling.addResource': 'Thêm tài nguyên',
+    'sharedScheduling.addWindow': 'Thêm khung giờ',
+    'sharedScheduling.allResources': 'Mọi tài nguyên',
+    'sharedScheduling.apply': 'Áp dụng bộ lọc',
+    'sharedScheduling.appointmentsHint': 'Danh sách lịch đã lưu thực tế, không phải lịch minh hoạ. Phân trang theo thứ tự tạo; lọc khoảng thời gian và tải lại để xem thay đổi.',
+    'sharedScheduling.availability': 'Khung giờ làm',
+    'sharedScheduling.bookingPermissions': 'Đặt và dời lịch còn cần customer.view và resource.view. Bạn vẫn đổi được trạng thái nếu có appointment.edit.',
+    'sharedScheduling.branch': 'Chi nhánh',
+    'sharedScheduling.changeStatus': 'Đổi trạng thái',
+    'sharedScheduling.checkWindows': 'Kiểm tra khung giờ làm trước khi đặt lịch:',
+    'sharedScheduling.consentLabel': 'Khách đã đồng ý nhận tin nhắn. Không đánh dấu nếu chưa có sự đồng ý.',
+    'sharedScheduling.consentUpdated': 'Lần đổi đồng ý nhận tin gần nhất (UTC)',
+    'sharedScheduling.consented': 'Đồng ý nhận tin',
+    'sharedScheduling.currentStatus': 'Trạng thái hiện tại',
+    'sharedScheduling.customer': 'Khách hàng',
+    'sharedScheduling.customerDetails': 'Chi tiết khách hàng',
+    'sharedScheduling.customerSearchHint': 'Hiển thị tối đa 20 khách phù hợp. Nhập tên hoặc số điện thoại cụ thể hơn để tìm tiếp.',
+    'sharedScheduling.customersHint': 'Tìm theo tên không dấu hoặc số điện thoại. Hồ sơ khách dùng chung giữa các chi nhánh của tài khoản.',
+    'sharedScheduling.deactivateHint': 'Ngừng hoạt động vẫn giữ lịch sử. Cần huỷ hoặc hoàn thành các lịch đã đặt và đã đến trước khi tắt.',
+    'sharedScheduling.details': 'Xem / sửa',
+    'sharedScheduling.edit': 'Sửa',
+    'sharedScheduling.editResource': 'Sửa tài nguyên',
+    'sharedScheduling.endsAt': 'Kết thúc (kèm độ lệch múi giờ)',
+    'sharedScheduling.errors.appointment_not_booked': 'Chỉ dời được lịch ở trạng thái đã đặt. Tải lại để xem trạng thái hiện tại.',
+    'sharedScheduling.errors.appointment_not_started': 'Chưa đến giờ bắt đầu nên chưa thể đánh dấu vắng mặt.',
+    'sharedScheduling.errors.appointment_overlap': 'Tài nguyên đã có lịch trong khoảng này. Chọn giờ hoặc tài nguyên khác.',
+    'sharedScheduling.errors.availability_has_appointments': 'Khung giờ mới sẽ để lịch đang hoạt động nằm ngoài giờ làm. Giữ khung cũ hoặc dời lịch trước.',
+    'sharedScheduling.errors.customer_phone_taken': 'Đã có khách dùng số điện thoại này. Hãy tìm hồ sơ hiện có.',
+    'sharedScheduling.errors.export_limit_exceeded': 'Xuất JSON hỗ trợ tối đa 5.000 khách. Tài khoản hiện vượt giới hạn này.',
+    'sharedScheduling.errors.invalid_appointment_transition': 'Không được chuyển sang trạng thái này. Tải lại lịch hẹn mới nhất.',
+    'sharedScheduling.errors.outside_resource_availability': 'Lịch hẹn phải nằm trọn trong một khung giờ làm.',
+    'sharedScheduling.errors.resource_has_appointments': 'Tài nguyên còn lịch đã đặt hoặc đã đến. Huỷ hoặc hoàn thành các lịch đó trước.',
+    'sharedScheduling.errors.resource_inactive': 'Tài nguyên đã ngừng hoạt động. Chọn tài nguyên đang hoạt động.',
+    'sharedScheduling.errors.resource_name_taken': 'Chi nhánh đã có tài nguyên trùng tên.',
+    'sharedScheduling.errors.stale_version': 'Bản ghi đã được người khác sửa. Thay đổi của bạn chưa được lưu. Bỏ biểu mẫu và tải lại phiên bản mới.',
+    'sharedScheduling.export': 'Xuất JSON',
+    'sharedScheduling.firstPage': 'Trang đầu',
+    'sharedScheduling.inactive': 'Ngừng hoạt động',
+    'sharedScheduling.invalidRange': 'Nhập khoảng hợp lệ không quá 31 ngày, cả hai mốc đều kèm độ lệch múi giờ.',
+    'sharedScheduling.kind': 'Loại tài nguyên',
+    'sharedScheduling.kinds.chair': 'Ghế',
+    'sharedScheduling.kinds.equipment': 'Thiết bị',
+    'sharedScheduling.kinds.person': 'Người',
+    'sharedScheduling.kinds.room': 'Phòng',
+    'sharedScheduling.loading': 'Đang tải…',
+    'sharedScheduling.name': 'Tên',
+    'sharedScheduling.nav.appointments': 'Lịch hẹn',
+    'sharedScheduling.nav.customers': 'Khách hàng',
+    'sharedScheduling.nav.resources': 'Tài nguyên',
+    'sharedScheduling.newStatus': 'Trạng thái mới',
+    'sharedScheduling.nextPage': 'Trang tiếp',
+    'sharedScheduling.noAppointments': 'Không có lịch đã lưu trong khoảng này.',
+    'sharedScheduling.noBranch': 'Chưa có chi nhánh đang hoạt động trong quyền truy cập. Nhờ chủ tài khoản phân chi nhánh hoặc tạo mới.',
+    'sharedScheduling.noConsent': 'Chưa đồng ý nhận tin',
+    'sharedScheduling.noCustomers': 'Không tìm thấy khách. Thử từ khoá khác hoặc thêm khách mới.',
+    'sharedScheduling.noResources': 'Chi nhánh chưa có tài nguyên. Thêm tài nguyên rồi tạo khung giờ làm.',
+    'sharedScheduling.noWindows': 'Chưa có khung giờ làm: tài nguyên chưa nhận được lịch hẹn.',
+    'sharedScheduling.notes': 'Ghi chú',
+    'sharedScheduling.offsetHint': 'Nhập đủ ngày giờ, giây và độ lệch múi giờ, ví dụ 2027-01-15T09:00:00+07:00 hoặc 2027-01-15T02:00:00Z. Không tự suy ra múi giờ thiết bị.',
+    'sharedScheduling.phone': 'Số điện thoại',
+    'sharedScheduling.phoneHint': 'Số Việt Nam như 0912345678 được lưu thành +84912345678. Số nước khác cần dấu + và mã quốc gia.',
+    'sharedScheduling.rangeHint': 'Lọc tối đa 31 ngày bằng ngày giờ đầy đủ kèm độ lệch múi giờ. Khoảng ban đầu là hôm nay theo UTC. Giờ hiển thị theo múi giờ chi nhánh, kèm mốc UTC bên dưới.',
+    'sharedScheduling.readOnly': 'Bạn chỉ có quyền xem. Thay đổi cần quyền riêng.',
+    'sharedScheduling.refresh': 'Tải lại dữ liệu đã lưu',
+    'sharedScheduling.reloadDiscard': 'Bỏ thay đổi và tải lại',
+    'sharedScheduling.removeWindow': 'Bỏ khung giờ',
+    'sharedScheduling.reschedule': 'Dời lịch',
+    'sharedScheduling.resource': 'Tài nguyên',
+    'sharedScheduling.resourcesHint': 'Quản lý người, phòng, ghế và thiết bị. Cần tạo khung giờ làm trước khi nhận lịch hẹn.',
+    'sharedScheduling.saved': 'Đã lưu.',
+    'sharedScheduling.search': 'Tìm kiếm',
+    'sharedScheduling.searchCustomer': 'Tìm khách theo tên hoặc số điện thoại',
+    'sharedScheduling.selectCustomer': 'Chọn khách hàng',
+    'sharedScheduling.selectResource': 'Chọn tài nguyên đang hoạt động',
+    'sharedScheduling.startsAt': 'Bắt đầu (kèm độ lệch múi giờ)',
+    'sharedScheduling.statusHint': 'Chỉ đánh dấu vắng sau giờ bắt đầu. Lịch đã hoàn thành, đã huỷ hoặc vắng mặt không mở lại được.',
+    'sharedScheduling.statuses.booked': 'Đã đặt',
+    'sharedScheduling.statuses.cancelled': 'Đã huỷ',
+    'sharedScheduling.statuses.checked_in': 'Đã đến',
+    'sharedScheduling.statuses.completed': 'Hoàn thành',
+    'sharedScheduling.statuses.no_show': 'Vắng mặt',
+    'sharedScheduling.tags': 'Nhãn',
+    'sharedScheduling.tagsHint': 'Cách nhau bằng dấu phẩy. Tối đa 20 nhãn, mỗi nhãn 40 ký tự; không nhận nhãn trùng.',
+    'sharedScheduling.timezone': 'Múi giờ chi nhánh: {timezone}',
+    'sharedScheduling.version': 'Phiên bản {version}',
+    'sharedScheduling.window': 'Khung giờ {number}',
+    'sharedScheduling.windowsHint': 'Khung giờ gắn ngày cụ thể, không tự lặp. Lưu sẽ thay toàn bộ khung giờ. Tối đa 100 khung không chồng nhau, mỗi khung không quá 31 ngày; lịch đang hoạt động phải còn nằm trong khung.',
     'shifts.blindCountHint': 'Đếm tiền trong két trước — hệ thống chỉ hiện số dự kiến sau khi đóng ca.',
     'shifts.close': 'Đóng ca',
     'shifts.closed': 'Đã đóng ca',
@@ -1467,6 +1644,18 @@ const Map<String, Map<String, String>> kMessages = {
     'staff.total': 'Hiển thị {shown}/{total} nhân viên',
     'staff.unknownBranch': 'Chi nhánh đã đóng',
     'staff.you': 'Bạn',
+    'tableScan.action': 'Quét QR mở bàn',
+    'tableScan.camera': 'Dùng camera',
+    'tableScan.cameraFailed': 'Camera không dùng được hoặc chưa được cấp quyền',
+    'tableScan.confirmHint': 'Bàn {table} · {branch}. Chưa gọi món cho đến khi bạn kiểm tra và bấm gửi.',
+    'tableScan.confirmTitle': 'Mở đúng bàn này?',
+    'tableScan.failed': 'Chưa tìm được bàn. Kiểm tra kết nối rồi thử lại.',
+    'tableScan.invalid': 'Quét QR bàn hoặc dán đường dẫn bàn hợp lệ.',
+    'tableScan.lookup': 'Tìm bàn',
+    'tableScan.notFound': 'QR đã vô hiệu hoặc thuộc quán/chi nhánh khác. Kiểm tra chi nhánh đang chọn.',
+    'tableScan.open': 'Mở bàn',
+    'tableScan.pasteHint': 'Hoặc dán đường dẫn QR của bàn',
+    'tableScan.privacy': 'Hình ảnh chỉ xử lý trên máy, không lưu lại.',
     'tables.allAreas': 'Tất cả khu vực',
     'tables.empty': 'Chưa có bàn. Nhờ quản lý thiết lập sơ đồ bàn.',
     'tables.merge': 'Gộp bàn',
@@ -1742,6 +1931,14 @@ const Map<String, Map<String, String>> kMessages = {
     'branches.status.inactive': 'Closed',
     'branches.summary': 'Active branches: {active} of {total}',
     'branches.title': 'Branches',
+    'bulkResult.failedItems': 'Could not save this batch: {names}. Review the current list before retrying.',
+    'bulkResult.partial': '{completed}/{total} items saved. No further changes were attempted.',
+    'commandPalette.empty': 'No matching screens.',
+    'commandPalette.hint': 'Search, use ↑/↓ to choose, Enter to open, or Esc to close.',
+    'commandPalette.open': 'Quick navigation',
+    'commandPalette.results': 'Available screens',
+    'commandPalette.search': 'Search screens',
+    'commandPalette.title': 'Go to a screen',
     'common.a11y.closeMenu': 'Close menu',
     'common.a11y.mainNavigation': 'Main navigation',
     'common.a11y.openMenu': 'Open menu',
@@ -1763,6 +1960,12 @@ const Map<String, Map<String, String>> kMessages = {
     'common.appName': 'FnB Cloud',
     'common.comingSoon.description': 'This feature is enabled but this screen is still being built.',
     'common.comingSoon.title': 'Coming soon',
+    'common.guidance.loadFailure': 'Check your connection, then reload this screen. Before repeating an action you already sent, check its result.',
+    'common.guidance.noAccess': 'Ask a manager to check your role and branch access, or switch to the correct device mode in Settings.',
+    'common.guidance.noTables': 'There are no active tables in this branch. Ask a manager to add or reactivate tables in the admin table map, then refresh.',
+    'common.guidance.notFound': 'This page may have moved, or you may not have access. Choose an available screen from the menu.',
+    'common.guidance.reload': 'Reload screen',
+    'common.guidance.return': 'Open an available screen',
     'common.labels.allBranches': 'All branches',
     'common.labels.branch': 'Branch',
     'common.labels.name': 'Name',
@@ -2041,6 +2244,20 @@ const Map<String, Map<String, String>> kMessages = {
     'floor.unprintable.action': 'Create QR codes',
     'floor.unprintable.text.one': '{count} table has no printable QR code yet.',
     'floor.unprintable.text.other': '{count} tables have no printable QR code yet.',
+    'industrySettings.apply': 'Confirm business type',
+    'industrySettings.disable': 'Modules to hide',
+    'industrySettings.enable': 'Modules to enable',
+    'industrySettings.hint': 'Choose a preset, preview the changes, then confirm. Your data and custom text are kept.',
+    'industrySettings.none': 'No changes',
+    'industrySettings.notAvailable': 'This business pack is not ready yet. Preview only; it cannot be enabled.',
+    'industrySettings.planned': 'In development',
+    'industrySettings.preserved': 'Business data, roles, module settings and text customizations are preserved.',
+    'industrySettings.preview': 'Preview changes',
+    'industrySettings.saved': 'Business type updated.',
+    'industrySettings.select': 'Business type',
+    'industrySettings.staleHint': 'If settings change elsewhere, close this preview and load a fresh one before applying.',
+    'industrySettings.terms': 'Terminology changes',
+    'industrySettings.title': 'Business type',
     'kitchen.allReady': 'Mark all ready',
     'kitchen.autoRead': 'Read new tickets aloud',
     'kitchen.autoReadHint': 'This device only.',
@@ -2278,8 +2495,12 @@ const Map<String, Map<String, String>> kMessages = {
     'menu.tabs.products': 'Items & categories',
     'menu.tabs.soldOut': 'Sold out',
     'menu.title': 'Menu',
+    'modules.appointments.description': 'Branch resources, working windows and conflict-protected bookings',
+    'modules.appointments.name': 'Appointments',
     'modules.core.description': 'Staff, branches, devices and general settings',
     'modules.core.name': 'Core',
+    'modules.customers.description': 'Customer profiles, tags, notes and messaging consent',
+    'modules.customers.name': 'Customers',
     'modules.einvoice.description': 'Issue invoices via Viettel, VNPT, MISA…',
     'modules.einvoice.name': 'E-invoices',
     'modules.inventory.description': 'Stock ledger with automatic recipe deduction',
@@ -2595,10 +2816,15 @@ const Map<String, Map<String, String>> kMessages = {
     'payoutAccounts.steps.title': 'How a safe account change works',
     'payoutAccounts.title': 'Payout accounts',
     'payoutAccounts.verified': 'Approved by {name} on {device} at {time}',
+    'permissions.appointment.edit': 'Book, reschedule and update appointments',
+    'permissions.appointment.view': 'View appointments',
     'permissions.audit.view': 'View activity log',
     'permissions.branch.manage': 'Manage branches',
     'permissions.cash_voucher.approve': 'Approve cash vouchers',
     'permissions.cash_voucher.create': 'Create cash vouchers',
+    'permissions.customer.edit': 'Create and edit customers',
+    'permissions.customer.export': 'Export customer data',
+    'permissions.customer.view': 'View customers',
     'permissions.dashboard.view': 'View dashboard',
     'permissions.device.manage': 'Manage devices',
     'permissions.einvoice.configure': 'Configure e-invoices',
@@ -2628,6 +2854,8 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.qr_ordering.manage': 'Manage QR ordering',
     'permissions.report.export': 'Export reports',
     'permissions.report.view': 'View reports',
+    'permissions.resource.manage': 'Manage resources and working windows',
+    'permissions.resource.view': 'View resources and working windows',
     'permissions.role.manage': 'Manage roles & permissions',
     'permissions.settings.manage': 'Manage business settings',
     'permissions.shift.close': 'Close shifts',
@@ -2638,10 +2866,36 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.table.transfer': 'Transfer/merge tables',
     'permissions.table.view': 'View tables',
     'permissions.text.customize': 'Customise texts',
+    'pinned.customize': 'Choose pinned screens',
+    'pinned.failed': 'This browser could not save pinned screens. Check browser storage permissions and try again.',
+    'pinned.hint': 'Saved in this browser for this account. Screens without access are hidden.',
+    'pinned.invalid': 'Saved pins are damaged. Reset them to choose screens again.',
+    'pinned.reset': 'Reset pins',
+    'pinned.title': 'Pinned screens',
+    'pos.accessibility.largeText': 'Large text',
+    'pos.accessibility.largeTextHint': 'Use at least 130% text size. Larger system text is kept.',
+    'pos.accessibility.oneHand': 'One-hand mode',
+    'pos.accessibility.oneHandHint': 'Move the phone workspace down within thumb reach. Full height returns while typing.',
+    'pos.accessibility.title': 'Device accessibility',
     'pos.chooseSurface': 'What will this device be used for?',
     'pos.chooseSurfaceHint': 'You can change this at any time in Device settings.',
+    'pos.guestTotal.due': 'Amount due',
+    'pos.guestTotal.read': 'Read total aloud',
+    'pos.guestTotal.spoken': 'The amount due is {amount} Vietnamese dong.',
+    'pos.guestTotal.stop': 'Stop reading',
+    'pos.guestTotal.stopFailed': 'Could not stop the device voice. Mute the device and try again.',
+    'pos.guestTotal.title': 'Show total to guest',
+    'pos.guestTotal.unavailable': 'Could not read aloud. Check that the device has a voice for this language.',
+    'pos.network.offline': 'Server unreachable',
+    'pos.network.orderPending': 'No confirmed result. This kitchen send is held on this device until sign-out or restart. Retry sends the same request, not a second order. Editing is locked until the result is known.',
+    'pos.network.pending': '{count} kitchen sends awaiting retry',
+    'pos.network.queueHint': 'Kept until sign-out or app restart. Nothing retries automatically. Payments are never queued.',
+    'pos.network.reviewRetry': 'Open order to retry',
     'pos.noAccess': 'Your account has no access to this mode yet.',
-    'pos.offlineBanner': 'Offline — orders are kept on this device and will sync automatically',
+    'pos.offlineBanner': 'Cannot reach the server. Retry failed actions when the connection returns.',
+    'pos.pins.pin': 'Pin this screen',
+    'pos.pins.title': 'Pinned shortcuts',
+    'pos.pins.unpin': 'Unpin this screen',
     'pos.printHubActive': 'Print hub active',
     'pos.qrBillToast': 'Table {table} requested the bill',
     'pos.qrCallStaffToast': 'Table {table}: a guest is calling for staff',
@@ -2656,6 +2910,10 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.surfaceHint.pos': 'Take orders, collect payments and print receipts',
     'pos.surfaceHint.waiter': 'Take orders at the table and handle QR requests',
     'pos.switchSurface': 'Switch work mode',
+    'pos.undo.action': 'Undo',
+    'pos.undo.removed': 'Removed {name} · undo within 5 seconds',
+    'pos.undo.unavailable': 'Could not restore the line. The draft is full or has already changed.',
+    'pos.undo.voidPending': 'The void request will be sent in 5 seconds. Undo or close this sheet to cancel. Manager approval is still required.',
     'printing.add': 'Add printer',
     'printing.billQueued': 'No print hub is online. The bill prints when one connects.',
     'printing.billSent': 'Bill sent to the printer',
@@ -2885,6 +3143,114 @@ const Map<String, Map<String, String>> kMessages = {
     'settings.texts.searchPlaceholder': 'Search by key or text…',
     'settings.texts.title': 'Custom texts',
     'settings.texts.unsaved': '{count} unsaved changes',
+    'setup.branches': 'Create a branch',
+    'setup.branchesHint': 'At least one active branch.',
+    'setup.done': 'Complete',
+    'setup.menu': 'Build your menu',
+    'setup.menuHint': 'At least one active dish in an active category.',
+    'setup.payments': 'Activate bank payments',
+    'setup.paymentsHint': 'A verified, live payout account selected for VietQR.',
+    'setup.pending': 'Not complete',
+    'setup.progress': '{completed}/{total} steps complete · {percent}%',
+    'setup.register': 'Activate a register',
+    'setup.registerHint': 'Enroll an active POS device to take payments.',
+    'setup.scope': 'Based on saved data in branches you can access. Only steps you may manage are shown; not a certification that the shop is ready to trade.',
+    'setup.staff': 'Invite a teammate',
+    'setup.staffHint': 'Optional for a one-person shop: add another active staff account.',
+    'setup.tables': 'Set up tables and QR codes',
+    'setup.tablesHint': 'Active tables in each accessible branch; printable codes when QR ordering is on.',
+    'setup.title': 'Getting started',
+    'setup.unavailable': 'Could not check this step. Open the screen to check access and retry.',
+    'sharedScheduling.active': 'Active',
+    'sharedScheduling.addAppointment': 'Book appointment',
+    'sharedScheduling.addCustomer': 'Add customer',
+    'sharedScheduling.addResource': 'Add resource',
+    'sharedScheduling.addWindow': 'Add window',
+    'sharedScheduling.allResources': 'All resources',
+    'sharedScheduling.apply': 'Apply filters',
+    'sharedScheduling.appointmentsHint': 'Live saved bookings, not a calendar preview. Results are paged in creation order; filter the period and refresh to see changes.',
+    'sharedScheduling.availability': 'Working windows',
+    'sharedScheduling.bookingPermissions': 'Booking and rescheduling also need customer.view and resource.view. You can still update statuses with appointment.edit.',
+    'sharedScheduling.branch': 'Branch',
+    'sharedScheduling.changeStatus': 'Change status',
+    'sharedScheduling.checkWindows': 'Check the resource\'s working windows before booking:',
+    'sharedScheduling.consentLabel': 'The customer has agreed to receive messages. Leave unchecked without their consent.',
+    'sharedScheduling.consentUpdated': 'Consent last changed (UTC)',
+    'sharedScheduling.consented': 'Messaging allowed',
+    'sharedScheduling.currentStatus': 'Current status',
+    'sharedScheduling.customer': 'Customer',
+    'sharedScheduling.customerDetails': 'Customer details',
+    'sharedScheduling.customerSearchHint': 'Shows up to 20 matching customers. Refine the name or phone to find more.',
+    'sharedScheduling.customersHint': 'Search by name without accents or by phone. Customer records are shared across this account\'s branches.',
+    'sharedScheduling.deactivateHint': 'Deactivation keeps history. Cancel or finish booked and checked-in appointments before deactivating.',
+    'sharedScheduling.details': 'View / edit',
+    'sharedScheduling.edit': 'Edit',
+    'sharedScheduling.editResource': 'Edit resource',
+    'sharedScheduling.endsAt': 'Ends at (with offset)',
+    'sharedScheduling.errors.appointment_not_booked': 'Only booked appointments can be rescheduled. Reload to see its current status.',
+    'sharedScheduling.errors.appointment_not_started': 'This appointment has not started yet and cannot be marked no-show.',
+    'sharedScheduling.errors.appointment_overlap': 'The resource is already booked during this period. Choose another period or resource.',
+    'sharedScheduling.errors.availability_has_appointments': 'These windows would leave an active appointment outside working hours. Keep its window or reschedule it first.',
+    'sharedScheduling.errors.customer_phone_taken': 'A customer already uses this phone number. Search for the existing record.',
+    'sharedScheduling.errors.export_limit_exceeded': 'JSON export supports at most 5,000 customers. This account exceeds that limit.',
+    'sharedScheduling.errors.invalid_appointment_transition': 'This status change is not allowed. Reload the latest appointment.',
+    'sharedScheduling.errors.outside_resource_availability': 'The appointment must fit entirely inside one working window.',
+    'sharedScheduling.errors.resource_has_appointments': 'This resource still has booked or checked-in appointments. Cancel or finish them first.',
+    'sharedScheduling.errors.resource_inactive': 'This resource is inactive. Choose an active resource.',
+    'sharedScheduling.errors.resource_name_taken': 'Another resource in this branch has this name.',
+    'sharedScheduling.errors.stale_version': 'Someone changed this record. Your changes were not saved. Discard this form and reload the latest version.',
+    'sharedScheduling.export': 'Export JSON',
+    'sharedScheduling.firstPage': 'First page',
+    'sharedScheduling.inactive': 'Inactive',
+    'sharedScheduling.invalidRange': 'Enter a valid period of up to 31 days, with an explicit offset on both timestamps.',
+    'sharedScheduling.kind': 'Resource type',
+    'sharedScheduling.kinds.chair': 'Chair',
+    'sharedScheduling.kinds.equipment': 'Equipment',
+    'sharedScheduling.kinds.person': 'Person',
+    'sharedScheduling.kinds.room': 'Room',
+    'sharedScheduling.loading': 'Loading…',
+    'sharedScheduling.name': 'Name',
+    'sharedScheduling.nav.appointments': 'Appointments',
+    'sharedScheduling.nav.customers': 'Customers',
+    'sharedScheduling.nav.resources': 'Resources',
+    'sharedScheduling.newStatus': 'New status',
+    'sharedScheduling.nextPage': 'Next page',
+    'sharedScheduling.noAppointments': 'No saved appointments in this period.',
+    'sharedScheduling.noBranch': 'No accessible active branch. Ask an owner to assign a branch or create one.',
+    'sharedScheduling.noConsent': 'No messaging consent',
+    'sharedScheduling.noCustomers': 'No customers found. Try a different search or add a customer.',
+    'sharedScheduling.noResources': 'No resources in this branch. Add one, then define its working windows.',
+    'sharedScheduling.noWindows': 'No working windows: this resource cannot accept bookings.',
+    'sharedScheduling.notes': 'Notes',
+    'sharedScheduling.offsetHint': 'Use a full timestamp with seconds and an explicit offset, for example 2027-01-15T09:00:00+07:00 or 2027-01-15T02:00:00Z. Your device timezone is not inferred.',
+    'sharedScheduling.phone': 'Phone',
+    'sharedScheduling.phoneHint': 'Vietnamese numbers such as 0912345678 are saved as +84912345678. Other countries need a +country code.',
+    'sharedScheduling.rangeHint': 'Filter up to 31 days using full timestamps with explicit offsets. The initial range is today in UTC. Displayed times use the branch timezone; UTC timestamps are also shown.',
+    'sharedScheduling.readOnly': 'You have view-only access. Changes require separate permissions.',
+    'sharedScheduling.refresh': 'Refresh saved data',
+    'sharedScheduling.reloadDiscard': 'Discard changes and reload',
+    'sharedScheduling.removeWindow': 'Remove window',
+    'sharedScheduling.reschedule': 'Reschedule',
+    'sharedScheduling.resource': 'Resource',
+    'sharedScheduling.resourcesHint': 'Manage people, rooms, chairs and equipment. A resource needs working windows before it can be booked.',
+    'sharedScheduling.saved': 'Saved.',
+    'sharedScheduling.search': 'Search',
+    'sharedScheduling.searchCustomer': 'Find a customer by name or phone',
+    'sharedScheduling.selectCustomer': 'Select customer',
+    'sharedScheduling.selectResource': 'Select active resource',
+    'sharedScheduling.startsAt': 'Starts at (with offset)',
+    'sharedScheduling.statusHint': 'No-show is allowed only after the appointment starts. Completed, cancelled and no-show appointments cannot be reopened.',
+    'sharedScheduling.statuses.booked': 'Booked',
+    'sharedScheduling.statuses.cancelled': 'Cancelled',
+    'sharedScheduling.statuses.checked_in': 'Checked in',
+    'sharedScheduling.statuses.completed': 'Completed',
+    'sharedScheduling.statuses.no_show': 'No-show',
+    'sharedScheduling.tags': 'Tags',
+    'sharedScheduling.tagsHint': 'Separate with commas. Up to 20 tags, 40 characters each; duplicates are rejected.',
+    'sharedScheduling.timezone': 'Branch timezone: {timezone}',
+    'sharedScheduling.version': 'Version {version}',
+    'sharedScheduling.window': 'Window {number}',
+    'sharedScheduling.windowsHint': 'These are dated windows, not recurring rules. Saving replaces all windows. Up to 100 non-overlapping windows, each at most 31 days; existing active bookings must remain covered.',
     'shifts.blindCountHint': 'Count the drawer first — the expected amount is shown only after closing the shift.',
     'shifts.close': 'Close shift',
     'shifts.closed': 'Shift closed',
@@ -2964,6 +3330,18 @@ const Map<String, Map<String, String>> kMessages = {
     'staff.total': 'Showing {shown} of {total} staff',
     'staff.unknownBranch': 'Closed branch',
     'staff.you': 'You',
+    'tableScan.action': 'Scan table QR',
+    'tableScan.camera': 'Use camera',
+    'tableScan.cameraFailed': 'Camera unavailable or permission denied',
+    'tableScan.confirmHint': 'Table {table} · {branch}. Nothing is ordered until you review and send.',
+    'tableScan.confirmTitle': 'Open this table?',
+    'tableScan.failed': 'Could not look up the table. Check your connection and try again.',
+    'tableScan.invalid': 'Scan a table QR or paste a valid table link.',
+    'tableScan.lookup': 'Find table',
+    'tableScan.notFound': 'This QR is no longer valid or belongs to another shop or branch. Check the selected branch.',
+    'tableScan.open': 'Open table',
+    'tableScan.pasteHint': 'Or paste the table QR link',
+    'tableScan.privacy': 'Images stay on this device and are not saved.',
     'tables.allAreas': 'All areas',
     'tables.empty': 'No tables yet. Ask a manager to set up the table map.',
     'tables.merge': 'Merge tables',
@@ -3336,6 +3714,14 @@ abstract final class T {
   static const String branchesStatusInactive = 'branches.status.inactive';
   static const String branchesSummary = 'branches.summary';
   static const String branchesTitle = 'branches.title';
+  static const String bulkResultFailedItems = 'bulkResult.failedItems';
+  static const String bulkResultPartial = 'bulkResult.partial';
+  static const String commandPaletteEmpty = 'commandPalette.empty';
+  static const String commandPaletteHint = 'commandPalette.hint';
+  static const String commandPaletteOpen = 'commandPalette.open';
+  static const String commandPaletteResults = 'commandPalette.results';
+  static const String commandPaletteSearch = 'commandPalette.search';
+  static const String commandPaletteTitle = 'commandPalette.title';
   static const String commonA11yCloseMenu = 'common.a11y.closeMenu';
   static const String commonA11yMainNavigation = 'common.a11y.mainNavigation';
   static const String commonA11yOpenMenu = 'common.a11y.openMenu';
@@ -3357,6 +3743,12 @@ abstract final class T {
   static const String commonAppName = 'common.appName';
   static const String commonComingSoonDescription = 'common.comingSoon.description';
   static const String commonComingSoonTitle = 'common.comingSoon.title';
+  static const String commonGuidanceLoadFailure = 'common.guidance.loadFailure';
+  static const String commonGuidanceNoAccess = 'common.guidance.noAccess';
+  static const String commonGuidanceNoTables = 'common.guidance.noTables';
+  static const String commonGuidanceNotFound = 'common.guidance.notFound';
+  static const String commonGuidanceReload = 'common.guidance.reload';
+  static const String commonGuidanceReturn = 'common.guidance.return';
   static const String commonLabelsAllBranches = 'common.labels.allBranches';
   static const String commonLabelsBranch = 'common.labels.branch';
   static const String commonLabelsName = 'common.labels.name';
@@ -3635,6 +4027,20 @@ abstract final class T {
   static const String floorUnprintableAction = 'floor.unprintable.action';
   static const String floorUnprintableTextOne = 'floor.unprintable.text.one';
   static const String floorUnprintableTextOther = 'floor.unprintable.text.other';
+  static const String industrySettingsApply = 'industrySettings.apply';
+  static const String industrySettingsDisable = 'industrySettings.disable';
+  static const String industrySettingsEnable = 'industrySettings.enable';
+  static const String industrySettingsHint = 'industrySettings.hint';
+  static const String industrySettingsNone = 'industrySettings.none';
+  static const String industrySettingsNotAvailable = 'industrySettings.notAvailable';
+  static const String industrySettingsPlanned = 'industrySettings.planned';
+  static const String industrySettingsPreserved = 'industrySettings.preserved';
+  static const String industrySettingsPreview = 'industrySettings.preview';
+  static const String industrySettingsSaved = 'industrySettings.saved';
+  static const String industrySettingsSelect = 'industrySettings.select';
+  static const String industrySettingsStaleHint = 'industrySettings.staleHint';
+  static const String industrySettingsTerms = 'industrySettings.terms';
+  static const String industrySettingsTitle = 'industrySettings.title';
   static const String kitchenAllReady = 'kitchen.allReady';
   static const String kitchenAutoRead = 'kitchen.autoRead';
   static const String kitchenAutoReadHint = 'kitchen.autoReadHint';
@@ -3872,8 +4278,12 @@ abstract final class T {
   static const String menuTabsProducts = 'menu.tabs.products';
   static const String menuTabsSoldOut = 'menu.tabs.soldOut';
   static const String menuTitle = 'menu.title';
+  static const String modulesAppointmentsDescription = 'modules.appointments.description';
+  static const String modulesAppointmentsName = 'modules.appointments.name';
   static const String modulesCoreDescription = 'modules.core.description';
   static const String modulesCoreName = 'modules.core.name';
+  static const String modulesCustomersDescription = 'modules.customers.description';
+  static const String modulesCustomersName = 'modules.customers.name';
   static const String modulesEinvoiceDescription = 'modules.einvoice.description';
   static const String modulesEinvoiceName = 'modules.einvoice.name';
   static const String modulesInventoryDescription = 'modules.inventory.description';
@@ -4189,10 +4599,15 @@ abstract final class T {
   static const String payoutAccountsStepsTitle = 'payoutAccounts.steps.title';
   static const String payoutAccountsTitle = 'payoutAccounts.title';
   static const String payoutAccountsVerified = 'payoutAccounts.verified';
+  static const String permissionsAppointmentEdit = 'permissions.appointment.edit';
+  static const String permissionsAppointmentView = 'permissions.appointment.view';
   static const String permissionsAuditView = 'permissions.audit.view';
   static const String permissionsBranchManage = 'permissions.branch.manage';
   static const String permissionsCashVoucherApprove = 'permissions.cash_voucher.approve';
   static const String permissionsCashVoucherCreate = 'permissions.cash_voucher.create';
+  static const String permissionsCustomerEdit = 'permissions.customer.edit';
+  static const String permissionsCustomerExport = 'permissions.customer.export';
+  static const String permissionsCustomerView = 'permissions.customer.view';
   static const String permissionsDashboardView = 'permissions.dashboard.view';
   static const String permissionsDeviceManage = 'permissions.device.manage';
   static const String permissionsEinvoiceConfigure = 'permissions.einvoice.configure';
@@ -4222,6 +4637,8 @@ abstract final class T {
   static const String permissionsQrOrderingManage = 'permissions.qr_ordering.manage';
   static const String permissionsReportExport = 'permissions.report.export';
   static const String permissionsReportView = 'permissions.report.view';
+  static const String permissionsResourceManage = 'permissions.resource.manage';
+  static const String permissionsResourceView = 'permissions.resource.view';
   static const String permissionsRoleManage = 'permissions.role.manage';
   static const String permissionsSettingsManage = 'permissions.settings.manage';
   static const String permissionsShiftClose = 'permissions.shift.close';
@@ -4232,10 +4649,36 @@ abstract final class T {
   static const String permissionsTableTransfer = 'permissions.table.transfer';
   static const String permissionsTableView = 'permissions.table.view';
   static const String permissionsTextCustomize = 'permissions.text.customize';
+  static const String pinnedCustomize = 'pinned.customize';
+  static const String pinnedFailed = 'pinned.failed';
+  static const String pinnedHint = 'pinned.hint';
+  static const String pinnedInvalid = 'pinned.invalid';
+  static const String pinnedReset = 'pinned.reset';
+  static const String pinnedTitle = 'pinned.title';
+  static const String posAccessibilityLargeText = 'pos.accessibility.largeText';
+  static const String posAccessibilityLargeTextHint = 'pos.accessibility.largeTextHint';
+  static const String posAccessibilityOneHand = 'pos.accessibility.oneHand';
+  static const String posAccessibilityOneHandHint = 'pos.accessibility.oneHandHint';
+  static const String posAccessibilityTitle = 'pos.accessibility.title';
   static const String posChooseSurface = 'pos.chooseSurface';
   static const String posChooseSurfaceHint = 'pos.chooseSurfaceHint';
+  static const String posGuestTotalDue = 'pos.guestTotal.due';
+  static const String posGuestTotalRead = 'pos.guestTotal.read';
+  static const String posGuestTotalSpoken = 'pos.guestTotal.spoken';
+  static const String posGuestTotalStop = 'pos.guestTotal.stop';
+  static const String posGuestTotalStopFailed = 'pos.guestTotal.stopFailed';
+  static const String posGuestTotalTitle = 'pos.guestTotal.title';
+  static const String posGuestTotalUnavailable = 'pos.guestTotal.unavailable';
+  static const String posNetworkOffline = 'pos.network.offline';
+  static const String posNetworkOrderPending = 'pos.network.orderPending';
+  static const String posNetworkPending = 'pos.network.pending';
+  static const String posNetworkQueueHint = 'pos.network.queueHint';
+  static const String posNetworkReviewRetry = 'pos.network.reviewRetry';
   static const String posNoAccess = 'pos.noAccess';
   static const String posOfflineBanner = 'pos.offlineBanner';
+  static const String posPinsPin = 'pos.pins.pin';
+  static const String posPinsTitle = 'pos.pins.title';
+  static const String posPinsUnpin = 'pos.pins.unpin';
   static const String posPrintHubActive = 'pos.printHubActive';
   static const String posQrBillToast = 'pos.qrBillToast';
   static const String posQrCallStaffToast = 'pos.qrCallStaffToast';
@@ -4250,6 +4693,10 @@ abstract final class T {
   static const String posSurfaceHintPos = 'pos.surfaceHint.pos';
   static const String posSurfaceHintWaiter = 'pos.surfaceHint.waiter';
   static const String posSwitchSurface = 'pos.switchSurface';
+  static const String posUndoAction = 'pos.undo.action';
+  static const String posUndoRemoved = 'pos.undo.removed';
+  static const String posUndoUnavailable = 'pos.undo.unavailable';
+  static const String posUndoVoidPending = 'pos.undo.voidPending';
   static const String printingAdd = 'printing.add';
   static const String printingBillQueued = 'printing.billQueued';
   static const String printingBillSent = 'printing.billSent';
@@ -4479,6 +4926,114 @@ abstract final class T {
   static const String settingsTextsSearchPlaceholder = 'settings.texts.searchPlaceholder';
   static const String settingsTextsTitle = 'settings.texts.title';
   static const String settingsTextsUnsaved = 'settings.texts.unsaved';
+  static const String setupBranches = 'setup.branches';
+  static const String setupBranchesHint = 'setup.branchesHint';
+  static const String setupDone = 'setup.done';
+  static const String setupMenu = 'setup.menu';
+  static const String setupMenuHint = 'setup.menuHint';
+  static const String setupPayments = 'setup.payments';
+  static const String setupPaymentsHint = 'setup.paymentsHint';
+  static const String setupPending = 'setup.pending';
+  static const String setupProgress = 'setup.progress';
+  static const String setupRegister = 'setup.register';
+  static const String setupRegisterHint = 'setup.registerHint';
+  static const String setupScope = 'setup.scope';
+  static const String setupStaff = 'setup.staff';
+  static const String setupStaffHint = 'setup.staffHint';
+  static const String setupTables = 'setup.tables';
+  static const String setupTablesHint = 'setup.tablesHint';
+  static const String setupTitle = 'setup.title';
+  static const String setupUnavailable = 'setup.unavailable';
+  static const String sharedSchedulingActive = 'sharedScheduling.active';
+  static const String sharedSchedulingAddAppointment = 'sharedScheduling.addAppointment';
+  static const String sharedSchedulingAddCustomer = 'sharedScheduling.addCustomer';
+  static const String sharedSchedulingAddResource = 'sharedScheduling.addResource';
+  static const String sharedSchedulingAddWindow = 'sharedScheduling.addWindow';
+  static const String sharedSchedulingAllResources = 'sharedScheduling.allResources';
+  static const String sharedSchedulingApply = 'sharedScheduling.apply';
+  static const String sharedSchedulingAppointmentsHint = 'sharedScheduling.appointmentsHint';
+  static const String sharedSchedulingAvailability = 'sharedScheduling.availability';
+  static const String sharedSchedulingBookingPermissions = 'sharedScheduling.bookingPermissions';
+  static const String sharedSchedulingBranch = 'sharedScheduling.branch';
+  static const String sharedSchedulingChangeStatus = 'sharedScheduling.changeStatus';
+  static const String sharedSchedulingCheckWindows = 'sharedScheduling.checkWindows';
+  static const String sharedSchedulingConsentLabel = 'sharedScheduling.consentLabel';
+  static const String sharedSchedulingConsentUpdated = 'sharedScheduling.consentUpdated';
+  static const String sharedSchedulingConsented = 'sharedScheduling.consented';
+  static const String sharedSchedulingCurrentStatus = 'sharedScheduling.currentStatus';
+  static const String sharedSchedulingCustomer = 'sharedScheduling.customer';
+  static const String sharedSchedulingCustomerDetails = 'sharedScheduling.customerDetails';
+  static const String sharedSchedulingCustomerSearchHint = 'sharedScheduling.customerSearchHint';
+  static const String sharedSchedulingCustomersHint = 'sharedScheduling.customersHint';
+  static const String sharedSchedulingDeactivateHint = 'sharedScheduling.deactivateHint';
+  static const String sharedSchedulingDetails = 'sharedScheduling.details';
+  static const String sharedSchedulingEdit = 'sharedScheduling.edit';
+  static const String sharedSchedulingEditResource = 'sharedScheduling.editResource';
+  static const String sharedSchedulingEndsAt = 'sharedScheduling.endsAt';
+  static const String sharedSchedulingErrorsAppointmentNotBooked = 'sharedScheduling.errors.appointment_not_booked';
+  static const String sharedSchedulingErrorsAppointmentNotStarted = 'sharedScheduling.errors.appointment_not_started';
+  static const String sharedSchedulingErrorsAppointmentOverlap = 'sharedScheduling.errors.appointment_overlap';
+  static const String sharedSchedulingErrorsAvailabilityHasAppointments = 'sharedScheduling.errors.availability_has_appointments';
+  static const String sharedSchedulingErrorsCustomerPhoneTaken = 'sharedScheduling.errors.customer_phone_taken';
+  static const String sharedSchedulingErrorsExportLimitExceeded = 'sharedScheduling.errors.export_limit_exceeded';
+  static const String sharedSchedulingErrorsInvalidAppointmentTransition = 'sharedScheduling.errors.invalid_appointment_transition';
+  static const String sharedSchedulingErrorsOutsideResourceAvailability = 'sharedScheduling.errors.outside_resource_availability';
+  static const String sharedSchedulingErrorsResourceHasAppointments = 'sharedScheduling.errors.resource_has_appointments';
+  static const String sharedSchedulingErrorsResourceInactive = 'sharedScheduling.errors.resource_inactive';
+  static const String sharedSchedulingErrorsResourceNameTaken = 'sharedScheduling.errors.resource_name_taken';
+  static const String sharedSchedulingErrorsStaleVersion = 'sharedScheduling.errors.stale_version';
+  static const String sharedSchedulingExport = 'sharedScheduling.export';
+  static const String sharedSchedulingFirstPage = 'sharedScheduling.firstPage';
+  static const String sharedSchedulingInactive = 'sharedScheduling.inactive';
+  static const String sharedSchedulingInvalidRange = 'sharedScheduling.invalidRange';
+  static const String sharedSchedulingKind = 'sharedScheduling.kind';
+  static const String sharedSchedulingKindsChair = 'sharedScheduling.kinds.chair';
+  static const String sharedSchedulingKindsEquipment = 'sharedScheduling.kinds.equipment';
+  static const String sharedSchedulingKindsPerson = 'sharedScheduling.kinds.person';
+  static const String sharedSchedulingKindsRoom = 'sharedScheduling.kinds.room';
+  static const String sharedSchedulingLoading = 'sharedScheduling.loading';
+  static const String sharedSchedulingName = 'sharedScheduling.name';
+  static const String sharedSchedulingNavAppointments = 'sharedScheduling.nav.appointments';
+  static const String sharedSchedulingNavCustomers = 'sharedScheduling.nav.customers';
+  static const String sharedSchedulingNavResources = 'sharedScheduling.nav.resources';
+  static const String sharedSchedulingNewStatus = 'sharedScheduling.newStatus';
+  static const String sharedSchedulingNextPage = 'sharedScheduling.nextPage';
+  static const String sharedSchedulingNoAppointments = 'sharedScheduling.noAppointments';
+  static const String sharedSchedulingNoBranch = 'sharedScheduling.noBranch';
+  static const String sharedSchedulingNoConsent = 'sharedScheduling.noConsent';
+  static const String sharedSchedulingNoCustomers = 'sharedScheduling.noCustomers';
+  static const String sharedSchedulingNoResources = 'sharedScheduling.noResources';
+  static const String sharedSchedulingNoWindows = 'sharedScheduling.noWindows';
+  static const String sharedSchedulingNotes = 'sharedScheduling.notes';
+  static const String sharedSchedulingOffsetHint = 'sharedScheduling.offsetHint';
+  static const String sharedSchedulingPhone = 'sharedScheduling.phone';
+  static const String sharedSchedulingPhoneHint = 'sharedScheduling.phoneHint';
+  static const String sharedSchedulingRangeHint = 'sharedScheduling.rangeHint';
+  static const String sharedSchedulingReadOnly = 'sharedScheduling.readOnly';
+  static const String sharedSchedulingRefresh = 'sharedScheduling.refresh';
+  static const String sharedSchedulingReloadDiscard = 'sharedScheduling.reloadDiscard';
+  static const String sharedSchedulingRemoveWindow = 'sharedScheduling.removeWindow';
+  static const String sharedSchedulingReschedule = 'sharedScheduling.reschedule';
+  static const String sharedSchedulingResource = 'sharedScheduling.resource';
+  static const String sharedSchedulingResourcesHint = 'sharedScheduling.resourcesHint';
+  static const String sharedSchedulingSaved = 'sharedScheduling.saved';
+  static const String sharedSchedulingSearch = 'sharedScheduling.search';
+  static const String sharedSchedulingSearchCustomer = 'sharedScheduling.searchCustomer';
+  static const String sharedSchedulingSelectCustomer = 'sharedScheduling.selectCustomer';
+  static const String sharedSchedulingSelectResource = 'sharedScheduling.selectResource';
+  static const String sharedSchedulingStartsAt = 'sharedScheduling.startsAt';
+  static const String sharedSchedulingStatusHint = 'sharedScheduling.statusHint';
+  static const String sharedSchedulingStatusesBooked = 'sharedScheduling.statuses.booked';
+  static const String sharedSchedulingStatusesCancelled = 'sharedScheduling.statuses.cancelled';
+  static const String sharedSchedulingStatusesCheckedIn = 'sharedScheduling.statuses.checked_in';
+  static const String sharedSchedulingStatusesCompleted = 'sharedScheduling.statuses.completed';
+  static const String sharedSchedulingStatusesNoShow = 'sharedScheduling.statuses.no_show';
+  static const String sharedSchedulingTags = 'sharedScheduling.tags';
+  static const String sharedSchedulingTagsHint = 'sharedScheduling.tagsHint';
+  static const String sharedSchedulingTimezone = 'sharedScheduling.timezone';
+  static const String sharedSchedulingVersion = 'sharedScheduling.version';
+  static const String sharedSchedulingWindow = 'sharedScheduling.window';
+  static const String sharedSchedulingWindowsHint = 'sharedScheduling.windowsHint';
   static const String shiftsBlindCountHint = 'shifts.blindCountHint';
   static const String shiftsClose = 'shifts.close';
   static const String shiftsClosed = 'shifts.closed';
@@ -4558,6 +5113,18 @@ abstract final class T {
   static const String staffTotal = 'staff.total';
   static const String staffUnknownBranch = 'staff.unknownBranch';
   static const String staffYou = 'staff.you';
+  static const String tableScanAction = 'tableScan.action';
+  static const String tableScanCamera = 'tableScan.camera';
+  static const String tableScanCameraFailed = 'tableScan.cameraFailed';
+  static const String tableScanConfirmHint = 'tableScan.confirmHint';
+  static const String tableScanConfirmTitle = 'tableScan.confirmTitle';
+  static const String tableScanFailed = 'tableScan.failed';
+  static const String tableScanInvalid = 'tableScan.invalid';
+  static const String tableScanLookup = 'tableScan.lookup';
+  static const String tableScanNotFound = 'tableScan.notFound';
+  static const String tableScanOpen = 'tableScan.open';
+  static const String tableScanPasteHint = 'tableScan.pasteHint';
+  static const String tableScanPrivacy = 'tableScan.privacy';
   static const String tablesAllAreas = 'tables.allAreas';
   static const String tablesEmpty = 'tables.empty';
   static const String tablesMerge = 'tables.merge';

@@ -166,7 +166,7 @@ class _OptionSheetState extends ConsumerState<_OptionSheet> {
     final problems = menu.checkOptionPicks(product, _picked);
     final toFix = _attempted ? _groupsToFix(problems) : const <String>{};
     final total = menu.unitPrice(product, _picked) * _quantity;
-    final sending = ref.watch(orderDraftProvider(widget.target).select((d) => d.sending));
+    final sending = ref.watch(orderDraftProvider(widget.target).select((d) => d.locked));
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),

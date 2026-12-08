@@ -18,6 +18,7 @@ export type RealtimeEvent =
   | 'qr.order_requested'
   | 'qr.service_requested'
   | 'floor.changed'
+  | 'appointment.changed'
   | 'menu.changed';
 
 /** Room names are derived from verified claims only — never from client input. */
@@ -28,6 +29,8 @@ export const rooms = {
   branchStaff: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:staff`,
   branchKitchen: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:kds`,
   branchPrintHub: (tenantId: string, branchId: string) => `t:${tenantId}:b:${branchId}:hub`,
+  branchAppointments: (tenantId: string, branchId: string) =>
+    `t:${tenantId}:b:${branchId}:appointments`,
   paymentsReview: (tenantId: string) => `t:${tenantId}:payments-review`,
   payoutOwners: (tenantId: string) => `t:${tenantId}:payout-owners`,
 };
@@ -87,6 +90,7 @@ export class RealtimeService {
       rooms.branchStaff(tenantId, branchId),
       rooms.branchKitchen(tenantId, branchId),
       rooms.branchPrintHub(tenantId, branchId),
+      rooms.branchAppointments(tenantId, branchId),
     ];
     this.server?.to(branchRooms).emit('access.changed', {});
     this.server?.in(branchRooms).disconnectSockets(true);

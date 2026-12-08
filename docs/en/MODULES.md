@@ -6,22 +6,24 @@ the **API**; the UI only reflects the result.
 
 ## 1. Current catalog
 
-| Module           | Tier     | Can disable     | Dependencies         | Navigation (surface:route)                                                                                                                  |
-| ---------------- | -------- | --------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`           | core     | no (foundation) | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `menu`           | core     | no (foundation) | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
-| `orders`         | core     | no (foundation) | menu                 | admin, pos, waiter:/orders                                                                                                                  |
-| `tables`         | core     | yes             | orders               | admin, pos, waiter:/tables                                                                                                                  |
-| `payments`       | core     | no (foundation) | orders               | —                                                                                                                                           |
-| `printing`       | core     | yes             | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
-| `kitchen`        | standard | yes             | orders               | kds:/kitchen                                                                                                                                |
-| `vietqr`         | standard | yes             | payments             | admin:/settings/bank-accounts                                                                                                               |
-| `shifts`         | standard | yes             | payments             | admin:/shifts · pos:/shift                                                                                                                  |
-| `reports`        | standard | yes             | orders               | admin, owner:/reports                                                                                                                       |
-| `inventory`      | pro      | yes             | menu                 | admin:/inventory                                                                                                                            |
-| `qr_ordering`    | pro      | yes             | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
-| `einvoice`       | pro      | yes             | payments             | admin:/einvoices                                                                                                                            |
-| `voice_ordering` | standard | yes             | orders, menu         | — (mic button on the app order screen and the guest QR menu; "Read aloud" button on the kitchen screen)                                     |
+| Module           | Tier     | Can disable         | Dependencies         | Navigation (surface:route)                                                                                                                  |
+| ---------------- | -------- | ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`           | core     | no (foundation)     | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `customers`      | core     | yes, off by default | —                    | admin, pos, waiter:/customers                                                                                                               |
+| `appointments`   | core     | yes, off by default | customers            | admin:/resources, /appointments                                                                                                             |
+| `menu`           | core     | no (foundation)     | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
+| `orders`         | core     | no (foundation)     | menu                 | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`         | core     | yes                 | orders               | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`       | core     | no (foundation)     | orders               | —                                                                                                                                           |
+| `printing`       | core     | yes                 | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`        | standard | yes                 | orders               | kds:/kitchen                                                                                                                                |
+| `vietqr`         | standard | yes                 | payments             | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`         | standard | yes                 | payments             | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`        | standard | yes                 | orders               | admin, owner:/reports                                                                                                                       |
+| `inventory`      | pro      | yes                 | menu                 | admin:/inventory                                                                                                                            |
+| `qr_ordering`    | pro      | yes                 | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`       | pro      | yes                 | payments             | admin:/einvoices                                                                                                                            |
+| `voice_ordering` | standard | yes                 | orders, menu         | — (mic button on the app order screen and the guest QR menu; "Read aloud" button on the kitchen screen)                                     |
 
 Toggle rules (`checkModuleToggle`, tested): cannot enable modules outside the plan; cannot
 enable without dependencies; cannot disable a module while another enabled module
@@ -133,10 +135,36 @@ switches that do nothing.
 - Applied everywhere: admin web, app (after loading app-config), and guest QR page (only
   `qr.*`, `common.*`). See [I18N.md](I18N.md).
 
-## 6. Industry packs & terminology (multi-industry — planned)
+## 6. Industry packs & terminology (multi-industry — partially implemented)
 
-> Status: **planned**, not implemented. Design: [ADR 0009](adr/0009-multi-industry.md);
+> Status: **foundation implemented; industry packs incomplete**. Design: [ADR 0009](adr/0009-multi-industry.md);
 > roadmap: [ROADMAP.md — Phase 2B](ROADMAP.md).
+
+Optional `customers` and `appointments` modules now have APIs and admin pages at
+`/customers`, `/resources` and `/appointments`. Customer view/edit/export, appointment
+view/edit and resource management have separate permissions; resources/appointments are
+branch-scoped.
+Flutter POS/Waiter now implements `/customers`: server-side search, 30 records per page,
+create/edit and messaging consent (off by default). Opening requires `customer.view`;
+saving also requires `customer.edit`. Disabling the module blocks the screen.
+Version conflicts retain edits until **Discard changes and reload** is selected.
+Saved data has an explicit refresh button; customers do not auto-sync over realtime.
+Export remains web-only and requires `customer.export`.
+Flutter resource/appointment screens, general cashbook, reminders, messaging and the
+booking portal remain unimplemented.
+
+Under **Features → Business type**, users with `settings.manage` can choose a pack and
+**Preview changes** to modules/terminology. APIs:
+
+- `GET /v1/settings/industries`: current industry, configuration version and catalog.
+- `POST /v1/settings/industry/preview` with `{ industryKey }`: preview.
+- `PUT /v1/settings/industry` with `{ industryKey, configVersion, currentPassword? }`:
+  password re-entry through step-up, concurrency check and audit.
+
+`planned` packs are preview-only and **cannot be enabled**. Changing industry does not
+delete business data or overwrite module settings, roles or custom wording. Sign-up
+selection, settings/nav/roles/sample-data presets and vertical modules remain planned as
+described below; see [KL-13, KL-21, KL-22](KNOWN_LIMITATIONS.md).
 
 - The catalog has three tiers: `core` (platform), `shared` (for every industry: `customers`,
   `appointments`, `cashbook`, `reminders`, `messaging`, `shifts`, `reports`) and `vertical`

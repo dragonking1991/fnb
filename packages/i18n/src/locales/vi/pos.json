@@ -8,7 +8,41 @@
       "owner": "Chủ quán"
     },
     "switchSurface": "Đổi chế độ làm việc",
-    "offlineBanner": "Mất mạng — đơn được lưu tạm trên máy và sẽ tự đồng bộ",
+    "offlineBanner": "Không kết nối được máy chủ. Hãy thử lại thao tác lỗi khi có mạng.",
+    "accessibility": {
+      "title": "Hỗ trợ sử dụng trên máy này",
+      "oneHand": "Chế độ một tay",
+      "oneHandHint": "Hạ vùng làm việc trên điện thoại xuống trong tầm ngón tay. Dùng toàn màn hình khi nhập.",
+      "largeText": "Chữ lớn",
+      "largeTextHint": "Cỡ chữ tối thiểu 130%. Giữ nguyên nếu chữ hệ thống đã lớn hơn."
+    },
+    "undo": {
+      "removed": "Đã xoá {name} · hoàn tác trong 5 giây",
+      "action": "Hoàn tác",
+      "voidPending": "Yêu cầu huỷ sẽ được gửi sau 5 giây. Hoàn tác hoặc đóng bảng để dừng. Vẫn cần người quản lý duyệt.",
+      "unavailable": "Không khôi phục được dòng món. Đơn đã đầy hoặc đã thay đổi."
+    },
+    "network": {
+      "offline": "Không kết nối được máy chủ",
+      "pending": "{count} lần gửi bếp đang chờ thử lại",
+      "queueHint": "Giữ đến khi đăng xuất hoặc khởi động lại ứng dụng. Không tự gửi lại. Không xếp hàng thanh toán.",
+      "reviewRetry": "Mở đơn để thử lại",
+      "orderPending": "Chưa xác định được kết quả. Lần gửi bếp được giữ trên máy đến khi đăng xuất hoặc khởi động lại. Thử lại dùng cùng yêu cầu, không tạo đơn thứ hai. Tạm khoá sửa đơn đến khi biết kết quả."
+    },
+    "guestTotal": {
+      "title": "Hiện tổng tiền cho khách",
+      "due": "Số tiền cần trả",
+      "read": "Đọc tổng tiền",
+      "stop": "Dừng đọc",
+      "stopFailed": "Chưa dừng được giọng đọc trên máy. Hãy tắt âm lượng rồi thử lại.",
+      "spoken": "Số tiền cần thanh toán là {amount} đồng.",
+      "unavailable": "Không đọc được. Hãy kiểm tra máy đã có giọng đọc cho ngôn ngữ này."
+    },
+    "pins": {
+      "title": "Lối tắt đã ghim",
+      "pin": "Ghim màn hình này",
+      "unpin": "Bỏ ghim màn hình này"
+    },
     "printHubActive": "Trạm in đang hoạt động",
     "noAccess": "Tài khoản của bạn chưa được cấp quyền cho chế độ này.",
     "chooseSurface": "Thiết bị này dùng để làm gì?",

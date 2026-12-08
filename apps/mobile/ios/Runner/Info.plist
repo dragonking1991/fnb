@@ -16,6 +16,8 @@
 	<string>6.0</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Kết nối máy in hoá đơn trong mạng nội bộ của quán · Connects to the shop's receipt printers on the local network.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Quét mã QR để mở đúng bàn; không lưu ảnh hoặc video · Scans a QR code to open the right table; no photos or video are stored.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Nghe khi bạn gọi món bằng giọng nói; ứng dụng không lưu bản ghi âm · Listens while you dictate an order; the app keeps no recordings.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

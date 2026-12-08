@@ -82,6 +82,25 @@ class SettingsScreen extends ConsumerWidget {
           ),
         ),
         _Section(
+          title: t('pos.accessibility.title'),
+          child: Column(
+            children: [
+              SwitchListTile(
+                title: Text(t('pos.accessibility.oneHand')),
+                subtitle: Text(t('pos.accessibility.oneHandHint')),
+                value: prefs.oneHand,
+                onChanged: controller.setOneHand,
+              ),
+              SwitchListTile(
+                title: Text(t('pos.accessibility.largeText')),
+                subtitle: Text(t('pos.accessibility.largeTextHint')),
+                value: prefs.largeText,
+                onChanged: controller.setLargeText,
+              ),
+            ],
+          ),
+        ),
+        _Section(
           title: t(T.deviceSettingsAbout),
           child: ListTile(
             leading: const Icon(LucideIcons.info),

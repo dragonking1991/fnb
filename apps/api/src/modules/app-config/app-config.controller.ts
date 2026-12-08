@@ -1,11 +1,17 @@
-import { Body, Controller, Get, Param, Patch, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   appConfigQuerySchema,
+  changeIndustryRequestSchema,
+  previewIndustryRequestSchema,
   listTextsQuerySchema,
   moduleKeySchema,
   updateModuleRequestSchema,
   updateTextsRequestSchema,
   type AppConfig,
+  type ChangeIndustryRequest,
+  type IndustryChangePreview,
+  type IndustrySettingsView,
+  type PreviewIndustryRequest,
   type ModuleAdminView,
   type ModuleKey,
   type Surface,
@@ -23,6 +29,31 @@ import { TenantConfigService } from './tenant-config.service.js';
 @Controller('v1')
 export class AppConfigController {
   constructor(private readonly config: TenantConfigService) {}
+
+  @Get('settings/industries')
+  @RequirePermissions('settings.manage')
+  listIndustries(@CurrentPrincipal() principal: Principal): Promise<IndustrySettingsView> {
+    return this.config.listIndustries(principal);
+  }
+
+  @Post('settings/industry/preview')
+  @RequirePermissions('settings.manage')
+  previewIndustry(
+    @CurrentPrincipal() principal: Principal,
+    @Body({ schema: previewIndustryRequestSchema }) body: PreviewIndustryRequest,
+  ): Promise<IndustryChangePreview> {
+    return this.config.previewIndustry(principal, body.industryKey);
+  }
+
+  @Put('settings/industry')
+  @RequirePermissions('settings.manage')
+  changeIndustry(
+    @CurrentPrincipal() principal: Principal,
+    @Body({ schema: changeIndustryRequestSchema }) body: ChangeIndustryRequest,
+    @Client() client: ClientMeta,
+  ): Promise<IndustryChangePreview> {
+    return this.config.changeIndustry(principal, body, client);
+  }
 
   /** Navigation, permissions, enabled modules and text overrides for one surface. */
   @Get('app-config')

@@ -31,3 +31,8 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
 engineStrict: true
+
+# Patch Windows command/argument injection until upstream 7.x ranges resolve safely.
+# GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f.
+overrides:
+  'cross-spawn@>=7.0.0 <7.1.1': 7.1.1

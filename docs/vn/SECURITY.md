@@ -36,11 +36,17 @@ có thể (ràng buộc DB/RLS → guard API → kiểm tra ở client chỉ đ�
 - pnpm: chỉ cài bản phát hành ≥ 3 ngày (`minimumReleaseAge`), `trustPolicy: no-downgrade`,
   chặn dependency "lạ" (git/tarball), chỉ cho phép build script trong allowlist, lockfile
   bắt buộc (`--frozen-lockfile`).
+- CI vẫn chặn audit mức high/critical. Override `cross-spawn` 7.x bị ảnh hưởng lên `7.1.1`
+  vá GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh và GHSA-w3gc-668g-rf8f; không bỏ qua advisory.
 - Flutter: `pubspec.lock` được commit; CI chạy `pub get --enforce-lockfile`; ít dependency,
   ưu tiên publisher `flutter.dev`/`dart.dev`.
 - GitHub Actions: pin theo **commit SHA**, `permissions: contents: read`,
   `persist-credentials: false`; CodeQL (JS/TS + chính workflow), dependency review (chặn
   mức high+), gitleaks; Dependabot có `cooldown` 7 ngày.
+- Build Android dùng cache Gradle chính thức, chỉ nhánh main được ghi cache. Lỗi tải
+  dependency tạm thời (429/5xx/timeout) thử lại tối đa 3 lần, chờ 30/60 giây; lỗi biên dịch
+  không thử lại. Hết số lần thử vẫn làm CI thất bại; không đổi repository hoặc bỏ kiểm tra
+  APK/cold-start. Chạy `pnpm test:ci` để kiểm tra cơ chế retry bằng fixture không cần Android SDK.
 
 ## 3. Checklist trước khi lên production
 
