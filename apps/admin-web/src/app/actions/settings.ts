@@ -1,6 +1,7 @@
 'use server';
 
 import {
+  QUICK_NOTE_LIMITS,
   moduleKeySchema,
   updateModuleRequestSchema,
   updateTextsRequestSchema,
@@ -44,6 +45,16 @@ export async function setModuleOptionAction(
     return { ok: false, code: 'validation_failed' };
   }
   return patchModule(moduleKey.data, { settings: { [option]: value } });
+}
+
+/** The orders module's quick note chips; the API sanitizes and checks them. */
+export async function setQuickNotesAction(notes: unknown): Promise<ActionResult> {
+  const valid =
+    Array.isArray(notes) &&
+    notes.length <= QUICK_NOTE_LIMITS.countMax &&
+    notes.every((n) => typeof n === 'string' && n.length <= QUICK_NOTE_LIMITS.lengthMax * 4);
+  if (!valid) return { ok: false, code: 'validation_failed' };
+  return patchModule('orders', { settings: { quickNotes: notes } });
 }
 
 export async function saveTextsAction(input: unknown): Promise<ActionResult> {

@@ -208,6 +208,65 @@ describe('realtime gateway', () => {
     expect(await otherBranch).toBeNull();
   });
 
+  it('delivers guest service requests to staff and cools down per table session', async () => {
+    const s = await provisionShop(platform);
+    const waiterToken = await tokenFor(app, s.code, 'waiter');
+    const staff = connect({ token: waiterToken, surface: 'waiter' });
+    expect(await outcome(staff)).toBe('connected');
+    const request = (table: keyof typeof s.qrTokens, requestType: string) =>
+      app.inject({
+        method: 'POST',
+        url: `/v1/public/qr/${s.qrTokens[table]}/service-requests`,
+        payload: { requestType },
+        remoteAddress: randomIp(),
+      });
+
+    const callNotice = nextEvent(staff, 'qr.service_requested');
+    const call = await request('T2', 'call_staff');
+    expect(call.statusCode, call.body).toBe(202);
+    expect(call.json()).toEqual({ accepted: true });
+    expect(await callNotice).toMatchObject({
+      branchId: s.branchIds[0],
+      tableId: s.tableIds.T2,
+      tableName: 'T2',
+      requestType: 'call_staff',
+    });
+    expect((await request('T2', 'call_staff')).statusCode).toBe(429);
+    expect((await request('T2', 'request_bill')).statusCode).toBe(409);
+
+    const open = await api(app, waiterToken).send(
+      'POST',
+      `/v1/branches/${s.branchIds[0]}/orders`,
+      {
+        tableId: s.tableIds.T1,
+        items: [{ productId: s.productIds.Latte, quantity: 1 }],
+      },
+      { 'idempotency-key': idempotencyKey() },
+    );
+    expect(open.statusCode, open.body).toBe(201);
+    const billNotice = nextEvent(staff, 'qr.service_requested');
+    const bill = await request('T1', 'request_bill');
+    expect(bill.statusCode, bill.body).toBe(202);
+    expect(await billNotice).toMatchObject({
+      branchId: s.branchIds[0],
+      tableId: s.tableIds.T1,
+      tableName: 'T1',
+      requestType: 'request_bill',
+    });
+  });
+
+  it('does not tell a guest staff was notified when no branch device is connected', async () => {
+    const s = await provisionShop(platform);
+    const response = await app.inject({
+      method: 'POST',
+      url: `/v1/public/qr/${s.qrTokens.T1}/service-requests`,
+      payload: { requestType: 'call_staff' },
+      remoteAddress: randomIp(),
+    });
+    expect(response.statusCode).toBe(503);
+    expect(response.json()).toMatchObject({ code: 'realtime_unavailable' });
+  });
+
   it('never relays client-sent events (no forged print jobs or payments)', async () => {
     const [hubToken, attackerToken] = await Promise.all([
       tokenFor(app, shop.code, 'cashier'),

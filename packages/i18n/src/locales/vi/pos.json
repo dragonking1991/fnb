@@ -19,7 +19,9 @@
       "kds": "Hiển thị phiếu bếp/bar theo thời gian thực",
       "owner": "Theo dõi doanh thu và báo cáo mọi lúc"
     },
-    "qrRequestToast": "Bàn {table} vừa gửi yêu cầu gọi món"
+    "qrRequestToast": "Bàn {table} vừa gửi yêu cầu gọi món",
+    "qrCallStaffToast": "Bàn {table}: khách đang gọi nhân viên",
+    "qrBillToast": "Bàn {table} vừa xin hoá đơn"
   },
   "tables": {
     "status": {
@@ -112,6 +114,27 @@
       "failed": "Chưa nhận được giọng nói lúc này. Hãy thử lại, hoặc gõ món bên dưới.",
       "privacy": "Điện thoại chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của hãng). Chỉ phần chữ được gửi lên để tìm món và không được lưu lại.",
       "optionsHint": "Tuỳ chọn được chọn sẵn — có thể đổi khi xem lại đơn."
+    },
+    "quickNotes": {
+      "label": "Ghi chú nhanh",
+      "lessIce": "Ít đá",
+      "noIce": "Không đá",
+      "lessSugar": "Ít ngọt",
+      "noOnion": "Không hành",
+      "spicy": "Cay",
+      "notSpicy": "Không cay",
+      "takeaway": "Mang về"
+    },
+    "frequent": {
+      "title": "Hay gọi trên máy này",
+      "add": "Thêm nhanh {name}"
+    },
+    "repeat": {
+      "action": "Gọi lại như lượt trước",
+      "added": {
+        "one": "Đã chép {count} món từ lượt {code} — kiểm tra rồi gửi",
+        "other": "Đã chép {count} món từ lượt {code} — kiểm tra rồi gửi"
+      }
     }
   },
   "kitchen": {
@@ -150,6 +173,25 @@
       "item": "{quantity} {name}",
       "note": "ghi chú: {note}",
       "option": "{group} {option}"
+    },
+    "command": {
+      "action": "Lệnh bằng giọng nói",
+      "listening": "Đang nghe… nói “xong bàn 5”",
+      "stop": "Dừng nghe",
+      "heard": "Đã nghe: {text}",
+      "unclear": "Có thể đã nghe chưa rõ. Hãy kiểm tra câu lệnh trước khi xác nhận.",
+      "notRecognised": "Chưa nhận ra câu lệnh. Hãy nói “xong bàn 5”.",
+      "notFound": "Không tìm thấy bàn đang chờ khớp với “{table}”. Chưa có thay đổi.",
+      "ambiguous": "Có nhiều bàn khớp với “{table}”. Chưa có thay đổi.",
+      "noItems": "Bàn này không có món cần cập nhật trạng thái bếp.",
+      "confirmTitle": "Đánh dấu {table} đã xong?",
+      "confirmHint": "Thao tác sẽ đánh dấu {count} món sẵn sàng phục vụ. Hãy xem lại danh sách trước khi xác nhận.",
+      "confirm": "Đánh dấu đã xong",
+      "done": "Bàn {table} đã được đánh dấu xong",
+      "noSpeech": "Chưa nghe rõ lời nói. Vui lòng thử lại.",
+      "blocked": "Micro đang bị chặn. Hãy cho phép trong cài đặt thiết bị.",
+      "unsupported": "Thiết bị chưa hỗ trợ nhận giọng nói cho ngôn ngữ này.",
+      "failed": "Nhận giọng nói không thành công. Vui lòng thử lại."
     }
   },
   "shifts": {

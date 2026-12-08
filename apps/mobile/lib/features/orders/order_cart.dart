@@ -205,6 +205,28 @@ class OrderCart {
   }
 }
 
+/// [note] with [tag] removed if it is one of its `; `-separated parts (case
+/// insensitive), otherwise appended. Unchanged when the tag does not fit.
+String toggleNoteTag(String note, String tag) {
+  final clean = tag.trim();
+  if (clean.isEmpty) return note;
+  final parts = _noteParts(note);
+  final wanted = clean.toLowerCase();
+  final kept = parts.where((p) => p.toLowerCase() != wanted).toList();
+  if (kept.length != parts.length) return kept.join('; ');
+  final next = [...parts, clean].join('; ');
+  return next.length > OrderLimits.noteMax ? note : next;
+}
+
+/// Whether [tag] is one of [note]'s `; `-separated parts (case insensitive).
+bool noteHasTag(String note, String tag) {
+  final wanted = tag.trim().toLowerCase();
+  return wanted.isNotEmpty && _noteParts(note).any((p) => p.toLowerCase() == wanted);
+}
+
+List<String> _noteParts(String note) =>
+    note.split(';').map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+
 final Random _random = Random.secure();
 
 /// 32 URL-safe characters (192 random bits): the API's `Idempotency-Key` format.

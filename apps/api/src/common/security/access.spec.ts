@@ -41,6 +41,7 @@ const PUBLIC_ROUTES = new Set([
   'MomoWebhookController.ipn',
   'PublicQrController.menu',
   'PublicQrController.order',
+  'PublicQrController.serviceRequest',
   'PublicQrController.live',
   'PublicQrController.voiceDraft',
 ]);

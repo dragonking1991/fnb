@@ -29,6 +29,7 @@ abstract final class PrefKeys {
   static const printHub = 'fnb.print.hub';
   static const printRaster = 'fnb.print.raster';
   static const kitchenAutoRead = 'fnb.kitchen.autoRead';
+  static const frequentItems = 'fnb.orders.frequent';
   static const all = {
     theme,
     locale,
@@ -42,6 +43,7 @@ abstract final class PrefKeys {
     printHub,
     printRaster,
     kitchenAutoRead,
+    frequentItems,
   };
 }
 

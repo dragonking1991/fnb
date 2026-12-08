@@ -4,10 +4,12 @@ import {
   localeSchema,
   publicLiveRequestSchema,
   publicOrderRequestSchema,
+  publicQrServiceRequestSchema,
   qrTokenSchema,
   uuidSchema,
   voiceDraftRequestSchema,
   type PublicOrderAccepted,
+  type PublicQrServiceRequestAccepted,
   type PublicTableLive,
   type VoiceDraftView,
 } from '@fnb/contracts';
@@ -68,6 +70,40 @@ export async function placeOrderAction(
     return { ok: true, order };
   } catch (err) {
     return err instanceof ApiProblem ? describeFailure(err) : { ok: false, reason: 'failed' };
+  }
+}
+
+export type ServiceRequestResult =
+  | { readonly ok: true }
+  | {
+      readonly ok: false;
+      readonly reason:
+        'invalid_link' | 'unavailable' | 'table_not_open' | 'too_many' | 'staff_offline' | 'failed';
+    };
+
+export async function serviceRequestAction(
+  token: unknown,
+  requestType: unknown,
+): Promise<ServiceRequestResult> {
+  const parsedToken = qrTokenSchema.safeParse(token);
+  const body = publicQrServiceRequestSchema.safeParse({ requestType });
+  if (!parsedToken.success || !body.success) return { ok: false, reason: 'failed' };
+  try {
+    await publicApi<PublicQrServiceRequestAccepted>(
+      `/v1/public/qr/${parsedToken.data}/service-requests`,
+      { method: 'POST', body: body.data },
+    );
+    return { ok: true };
+  } catch (err) {
+    if (!(err instanceof ApiProblem)) return { ok: false, reason: 'failed' };
+    if (err.status === 404) return { ok: false, reason: 'invalid_link' };
+    if (err.code === 'module_disabled') return { ok: false, reason: 'unavailable' };
+    if (err.status === 409 && err.problem.detail === 'table_not_open') {
+      return { ok: false, reason: 'table_not_open' };
+    }
+    if (err.status === 429) return { ok: false, reason: 'too_many' };
+    if (err.code === 'realtime_unavailable') return { ok: false, reason: 'staff_offline' };
+    return { ok: false, reason: 'failed' };
   }
 }
 

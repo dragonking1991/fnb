@@ -2,6 +2,10 @@ import { z } from 'zod';
 import type { PermissionKey } from '../permissions.js';
 import type { Plan, Surface } from '../surfaces.js';
 import type { ModuleKey } from './keys.js';
+import { hasNoDuplicates, plainText } from '../schemas/common.js';
+
+/** Caps for the orders module's `quickNotes` chips. */
+export const QUICK_NOTE_LIMITS = { countMax: 12, lengthMax: 40 } as const;
 
 /** Semantic icon names; each client maps them to its own icon set. */
 export type IconName =
@@ -280,6 +284,12 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     settings: z.strictObject({
       requireTableForDineIn: z.boolean().default(true),
       maxDiscountPercentWithoutApproval: z.int().min(0).max(100).default(10),
+      /** Tap-to-add line note chips; empty = the app's built-in, translatable set. */
+      quickNotes: z
+        .array(plainText(QUICK_NOTE_LIMITS.lengthMax))
+        .max(QUICK_NOTE_LIMITS.countMax)
+        .refine((v) => hasNoDuplicates(v, (s) => s.toLocaleLowerCase()), 'duplicate_quick_notes')
+        .default([]),
     }),
   }),
   def({

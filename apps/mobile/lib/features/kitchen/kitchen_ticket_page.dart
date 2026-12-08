@@ -47,7 +47,7 @@ class _KitchenTicketPageState extends ConsumerState<KitchenTicketPage> {
   late String _title = widget.title;
   // Lines with an update on the way: their buttons wait for it.
   final Set<String> _busy = {};
-  late final _Updates _updates = _Updates(context, widget.branchId);
+  late final KitchenUpdates _updates = KitchenUpdates(context, widget.branchId);
 
   static const ButtonStyle _tall = ButtonStyle(
     minimumSize: WidgetStatePropertyAll(Size.fromHeight(FnbTouchTarget.comfortable)),
@@ -194,8 +194,8 @@ class _KitchenTicketPageState extends ConsumerState<KitchenTicketPage> {
 
 /// Kitchen updates and their messages. Holds no [BuildContext]: an undo or a
 /// delayed "served" may finish after the page has closed.
-class _Updates {
-  _Updates(BuildContext context, this.branchId)
+class KitchenUpdates {
+  KitchenUpdates(BuildContext context, this.branchId)
     : _container = ProviderScope.containerOf(context, listen: false),
       _messenger = ScaffoldMessenger.of(context);
 

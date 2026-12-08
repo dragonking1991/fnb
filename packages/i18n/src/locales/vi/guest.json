@@ -20,6 +20,17 @@
     "title": "Gọi món tại bàn",
     "table": "Bàn {table}",
     "menu": "Thực đơn",
+    "service": {
+      "callStaff": "Gọi nhân viên",
+      "requestBill": "Xin hoá đơn",
+      "sending": "Đang gửi…",
+      "staffSent": "Đã báo nhân viên.",
+      "billSent": "Đã gửi yêu cầu lấy hoá đơn.",
+      "tableNotOpen": "Bàn chưa được mở. Vui lòng nhờ nhân viên hỗ trợ.",
+      "cooldown": "Bạn vừa gửi yêu cầu. Vui lòng đợi một chút.",
+      "staffOffline": "Hiện không có thiết bị nhân viên kết nối. Vui lòng nhờ người gần đó hỗ trợ.",
+      "failed": "Không gửi được yêu cầu. Vui lòng thử lại."
+    },
     "add": "Thêm",
     "inOrder": "Đã chọn {count}",
     "soldOut": "Hết món",

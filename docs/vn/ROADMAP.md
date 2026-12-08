@@ -88,6 +88,25 @@ Mỗi sprint 2 tuần. Mỗi tính năng phải đạt **Definition of Done** (c
 
 ---
 
+### Tiện ích UX (chạy xen kẽ các sprint) — ít chạm, ít gõ, ít nhầm
+
+Nguyên tắc: mỗi tiện ích phải **bớt thao tác** cho việc làm nhiều lần mỗi ngày, có thể tắt/tuỳ chỉnh theo module, có chữ tuỳ chỉnh được, không thêm quyền mới khi không cần.
+
+| #       | Việc                                                                                       | Bề mặt         | Ghi chú                                                                                                                                                                                    |
+| ------- | ------------------------------------------------------------------------------------------ | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| UX.0 ✅ | Gọi món bằng giọng nói + bếp nghe đọc phiếu                                                | App + QR + KDS | Xem 2.6, [ADR 0008](adr/0008-voice-ordering.md)                                                                                                                                            |
+| UX.1 ✅ | **Ghi chú nhanh**: chip "ít đá", "không hành", "mang về"… chạm để thêm/bỏ khỏi ghi chú món | App (gọi món)  | Danh sách quán tự đặt ở cài đặt module `orders` (`quickNotes`, ≤ 12 chip × 40 ký tự); để trống dùng bộ mặc định theo ngôn ngữ, đổi chữ được qua tuỳ chỉnh văn bản                          |
+| UX.2 ✅ | **Món hay gọi** trên máy này: hàng món nhanh đầu thực đơn                                  | App (gọi món)  | Đếm trên máy sau mỗi lần gửi thành công (≤ 50 món, không gửi đi đâu); chỉ hiện khi chưa tìm/lọc; món có tuỳ chọn mở bảng chọn                                                              |
+| UX.3 ✅ | **Gọi lại như lượt trước** của bàn                                                         | App            | Nút trên màn gọi món (cần `order.view`): chép món, số lượng, tuỳ chọn, ghi chú của lượt chưa thanh toán gần nhất vào nháp; món hết bị bỏ qua; tuỳ chọn đổi thì phải chọn lại trước khi gửi |
+| UX.4 ✅ | Khách QR **gọi nhân viên / xin hoá đơn**                                                   | QR + App       | Nút trên trang QR, báo tới thiết bị nhân viên đang online trong chi nhánh; mỗi loại yêu cầu giới hạn 1 lần/60 giây theo phiên bàn (gọi nhân viên vẫn dùng được khi bàn chưa mở)            |
+| UX.5 ✅ | Bếp ra lệnh rảnh tay "xong bàn B1" (Vi/En, khớp chính xác tên bàn)                         | KDS            | Hiện transcript và món bị tác động, luôn hỏi xác nhận; chuyển món chờ/đang làm sang sẵn sàng; có hoàn tác 5 giây                                                                           |
+| UX.6    | **Hoàn tác 5 giây** cho thao tác dễ nhầm (xoá dòng, huỷ món, hết hàng)                     | App + Admin    | Đã có ở bếp/hết hàng; mở rộng dần                                                                                                                                                          |
+| UX.7    | Bảng lệnh **Ctrl/⌘+K** và phím tắt trên admin                                              | Admin web      | Chỉ hiện mục người dùng có quyền                                                                                                                                                           |
+| UX.8    | Danh sách **thiết lập ban đầu** có % hoàn thành                                            | Admin web      | Chi nhánh → thực đơn → bàn/QR → nhân viên → thanh toán                                                                                                                                     |
+| UX.9    | Chế độ một tay / chữ lớn, vùng chạm ≥ 48dp, rung nhẹ khi gửi/thu                           | App            | Theo cài đặt từng máy                                                                                                                                                                      |
+| UX.10   | Trạng thái mạng rõ ràng + hàng đợi gửi lại                                                 | App            | Không bao giờ gửi trùng (Idempotency-Key)                                                                                                                                                  |
+| UX.11   | Màn hình số tiền lớn / đọc tổng tiền cho khách                                             | App            | Dùng lại TTS của 2.6                                                                                                                                                                       |
+
 ## Giai đoạn 2 — Giữ chân khách & nâng gói (tuần 9–16)
 
 | Ưu tiên | Tính năng                                                                  | Móng sẵn có                                              | Việc chính                                                              |

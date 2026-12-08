@@ -3,12 +3,15 @@ import { Throttle } from '@nestjs/throttler';
 import {
   publicLiveRequestSchema,
   publicOrderRequestSchema,
+  publicQrServiceRequestSchema,
   qrTokenSchema,
   voiceDraftRequestSchema,
   type PublicMenuView,
   type PublicOrderAccepted,
   type PublicLiveRequest,
   type PublicOrderRequest,
+  type PublicQrServiceRequest,
+  type PublicQrServiceRequestAccepted,
   type PublicTableLive,
   type VoiceDraftRequest,
   type VoiceDraftView,
@@ -42,6 +45,18 @@ export class PublicQrController {
     @Client() client: ClientMeta,
   ): Promise<PublicOrderAccepted> {
     return this.qr.placeOrder(token, body, client.ip, client.requestId);
+  }
+
+  @Post('service-requests')
+  @Public()
+  @HttpCode(202)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  serviceRequest(
+    @Param('token', { schema: qrTokenSchema }) token: string,
+    @Body({ schema: publicQrServiceRequestSchema }) body: PublicQrServiceRequest,
+    @Client() client: ClientMeta,
+  ): Promise<PublicQrServiceRequestAccepted> {
+    return this.qr.requestService(token, body, client.ip);
   }
 
   /** Polled by the table page; POST keeps the order tickets out of URLs and access logs. */

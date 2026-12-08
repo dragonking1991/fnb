@@ -20,6 +20,17 @@
     "title": "Order at your table",
     "table": "Table {table}",
     "menu": "Menu",
+    "service": {
+      "callStaff": "Call staff",
+      "requestBill": "Request bill",
+      "sending": "Sending…",
+      "staffSent": "Staff have been notified.",
+      "billSent": "Your bill request has been sent.",
+      "tableNotOpen": "This table is not open yet. Please ask staff for help.",
+      "cooldown": "A recent request was sent. Please wait a moment.",
+      "staffOffline": "No staff device is connected right now. Please ask someone nearby for help.",
+      "failed": "Could not send your request. Please try again."
+    },
     "add": "Add",
     "inOrder": "{count} in your order",
     "soldOut": "Sold out",

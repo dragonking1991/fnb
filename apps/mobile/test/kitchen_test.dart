@@ -11,9 +11,12 @@ import 'package:fnb_mobile/core/network/api_client.dart';
 import 'package:fnb_mobile/core/preferences/preferences.dart';
 import 'package:fnb_mobile/core/realtime/realtime_client.dart';
 import 'package:fnb_mobile/core/speech/speaker.dart';
+import 'package:fnb_mobile/core/speech/speech_input.dart';
+import 'package:fnb_mobile/core/speech/speech_reading.dart';
 import 'package:fnb_mobile/core/theme/app_theme.dart';
 import 'package:fnb_mobile/features/kitchen/kitchen_screen.dart';
 import 'package:fnb_mobile/features/kitchen/kitchen_tickets.dart';
+import 'package:fnb_mobile/features/kitchen/kitchen_voice_command.dart';
 import 'package:fnb_mobile/generated/modules.g.dart';
 import 'package:fnb_mobile/generated/order_rules.g.dart';
 import 'package:http/http.dart' as http;
@@ -173,6 +176,43 @@ class _FakeSpeaker implements Speaker {
   void finish() => _speaking.value = false;
 }
 
+class _FakeSpeechInput implements SpeechInput {
+  late void Function(String words) _onWords;
+  late void Function(double level) _onLevel;
+  late void Function(HeardSpeech heard) _onHeard;
+  late void Function(SpeechProblem problem) _onProblem;
+  int listens = 0;
+
+  @override
+  Future<void> listen({
+    required String localeId,
+    required void Function(String words) onWords,
+    required void Function(double level) onLevel,
+    required void Function(HeardSpeech heard) onHeard,
+    required void Function(SpeechProblem problem) onProblem,
+  }) async {
+    listens++;
+    _onWords = onWords;
+    _onLevel = onLevel;
+    _onHeard = onHeard;
+    _onProblem = onProblem;
+  }
+
+  @override
+  Future<void> stop() async {}
+
+  @override
+  Future<void> cancel() async {}
+
+  void say(String words, {bool unsure = false}) {
+    _onWords(words);
+    _onLevel(0);
+    _onHeard(HeardSpeech(words, unsure: unsure));
+  }
+
+  void fail(SpeechProblem problem) => _onProblem(problem);
+}
+
 class _AutoRead extends KitchenAutoRead {
   _AutoRead({required this.on});
 
@@ -230,6 +270,7 @@ AppConfig _config({required bool canUpdate, required bool voice, required List<S
 typedef _Kitchen = ({
   _KitchenServer server,
   _FakeSpeaker speaker,
+  _FakeSpeechInput speech,
   RealtimeClient realtime,
   // The owner switches voice ordering on or off; the app reloads its config.
   void Function({required bool on}) setVoice,
@@ -253,6 +294,7 @@ Future<_Kitchen> _openBoard(
   addTearDown(tester.view.reset);
   final server = _KitchenServer();
   final speaker = _FakeSpeaker();
+  final speech = _FakeSpeechInput();
   // Never connects: the test delivers its events.
   final realtime = RealtimeClient(
     baseUrl: Uri.parse('http://api.test/'),
@@ -277,6 +319,7 @@ Future<_Kitchen> _openBoard(
         ),
       ),
       speakerProvider.overrideWithValue(speaker),
+      speechInputProvider.overrideWithValue(speech),
       kitchenAutoReadProvider.overrideWith(() => _AutoRead(on: autoRead)),
     ],
   );
@@ -295,6 +338,7 @@ Future<_Kitchen> _openBoard(
   return (
     server: server,
     speaker: speaker,
+    speech: speech,
     realtime: realtime,
     setVoice: ({required bool on}) {
       voice = on;
@@ -313,6 +357,16 @@ Future<void> _open(WidgetTester tester, String tile) async {
 }
 
 void main() {
+  test('kitchen voice commands require an exact supported phrase and table match', () {
+    final groups = groupTickets(_tickets().map(KitchenTicket.fromJson).toList());
+    expect(parseKitchenReadyCommand('xong bàn B1'), 'b1');
+    expect(parseKitchenReadyCommand('Done table B1'), 'b1');
+    expect(parseKitchenReadyCommand('mark table B1 ready'), 'b1');
+    expect(parseKitchenReadyCommand('B1 xong'), isNull);
+    expect(matchKitchenTableCommand('bàn B1', groups).single.key, _b1);
+    expect(matchKitchenTableCommand('B5', groups), isEmpty);
+  });
+
   testWidgets('the board shows one tile per table, longest wait first', (tester) async {
     await _openBoard(tester);
 
@@ -368,6 +422,41 @@ void main() {
     await tester.tap(find.text(_readAloud));
     await tester.pumpAndSettle();
     expect(find.text('Thiết bị chưa có giọng đọc cho ngôn ngữ này.'), findsOneWidget);
+  });
+
+  testWidgets('a kitchen voice command shows the heard words and needs confirmation', (
+    tester,
+  ) async {
+    final kitchen = await _openBoard(tester);
+
+    await tester.tap(find.text('Lệnh bằng giọng nói'));
+    await tester.pump();
+    expect(kitchen.speech.listens, 1);
+    kitchen.speech.say('xong bàn B1', unsure: true);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Đánh dấu B1 đã xong?'), findsOneWidget);
+    expect(find.text('Đã nghe: xong bàn B1'), findsOneWidget);
+    expect(find.textContaining('Hãy kiểm tra câu lệnh'), findsOneWidget);
+    expect(kitchen.server.patches, isEmpty);
+
+    await tester.tap(find.text('Huỷ'));
+    await tester.pumpAndSettle();
+    expect(kitchen.server.patches, isEmpty);
+
+    await tester.tap(find.text('Lệnh bằng giọng nói'));
+    await tester.pump();
+    kitchen.speech.say('done table B1');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đánh dấu đã xong'));
+    await tester.pumpAndSettle();
+
+    expect(kitchen.server.patches, hasLength(1));
+    expect(kitchen.server.patches.single, {
+      'itemIds': [_pho, _tra],
+      'status': 'ready',
+    });
+    expect(find.text('Bàn B1 đã được đánh dấu xong'), findsOneWidget);
   });
 
   testWidgets('kitchen moves are sent at once and can be undone step by step', (tester) async {
@@ -471,6 +560,7 @@ void main() {
 
   testWidgets('kitchen staff who may only look get no status buttons', (tester) async {
     await _openBoard(tester, canUpdate: false);
+    expect(find.text('Lệnh bằng giọng nói'), findsNothing);
     await _open(tester, 'B1');
 
     expect(find.text('Phở bò'), findsOneWidget);

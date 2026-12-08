@@ -10,6 +10,7 @@ import '../../core/config/app_config.dart';
 import '../../core/modules/module_registry.dart';
 import '../../core/preferences/preferences.dart';
 import '../../core/realtime/realtime_client.dart';
+import '../../core/text/plain_text.dart';
 import '../../generated/design_tokens.g.dart';
 import '../../generated/i18n.g.dart';
 import '../common/widgets.dart';
@@ -224,13 +225,24 @@ class _ConnectionChipState extends ConsumerState<_ConnectionChip> {
     if (identical(client, _client)) return;
     _client = client;
     unawaited(_subscription?.cancel());
-    _subscription = client?.events.where((e) => e.name == 'qr.order_requested').listen((event) {
-      final table = event.data['tableName'];
-      if (!mounted || table is! String) return;
-      final t = ref.read(translatorProvider);
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(t(T.posQrRequestToast, {'table': table}))));
-    });
+    _subscription = client?.events
+        .where((e) => {'qr.order_requested', 'qr.service_requested'}.contains(e.name))
+        .listen((event) {
+          final table = event.data['tableName'];
+          if (!mounted || table is! String) return;
+          final t = ref.read(translatorProvider);
+          final requestType = event.data['requestType'];
+          final message = switch (requestType) {
+            'call_staff' => t(T.posQrCallStaffToast, {'table': sanitizePlainText(table)}),
+            'request_bill' => t(T.posQrBillToast, {'table': sanitizePlainText(table)}),
+            _ when event.name == 'qr.order_requested' => t(T.posQrRequestToast, {
+              'table': sanitizePlainText(table),
+            }),
+            _ => null,
+          };
+          if (message == null) return;
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        });
   }
 
   @override

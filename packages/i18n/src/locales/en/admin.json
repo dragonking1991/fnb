@@ -23,7 +23,19 @@
     },
     "orders": {
       "name": "Ordering",
-      "description": "Take orders, add notes, split and merge bills"
+      "description": "Take orders, add notes, split and merge bills",
+      "quickNotes": {
+        "title": "Quick notes when ordering",
+        "hint": "Staff tap one to add it to a line note. Leave empty to use the built-in set (less ice, no onion, takeaway…). Up to {count} items, {length} characters each.",
+        "placeholder": "e.g. Less ice",
+        "add": "Add",
+        "remove": "Remove “{note}”",
+        "save": "Save",
+        "saved": "Quick notes saved",
+        "duplicate": "That note is already in the list.",
+        "full": "The list already has {count} items.",
+        "usingDefaults": "Using the built-in set"
+      }
     },
     "tables": {
       "name": "Tables",

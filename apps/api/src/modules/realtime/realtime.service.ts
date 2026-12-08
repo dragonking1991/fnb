@@ -16,6 +16,7 @@ export type RealtimeEvent =
   | 'payment.review_resolved'
   | 'payout_account.changed'
   | 'qr.order_requested'
+  | 'qr.service_requested'
   | 'floor.changed'
   | 'menu.changed';
 

@@ -13,6 +13,7 @@ import { Icon } from '@/components/icons';
 import { useI18n } from '@/components/i18n-provider';
 import { Badge, Switch, cx } from '@/components/ui';
 import { MODULE_SWITCHES } from '@/lib/module-switches';
+import { QuickNotesEditor } from './quick-notes-editor';
 
 export function ModuleCard({ module: m }: { module: ModuleAdminView }) {
   const { t } = useI18n();
@@ -160,6 +161,9 @@ export function ModuleCard({ module: m }: { module: ModuleAdminView }) {
             ) : null}
           </p>
         </section>
+      ) : null}
+      {m.key === 'orders' ? (
+        <QuickNotesEditor value={m.settings['quickNotes']} disabled={!active} />
       ) : null}
       {errorText ? (
         <p role="alert" className="mt-3 flex items-start gap-1.5 text-sm text-danger">

@@ -60,6 +60,7 @@ export const ERROR_CODES = [
   'momo_amount_out_of_range',
   'momo_change_pending',
   'payment_provider_unavailable',
+  'realtime_unavailable',
   'device_approval_required',
   'print_job_claimed',
   'limit_reached',

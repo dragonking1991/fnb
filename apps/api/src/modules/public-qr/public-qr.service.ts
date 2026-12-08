@@ -7,6 +7,8 @@ import {
   type PublicMenuView,
   type PublicOrderAccepted,
   type PublicOrderRequest,
+  type PublicQrServiceRequest,
+  type PublicQrServiceRequestAccepted,
   type PublicOrderLive,
   type PublicTableLive,
   type PrintJobEvent,
@@ -34,6 +36,7 @@ import { RealtimeService, rooms } from '../realtime/realtime.service.js';
 import { parseVoiceOrder } from '../voice/voice-parser.js';
 import { GuestTickets } from './guest-tickets.js';
 import { QrProbeLimiter } from './qr-probe-limiter.js';
+import { QrServiceRequestLimiter } from './qr-service-limiter.js';
 
 interface ResolvedTable {
   readonly tenantId: string;
@@ -76,6 +79,7 @@ export class PublicQrService {
     private readonly audit: AuditService,
     private readonly realtime: RealtimeService,
     private readonly probes: QrProbeLimiter,
+    private readonly serviceRequests: QrServiceRequestLimiter,
   ) {
     this.tickets = new GuestTickets(config.SECRETS_ENCRYPTION_KEY);
   }
@@ -186,6 +190,49 @@ export class PublicQrService {
         });
       },
     );
+  }
+
+  async requestService(
+    token: string,
+    input: PublicQrServiceRequest,
+    ip: string,
+  ): Promise<PublicQrServiceRequestAccepted> {
+    const table = await this.resolve(token, ip);
+    const scopeId = await this.db.withTenant(
+      { tenantId: table.tenantId, branches: [table.branchId] },
+      async (trx) => {
+        await this.assertEnabled(trx, table);
+        await trx
+          .selectFrom('dining_tables')
+          .select('id')
+          .where('id', '=', table.tableId)
+          .forUpdate()
+          .executeTakeFirstOrThrow();
+        const session = await trx
+          .selectFrom('table_sessions')
+          .select('id')
+          .where('table_id', '=', table.tableId)
+          .where('status', '=', 'open')
+          .executeTakeFirst();
+        if (!session && input.requestType === 'request_bill') {
+          throw ApiError.conflict('conflict', 'table_not_open');
+        }
+        return session?.id ?? table.tableId;
+      },
+    );
+
+    const room = rooms.branchStaff(table.tenantId, table.branchId);
+    if (!(await this.realtime.hasMembers(room))) {
+      throw new ApiError(503, 'realtime_unavailable');
+    }
+    await this.serviceRequests.claim(table.tenantId, scopeId, input.requestType);
+    this.realtime.emit(room, 'qr.service_requested', {
+      branchId: table.branchId,
+      tableId: table.tableId,
+      tableName: table.tableName,
+      requestType: input.requestType,
+    });
+    return { accepted: true };
   }
 
   async placeOrder(

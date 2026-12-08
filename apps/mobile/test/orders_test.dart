@@ -13,12 +13,15 @@ import 'package:fnb_mobile/core/realtime/realtime_client.dart';
 import 'package:fnb_mobile/core/speech/speech_input.dart';
 import 'package:fnb_mobile/core/speech/speech_reading.dart';
 import 'package:fnb_mobile/core/theme/app_theme.dart';
+import 'package:fnb_mobile/features/orders/frequent_items.dart';
 import 'package:fnb_mobile/features/orders/menu.dart';
 import 'package:fnb_mobile/features/orders/order_cart.dart';
 import 'package:fnb_mobile/features/orders/order_composer_screen.dart';
 import 'package:fnb_mobile/features/orders/order_draft.dart';
+import 'package:fnb_mobile/features/orders/quick_notes.dart';
 import 'package:fnb_mobile/features/orders/voice_draft.dart';
 import 'package:fnb_mobile/features/tables/tables_screen.dart';
+import 'package:fnb_mobile/generated/order_rules.g.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,7 +116,10 @@ ApiClient _api(MockClient client) => ApiClient(
 ProviderContainer _container(MockClient client) {
   final container = ProviderContainer(
     retry: (_, _) => null,
-    overrides: [apiClientProvider.overrideWithValue(_api(client))],
+    overrides: [
+      apiClientProvider.overrideWithValue(_api(client)),
+      frequentItemsProvider.overrideWith(_MemoryFrequent.new),
+    ],
   );
   addTearDown(container.dispose);
   container.listen(orderDraftProvider(_target), (_, _) {});
@@ -130,33 +136,58 @@ VoiceDraftLine _heard(String id, String name, int quantity, {String note = '', b
       alternatives: const [],
     );
 
+class _MemoryFrequent extends FrequentItems {
+  _MemoryFrequent([this.seed]);
+
+  final String? seed;
+  String? saved;
+
+  @override
+  String? load() => seed;
+
+  @override
+  Future<void> save(String json) async => saved = json;
+}
+
 class _Vietnamese extends PreferencesController {
   @override
   Preferences build() => const Preferences(themeMode: ThemeMode.light, locale: 'vi');
 }
 
-AppConfig _config({required bool voice, required bool canOrder}) => AppConfig.fromJson({
-  'tenant': {'id': 't', 'code': 'demo', 'name': 'Cà Phê Demo', 'plan': 'pro', 'industryKey': 'fnb'},
-  'user': {
-    'id': 'u',
-    'displayName': 'Phục vụ',
-    'roles': [
-      {'key': 'waiter', 'name': 'Phục vụ', 'isSystem': true},
-    ],
-  },
-  'surface': 'pos',
-  'permissions': ['table.view', 'menu.view', if (canOrder) 'order.create'],
-  'branches': [
-    {'id': _branch, 'name': 'Quận 1'},
-  ],
-  'modules': [
-    {'key': 'tables', 'settings': <String, Object?>{}},
-    if (voice) {'key': 'voice_ordering', 'settings': <String, Object?>{}},
-  ],
-  'nav': <Object?>[],
-  'textOverrides': {'vi': <String, Object?>{}, 'en': <String, Object?>{}},
-  'configVersion': '1',
-});
+AppConfig _config({required bool voice, required bool canOrder, bool canView = false}) =>
+    AppConfig.fromJson({
+      'tenant': {
+        'id': 't',
+        'code': 'demo',
+        'name': 'Cà Phê Demo',
+        'plan': 'pro',
+        'industryKey': 'fnb',
+      },
+      'user': {
+        'id': 'u',
+        'displayName': 'Phục vụ',
+        'roles': [
+          {'key': 'waiter', 'name': 'Phục vụ', 'isSystem': true},
+        ],
+      },
+      'surface': 'pos',
+      'permissions': [
+        'table.view',
+        'menu.view',
+        if (canOrder) 'order.create',
+        if (canView) 'order.view',
+      ],
+      'branches': [
+        {'id': _branch, 'name': 'Quận 1'},
+      ],
+      'modules': [
+        {'key': 'tables', 'settings': <String, Object?>{}},
+        if (voice) {'key': 'voice_ordering', 'settings': <String, Object?>{}},
+      ],
+      'nav': <Object?>[],
+      'textOverrides': {'vi': <String, Object?>{}, 'en': <String, Object?>{}},
+      'configVersion': '1',
+    });
 
 /// Records each listen; the test says what was heard.
 class _FakeSpeech implements SpeechInput {
@@ -207,6 +238,8 @@ Future<ProviderContainer> _openComposer(
   bool voice = true,
   bool canOrder = true,
   SpeechInput? speech,
+  Map<String, int> frequent = const {},
+  bool canView = false,
 }) async {
   // Tall enough for every sheet to lay out whole.
   tester.view
@@ -219,7 +252,9 @@ Future<ProviderContainer> _openComposer(
       preferencesProvider.overrideWith(_Vietnamese.new),
       tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
       realtimeProvider.overrideWithValue(null),
-      appConfigProvider.overrideWith((ref) async => _config(voice: voice, canOrder: canOrder)),
+      appConfigProvider.overrideWith(
+        (ref) async => _config(voice: voice, canOrder: canOrder, canView: canView),
+      ),
       apiClientProvider.overrideWithValue(_api(client)),
       tablesProvider.overrideWith(
         (ref, branchId) async => const [
@@ -227,6 +262,7 @@ Future<ProviderContainer> _openComposer(
         ],
       ),
       speechInputProvider.overrideWithValue(speech ?? _FakeSpeech()),
+      frequentItemsProvider.overrideWith(() => _MemoryFrequent(jsonEncode(frequent))),
     ],
   );
   addTearDown(container.dispose);
@@ -529,13 +565,47 @@ void main() {
     );
   });
 
+  test('quick notes toggle one part of a line note and never overflow it', () {
+    expect(toggleNoteTag('', 'Ít đá'), 'Ít đá');
+    expect(toggleNoteTag('ít hành', ' Mang về '), 'ít hành; Mang về');
+    expect(toggleNoteTag('ít hành; MANG VỀ', 'Mang về'), 'ít hành');
+    expect(noteHasTag('a;  Ít đá ;b', 'ít đá'), isTrue);
+    expect(noteHasTag('Ít đá hơn', 'Ít đá'), isFalse);
+    final full = 'x' * (OrderLimits.noteMax - 3);
+    expect(toggleNoteTag(full, 'Cay nhiều'), full);
+
+    expect(parseQuickNotes(['  Ít đá ', 'ÍT ĐÁ', '', 7, 'y' * 50]), ['Ít đá', 'y' * 40]);
+    expect(parseQuickNotes([for (var i = 0; i < 20; i++) 'n$i']), hasLength(12));
+    expect(parseQuickNotes(const []), isNull);
+    expect(parseQuickNotes('Ít đá'), isNull);
+  });
+
+  test('often-ordered counts survive bad storage and keep the most sent dishes', () {
+    expect(decodeFrequentItems('{"$_pho":3,"evil":9,"$_tra":-1,"$_cafe":"2"}'), {_pho: 3});
+    expect(decodeFrequentItems('not json'), isEmpty);
+    expect(decodeFrequentItems('[1]'), isEmpty);
+
+    final many = {
+      for (var i = 0; i < kFrequentItemsMax + 5; i++)
+        '00000000-0000-4000-8000-${i.toString().padLeft(12, '0')}': i + 1,
+    };
+    final trimmed = trimFrequentItems(many);
+    expect(trimmed, hasLength(kFrequentItemsMax));
+    expect(trimmed.values.reduce((a, b) => a < b ? a : b), 6);
+
+    final menu = Menu.fromJson(_menuJson(phoAvailable: false));
+    expect(topFrequentProducts({_pho: 9, _tra: 2, _cafe: 5, _branch: 99}, menu).map((p) => p.id), [
+      _tra,
+    ]);
+  });
+
   testWidgets('a picked order is noted, reviewed and sent once the network is back', (
     tester,
   ) async {
     final keys = <String?>[];
     Object? sent;
     var online = false;
-    await _openComposer(
+    final container = await _openComposer(
       tester,
       MockClient((request) async {
         if (request.method == 'GET') return _json(200, _menuJson());
@@ -555,6 +625,15 @@ void main() {
     await tester.tap(find.text('3 món'));
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Ghi chú cho Phở bò'), 'ít hành');
+    await tester.pump();
+    // Quick note chips add to the typed note and toggle off again.
+    await tester.tap(find.widgetWithText(FilterChip, 'Mang về').first);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilterChip, 'Không đá').first);
+    await tester.pump();
+    await tester.tap(find.widgetWithText(FilterChip, 'Không đá').first);
+    await tester.pump();
+    expect(find.text('ít hành; Mang về'), findsOneWidget);
 
     await tester.tap(find.text('Gửi bếp'));
     await tester.pumpAndSettle();
@@ -571,10 +650,97 @@ void main() {
     expect(sent, {
       'tableId': _table,
       'items': [
-        {'productId': _pho, 'quantity': 2, 'note': 'ít hành'},
+        {'productId': _pho, 'quantity': 2, 'note': 'ít hành; Mang về'},
         {'productId': _tra, 'quantity': 1},
       ],
     });
+    // Only the successful send counts towards "often ordered".
+    expect(container.read(frequentItemsProvider), {_pho: 1, _tra: 1});
+  });
+
+  testWidgets('the last round is copied into the draft, without dishes gone from the menu', (
+    tester,
+  ) async {
+    Map<String, Object?> line(String id, String product, String name, int qty, {String? note}) => {
+      'id': id,
+      'productId': product,
+      'name': name,
+      'unitPriceVnd': 5000,
+      'quantity': qty,
+      'note': note,
+      'kitchenStatus': 'served',
+      'voidReason': null,
+      'options': const <Object?>[],
+    };
+    Map<String, Object?> round(String id, String code, List<Object?> items) => {
+      'id': id,
+      'code': code,
+      'status': 'open',
+      'tableId': _table,
+      'subtotalVnd': 0,
+      'discountVnd': 0,
+      'totalVnd': 0,
+      'paidVnd': 0,
+      'version': 1,
+      'createdAt': '2025-01-01T00:00:00Z',
+      'items': items,
+    };
+    final bill = {
+      'table': {'id': _table, 'name': 'B1', 'status': 'occupied'},
+      'orders': [
+        round('f0000000-0000-4000-8000-000000000001', 'A001', [
+          line('f1000000-0000-4000-8000-000000000001', _pho, 'Phở bò', 1),
+        ]),
+        round('f0000000-0000-4000-8000-000000000002', 'A002', [
+          line('f1000000-0000-4000-8000-000000000002', _tra, 'Trà đá', 3, note: 'ít đá'),
+          line('f1000000-0000-4000-8000-000000000003', _cafe, 'Cà phê sữa', 1),
+        ]),
+      ],
+      'subtotalVnd': 0,
+      'discountVnd': 0,
+      'totalVnd': 0,
+      'paidVnd': 0,
+      'dueVnd': 0,
+    };
+    final container = await _openComposer(
+      tester,
+      MockClient(
+        (request) async => _json(200, request.url.path.endsWith('/bill') ? bill : _menuJson()),
+      ),
+      canView: true,
+    );
+
+    await tester.tap(find.byTooltip('Gọi lại như lượt trước'));
+    await tester.pumpAndSettle();
+    expect(find.text('Đã chép 3 món từ lượt A002 — kiểm tra rồi gửi'), findsOneWidget);
+    final lines = container.read(orderDraftProvider(_target)).cart.lines.map((e) => e.value);
+    expect([for (final l in lines) (l.productId, l.quantity, l.note)], [(_tra, 3, 'ít đá')]);
+  });
+
+  testWidgets('without order.view there is no repeat button', (tester) async {
+    await _openComposer(tester, MockClient((request) async => _json(200, _menuJson())));
+    expect(find.byTooltip('Gọi lại như lượt trước'), findsNothing);
+  });
+
+  testWidgets('dishes often sent from this device are one tap away until a search', (tester) async {
+    await _openComposer(
+      tester,
+      MockClient((request) async => _json(200, _menuJson(phoAvailable: false))),
+      frequent: {_tra: 5, _pho: 9, _cafe: 2},
+    );
+    expect(find.text('Hay gọi trên máy này'), findsOneWidget);
+    // Sold-out dishes stay out of the row.
+    expect(find.byTooltip('Thêm nhanh Phở bò'), findsNothing);
+
+    await tester.tap(find.byTooltip('Thêm nhanh Trà đá'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Thêm nhanh Trà đá'));
+    await tester.pump();
+    expect(find.text('2 món'), findsOneWidget);
+
+    await tester.enterText(find.widgetWithText(TextField, 'Tìm món'), 'cafe');
+    await tester.pump();
+    expect(find.text('Hay gọi trên máy này'), findsNothing);
   });
 
   testWidgets('options are picked in a sheet, and picked again when they run out meanwhile', (

@@ -74,4 +74,17 @@ describe('module catalog invariants', () => {
     expect(parseModuleSettings('printing', { paperWidthMm: 72 }).ok).toBe(false);
     expect(parseModuleSettings('menu', { anything: true }).ok).toBe(false);
   });
+
+  it('sanitizes and caps order quick notes', () => {
+    const parsed = parseModuleSettings('orders', { quickNotes: ['  Ít đá ', 'Mang về'] });
+    expect(parsed.ok && parsed.value['quickNotes']).toEqual(['Ít đá', 'Mang về']);
+    expect(parseModuleSettings('orders', {}).ok && true).toBe(true);
+    expect(parseModuleSettings('orders', { quickNotes: ['Ít đá', 'ÍT ĐÁ'] }).ok).toBe(false);
+    expect(parseModuleSettings('orders', { quickNotes: ['x'.repeat(41)] }).ok).toBe(false);
+    expect(
+      parseModuleSettings('orders', { quickNotes: Array.from({ length: 13 }, (_, i) => `n${i}`) })
+        .ok,
+    ).toBe(false);
+    expect(parseModuleSettings('orders', { quickNotes: ['   '] }).ok).toBe(false);
+  });
 });

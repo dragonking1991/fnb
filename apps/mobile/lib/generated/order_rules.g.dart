@@ -1,5 +1,5 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND.
-// Source: packages/contracts/src/schemas/{orders,voice,kitchen,menu}.ts
+// Source: packages/contracts/src/{schemas/{orders,voice,kitchen,menu},modules/catalog}.ts
 // Regenerate with `pnpm codegen` (CI runs `pnpm codegen:check`).
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -14,6 +14,12 @@ abstract final class OrderLimits {
   static const int qrQuantityMax = 20;
   static const int noteMax = 140;
   static const int optionsPerLine = 20;
+}
+
+/// Orders module quick note chips (`QUICK_NOTE_LIMITS`).
+abstract final class QuickNoteLimits {
+  static const int countMax = 12;
+  static const int lengthMax = 40;
 }
 
 /// Menu caps (`MENU_LIMITS`).

@@ -28,6 +28,7 @@ const List<String> kRealtimeEvents = [
   'order.created',
   'order.updated',
   'qr.order_requested',
+  'qr.service_requested',
   'kitchen.ticket',
   'kitchen.item_updated',
   'payment.succeeded',

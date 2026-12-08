@@ -9,6 +9,7 @@ import {
   ORDER_LIMITS,
   PERMISSIONS,
   PERMISSION_KEYS,
+  QUICK_NOTE_LIMITS,
   SURFACES,
   VOICE_LIMITS,
 } from '@fnb/contracts';
@@ -29,10 +30,12 @@ export function generateOrderRules(): string {
   const transitions = KITCHEN_STATUSES.map(
     (from) => `  ${dartString(from)}: ${list(KITCHEN_TRANSITIONS[from])},`,
   ).join('\n');
-  return `${HEADER('packages/contracts/src/schemas/{orders,voice,kitchen,menu}.ts')}
+  return `${HEADER('packages/contracts/src/{schemas/{orders,voice,kitchen,menu},modules/catalog}.ts')}
 // The API enforces these; the app applies them first only to explain.
 
 ${limitsClass('OrderLimits', 'Order line caps (`ORDER_LIMITS`).', ORDER_LIMITS)}
+
+${limitsClass('QuickNoteLimits', 'Orders module quick note chips (`QUICK_NOTE_LIMITS`).', QUICK_NOTE_LIMITS)}
 
 ${limitsClass('MenuLimits', 'Menu caps (`MENU_LIMITS`).', MENU_LIMITS)}
 

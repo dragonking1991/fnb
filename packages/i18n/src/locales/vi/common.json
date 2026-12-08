@@ -225,7 +225,8 @@
     "momo_not_configured": "Chưa thiết lập MoMo. Chủ quán cài đặt ở mục Ví MoMo.",
     "momo_amount_out_of_range": "MoMo chỉ nhận từ 1.000 ₫ đến 50.000.000 ₫ mỗi giao dịch.",
     "momo_change_pending": "Đang có một thay đổi MoMo chờ kích hoạt. Đợi xong hoặc tắt nó trước.",
-    "payment_provider_unavailable": "Cổng thanh toán đang không phản hồi. Thử lại sau ít phút hoặc chọn cách thu khác."
+    "payment_provider_unavailable": "Cổng thanh toán đang không phản hồi. Thử lại sau ít phút hoặc chọn cách thu khác.",
+    "realtime_unavailable": "Hiện không có thiết bị nhân viên kết nối. Vui lòng nhờ người gần đó hỗ trợ."
   },
   "terms": {
     "client": "Khách hàng",

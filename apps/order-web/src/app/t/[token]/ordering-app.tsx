@@ -9,12 +9,28 @@ import {
   type MenuOptionGroupView,
   type PublicMenuView,
   type PublicOrderAccepted,
+  type PublicQrServiceRequest,
 } from '@fnb/contracts';
 import { formatVnd, pluralKey, type ThemePreference, type Translate } from '@fnb/web-kit';
-import { Check, Mic, Plus, ShoppingBag, SlidersHorizontal, UtensilsCrossed } from 'lucide-react';
+import {
+  Check,
+  LoaderCircle,
+  Mic,
+  PhoneCall,
+  Plus,
+  ReceiptText,
+  ShoppingBag,
+  SlidersHorizontal,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from 'react';
-import { placeOrderAction, type PlaceOrderResult } from '@/app/actions';
+import {
+  placeOrderAction,
+  serviceRequestAction,
+  type PlaceOrderResult,
+  type ServiceRequestResult,
+} from '@/app/actions';
 import { useI18n } from '@/components/i18n-provider';
 import { PreferenceBar } from '@/components/preference-bar';
 import { QuantityStepper } from '@/components/quantity-stepper';
@@ -46,6 +62,7 @@ export type GuestMenu = Pick<
 >;
 type Product = GuestMenu['categories'][number]['products'][number];
 type Failure = Extract<PlaceOrderResult, { ok: false }>;
+type ServiceRequestType = PublicQrServiceRequest['requestType'];
 
 function failureMessage(t: Translate, failure: Failure): string {
   switch (failure.reason) {
@@ -65,6 +82,24 @@ function failureMessage(t: Translate, failure: Failure): string {
       return t('qr.failure.tooManyItems', { count: failure.maxItems ?? MAX_LINES });
     default:
       return t('qr.error');
+  }
+}
+
+function serviceFailureMessage(t: Translate, failure: ServiceRequestResult): string {
+  if (failure.ok) return '';
+  switch (failure.reason) {
+    case 'invalid_link':
+      return t('qr.invalidLink.title');
+    case 'unavailable':
+      return t('qr.unavailable.title');
+    case 'table_not_open':
+      return t('qr.service.tableNotOpen');
+    case 'too_many':
+      return t('qr.service.cooldown');
+    case 'staff_offline':
+      return t('qr.service.staffOffline');
+    default:
+      return t('qr.service.failed');
   }
 }
 
@@ -90,10 +125,20 @@ export function OrderingApp({
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [accepted, setAccepted] = useState<PublicOrderAccepted | null>(null);
+  const [servicePending, setServicePending] = useState<ServiceRequestType | null>(null);
+  const [serviceNotice, setServiceNotice] = useState<{ text: string; error: boolean } | null>(null);
+  const serviceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [pending, startTransition] = useTransition();
   // Same payload → same clientRequestId, so a retried submit can never create a second order.
   const attemptRef = useRef<{ fingerprint: string; id: string } | null>(null);
   const live = useTableLive(token, menu.menuStamp);
+
+  useEffect(
+    () => () => {
+      if (serviceTimerRef.current) clearTimeout(serviceTimerRef.current);
+    },
+    [],
+  );
 
   const categories = useMemo(
     () => menu.categories.filter((category) => category.products.length > 0),
@@ -275,6 +320,25 @@ export function OrderingApp({
     setConfirmation(null);
   };
 
+  const requestService = async (requestType: ServiceRequestType) => {
+    if (servicePending) return;
+    setServicePending(requestType);
+    setServiceNotice(null);
+    if (serviceTimerRef.current) clearTimeout(serviceTimerRef.current);
+    let result: ServiceRequestResult;
+    try {
+      result = await serviceRequestAction(token, requestType);
+    } catch {
+      result = { ok: false, reason: 'failed' };
+    }
+    const text = result.ok
+      ? t(requestType === 'call_staff' ? 'qr.service.staffSent' : 'qr.service.billSent')
+      : serviceFailureMessage(t, result);
+    setServiceNotice({ text, error: !result.ok });
+    setServicePending(null);
+    serviceTimerRef.current = setTimeout(() => setServiceNotice(null), 6000);
+  };
+
   return (
     <>
       <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur">
@@ -290,6 +354,36 @@ export function OrderingApp({
             </h1>
           </div>
           <PreferenceBar theme={theme} />
+        </div>
+        <div className="mx-auto flex max-w-2xl gap-2 px-4 pb-3">
+          <button
+            type="button"
+            disabled={servicePending !== null}
+            onClick={() => void requestService('call_staff')}
+            className={cx(buttonStyles.soft, 'min-h-11 flex-1 rounded-xl')}
+          >
+            {servicePending === 'call_staff' ? (
+              <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            ) : (
+              <PhoneCall aria-hidden className="size-4" />
+            )}
+            {servicePending === 'call_staff' ? t('qr.service.sending') : t('qr.service.callStaff')}
+          </button>
+          <button
+            type="button"
+            disabled={servicePending !== null}
+            onClick={() => void requestService('request_bill')}
+            className={cx(buttonStyles.soft, 'min-h-11 flex-1 rounded-xl')}
+          >
+            {servicePending === 'request_bill' ? (
+              <LoaderCircle aria-hidden className="size-4 animate-spin" />
+            ) : (
+              <ReceiptText aria-hidden className="size-4" />
+            )}
+            {servicePending === 'request_bill'
+              ? t('qr.service.sending')
+              : t('qr.service.requestBill')}
+          </button>
         </div>
         {categories.length > 1 ? (
           <nav
@@ -311,6 +405,19 @@ export function OrderingApp({
           </nav>
         ) : null}
       </header>
+
+      {serviceNotice ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className={cx(
+            'mx-auto mt-3 max-w-2xl px-4 text-sm font-medium',
+            serviceNotice.error ? 'text-danger' : 'text-success',
+          )}
+        >
+          {serviceNotice.text}
+        </p>
+      ) : null}
 
       <main
         id="main"

@@ -414,6 +414,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.product_name_taken': 'Thực đơn đã có món cùng tên.',
     'errors.qr_round_pending': 'Bàn còn đơn QR chờ xác nhận. Hãy xác nhận hoặc từ chối đơn đó trước.',
     'errors.rate_limited': 'Thao tác quá nhanh. Vui lòng thử lại sau.',
+    'errors.realtime_unavailable': 'Hiện không có thiết bị nhân viên kết nối. Vui lòng nhờ người gần đó hỗ trợ.',
     'errors.reauth_required': 'Vui lòng nhập đúng mật khẩu của bạn để xác nhận thao tác quan trọng này.',
     'errors.refund_required': 'Phần này đã được thu tiền nên không huỷ được. Hãy hoàn tiền thay vì huỷ món.',
     'errors.review_settled': 'Giao dịch này đã được xử lý.',
@@ -546,6 +547,23 @@ const Map<String, Map<String, String>> kMessages = {
     'kitchen.allReady': 'Báo xong cả phiếu',
     'kitchen.autoRead': 'Tự đọc phiếu mới',
     'kitchen.autoReadHint': 'Chỉ áp dụng cho thiết bị này.',
+    'kitchen.command.action': 'Lệnh bằng giọng nói',
+    'kitchen.command.ambiguous': 'Có nhiều bàn khớp với “{table}”. Chưa có thay đổi.',
+    'kitchen.command.blocked': 'Micro đang bị chặn. Hãy cho phép trong cài đặt thiết bị.',
+    'kitchen.command.confirm': 'Đánh dấu đã xong',
+    'kitchen.command.confirmHint': 'Thao tác sẽ đánh dấu {count} món sẵn sàng phục vụ. Hãy xem lại danh sách trước khi xác nhận.',
+    'kitchen.command.confirmTitle': 'Đánh dấu {table} đã xong?',
+    'kitchen.command.done': 'Bàn {table} đã được đánh dấu xong',
+    'kitchen.command.failed': 'Nhận giọng nói không thành công. Vui lòng thử lại.',
+    'kitchen.command.heard': 'Đã nghe: {text}',
+    'kitchen.command.listening': 'Đang nghe… nói “xong bàn 5”',
+    'kitchen.command.noItems': 'Bàn này không có món cần cập nhật trạng thái bếp.',
+    'kitchen.command.noSpeech': 'Chưa nghe rõ lời nói. Vui lòng thử lại.',
+    'kitchen.command.notFound': 'Không tìm thấy bàn đang chờ khớp với “{table}”. Chưa có thay đổi.',
+    'kitchen.command.notRecognised': 'Chưa nhận ra câu lệnh. Hãy nói “xong bàn 5”.',
+    'kitchen.command.stop': 'Dừng nghe',
+    'kitchen.command.unclear': 'Có thể đã nghe chưa rõ. Hãy kiểm tra câu lệnh trước khi xác nhận.',
+    'kitchen.command.unsupported': 'Thiết bị chưa hỗ trợ nhận giọng nói cho ngôn ngữ này.',
     'kitchen.empty': 'Chưa có phiếu nào.',
     'kitchen.fromGuest': 'Khách tự gọi',
     'kitchen.items.one': '{count} món',
@@ -777,6 +795,16 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.momo.name': 'Thanh toán ví MoMo',
     'modules.orders.description': 'Gọi món, ghi chú, tách và gộp hoá đơn',
     'modules.orders.name': 'Bán hàng',
+    'modules.orders.quickNotes.add': 'Thêm',
+    'modules.orders.quickNotes.duplicate': 'Ghi chú này đã có trong danh sách.',
+    'modules.orders.quickNotes.full': 'Đã đủ {count} mục.',
+    'modules.orders.quickNotes.hint': 'Nhân viên chạm để thêm vào ghi chú món. Để trống sẽ dùng bộ mặc định (ít đá, không hành, mang về…). Tối đa {count} mục, mỗi mục {length} ký tự.',
+    'modules.orders.quickNotes.placeholder': 'VD: Ít đá',
+    'modules.orders.quickNotes.remove': 'Xoá “{note}”',
+    'modules.orders.quickNotes.save': 'Lưu',
+    'modules.orders.quickNotes.saved': 'Đã lưu ghi chú nhanh',
+    'modules.orders.quickNotes.title': 'Ghi chú nhanh khi gọi món',
+    'modules.orders.quickNotes.usingDefaults': 'Đang dùng bộ mặc định',
     'modules.page.alwaysOn': 'Luôn bật',
     'modules.page.dependsOn': 'Cần bật: {modules}',
     'modules.page.description': 'Bật/tắt tính năng theo nhu cầu của quán. Thay đổi áp dụng cho mọi thiết bị trong vòng 1 phút.',
@@ -912,6 +940,8 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.discount': 'Giảm giá',
     'orders.empty': 'Chưa có món nào. Chọn món từ thực đơn.',
     'orders.emptyMenu': 'Thực đơn chưa có món nào.',
+    'orders.frequent.add': 'Thêm nhanh {name}',
+    'orders.frequent.title': 'Hay gọi trên máy này',
     'orders.increase': 'Thêm một {name}',
     'orders.itemCount.one': '{count} món',
     'orders.itemCount.other': '{count} món',
@@ -938,7 +968,18 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.qrConfirmFailed': 'Không thể xác nhận. Thử lại; cùng yêu cầu sẽ không bị gửi hai lần.',
     'orders.qrRequestsEmpty': 'Không có đơn đang chờ xác nhận.',
     'orders.qrRequestsHint': 'Kiểm tra món, tuỳ chọn và ghi chú của khách trước khi gửi bếp. Hiển thị tối đa 50 yêu cầu, cũ nhất trước.',
+    'orders.quickNotes.label': 'Ghi chú nhanh',
+    'orders.quickNotes.lessIce': 'Ít đá',
+    'orders.quickNotes.lessSugar': 'Ít ngọt',
+    'orders.quickNotes.noIce': 'Không đá',
+    'orders.quickNotes.noOnion': 'Không hành',
+    'orders.quickNotes.notSpicy': 'Không cay',
+    'orders.quickNotes.spicy': 'Cay',
+    'orders.quickNotes.takeaway': 'Mang về',
     'orders.removeLine': 'Bỏ {name}',
+    'orders.repeat.action': 'Gọi lại như lượt trước',
+    'orders.repeat.added.one': 'Đã chép {count} món từ lượt {code} — kiểm tra rồi gửi',
+    'orders.repeat.added.other': 'Đã chép {count} món từ lượt {code} — kiểm tra rồi gửi',
     'orders.requiresApproval': 'Cần quản lý duyệt',
     'orders.review': 'Xem lại & gửi',
     'orders.searchMenu': 'Tìm món',
@@ -1105,6 +1146,8 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.noAccess': 'Tài khoản của bạn chưa được cấp quyền cho chế độ này.',
     'pos.offlineBanner': 'Mất mạng — đơn được lưu tạm trên máy và sẽ tự đồng bộ',
     'pos.printHubActive': 'Trạm in đang hoạt động',
+    'pos.qrBillToast': 'Bàn {table} vừa xin hoá đơn',
+    'pos.qrCallStaffToast': 'Bàn {table}: khách đang gọi nhân viên',
     'pos.qrRequestToast': 'Bàn {table} vừa gửi yêu cầu gọi món',
     'pos.surface.admin': 'Quản trị',
     'pos.surface.kds': 'Bếp & Bar',
@@ -1234,6 +1277,15 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.options.soldOut': 'Đã hết',
     'qr.options.update': 'Cập nhật',
     'qr.priceNote': 'Giá cuối cùng do quán xác nhận khi nhận đơn.',
+    'qr.service.billSent': 'Đã gửi yêu cầu lấy hoá đơn.',
+    'qr.service.callStaff': 'Gọi nhân viên',
+    'qr.service.cooldown': 'Bạn vừa gửi yêu cầu. Vui lòng đợi một chút.',
+    'qr.service.failed': 'Không gửi được yêu cầu. Vui lòng thử lại.',
+    'qr.service.requestBill': 'Xin hoá đơn',
+    'qr.service.sending': 'Đang gửi…',
+    'qr.service.staffOffline': 'Hiện không có thiết bị nhân viên kết nối. Vui lòng nhờ người gần đó hỗ trợ.',
+    'qr.service.staffSent': 'Đã báo nhân viên.',
+    'qr.service.tableNotOpen': 'Bàn chưa được mở. Vui lòng nhờ nhân viên hỗ trợ.',
     'qr.soldOut': 'Hết món',
     'qr.submit': 'Gửi gọi món',
     'qr.submitted.code': 'Mã đơn: {code}',
@@ -1859,6 +1911,7 @@ const Map<String, Map<String, String>> kMessages = {
     'errors.product_name_taken': 'The menu already has an item with this name.',
     'errors.qr_round_pending': 'The table has a QR order waiting for confirmation. Confirm or reject it first.',
     'errors.rate_limited': 'Too many requests. Please slow down.',
+    'errors.realtime_unavailable': 'No staff device is connected right now. Please ask someone nearby for help.',
     'errors.reauth_required': 'Enter your password correctly to confirm this sensitive action.',
     'errors.refund_required': 'This part has already been paid, so it cannot be voided. Refund it instead.',
     'errors.review_settled': 'This transfer has already been handled.',
@@ -1991,6 +2044,23 @@ const Map<String, Map<String, String>> kMessages = {
     'kitchen.allReady': 'Mark all ready',
     'kitchen.autoRead': 'Read new tickets aloud',
     'kitchen.autoReadHint': 'This device only.',
+    'kitchen.command.action': 'Voice command',
+    'kitchen.command.ambiguous': 'More than one table matches “{table}”. Nothing changed.',
+    'kitchen.command.blocked': 'Microphone access is blocked. Allow it in device settings.',
+    'kitchen.command.confirm': 'Mark ready',
+    'kitchen.command.confirmHint': 'This marks {count} dishes ready for service. Review the list before confirming.',
+    'kitchen.command.confirmTitle': 'Mark {table} ready?',
+    'kitchen.command.done': '{table} marked ready',
+    'kitchen.command.failed': 'Voice input failed. Please try again.',
+    'kitchen.command.heard': 'Heard: {text}',
+    'kitchen.command.listening': 'Listening… say “done table 5”',
+    'kitchen.command.noItems': 'No dishes on this table need a kitchen update.',
+    'kitchen.command.noSpeech': 'No clear words were heard. Please try again.',
+    'kitchen.command.notFound': 'No open table matches “{table}”. Nothing changed.',
+    'kitchen.command.notRecognised': 'Command not recognised. Say “done table 5”.',
+    'kitchen.command.stop': 'Stop listening',
+    'kitchen.command.unclear': 'Speech may be unclear. Check the words before confirming.',
+    'kitchen.command.unsupported': 'Speech recognition is not available for this language on this device.',
     'kitchen.empty': 'No tickets yet.',
     'kitchen.fromGuest': 'Guest order',
     'kitchen.items.one': '{count} item',
@@ -2222,6 +2292,16 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.momo.name': 'MoMo wallet payments',
     'modules.orders.description': 'Take orders, add notes, split and merge bills',
     'modules.orders.name': 'Ordering',
+    'modules.orders.quickNotes.add': 'Add',
+    'modules.orders.quickNotes.duplicate': 'That note is already in the list.',
+    'modules.orders.quickNotes.full': 'The list already has {count} items.',
+    'modules.orders.quickNotes.hint': 'Staff tap one to add it to a line note. Leave empty to use the built-in set (less ice, no onion, takeaway…). Up to {count} items, {length} characters each.',
+    'modules.orders.quickNotes.placeholder': 'e.g. Less ice',
+    'modules.orders.quickNotes.remove': 'Remove “{note}”',
+    'modules.orders.quickNotes.save': 'Save',
+    'modules.orders.quickNotes.saved': 'Quick notes saved',
+    'modules.orders.quickNotes.title': 'Quick notes when ordering',
+    'modules.orders.quickNotes.usingDefaults': 'Using the built-in set',
     'modules.page.alwaysOn': 'Always on',
     'modules.page.dependsOn': 'Requires: {modules}',
     'modules.page.description': 'Turn features on or off to fit your business. Changes reach every device within a minute.',
@@ -2357,6 +2437,8 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.discount': 'Discount',
     'orders.empty': 'No items yet. Pick something from the menu.',
     'orders.emptyMenu': 'The menu has no dishes yet.',
+    'orders.frequent.add': 'Quick add {name}',
+    'orders.frequent.title': 'Often ordered on this device',
     'orders.increase': 'One more {name}',
     'orders.itemCount.one': '{count} item',
     'orders.itemCount.other': '{count} items',
@@ -2383,7 +2465,18 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.qrConfirmFailed': 'Could not confirm. Try again; the same request will not be sent twice.',
     'orders.qrRequestsEmpty': 'No orders waiting for confirmation.',
     'orders.qrRequestsHint': 'Review the customer\'s dishes, options and notes before sending to the kitchen. Up to 50 requests are shown, oldest first.',
+    'orders.quickNotes.label': 'Quick notes',
+    'orders.quickNotes.lessIce': 'Less ice',
+    'orders.quickNotes.lessSugar': 'Less sugar',
+    'orders.quickNotes.noIce': 'No ice',
+    'orders.quickNotes.noOnion': 'No onion',
+    'orders.quickNotes.notSpicy': 'Not spicy',
+    'orders.quickNotes.spicy': 'Spicy',
+    'orders.quickNotes.takeaway': 'Takeaway',
     'orders.removeLine': 'Remove {name}',
+    'orders.repeat.action': 'Order again like last round',
+    'orders.repeat.added.one': 'Copied {count} item from round {code} — check, then send',
+    'orders.repeat.added.other': 'Copied {count} items from round {code} — check, then send',
     'orders.requiresApproval': 'Requires manager approval',
     'orders.review': 'Review & send',
     'orders.searchMenu': 'Search dishes',
@@ -2550,6 +2643,8 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.noAccess': 'Your account has no access to this mode yet.',
     'pos.offlineBanner': 'Offline — orders are kept on this device and will sync automatically',
     'pos.printHubActive': 'Print hub active',
+    'pos.qrBillToast': 'Table {table} requested the bill',
+    'pos.qrCallStaffToast': 'Table {table}: a guest is calling for staff',
     'pos.qrRequestToast': 'Table {table} sent an order request',
     'pos.surface.admin': 'Admin',
     'pos.surface.kds': 'Kitchen & bar',
@@ -2679,6 +2774,15 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.options.soldOut': 'Sold out',
     'qr.options.update': 'Update',
     'qr.priceNote': 'Final prices are confirmed by the restaurant.',
+    'qr.service.billSent': 'Your bill request has been sent.',
+    'qr.service.callStaff': 'Call staff',
+    'qr.service.cooldown': 'A recent request was sent. Please wait a moment.',
+    'qr.service.failed': 'Could not send your request. Please try again.',
+    'qr.service.requestBill': 'Request bill',
+    'qr.service.sending': 'Sending…',
+    'qr.service.staffOffline': 'No staff device is connected right now. Please ask someone nearby for help.',
+    'qr.service.staffSent': 'Staff have been notified.',
+    'qr.service.tableNotOpen': 'This table is not open yet. Please ask staff for help.',
     'qr.soldOut': 'Sold out',
     'qr.submit': 'Send order',
     'qr.submitted.code': 'Order code: {code}',
@@ -3401,6 +3505,7 @@ abstract final class T {
   static const String errorsProductNameTaken = 'errors.product_name_taken';
   static const String errorsQrRoundPending = 'errors.qr_round_pending';
   static const String errorsRateLimited = 'errors.rate_limited';
+  static const String errorsRealtimeUnavailable = 'errors.realtime_unavailable';
   static const String errorsReauthRequired = 'errors.reauth_required';
   static const String errorsRefundRequired = 'errors.refund_required';
   static const String errorsReviewSettled = 'errors.review_settled';
@@ -3533,6 +3638,23 @@ abstract final class T {
   static const String kitchenAllReady = 'kitchen.allReady';
   static const String kitchenAutoRead = 'kitchen.autoRead';
   static const String kitchenAutoReadHint = 'kitchen.autoReadHint';
+  static const String kitchenCommandAction = 'kitchen.command.action';
+  static const String kitchenCommandAmbiguous = 'kitchen.command.ambiguous';
+  static const String kitchenCommandBlocked = 'kitchen.command.blocked';
+  static const String kitchenCommandConfirm = 'kitchen.command.confirm';
+  static const String kitchenCommandConfirmHint = 'kitchen.command.confirmHint';
+  static const String kitchenCommandConfirmTitle = 'kitchen.command.confirmTitle';
+  static const String kitchenCommandDone = 'kitchen.command.done';
+  static const String kitchenCommandFailed = 'kitchen.command.failed';
+  static const String kitchenCommandHeard = 'kitchen.command.heard';
+  static const String kitchenCommandListening = 'kitchen.command.listening';
+  static const String kitchenCommandNoItems = 'kitchen.command.noItems';
+  static const String kitchenCommandNoSpeech = 'kitchen.command.noSpeech';
+  static const String kitchenCommandNotFound = 'kitchen.command.notFound';
+  static const String kitchenCommandNotRecognised = 'kitchen.command.notRecognised';
+  static const String kitchenCommandStop = 'kitchen.command.stop';
+  static const String kitchenCommandUnclear = 'kitchen.command.unclear';
+  static const String kitchenCommandUnsupported = 'kitchen.command.unsupported';
   static const String kitchenEmpty = 'kitchen.empty';
   static const String kitchenFromGuest = 'kitchen.fromGuest';
   static const String kitchenItemsOne = 'kitchen.items.one';
@@ -3764,6 +3886,16 @@ abstract final class T {
   static const String modulesMomoName = 'modules.momo.name';
   static const String modulesOrdersDescription = 'modules.orders.description';
   static const String modulesOrdersName = 'modules.orders.name';
+  static const String modulesOrdersQuickNotesAdd = 'modules.orders.quickNotes.add';
+  static const String modulesOrdersQuickNotesDuplicate = 'modules.orders.quickNotes.duplicate';
+  static const String modulesOrdersQuickNotesFull = 'modules.orders.quickNotes.full';
+  static const String modulesOrdersQuickNotesHint = 'modules.orders.quickNotes.hint';
+  static const String modulesOrdersQuickNotesPlaceholder = 'modules.orders.quickNotes.placeholder';
+  static const String modulesOrdersQuickNotesRemove = 'modules.orders.quickNotes.remove';
+  static const String modulesOrdersQuickNotesSave = 'modules.orders.quickNotes.save';
+  static const String modulesOrdersQuickNotesSaved = 'modules.orders.quickNotes.saved';
+  static const String modulesOrdersQuickNotesTitle = 'modules.orders.quickNotes.title';
+  static const String modulesOrdersQuickNotesUsingDefaults = 'modules.orders.quickNotes.usingDefaults';
   static const String modulesPageAlwaysOn = 'modules.page.alwaysOn';
   static const String modulesPageDependsOn = 'modules.page.dependsOn';
   static const String modulesPageDescription = 'modules.page.description';
@@ -3899,6 +4031,8 @@ abstract final class T {
   static const String ordersDiscount = 'orders.discount';
   static const String ordersEmpty = 'orders.empty';
   static const String ordersEmptyMenu = 'orders.emptyMenu';
+  static const String ordersFrequentAdd = 'orders.frequent.add';
+  static const String ordersFrequentTitle = 'orders.frequent.title';
   static const String ordersIncrease = 'orders.increase';
   static const String ordersItemCountOne = 'orders.itemCount.one';
   static const String ordersItemCountOther = 'orders.itemCount.other';
@@ -3925,7 +4059,18 @@ abstract final class T {
   static const String ordersQrConfirmFailed = 'orders.qrConfirmFailed';
   static const String ordersQrRequestsEmpty = 'orders.qrRequestsEmpty';
   static const String ordersQrRequestsHint = 'orders.qrRequestsHint';
+  static const String ordersQuickNotesLabel = 'orders.quickNotes.label';
+  static const String ordersQuickNotesLessIce = 'orders.quickNotes.lessIce';
+  static const String ordersQuickNotesLessSugar = 'orders.quickNotes.lessSugar';
+  static const String ordersQuickNotesNoIce = 'orders.quickNotes.noIce';
+  static const String ordersQuickNotesNoOnion = 'orders.quickNotes.noOnion';
+  static const String ordersQuickNotesNotSpicy = 'orders.quickNotes.notSpicy';
+  static const String ordersQuickNotesSpicy = 'orders.quickNotes.spicy';
+  static const String ordersQuickNotesTakeaway = 'orders.quickNotes.takeaway';
   static const String ordersRemoveLine = 'orders.removeLine';
+  static const String ordersRepeatAction = 'orders.repeat.action';
+  static const String ordersRepeatAddedOne = 'orders.repeat.added.one';
+  static const String ordersRepeatAddedOther = 'orders.repeat.added.other';
   static const String ordersRequiresApproval = 'orders.requiresApproval';
   static const String ordersReview = 'orders.review';
   static const String ordersSearchMenu = 'orders.searchMenu';
@@ -4092,6 +4237,8 @@ abstract final class T {
   static const String posNoAccess = 'pos.noAccess';
   static const String posOfflineBanner = 'pos.offlineBanner';
   static const String posPrintHubActive = 'pos.printHubActive';
+  static const String posQrBillToast = 'pos.qrBillToast';
+  static const String posQrCallStaffToast = 'pos.qrCallStaffToast';
   static const String posQrRequestToast = 'pos.qrRequestToast';
   static const String posSurfaceAdmin = 'pos.surface.admin';
   static const String posSurfaceKds = 'pos.surface.kds';
@@ -4221,6 +4368,15 @@ abstract final class T {
   static const String qrOptionsSoldOut = 'qr.options.soldOut';
   static const String qrOptionsUpdate = 'qr.options.update';
   static const String qrPriceNote = 'qr.priceNote';
+  static const String qrServiceBillSent = 'qr.service.billSent';
+  static const String qrServiceCallStaff = 'qr.service.callStaff';
+  static const String qrServiceCooldown = 'qr.service.cooldown';
+  static const String qrServiceFailed = 'qr.service.failed';
+  static const String qrServiceRequestBill = 'qr.service.requestBill';
+  static const String qrServiceSending = 'qr.service.sending';
+  static const String qrServiceStaffOffline = 'qr.service.staffOffline';
+  static const String qrServiceStaffSent = 'qr.service.staffSent';
+  static const String qrServiceTableNotOpen = 'qr.service.tableNotOpen';
   static const String qrSoldOut = 'qr.soldOut';
   static const String qrSubmit = 'qr.submit';
   static const String qrSubmittedCode = 'qr.submitted.code';

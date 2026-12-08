@@ -225,7 +225,8 @@
     "momo_not_configured": "MoMo is not set up yet. The owner connects it under MoMo wallet.",
     "momo_amount_out_of_range": "MoMo accepts 1,000 ₫ to 50,000,000 ₫ per payment.",
     "momo_change_pending": "A MoMo change is already waiting to go live. Wait for it or disable it first.",
-    "payment_provider_unavailable": "The payment provider is not responding. Try again in a few minutes or take payment another way."
+    "payment_provider_unavailable": "The payment provider is not responding. Try again in a few minutes or take payment another way.",
+    "realtime_unavailable": "No staff device is connected right now. Please ask someone nearby for help."
   },
   "terms": {
     "client": "Customer",

@@ -15,11 +15,14 @@ import '../../generated/modules.g.dart';
 import '../../generated/order_rules.g.dart';
 import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
+import '../tables/table_bill.dart';
 import '../tables/tables_screen.dart';
+import 'frequent_items.dart';
 import 'menu.dart';
 import 'option_sheet.dart';
 import 'order_cart.dart';
 import 'order_draft.dart';
+import 'quick_notes.dart';
 import 'voice_order_sheet.dart';
 
 /// Subtotal of the dishes still on the menu, options included (the API prices
@@ -94,6 +97,14 @@ class _OrderComposerScreenState extends ConsumerState<OrderComposerScreen> {
         .firstOrNull
         ?.name;
     final voice = config.modules.contains(ModuleKeys.voiceOrdering);
+    final lastRound = config.can(Perm.orderView)
+        ? ref
+              .watch(tableBillProvider((branchId: widget.branchId, tableId: widget.tableId)))
+              .value
+              ?.rounds
+              .where((round) => round.liveLines.isNotEmpty)
+              .lastOrNull
+        : null;
 
     return PopScope(
       canPop: draft.isBlank,
@@ -105,6 +116,14 @@ class _OrderComposerScreenState extends ConsumerState<OrderComposerScreen> {
           title: Text(
             tableName == null ? t(T.ordersNewOrder) : t(T.ordersComposer, {'table': tableName}),
           ),
+          actions: [
+            if (lastRound != null && menu.value != null)
+              IconButton(
+                tooltip: t(T.ordersRepeatAction),
+                onPressed: draft.sending ? null : () => _repeat(lastRound, menu.value!),
+                icon: const Icon(LucideIcons.repeat2),
+              ),
+          ],
         ),
         body: menu.when(
           skipLoadingOnRefresh: true,
@@ -154,6 +173,22 @@ class _OrderComposerScreenState extends ConsumerState<OrderComposerScreen> {
       useSafeArea: true,
       showDragHandle: true,
       builder: (_) => _ReviewSheet(target: _target, added: added),
+    );
+  }
+
+  void _repeat(BillRound round, Menu menu) {
+    final t = ref.read(translatorProvider);
+    final result = ref.read(orderDraftProvider(_target).notifier).repeatRound(round, menu);
+    final failure = result.failure;
+    if (failure != null) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(failure.describe(t))));
+      return;
+    }
+    if (result.added == 0) return;
+    unawaited(
+      _openReview(added: t.plural('orders.repeat.added', result.added, {'code': round.code})),
     );
   }
 
@@ -328,6 +363,8 @@ class _MenuBody extends ConsumerWidget {
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: FnbSpacing.s6),
                     children: [
+                      if (folded.isEmpty && category == null)
+                        FrequentItemsRow(menu: menu, target: target),
                       for (final section in sections) ...[
                         Padding(
                           padding: const EdgeInsets.fromLTRB(
@@ -780,6 +817,14 @@ class _ReviewLineState extends ConsumerState<_ReviewLine> {
     super.dispose();
   }
 
+  void _setNote(String note) {
+    _note.value = TextEditingValue(
+      text: note,
+      selection: TextSelection.collapsed(offset: note.length),
+    );
+    widget.onNote(note);
+  }
+
   void _changeOptions(Menu menu, MenuProduct product) => unawaited(
     showOptionSheet(
       context,
@@ -876,6 +921,12 @@ class _ReviewLineState extends ConsumerState<_ReviewLine> {
               hintText: t(T.ordersNotePlaceholder),
               prefixIcon: const Icon(LucideIcons.stickyNote, size: 18),
             ),
+          ),
+          const SizedBox(height: FnbSpacing.s2),
+          ValueListenableBuilder(
+            valueListenable: _note,
+            builder: (context, value, _) =>
+                QuickNoteChips(note: value.text, onChanged: widget.enabled ? _setNote : null),
           ),
         ],
       ),

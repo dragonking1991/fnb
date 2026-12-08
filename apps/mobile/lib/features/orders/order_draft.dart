@@ -7,6 +7,8 @@ import '../../core/i18n/translator.dart';
 import '../../core/network/api_problem.dart';
 import '../../generated/i18n.g.dart';
 import '../../generated/order_rules.g.dart';
+import '../tables/table_bill.dart';
+import 'frequent_items.dart';
 import 'menu.dart';
 import 'order_cart.dart';
 import 'voice_draft.dart';
@@ -249,6 +251,35 @@ class OrderDraftController extends Notifier<OrderDraft> {
     return (added: added, failure: null);
   }
 
+  /// Copies the live lines of an earlier round (dish, quantity, options,
+  /// note) into the order; dishes no longer available on [menu] are left out.
+  /// Options that changed meanwhile hold the send until picked again.
+  ({int added, OrderFailure? failure}) repeatRound(BillRound round, Menu menu) {
+    final draft = state;
+    final lines = round.liveLines;
+    if (draft.sending || lines.isEmpty) return (added: 0, failure: null);
+    final onMenu = [
+      for (final line in lines)
+        if (line.productId case final id?)
+          if (menu.product(id) case final product? when product.available)
+            NewLine(
+              productId: product.id,
+              name: product.name,
+              quantity: line.quantity,
+              note: line.note ?? '',
+              optionIds: line.optionIds,
+            ),
+    ];
+    if (onMenu.isEmpty) {
+      return (added: 0, failure: SoldOutFailure([for (final line in lines) line.name]));
+    }
+    final cart = draft.cart.plus(onMenu);
+    final added = cart.count - draft.cart.count;
+    if (added == 0) return (added: 0, failure: const LinesMaxFailure());
+    state = OrderDraft(cart: cart, voice: draft.voice);
+    return (added: added, failure: null);
+  }
+
   /// Sends the order to the kitchen: its code (also in [OrderDraft.sentCode]),
   /// or null with the reason in [OrderDraft.failure]. Dishes sold out on
   /// [menu] are taken off first; lines whose options no longer fit [menu]
@@ -292,6 +323,7 @@ class OrderDraftController extends Notifier<OrderDraft> {
           .post('/v1/branches/${target.branchId}/orders', body: body, idempotencyKey: attempt.key);
       if (!ref.mounted) return null;
       _attempt = null;
+      ref.read(frequentItemsProvider.notifier).record(draft.cart.productIds);
       final code = json is Map<String, Object?> ? json['code'] : null;
       final sent = code is String ? code : '';
       state = OrderDraft(voice: state.voice, sentCode: sent);

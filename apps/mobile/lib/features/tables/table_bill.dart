@@ -34,6 +34,8 @@ class BillLine {
     this.options = const [],
     this.note,
     this.voidReason,
+    this.productId,
+    this.optionIds = const [],
   });
 
   factory BillLine.fromJson(Object? json) {
@@ -57,8 +59,10 @@ class BillLine {
     }
     var optionsVnd = 0;
     final picked = <KitchenOption>[];
+    final optionIds = <String>[];
     for (final option in options) {
       if (option is! Map<String, Object?>) throw const FormatException('bill option');
+      if (option['optionId'] case final String id when isUuid(id)) optionIds.add(id);
       final optionName = option['name'];
       final group = option['groupName'];
       if (optionName is! String || (group != null && group is! String)) {
@@ -83,6 +87,11 @@ class BillLine {
       options: List.unmodifiable(picked),
       note: cleanNote.isEmpty ? null : cleanNote,
       voidReason: cleanReason.isEmpty ? null : cleanReason,
+      productId: switch (json['productId']) {
+        final String id when isUuid(id) => id,
+        _ => null,
+      },
+      optionIds: optionIds.length == options.length ? List.unmodifiable(optionIds) : const [],
     );
   }
 
@@ -97,6 +106,12 @@ class BillLine {
   final List<KitchenOption> options;
   final String? note;
   final String? voidReason;
+
+  /// To order the same dish again; null when the API did not say.
+  final String? productId;
+
+  /// Ids of [options]; empty when any is unknown.
+  final List<String> optionIds;
 
   bool get voided => kitchenStatus == 'voided';
   int get totalVnd => quantity * (unitPriceVnd + optionsVnd);

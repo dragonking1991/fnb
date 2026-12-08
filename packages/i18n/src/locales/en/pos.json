@@ -19,7 +19,9 @@
       "kds": "Live kitchen and bar tickets",
       "owner": "Follow sales and reports anywhere"
     },
-    "qrRequestToast": "Table {table} sent an order request"
+    "qrRequestToast": "Table {table} sent an order request",
+    "qrCallStaffToast": "Table {table}: a guest is calling for staff",
+    "qrBillToast": "Table {table} requested the bill"
   },
   "tables": {
     "status": {
@@ -112,6 +114,27 @@
       "failed": "Voice input isn't working right now. Try again, or type below.",
       "privacy": "The phone turns speech into text (it may use its maker's online service). Only the text is sent to find dishes, and it isn't kept.",
       "optionsHint": "Options are preselected — you can change them when you review the order."
+    },
+    "quickNotes": {
+      "label": "Quick notes",
+      "lessIce": "Less ice",
+      "noIce": "No ice",
+      "lessSugar": "Less sugar",
+      "noOnion": "No onion",
+      "spicy": "Spicy",
+      "notSpicy": "Not spicy",
+      "takeaway": "Takeaway"
+    },
+    "frequent": {
+      "title": "Often ordered on this device",
+      "add": "Quick add {name}"
+    },
+    "repeat": {
+      "action": "Order again like last round",
+      "added": {
+        "one": "Copied {count} item from round {code} — check, then send",
+        "other": "Copied {count} items from round {code} — check, then send"
+      }
     }
   },
   "kitchen": {
@@ -150,6 +173,25 @@
       "item": "{quantity} {name}",
       "note": "note: {note}",
       "option": "{group} {option}"
+    },
+    "command": {
+      "action": "Voice command",
+      "listening": "Listening… say “done table 5”",
+      "stop": "Stop listening",
+      "heard": "Heard: {text}",
+      "unclear": "Speech may be unclear. Check the words before confirming.",
+      "notRecognised": "Command not recognised. Say “done table 5”.",
+      "notFound": "No open table matches “{table}”. Nothing changed.",
+      "ambiguous": "More than one table matches “{table}”. Nothing changed.",
+      "noItems": "No dishes on this table need a kitchen update.",
+      "confirmTitle": "Mark {table} ready?",
+      "confirmHint": "This marks {count} dishes ready for service. Review the list before confirming.",
+      "confirm": "Mark ready",
+      "done": "{table} marked ready",
+      "noSpeech": "No clear words were heard. Please try again.",
+      "blocked": "Microphone access is blocked. Allow it in device settings.",
+      "unsupported": "Speech recognition is not available for this language on this device.",
+      "failed": "Voice input failed. Please try again."
     }
   },
   "shifts": {

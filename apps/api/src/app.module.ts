@@ -55,6 +55,7 @@ import { PrintingController } from './modules/printing/printing.controller.js';
 import { PublicQrController } from './modules/public-qr/public-qr.controller.js';
 import { PublicQrService } from './modules/public-qr/public-qr.service.js';
 import { QrProbeLimiter } from './modules/public-qr/qr-probe-limiter.js';
+import { QrServiceRequestLimiter } from './modules/public-qr/qr-service-limiter.js';
 import { RealtimeGateway } from './modules/realtime/realtime.gateway.js';
 import { RealtimeService } from './modules/realtime/realtime.service.js';
 import { RolesService } from './modules/staff/roles.service.js';
@@ -179,7 +180,7 @@ class PaymentsModule {}
 @Module({
   imports: [OrdersModule],
   controllers: [PublicQrController],
-  providers: [PublicQrService, QrProbeLimiter],
+  providers: [PublicQrService, QrProbeLimiter, QrServiceRequestLimiter],
 })
 class PublicQrModule {}
 

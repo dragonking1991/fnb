@@ -136,6 +136,18 @@ export const publicOrderRequestSchema = z.strictObject({
 });
 export type PublicOrderRequest = z.infer<typeof publicOrderRequestSchema>;
 
+export const PUBLIC_QR_SERVICE_REQUEST_TYPES = ['call_staff', 'request_bill'] as const;
+export const QR_SERVICE_REQUEST_COOLDOWN_SECONDS = 60;
+
+export const publicQrServiceRequestSchema = z.strictObject({
+  requestType: z.enum(PUBLIC_QR_SERVICE_REQUEST_TYPES),
+});
+export type PublicQrServiceRequest = z.infer<typeof publicQrServiceRequestSchema>;
+
+export interface PublicQrServiceRequestAccepted {
+  readonly accepted: true;
+}
+
 export interface PublicMenuView extends MenuView {
   readonly branchName: string;
   readonly tableName: string;

@@ -8,14 +8,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/config/app_config.dart';
 import '../../core/preferences/preferences.dart';
 import '../../core/realtime/realtime_client.dart';
+import '../../core/speech/speech_input.dart';
 import '../../core/speech/speech_locale.dart';
+import '../../core/speech/speech_reading.dart';
+import '../../core/text/plain_text.dart';
 import '../../core/theme/app_theme.dart';
 import '../../generated/design_tokens.g.dart';
 import '../../generated/i18n.g.dart';
 import '../../generated/modules.g.dart';
+import '../../generated/permissions.g.dart';
 import '../common/widgets.dart';
 import 'kitchen_ticket_page.dart';
 import 'kitchen_tickets.dart';
+import 'kitchen_voice_command.dart';
 import 'kitchen_widgets.dart';
 
 /// Kitchen display: one tile per waiting table, longest wait first, kept
@@ -38,18 +43,24 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
   // Table of the latest new ticket, shown for a few seconds.
   String? _arrival;
   Timer? _arrivalTimer;
+  late final SpeechInput _speech;
+  bool _listeningCommand = false;
+  String _commandWords = '';
+  int _commandAttempt = 0;
 
   static const _refreshOn = {'kitchen.ticket', 'kitchen.item_updated', 'order.created'};
 
   @override
   void initState() {
     super.initState();
+    _speech = ref.read(speechInputProvider);
     ref
       ..listenManual(realtimeProvider, (_, client) => _subscribe(client), fireImmediately: true)
       // The owner turned voice off: nothing more is read, starting now.
       ..listenManual(appConfigProvider.select((c) => c.value?.modules), (_, modules) {
         if (modules != null && !modules.contains(ModuleKeys.voiceOrdering)) {
           unawaited(ref.read(kitchenReaderProvider).stop());
+          _cancelCommand();
         }
       })
       // The branch on screen was taken off this account: its readings go with it.
@@ -136,6 +147,151 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
       ..showSnackBar(SnackBar(content: Text(t(T.kitchenNoVoice))));
   }
 
+  void _cancelCommand() {
+    _commandAttempt++;
+    _listeningCommand = false;
+    _commandWords = '';
+    unawaited(_speech.cancel());
+  }
+
+  void _listenForCommand(String branchId) {
+    if (_listeningCommand) {
+      unawaited(_speech.stop());
+      return;
+    }
+    final attempt = ++_commandAttempt;
+    final language = ref.read(translatorProvider).locale;
+    setState(() {
+      _listeningCommand = true;
+      _commandWords = '';
+    });
+    unawaited(ref.read(kitchenReaderProvider).stop());
+    unawaited(
+      _speech.listen(
+        localeId: speechLocale(language),
+        onWords: (words) {
+          if (mounted && attempt == _commandAttempt) {
+            setState(() => _commandWords = words);
+          }
+        },
+        onLevel: (_) {},
+        onHeard: (heard) {
+          if (!mounted || attempt != _commandAttempt) return;
+          setState(() {
+            _listeningCommand = false;
+            _commandWords = heard.text;
+          });
+          unawaited(_confirmVoiceCommand(branchId, heard));
+        },
+        onProblem: (problem) {
+          if (!mounted || attempt != _commandAttempt) return;
+          setState(() {
+            _listeningCommand = false;
+            _commandWords = '';
+          });
+          _showCommandProblem(problem);
+        },
+      ),
+    );
+  }
+
+  void _showCommandProblem(SpeechProblem problem) {
+    final t = ref.read(translatorProvider);
+    final key = switch (problem) {
+      SpeechProblem.blocked => T.kitchenCommandBlocked,
+      SpeechProblem.noSpeech => T.kitchenCommandNoSpeech,
+      SpeechProblem.unsupported => T.kitchenCommandUnsupported,
+      SpeechProblem.failed => T.kitchenCommandFailed,
+    };
+    _showCommandMessage(t(key));
+  }
+
+  Future<void> _confirmVoiceCommand(String branchId, HeardSpeech heard) async {
+    if (_shownBranch != branchId) return;
+    final t = ref.read(translatorProvider);
+    final target = parseKitchenReadyCommand(heard.text);
+    if (target == null) {
+      _showCommandMessage(t(T.kitchenCommandNotRecognised));
+      return;
+    }
+    final current = ref.read(kitchenTicketsProvider(branchId)).value;
+    if (current == null) {
+      _showCommandProblem(SpeechProblem.failed);
+      return;
+    }
+    final hidden = ref.read(kitchenServingProvider).keys.toSet();
+    final matches = matchKitchenTableCommand(target, groupTickets(current, hidden: hidden));
+    if (matches.isEmpty) {
+      _showCommandMessage(t(T.kitchenCommandNotFound, {'table': target}));
+      return;
+    }
+    if (matches.length > 1) {
+      _showCommandMessage(t(T.kitchenCommandAmbiguous, {'table': target}));
+      return;
+    }
+    final group = matches.single;
+    final items = group.items.where((item) => item.toCook).toList();
+    if (items.isEmpty) {
+      _showCommandMessage(t(T.kitchenCommandNoItems));
+      return;
+    }
+
+    final table = group.label(t);
+    final transcript = clipText(sanitizePlainText(heard.text), 160);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        scrollable: true,
+        title: Text(t(T.kitchenCommandConfirmTitle, {'table': table})),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 440),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t(T.kitchenCommandHeard, {'text': transcript})),
+              if (heard.unsure) ...[
+                const SizedBox(height: FnbSpacing.s2),
+                Text(t(T.kitchenCommandUnclear)),
+              ],
+              const SizedBox(height: FnbSpacing.s2),
+              Text(t(T.kitchenCommandConfirmHint, {'count': items.length})),
+              const SizedBox(height: FnbSpacing.s2),
+              for (var index = 0; index < items.length; index++) ...[
+                if (index > 0) const Divider(height: FnbSpacing.s2),
+                Text('${items[index].quantity} × ${sanitizePlainText(items[index].name)}'),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(t(T.commonActionsCancel)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t(T.kitchenCommandConfirm)),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
+    final updates = KitchenUpdates(context, branchId);
+    if (await updates.move([for (final item in items) item.id], 'ready')) {
+      updates.offerUndo(t(T.kitchenCommandDone, {'table': table}), (undone) async {
+        if (undone) await updates.undo(items, 'ready');
+      });
+    }
+  }
+
+  void _showCommandMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _reload(String branchId) async {
     ref.invalidate(kitchenTicketsProvider(branchId));
     try {
@@ -147,6 +303,8 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
 
   @override
   void dispose() {
+    _commandAttempt++;
+    unawaited(_speech.cancel());
     unawaited(_events?.cancel());
     _client?.status.removeListener(_onStatus);
     _arrivalTimer?.cancel();
@@ -157,6 +315,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
   Widget build(BuildContext context) {
     final t = ref.watch(translatorProvider);
     final config = ref.watch(appConfigProvider).requireValue;
+    final canUpdate = config.can(Perm.kitchenUpdateStatus);
     // Lives with the board: leaving the kitchen stops reading.
     ref.watch(kitchenReaderProvider);
     if (config.branches.isEmpty) {
@@ -213,6 +372,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
               onSelectionChanged: (selection) {
                 // Readings still waiting are for the branch being left.
                 unawaited(ref.read(kitchenReaderProvider).stop());
+                _cancelCommand();
                 setState(() {
                   _selectedBranch = selection.first;
                   _arrival = null;
@@ -228,6 +388,34 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen> {
             title: Text(t(T.kitchenAutoRead)),
             subtitle: Text(t(T.kitchenAutoReadHint)),
           ),
+        if (readAloud && canUpdate) ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: FnbSpacing.s4),
+            child: OutlinedButton.icon(
+              onPressed:
+                  list == null || !list.any((ticket) => ticket.items.any((item) => item.toCook))
+                  ? null
+                  : () => _listenForCommand(branchId),
+              icon: Icon(_listeningCommand ? LucideIcons.square : LucideIcons.mic),
+              label: Text(t(_listeningCommand ? T.kitchenCommandStop : T.kitchenCommandAction)),
+            ),
+          ),
+          if (_listeningCommand)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                FnbSpacing.s4,
+                FnbSpacing.s1,
+                FnbSpacing.s4,
+                FnbSpacing.s2,
+              ),
+              child: Text(
+                _commandWords.isEmpty
+                    ? t(T.kitchenCommandListening)
+                    : t(T.kitchenCommandHeard, {'text': _commandWords}),
+                textAlign: TextAlign.center,
+              ),
+            ),
+        ],
         Expanded(
           child: Stack(
             children: [

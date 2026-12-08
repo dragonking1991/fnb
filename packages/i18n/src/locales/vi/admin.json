@@ -23,7 +23,19 @@
     },
     "orders": {
       "name": "Bán hàng",
-      "description": "Gọi món, ghi chú, tách và gộp hoá đơn"
+      "description": "Gọi món, ghi chú, tách và gộp hoá đơn",
+      "quickNotes": {
+        "title": "Ghi chú nhanh khi gọi món",
+        "hint": "Nhân viên chạm để thêm vào ghi chú món. Để trống sẽ dùng bộ mặc định (ít đá, không hành, mang về…). Tối đa {count} mục, mỗi mục {length} ký tự.",
+        "placeholder": "VD: Ít đá",
+        "add": "Thêm",
+        "remove": "Xoá “{note}”",
+        "save": "Lưu",
+        "saved": "Đã lưu ghi chú nhanh",
+        "duplicate": "Ghi chú này đã có trong danh sách.",
+        "full": "Đã đủ {count} mục.",
+        "usingDefaults": "Đang dùng bộ mặc định"
+      }
     },
     "tables": {
       "name": "Sơ đồ bàn",
