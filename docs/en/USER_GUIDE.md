@@ -157,7 +157,8 @@ Full design: [INSIGHTS_GRAPH.md](INSIGHTS_GRAPH.md).
   amount, wrong receiving account). Assign it to the right order, or **Set aside**. Each decision is
   final.
 - **Cash vouchers** record cash in/out during a shift; the **Cashbook** groups entries by day and
-  branch. Check the amount and description before confirming — it cannot be undone.
+  branch. Staff who may view the cashbook and export reports can press **Export CSV** to
+  download every entry in the date range (each export is logged). Check the amount and description before confirming — it cannot be undone.
 - **Reports**: revenue, order count and best sellers by date range and branch. Dates follow the
   branch time zone; export CSV on the web.
 

@@ -159,14 +159,14 @@ export default async function PrintersPage({
                           {job.requestedByName ?? t('printersPage.auto')}
                         </td>
                         <td className="px-5 py-2">
-                          {job.claimedAt ? (
+                          {job.printedAt ? (
                             <Badge
                               tone="success"
                               icon={<CircleCheck className="size-3" aria-hidden="true" />}
                             >
                               {t('printersPage.printedOn', {
-                                device: job.claimedDeviceName ?? '—',
-                                time: time(job.claimedAt),
+                                device: job.printedDeviceName ?? '—',
+                                time: time(job.printedAt),
                               })}
                             </Badge>
                           ) : (

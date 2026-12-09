@@ -271,6 +271,6 @@ Observations:
 
 ## 5. Remaining roadmap items
 
-Signing offline events, owner MFA, a customer-facing VietQR display, cleanup of old `print_jobs`, principal
+Signing offline events, owner MFA, a customer-facing VietQR display, principal
 caching (currently reloaded from DB every request — secure but costly), and per-tenant rate
 limits. See [ROADMAP.md](ROADMAP.md) and [EXTENSIONS.md](EXTENSIONS.md).

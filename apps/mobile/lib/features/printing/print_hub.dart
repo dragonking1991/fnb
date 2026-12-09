@@ -241,6 +241,7 @@ class PrintHub {
       }
       if (left.isEmpty) {
         _log.put(current.copyWith(status: HubJobStatus.printed, remaining: const {}));
+        unawaited(_confirm(current));
         return;
       }
       current = current.copyWith(status: HubJobStatus.printing, remaining: left);
@@ -249,6 +250,22 @@ class PrintHub {
         return;
       }
       await Future<void>.delayed(delays[attempt]);
+    }
+  }
+
+  /// Tells the server the paper is out, so the job is not offered to another
+  /// hub when this claim's lease runs out. Best effort: a lost confirmation
+  /// only risks one duplicate ticket.
+  Future<void> _confirm(HubJob job) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        await _api.post('/v1/branches/${job.branchId}/print-jobs/${job.jobId}/printed');
+        return;
+      } on ApiProblem {
+        return;
+      } on NetworkFailure {
+        if (attempt == 0) await Future<void>.delayed(const Duration(seconds: 2));
+      }
     }
   }
 

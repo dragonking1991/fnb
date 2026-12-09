@@ -5,6 +5,7 @@ import {
   cashbookCategoryUpdateSchema,
   cashbookDecisionSchema,
   cashbookEntryRequestSchema,
+  cashbookSummaryQuerySchema,
   uuidSchema,
   type CashbookCategoryView,
   type CashbookEntryView,
@@ -113,5 +114,22 @@ export async function updateCashbookCategoryAction(
     return { ok: true, data };
   } catch (error) {
     return problem(error);
+  }
+}
+
+export async function exportCashbookAction(
+  branchId: string,
+  input: unknown,
+): Promise<ActionResult<{ csv: string }>> {
+  const branch = uuidSchema.safeParse(branchId);
+  const query = cashbookSummaryQuerySchema.safeParse(input);
+  if (!branch.success || !query.success) return invalid();
+  try {
+    const data = await apiFetch<{ csv: string }>(
+      `/v1/branches/${branch.data}/cashbook/export?from=${query.data.from}&to=${query.data.to}`,
+    );
+    return { ok: true, data };
+  } catch (err) {
+    return failure(err);
   }
 }

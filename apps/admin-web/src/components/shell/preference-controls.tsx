@@ -108,8 +108,8 @@ export function PreferenceControls({
           disabled={pending}
           onChange={(e) => chooseLocale(e.target.value as Locale)}
           className={cx(
-            'h-11 shrink-0 rounded-md border border-line bg-surface py-0 pr-1 pl-1 text-xs font-medium text-fg sm:pl-7',
-            compact ? 'w-12 sm:w-22' : 'w-auto pr-2',
+            'h-11 shrink-0 rounded-md border border-line bg-surface py-0 pr-8 pl-2 text-xs font-medium text-fg sm:pl-7',
+            compact ? 'w-15 sm:w-24' : 'w-auto',
           )}
         >
           {LOCALES.map((l) => (

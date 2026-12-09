@@ -19,6 +19,7 @@ import {
   cashbookEntryParamsSchema,
   cashbookEntryRequestSchema,
   cashbookSummaryQuerySchema,
+  escapeSpreadsheetCell,
   idempotencyKeySchema,
   type CashbookCategoryList,
   type CashbookCategoryView,
@@ -29,7 +30,7 @@ import {
 import { sql, type Selectable } from 'kysely';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
-import { CurrentPrincipal } from '../../common/http/request.decorators.js';
+import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
 import {
   RequireAnyPermission,
   RequireModule,
@@ -39,6 +40,7 @@ import { contextOf, type Principal } from '../../common/security/principal.js';
 import { Database, type Tx } from '../../infra/database/database.js';
 import type { CashbookCategoriesTable, CashbookEntriesTable } from '../../infra/database/schema.js';
 import { AuditService } from '../audit/audit.service.js';
+import type { ClientMeta } from '../auth/auth.service.js';
 import {
   claimIdempotencyKey,
   requestHash,
@@ -46,6 +48,8 @@ import {
 } from '../orders/idempotency.js';
 
 const PAGE = 50;
+/** One export holds at most this many entries; narrow the range for more. */
+const EXPORT_MAX = 10_000;
 
 type EntryRow = Selectable<CashbookEntriesTable> & { category_name: string; day: string };
 
@@ -410,6 +414,55 @@ export class CashbookController {
           data.outVnd -
           data.shiftVoucherOutVnd,
       };
+    });
+  }
+
+  /** Every entry dated in the range, any status, as CSV; each export is audited. */
+  @Get('branches/:branchId/cashbook/export')
+  @RequirePermissions('cashbook.view', 'report.export')
+  export(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: branchParamsSchema }) params: { branchId: string },
+    @Query({ schema: cashbookSummaryQuerySchema })
+    query: z.infer<typeof cashbookSummaryQuerySchema>,
+    @Client() meta: ClientMeta,
+  ): Promise<{ csv: string }> {
+    return this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const rows = await selectEntries(trx)
+        .where('e.branch_id', '=', params.branchId)
+        .where('e.occurred_on', '>=', sql<Date>`${query.from}::date`)
+        .where('e.occurred_on', '<=', sql<Date>`${query.to}::date`)
+        .orderBy('e.occurred_on')
+        .orderBy('e.created_at')
+        .limit(EXPORT_MAX + 1)
+        .execute();
+      if (rows.length > EXPORT_MAX)
+        throw ApiError.validation([{ path: 'from', message: 'export_too_large' }]);
+      const cell = (value: string | number | null) =>
+        `"${escapeSpreadsheetCell(String(value ?? '')).replaceAll('"', '""')}"`;
+      const lines: (string | number | null)[][] = [
+        ['date', 'kind', 'category', 'amount_vnd', 'method', 'status', 'reason', 'id'],
+        ...rows.map((r) => [
+          r.day,
+          r.kind,
+          r.category_name,
+          r.amount_vnd,
+          r.method,
+          r.status,
+          r.reason,
+          r.id,
+        ]),
+      ];
+      await this.audit.record(trx, principal.tenantId, {
+        action: 'cashbook.exported',
+        actorType: 'user',
+        actorId: principal.userId,
+        branchId: params.branchId,
+        data: { ...query, rows: rows.length },
+        ip: meta.ip,
+        requestId: meta.requestId,
+      });
+      return { csv: lines.map((line) => line.map(cell).join(',')).join('\r\n') + '\r\n' };
     });
   }
 }

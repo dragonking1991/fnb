@@ -395,6 +395,8 @@ export class TableOpsService {
     );
     const due = rounds.reduce((n, r) => n + r.total_vnd - r.paid_vnd, 0);
     if (body.amountVnd > due) throw ApiError.conflict('amount_exceeds_due');
+    if (body.amountVnd === 0 && due > 0)
+      throw ApiError.validation([{ path: 'amountVnd', message: 'amount_required' }]);
     // Every tender is counted against the collector's own drawer session.
     const shift = await trx
       .selectFrom('shifts')
@@ -429,6 +431,20 @@ export class TableOpsService {
         .execute();
       parts.push({ orderId: round.id, amountVnd: part });
       left -= part;
+    }
+    // Rounds of free items only have nothing to collect; settling the bill closes them.
+    for (const round of rounds) {
+      if (round.total_vnd !== 0 || round.paid_vnd !== 0) continue;
+      const live = await trx
+        .selectFrom('order_items')
+        .select('id')
+        .where('order_id', '=', round.id)
+        .where('kitchen_status', '<>', 'voided')
+        .limit(1)
+        .executeTakeFirst();
+      if (!live) continue;
+      await trx.updateTable('orders').set({ status: 'paid' }).where('id', '=', round.id).execute();
+      parts.push({ orderId: round.id, amountVnd: 0 });
     }
     await closePaidTable(trx, { table_id: tableId }, new Date());
     const table = await trx

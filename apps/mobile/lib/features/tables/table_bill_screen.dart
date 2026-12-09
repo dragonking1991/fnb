@@ -481,7 +481,11 @@ class _BillFooter extends ConsumerWidget {
     final payable = bill.payableRounds.isNotEmpty;
     final canOrder = config.can(Perm.orderCreate) && config.can(Perm.menuView);
     final canDiscount = payable && config.can(Perm.orderUpdate);
-    final canPay = bill.dueVnd > 0 && config.can(Perm.paymentCollect) && config.can(Perm.shiftOpen);
+    // A bill of free items has nothing due but still needs settling to free the table.
+    final canPay =
+        (bill.dueVnd > 0 || payable) &&
+        config.can(Perm.paymentCollect) &&
+        config.can(Perm.shiftOpen);
     final canVietQr =
         config.modules.contains('vietqr') &&
         config.can(Perm.paymentCollect) &&
@@ -1262,7 +1266,8 @@ class _PaySheet extends ConsumerStatefulWidget {
 
 class _PaySheetState extends ConsumerState<_PaySheet> with _BillRequest {
   late final _amount = TextEditingController(text: '${widget.bill.dueVnd}');
-  final _received = TextEditingController();
+  late final _free = widget.bill.dueVnd == 0;
+  late final _received = TextEditingController(text: _free ? '0' : '');
   String _method = 'cash';
 
   @override
@@ -1280,7 +1285,7 @@ class _PaySheetState extends ConsumerState<_PaySheet> with _BillRequest {
     final amount = int.tryParse(_amount.text);
     final received = int.tryParse(_received.text);
     final cash = _method == 'cash';
-    if (amount == null || amount < 1) {
+    if (amount == null || (amount < 1 && !_free)) {
       fail(t(T.errorsValidationFailed));
       return;
     }
@@ -1326,75 +1331,81 @@ class _PaySheetState extends ConsumerState<_PaySheet> with _BillRequest {
       submit: FilledButton.icon(
         onPressed: busy ? null : () => unawaited(_submit()),
         icon: Icon(_methodIcons[_method]),
-        label: Text(t(T.billPayConfirm, {'amount': formatVnd(t.locale, amount ?? 0)})),
+        label: Text(
+          _free
+              ? t(T.billPayFreeConfirm)
+              : t(T.billPayConfirm, {'amount': formatVnd(t.locale, amount ?? 0)}),
+        ),
       ),
-      children: [
-        _SumRow(label: t(T.billDue), amount: widget.bill.dueVnd, strong: true),
-        const SizedBox(height: FnbSpacing.s3),
-        SegmentedButton<String>(
-          segments: [
-            for (final method in _methodIcons.keys)
-              ButtonSegment(
-                value: method,
-                icon: Icon(_methodIcons[method]),
-                label: Text(t('bill.pay.method.$method')),
+      children: _free
+          ? [Text(t(T.billPayFreeHint))]
+          : [
+              _SumRow(label: t(T.billDue), amount: widget.bill.dueVnd, strong: true),
+              const SizedBox(height: FnbSpacing.s3),
+              SegmentedButton<String>(
+                segments: [
+                  for (final method in _methodIcons.keys)
+                    ButtonSegment(
+                      value: method,
+                      icon: Icon(_methodIcons[method]),
+                      label: Text(t('bill.pay.method.$method')),
+                    ),
+                ],
+                selected: {_method},
+                onSelectionChanged: busy
+                    ? null
+                    : (selection) => setState(() {
+                        _method = selection.first;
+                        edited();
+                      }),
               ),
-          ],
-          selected: {_method},
-          onSelectionChanged: busy
-              ? null
-              : (selection) => setState(() {
-                  _method = selection.first;
-                  edited();
-                }),
-        ),
-        const SizedBox(height: FnbSpacing.s3),
-        TextField(
-          controller: _amount,
-          enabled: !busy,
-          keyboardType: TextInputType.number,
-          inputFormatters: _digits,
-          decoration: InputDecoration(
-            labelText: t(T.billPayAmount),
-            helperText: t(T.billPayAmountHint),
-            helperMaxLines: 2,
-          ),
-          onChanged: (_) => setState(edited),
-        ),
-        if (cash) ...[
-          const SizedBox(height: FnbSpacing.s3),
-          TextField(
-            controller: _received,
-            enabled: !busy,
-            keyboardType: TextInputType.number,
-            inputFormatters: _digits,
-            decoration: InputDecoration(labelText: t(T.billPayReceived)),
-            onChanged: (_) => setState(edited),
-          ),
-          const SizedBox(height: FnbSpacing.s2),
-          Wrap(
-            spacing: FnbSpacing.s2,
-            runSpacing: FnbSpacing.s2,
-            children: [
-              for (final note in cashSuggestions(amount ?? 0))
-                ActionChip(
-                  label: Text(formatVnd(t.locale, note)),
-                  onPressed: busy
-                      ? null
-                      : () => setState(() {
-                          _received.text = '$note';
-                          edited();
-                        }),
+              const SizedBox(height: FnbSpacing.s3),
+              TextField(
+                controller: _amount,
+                enabled: !busy,
+                keyboardType: TextInputType.number,
+                inputFormatters: _digits,
+                decoration: InputDecoration(
+                  labelText: t(T.billPayAmount),
+                  helperText: t(T.billPayAmountHint),
+                  helperMaxLines: 2,
                 ),
+                onChanged: (_) => setState(edited),
+              ),
+              if (cash) ...[
+                const SizedBox(height: FnbSpacing.s3),
+                TextField(
+                  controller: _received,
+                  enabled: !busy,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: _digits,
+                  decoration: InputDecoration(labelText: t(T.billPayReceived)),
+                  onChanged: (_) => setState(edited),
+                ),
+                const SizedBox(height: FnbSpacing.s2),
+                Wrap(
+                  spacing: FnbSpacing.s2,
+                  runSpacing: FnbSpacing.s2,
+                  children: [
+                    for (final note in cashSuggestions(amount ?? 0))
+                      ActionChip(
+                        label: Text(formatVnd(t.locale, note)),
+                        onPressed: busy
+                            ? null
+                            : () => setState(() {
+                                _received.text = '$note';
+                                edited();
+                              }),
+                      ),
+                  ],
+                ),
+                if (change != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: FnbSpacing.s3),
+                    child: _SumRow(label: t(T.billPayChange), amount: change, strong: true),
+                  ),
+              ],
             ],
-          ),
-          if (change != null)
-            Padding(
-              padding: const EdgeInsets.only(top: FnbSpacing.s3),
-              child: _SumRow(label: t(T.billPayChange), amount: change, strong: true),
-            ),
-        ],
-      ],
     );
   }
 }

@@ -406,7 +406,9 @@
       "confirm": "Confirm {amount}",
       "done": "Took {amount} · change {change}",
       "remaining": "Remaining {amount}",
-      "released": "Fully paid — the table is free."
+      "released": "Fully paid — the table is free.",
+      "freeHint": "This table has only free items, so nothing is due. Confirm to close the table and print the receipt.",
+      "freeConfirm": "Close table (nothing due)"
     }
   },
   "vietqr": {

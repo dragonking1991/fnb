@@ -151,7 +151,7 @@ Thiết kế đầy đủ: [INSIGHTS_GRAPH.md](INSIGHTS_GRAPH.md).
 - **Chuyển khoản cần xử lý**: tiền đã vào tài khoản nhưng hệ thống không tự khớp được với đơn (sai số
   tiền, sai tài khoản nhận). **Ghi chuyển khoản vào đơn** đúng, hoặc **Bỏ qua**. Mỗi quyết định là cuối
   cùng.
-- **Phiếu thu/chi** ghi tiền mặt vào/ra trong ca; **Sổ thu chi** gom các khoản theo ngày và chi nhánh.
+- **Phiếu thu/chi** ghi tiền mặt vào/ra trong ca; **Sổ thu chi** gom các khoản theo ngày và chi nhánh. Người có quyền xem sổ và xuất báo cáo bấm **Xuất CSV** để tải mọi khoản trong khoảng ngày (mỗi lần xuất đều ghi nhật ký).
   Kiểm tra số tiền và nội dung trước khi xác nhận — không hoàn tác được.
 - **Báo cáo**: doanh thu, số đơn, món bán chạy theo khoảng ngày và chi nhánh. Ngày tính theo múi giờ
   chi nhánh; xuất CSV trên web.

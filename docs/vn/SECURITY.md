@@ -245,6 +245,6 @@ Ghi nhận:
 
 ## 5. Còn lại theo lộ trình
 
-Ký sự kiện offline, MFA cho owner, màn VietQR cho khách, dọn `print_jobs` cũ, cache principal (hiện
+Ký sự kiện offline, MFA cho owner, màn VietQR cho khách, cache principal (hiện
 tải lại từ DB mỗi request — an toàn nhưng tốn), giới hạn tốc độ theo tenant. Xem
 [ROADMAP.md](ROADMAP.md) và [EXTENSIONS.md](EXTENSIONS.md).

@@ -406,7 +406,9 @@
       "confirm": "Xác nhận thu {amount}",
       "done": "Đã thu {amount} · tiền thối {change}",
       "remaining": "Còn lại {amount}",
-      "released": "Đã thanh toán đủ — bàn đã trống."
+      "released": "Đã thanh toán đủ — bàn đã trống.",
+      "freeHint": "Bàn chỉ có món 0 đồng, không cần thu tiền. Xác nhận để đóng bàn và in biên lai.",
+      "freeConfirm": "Đóng bàn (0 đồng)"
     }
   },
   "vietqr": {

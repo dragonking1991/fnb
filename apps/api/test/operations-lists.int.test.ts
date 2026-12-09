@@ -157,7 +157,7 @@ describe('admin operation lists', () => {
     expect(res.statusCode, res.body).toBe(200);
     const activity = res.json<PrintActivityView>();
     expect(activity.hubOnline).toBe(false);
-    expect(activity.waiting).toBe(activity.jobs.filter((j) => j.claimedAt === null).length);
+    expect(activity.waiting).toBe(activity.jobs.filter((j) => j.printedAt === null).length);
     expect(activity.jobs).toEqual([
       expect.objectContaining({
         kind: 'kitchen_ticket',
@@ -165,8 +165,8 @@ describe('admin operation lists', () => {
         orderCodes: [order.code],
         tableName: 'T1',
         requestedByName: 'Cashier',
-        claimedAt: null,
-        claimedDeviceName: null,
+        printedAt: null,
+        printedDeviceName: null,
       }),
     ]);
   });

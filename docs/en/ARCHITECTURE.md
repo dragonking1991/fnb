@@ -162,8 +162,10 @@ The API files print jobs in the same transaction: kitchen tickets on send, a rec
   tenders across rounds can produce several receipts.
 - `printing` module settings: `paperWidthMm` (58/80), `printKitchenTicketOnSend`,
   `printReceiptOnPayment`.
-- Known risk: if a claim response is lost, the job counts as claimed but is not printed; staff
-  use **Print bill** or a reprint. `print_jobs` has no retention cleanup yet.
+- A claim holds for 2 minutes: after printing, the hub confirms with
+  `POST …/print-jobs/:id/printed`; unconfirmed jobs return to the queue, at most 3 claims
+  (migration 0029). An hourly job deletes jobs older than 90 days tenant by tenant under RLS; the
+  database refuses to delete younger ones.
 
 ## 4. Deployment (proposed)
 

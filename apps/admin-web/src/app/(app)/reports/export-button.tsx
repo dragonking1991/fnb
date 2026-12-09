@@ -2,19 +2,24 @@
 
 import { Download } from 'lucide-react';
 import { useState, useTransition } from 'react';
+import { exportCashbookAction } from '@/app/actions/cashbook';
 import { exportSalesReportAction } from '@/app/actions/reports';
 import { Notice } from '@/components/dialog';
 import { useI18n } from '@/components/i18n-provider';
 import { Button } from '@/components/ui';
 
+const EXPORTS = { sales: exportSalesReportAction, cashbook: exportCashbookAction } as const;
+
 export function ExportButton({
   branchId,
   from,
   to,
+  kind = 'sales',
 }: {
   branchId: string;
   from: string;
   to: string;
+  kind?: keyof typeof EXPORTS;
 }) {
   const { t } = useI18n();
   const [busy, startTransition] = useTransition();
@@ -26,7 +31,7 @@ export function ExportButton({
         onClick={() => {
           setError(null);
           startTransition(async () => {
-            const result = await exportSalesReportAction(branchId, { from, to });
+            const result = await EXPORTS[kind](branchId, { from, to });
             if (!result.ok) {
               setError(t('reports.exportFailed'));
               return;
@@ -36,7 +41,7 @@ export function ExportButton({
             );
             const anchor = document.createElement('a');
             anchor.href = url;
-            anchor.download = `sales-${from}-${to}.csv`;
+            anchor.download = `${kind}-${from}-${to}.csv`;
             document.body.append(anchor);
             anchor.click();
             anchor.remove();

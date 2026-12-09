@@ -198,3 +198,30 @@ it('keeps decisions final and four-eyes in the database', async () => {
     asTenant(runtime, shop.tenantId, 'DELETE FROM cashbook_entries WHERE id = $1', [pending.id]),
   ).rejects.toThrow(/permission denied/);
 });
+
+it('exports the range as spreadsheet-safe CSV, audited, for viewers who may export', async () => {
+  const created = await owner.send(
+    'POST',
+    `${base()}/cashbook/entries`,
+    entry({ kind: 'in', categoryId: deposit.id, amountVnd: 70_000, reason: '=HYPERLINK("x")' }),
+    { 'idempotency-key': idempotencyKey() },
+  );
+  expect(created.statusCode, created.body).toBe(201);
+  const url = `${base()}/cashbook/export?from=${today()}&to=${today()}`;
+  expect((await cashier.get(url)).statusCode).toBe(403);
+  expect((await owner.get(`${base()}/cashbook/export?from=${today()}`)).statusCode).toBe(400);
+
+  const res = await owner.get(url);
+  expect(res.statusCode, res.body).toBe(200);
+  const lines = res.json<{ csv: string }>().csv.trimEnd().split('\r\n');
+  expect(lines[0]).toBe('"date","kind","category","amount_vnd","method","status","reason","id"');
+  expect(lines).toContain(
+    `"${today()}","in","Deposit","70000","bank_transfer","pending","'=HYPERLINK(""x"")","${created.json<CashbookEntryView>().id}"`,
+  );
+  const { rows } = await asTenant<{ n: number }>(
+    runtime,
+    shop.tenantId,
+    "SELECT count(*)::int AS n FROM audit_log WHERE action = 'cashbook.exported'",
+  );
+  expect(rows[0]!.n).toBe(1);
+});

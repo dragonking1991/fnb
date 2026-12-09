@@ -319,12 +319,14 @@ void main() {
   group('PrintHub', () {
     late ProviderContainer container;
     late List<String> claims;
+    late List<String> confirmed;
     late List<(String, String)> sent;
 
     setUp(() {
       container = ProviderContainer();
       addTearDown(container.dispose);
       claims = [];
+      confirmed = [];
       sent = [];
     });
 
@@ -340,6 +342,10 @@ void main() {
           return http.Response(jsonEncode(pending), 200);
         }
         final id = path.split('/')[5];
+        if (path.endsWith('/printed')) {
+          confirmed.add(id);
+          return http.Response('', 204);
+        }
         claims.add(id);
         final document = documents[id];
         return document == null
@@ -399,6 +405,8 @@ void main() {
       expect(sent, hasLength(1));
       expect(sent.single.$1, _ips[PrinterRole.kitchen]);
       expect(sent.single.$2, contains('KITCHEN + BAR'));
+      await pumpEventQueue();
+      expect(confirmed, [_ticket], reason: 'the server stops offering it to other hubs');
     });
 
     test('a failed printer is retried alone, and only once per tap', () async {
@@ -416,6 +424,8 @@ void main() {
       expect(failed.status, HubJobStatus.failed);
       expect(failed.error, T.printingUnreachable);
       expect(sent.map((s) => s.$1), [_ips[PrinterRole.kitchen], _ips[PrinterRole.bar]]);
+      await pumpEventQueue();
+      expect(confirmed, isEmpty, reason: 'a failed print is not confirmed');
 
       barOff = false;
       await printHub.retry(failed);
@@ -428,6 +438,8 @@ void main() {
       ]);
       expect(sent.last.$2, contains('Iced tea'));
       expect(sent.last.$2, isNot(contains('Pho bo')));
+      await pumpEventQueue();
+      expect(confirmed, [_ticket]);
     });
   });
 }

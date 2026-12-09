@@ -14,6 +14,7 @@ const DEFINER_ALLOWLIST = new Set([
   'resolve_momo_merchant',
   'resolve_booking_token',
   'message_due_tenants',
+  'retention_tenants',
 ]);
 const APPEND_ONLY = [
   'payments',

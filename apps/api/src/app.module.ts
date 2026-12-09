@@ -51,6 +51,7 @@ import {
   MomoSettingsController,
   MomoWebhookController,
 } from './modules/payments/momo.controller.js';
+import { PrintRetention } from './modules/printing/print-retention.js';
 import { PrintingController } from './modules/printing/printing.controller.js';
 import { PublicQrController } from './modules/public-qr/public-qr.controller.js';
 import { PublicQrService } from './modules/public-qr/public-qr.service.js';
@@ -262,7 +263,12 @@ class VoiceModule {}
 class KitchenModule {}
 
 /** Print hub: jobs filed by the API, claimed once by a hub device. */
-@Module({ imports: [OrdersModule], controllers: [PrintingController] })
+@Module({
+  imports: [OrdersModule],
+  controllers: [PrintingController],
+  providers: [PrintRetention],
+  exports: [PrintRetention],
+})
 class PrintingModule {}
 
 /** Feature modules mirror the product modules in @fnb/contracts MODULE_CATALOG. */

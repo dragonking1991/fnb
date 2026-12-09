@@ -153,8 +153,9 @@ API tạo lệnh in trong cùng giao dịch: phiếu bếp khi gửi bếp, biê
   nhiều lần qua nhiều lượt có thể ra nhiều biên lai.
 - Cài đặt module `printing`: `paperWidthMm` (58/80), `printKitchenTicketOnSend`,
   `printReceiptOnPayment`.
-- Rủi ro đã biết: mất phản hồi của lệnh nhận thì lệnh coi như đã nhận mà không in; nhân viên
-  dùng **In hoá đơn** hoặc in lại. `print_jobs` chưa có dọn dẹp định kỳ.
+- Lệnh nhận có hạn 2 phút: hub in xong thì xác nhận `POST …/print-jobs/:id/printed`; lệnh chưa
+  xác nhận quay lại hàng chờ, tối đa 3 lần nhận (migration 0029). Lệnh in quá 90 ngày được job nền
+  xoá theo từng tenant dưới RLS; DB từ chối xoá lệnh trẻ hơn.
 
 ## 4. Triển khai (đề xuất)
 

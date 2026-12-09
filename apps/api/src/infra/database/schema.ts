@@ -550,6 +550,9 @@ export interface PrintJobsTable {
   claimed_by: string | null;
   claimed_device_id: string | null;
   claimed_at: Timestamp | null;
+  /** Set by the claiming hub once printed; an unconfirmed claim is a 2-minute lease. */
+  printed_at: Generated<Date | null>;
+  claims: Generated<number>;
   created_at: CreatedAt;
 }
 

@@ -13,12 +13,14 @@ import {
   api,
   asTenant,
   idempotencyKey,
+  inTenant,
   pool,
   provisionShop,
   startApp,
   tokenFor,
   type Shop,
 } from './helpers.js';
+import { PrintRetention } from '../src/modules/printing/print-retention.js';
 
 let app: NestFastifyApplication;
 let platform: pg.Pool;
@@ -89,7 +91,71 @@ async function claimed(client: Client, shop: Shop, jobId: string): Promise<Print
   return res.json<PrintDocumentView>();
 }
 
+/** Moves a job back in time; the guard would refuse, so it is off for this one transaction. */
+const backdate = (shop: Shop, jobId: string, column: 'claimed_at' | 'created_at', age: string) =>
+  inTenant(tableOwner, shop.tenantId, async (c) => {
+    await c.query('ALTER TABLE print_jobs DISABLE TRIGGER print_jobs_guard');
+    const res = await c.query(
+      `UPDATE print_jobs SET ${column} = now() - $2::interval WHERE id = $1`,
+      [jobId, age],
+    );
+    expect(res.rowCount).toBe(1);
+    await c.query('ALTER TABLE print_jobs ENABLE TRIGGER print_jobs_guard');
+  });
+
+const printed = (client: Client, shop: Shop, jobId: string) =>
+  client.send('POST', `${base(shop)}/print-jobs/${jobId}/printed`, {});
+
 describe('print hub', () => {
+  it('offers an unconfirmed claim again after its lease, at most three times', async () => {
+    const shop = await provisionShop(platform);
+    const { manager, cashier, waiter } = await staff(shop);
+    await order(waiter, shop, [{ product: 'Latte', quantity: 1 }]);
+    const [job] = await pending(cashier, shop);
+    await claimed(cashier, shop, job!.id);
+    expect(await pending(manager, shop)).toEqual([]);
+
+    await backdate(shop, job!.id, 'claimed_at', '3 minutes');
+    expect((await pending(manager, shop)).map((j) => j.id)).toEqual([job!.id]);
+    await claimed(manager, shop, job!.id);
+    expect((await printed(cashier, shop, job!.id)).statusCode).toBe(409);
+    expect((await printed(manager, shop, job!.id)).statusCode).toBe(204);
+    expect((await printed(manager, shop, job!.id)).statusCode).toBe(204);
+    await backdate(shop, job!.id, 'claimed_at', '3 minutes');
+    expect(await pending(cashier, shop)).toEqual([]);
+    expect((await claim(cashier, shop, job!.id)).statusCode).toBe(409);
+
+    await order(waiter, shop, [{ product: 'Espresso', quantity: 1 }]);
+    const [next] = await pending(cashier, shop);
+    for (let i = 0; i < 3; i++) {
+      await claimed(cashier, shop, next!.id);
+      await backdate(shop, next!.id, 'claimed_at', '3 minutes');
+    }
+    expect(await pending(cashier, shop)).toEqual([]);
+    expect((await claim(cashier, shop, next!.id)).statusCode).toBe(409);
+  });
+
+  it('purges jobs older than 90 days and refuses to delete younger ones', async () => {
+    const shop = await provisionShop(platform);
+    const { cashier, waiter } = await staff(shop);
+    await order(waiter, shop, [{ product: 'Latte', quantity: 1 }]);
+    await order(waiter, shop, [{ product: 'Espresso', quantity: 1 }]);
+    const [old, recent] = await pending(cashier, shop);
+    await backdate(shop, old!.id, 'created_at', '91 days');
+
+    const early = asTenant(tableOwner, shop.tenantId, 'DELETE FROM print_jobs WHERE id = $1', [
+      recent!.id,
+    ]);
+    await expect(early).rejects.toThrow('print jobs are kept for 90 days');
+    expect(await app.get(PrintRetention).runOnce()).toBeGreaterThanOrEqual(1);
+    const { rows } = await asTenant<{ id: string }>(
+      tableOwner,
+      shop.tenantId,
+      'SELECT id FROM print_jobs',
+    );
+    expect(rows.map((r) => r.id)).toEqual([recent!.id]);
+  });
+
   it('files a kitchen ticket per round that exactly one hub claims, routed by station', async () => {
     const shop = await provisionShop(platform);
     const { owner, manager, cashier, waiter } = await staff(shop);

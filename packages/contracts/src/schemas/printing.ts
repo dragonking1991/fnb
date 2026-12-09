@@ -18,6 +18,10 @@ export const PRINT_LIMITS = {
   /** A hub that reconnects later than this does not print stale tickets. */
   pendingWindowMinutes: 120,
   pendingMax: 50,
+  /** An unconfirmed claim goes back to the queue after this (lost reply, crashed hub). */
+  leaseMinutes: 2,
+  /** Claims per job, so a hub that cannot confirm does not print it forever. */
+  claimsMax: 3,
 } as const;
 
 export const printJobParamsSchema = z.strictObject({ branchId: uuidSchema, jobId: uuidSchema });
@@ -88,8 +92,8 @@ export interface PrintJobLogView {
   readonly tableName: string | null;
   readonly requestedByName: string | null;
   readonly createdAt: string;
-  readonly claimedAt: string | null;
-  readonly claimedDeviceName: string | null;
+  readonly printedAt: string | null;
+  readonly printedDeviceName: string | null;
 }
 
 export interface PrintActivityView {

@@ -406,4 +406,53 @@ describe('table bill operations', () => {
     );
     expect(Number(drawer.rows[0]!.expected)).toBe(55_000);
   });
+
+  it('settles a bill of free items with a zero tender and frees the table', async () => {
+    const shop = await provisionShop(platform, {
+      menu: [
+        {
+          category: 'Free',
+          products: [
+            { name: 'Water', priceVnd: 0 },
+            { name: 'Latte', priceVnd: 45_000 },
+          ],
+        },
+      ],
+    });
+    const { cashier } = await staff(shop);
+    const base = `/v1/branches/${shop.branchIds[0]}`;
+    await post(cashier, `${base}/shifts`, { openingCashVnd: 0 });
+    await order(cashier, shop, 'T1', [{ product: 'Water', quantity: 2 }]);
+    await order(cashier, shop, 'T2', [{ product: 'Latte', quantity: 1 }]);
+    const tender = (table: string, b: TableBillView, amountVnd: number) =>
+      post(cashier, `${base}/tables/${shop.tableIds[table]}/payments`, {
+        rounds: snapshot(b),
+        method: 'cash',
+        amountVnd,
+        receivedCashVnd: amountVnd,
+      });
+
+    const owed = await tender('T2', await bill(cashier, shop, 'T2'), 0);
+    expect(owed.statusCode).toBe(422);
+
+    const free = await bill(cashier, shop, 'T1');
+    expect(free.dueVnd).toBe(0);
+    const settled = await tender('T1', free, 0);
+    expect(settled.statusCode, settled.body).toBe(200);
+    expect(settled.json<TablePaymentView>()).toEqual({
+      amountVnd: 0,
+      changeVnd: 0,
+      remainingVnd: 0,
+      tableReleased: true,
+    });
+    const after = await bill(cashier, shop, 'T1');
+    expect(after.orders.filter((o) => o.status !== 'paid')).toEqual([]);
+    const payments = await asTenant<{ n: string }>(
+      platform,
+      shop.tenantId,
+      'SELECT count(*) AS n FROM payments WHERE order_id = $1',
+      [free.orders[0]!.id],
+    );
+    expect(Number(payments.rows[0]!.n)).toBe(0);
+  });
 });

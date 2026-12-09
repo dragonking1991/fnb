@@ -12,6 +12,7 @@ import { Notice } from '@/components/dialog';
 import { Badge, Button, Card, Field, Input, PageHeader, Select } from '@/components/ui';
 import { apiFetch } from '@/lib/api';
 import { getAppConfig, getI18n } from '@/lib/server-context';
+import { ExportButton } from '../reports/export-button';
 import { CategoriesManager } from './categories-manager';
 import { EntryDecision } from './entry-decision';
 import { EntryForm } from './entry-form';
@@ -83,6 +84,11 @@ export default async function CashbookPage({
         title={t('cashbook.title')}
         description={t('cashbook.hint')}
         icon={<BookOpen className="size-6" aria-hidden="true" />}
+        actions={
+          branch && can('cashbook.view') && can('report.export') && range.success ? (
+            <ExportButton branchId={branch.id} from={from} to={to} kind="cashbook" />
+          ) : null
+        }
       />
       <Card className="mb-5">
         <form className="flex flex-wrap items-end gap-3">

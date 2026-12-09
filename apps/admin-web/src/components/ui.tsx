@@ -114,7 +114,7 @@ export function Select({ className, ...props }: SelectHTMLAttributes<HTMLSelectE
   return (
     <select
       className={cx(
-        'min-h-11 w-full rounded-md border border-line-strong/40 bg-surface px-3 text-sm text-fg',
+        'min-h-11 w-full rounded-md border border-line-strong/40 bg-surface pr-9 pl-3 text-sm text-fg',
         'focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30',
         'disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-fg-muted',
         className,

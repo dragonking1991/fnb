@@ -2,6 +2,27 @@
 @import '@fnb/design-tokens/theme.css';
 
 @layer base {
+  /* Select chevron (Lucide chevron-down) drawn by us so its inset is the same in every browser;
+     controls reserve room with pr-9. Icon-only selects opt out with appearance-none. */
+  :root {
+    --fnb-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%234B5869' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  :root[data-theme='dark'] {
+    --fnb-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3B0C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme='system'] {
+      --fnb-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A3B0C2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+  }
+
+  select:not([multiple], [size], .appearance-none) {
+    appearance: none;
+    background-image: var(--fnb-select-arrow);
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    background-size: 14px;
+  }
   html {
     font-family: var(--fnb-font-sans);
     background: var(--fnb-canvas);

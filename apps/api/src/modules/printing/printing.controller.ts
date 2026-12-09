@@ -12,13 +12,14 @@ import {
   type PrintJobRef,
   type PrintRequestedView,
 } from '@fnb/contracts';
-import { sql } from 'kysely';
+import { sql, type ExpressionBuilder } from 'kysely';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
 import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
 import { RequireModule, RequirePermissions } from '../../common/security/access.js';
 import { assertDeviceSurface, contextOf, type Principal } from '../../common/security/principal.js';
 import { Database, type Tx } from '../../infra/database/database.js';
+import type { DB } from '../../infra/database/schema.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { ClientMeta } from '../auth/auth.service.js';
 import {
@@ -44,6 +45,26 @@ const JOB_COLUMNS = [
   'created_at',
 ] as const;
 
+/**
+ * Not printed, and never claimed or claimed without a confirmation once the
+ * lease ran out (same rule as app.guard_print_jobs, migration 0029).
+ */
+const claimable = (eb: ExpressionBuilder<DB, 'print_jobs'>) =>
+  eb.and([
+    eb('printed_at', 'is', null),
+    eb.or([
+      eb('claimed_at', 'is', null),
+      eb.and([
+        eb(
+          'claimed_at',
+          '<',
+          sql<Date>`now() - make_interval(mins => ${PRINT_LIMITS.leaseMinutes})`,
+        ),
+        eb('claims', '<', PRINT_LIMITS.claimsMax),
+      ]),
+    ]),
+  ]);
+
 function keyOf(value: string | undefined): string {
   const key = idempotencyKeySchema.safeParse(value);
   if (!key.success) throw ApiError.validation([{ path: 'Idempotency-Key', message: 'required' }]);
@@ -53,7 +74,8 @@ function keyOf(value: string | undefined): string {
 /**
  * Print hub. Jobs are filed by the API (kitchen tickets on send, receipts on
  * payment, bills and reprints on request) and pushed to the branch's hubs;
- * the first hub to claim a job prints it, the others get 409.
+ * the first hub to claim a job prints it, the others get 409. A claim the hub
+ * does not confirm within the lease is offered again (KL-06).
  */
 @Controller('v1/branches/:branchId')
 @RequireModule('printing')
@@ -83,8 +105,8 @@ export class PrintingController {
         tableName: string | null;
         requestedByName: string | null;
         createdAt: Date;
-        claimedAt: Date | null;
-        claimedDeviceName: string | null;
+        printedAt: Date | null;
+        printedDeviceName: string | null;
       }>`
         SELECT j.id, j.kind, j.copy,
                ARRAY(SELECT o.code FROM orders o
@@ -94,7 +116,8 @@ export class PrintingController {
                   JOIN dining_tables t ON t.tenant_id = o.tenant_id AND t.id = o.table_id
                  WHERE o.tenant_id = j.tenant_id AND o.id = j.order_ids[1]) AS "tableName",
                u.display_name AS "requestedByName", j.created_at AS "createdAt",
-               j.claimed_at AS "claimedAt", d.name AS "claimedDeviceName"
+               j.printed_at AS "printedAt",
+               CASE WHEN j.printed_at IS NOT NULL THEN d.name END AS "printedDeviceName"
         FROM print_jobs j
         LEFT JOIN users u ON u.tenant_id = j.tenant_id AND u.id = j.requested_by
         LEFT JOIN devices d ON d.tenant_id = j.tenant_id AND d.id = j.claimed_device_id
@@ -107,7 +130,7 @@ export class PrintingController {
         .selectFrom('print_jobs')
         .select((eb) => eb.fn.countAll<number>().as('n'))
         .where('branch_id', '=', params.branchId)
-        .where('claimed_at', 'is', null)
+        .where('printed_at', 'is', null)
         .where('created_at', '>', since)
         .executeTakeFirstOrThrow();
       return { rows, waiting: Number(waiting.n) };
@@ -121,7 +144,7 @@ export class PrintingController {
       jobs: data.rows.map((row) => ({
         ...row,
         createdAt: row.createdAt.toISOString(),
-        claimedAt: row.claimedAt?.toISOString() ?? null,
+        printedAt: row.printedAt?.toISOString() ?? null,
       })),
     };
   }
@@ -140,7 +163,7 @@ export class PrintingController {
         .selectFrom('print_jobs')
         .select(['id', 'kind', 'copy', 'created_at'])
         .where('branch_id', '=', params.branchId)
-        .where('claimed_at', 'is', null)
+        .where(claimable)
         .where('created_at', '>', since)
         .orderBy('created_at')
         .orderBy('id')
@@ -170,7 +193,7 @@ export class PrintingController {
         .set({ claimed_by: principal.userId, claimed_device_id: principal.deviceId })
         .where('id', '=', params.jobId)
         .where('branch_id', '=', params.branchId)
-        .where('claimed_at', 'is', null)
+        .where(claimable)
         .returning(JOB_COLUMNS)
         .executeTakeFirst();
       if (!job) {
@@ -183,6 +206,35 @@ export class PrintingController {
         throw exists ? ApiError.conflict('print_job_claimed') : ApiError.notFound();
       }
       return readPrintDocument(trx, this.orders, job);
+    });
+  }
+
+  /** The claiming hub confirms the paper is out; repeating it is harmless. */
+  @Post('print-jobs/:jobId/printed')
+  @HttpCode(204)
+  @RequirePermissions('payment.collect')
+  async printed(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: printJobParamsSchema }) params: JobParams,
+  ): Promise<void> {
+    assertDeviceSurface(principal, 'pos');
+    await this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const job = await trx
+        .selectFrom('print_jobs')
+        .select(['claimed_by', 'claimed_device_id', 'printed_at'])
+        .where('id', '=', params.jobId)
+        .where('branch_id', '=', params.branchId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!job) throw ApiError.notFound();
+      if (job.claimed_by !== principal.userId || job.claimed_device_id !== principal.deviceId)
+        throw ApiError.conflict('print_job_claimed');
+      if (job.printed_at) return;
+      await trx
+        .updateTable('print_jobs')
+        .set({ printed_at: new Date() })
+        .where('id', '=', params.jobId)
+        .execute();
     });
   }
 

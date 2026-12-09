@@ -189,6 +189,8 @@ const Map<String, Map<String, String>> kMessages = {
     'bill.pay.change': 'Tiền thối',
     'bill.pay.confirm': 'Xác nhận thu {amount}',
     'bill.pay.done': 'Đã thu {amount} · tiền thối {change}',
+    'bill.pay.freeConfirm': 'Đóng bàn (0 đồng)',
+    'bill.pay.freeHint': 'Bàn chỉ có món 0 đồng, không cần thu tiền. Xác nhận để đóng bàn và in biên lai.',
     'bill.pay.method.card': 'Thẻ',
     'bill.pay.method.cash': 'Tiền mặt',
     'bill.pay.method.other': 'Khác',
@@ -2433,6 +2435,8 @@ const Map<String, Map<String, String>> kMessages = {
     'bill.pay.change': 'Change',
     'bill.pay.confirm': 'Confirm {amount}',
     'bill.pay.done': 'Took {amount} · change {change}',
+    'bill.pay.freeConfirm': 'Close table (nothing due)',
+    'bill.pay.freeHint': 'This table has only free items, so nothing is due. Confirm to close the table and print the receipt.',
     'bill.pay.method.card': 'Card',
     'bill.pay.method.cash': 'Cash',
     'bill.pay.method.other': 'Other',
@@ -4804,6 +4808,8 @@ abstract final class T {
   static const String billPayChange = 'bill.pay.change';
   static const String billPayConfirm = 'bill.pay.confirm';
   static const String billPayDone = 'bill.pay.done';
+  static const String billPayFreeConfirm = 'bill.pay.freeConfirm';
+  static const String billPayFreeHint = 'bill.pay.freeHint';
   static const String billPayMethodCard = 'bill.pay.method.card';
   static const String billPayMethodCash = 'bill.pay.method.cash';
   static const String billPayMethodOther = 'bill.pay.method.other';

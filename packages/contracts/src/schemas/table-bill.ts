@@ -130,7 +130,8 @@ export const tablePaymentRequestSchema = z
   .strictObject({
     rounds: roundsSnapshotSchema,
     method: z.enum(COUNTER_PAYMENT_METHODS),
-    amountVnd: vndSchema.min(1),
+    /** 0 only settles a bill of free items (nothing due). */
+    amountVnd: vndSchema.min(0),
     /** Cash handed over; the change is computed by the server. */
     receivedCashVnd: vndSchema.optional(),
   })

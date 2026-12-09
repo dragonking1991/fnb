@@ -427,6 +427,36 @@ void main() {
     expect(haptics, 1);
   });
 
+  testWidgets('a bill of free items closes the table with a zero tender', (tester) async {
+    final posts = <_Post>[];
+    await _pump(
+      tester,
+      permissions: _cashier,
+      bill: () => _bill()..['dueVnd'] = 0,
+      onPost: (post) {
+        posts.add(post);
+        return http.Response(
+          jsonEncode({'amountVnd': 0, 'changeVnd': 0, 'remainingVnd': 0, 'tableReleased': false}),
+          200,
+        );
+      },
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Take payment'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('only free items'), findsOneWidget);
+    expect(find.widgetWithText(TextField, 'Cash received'), findsNothing);
+    await tester.tap(find.widgetWithText(FilledButton, 'Close table (nothing due)'));
+    await tester.pumpAndSettle();
+    expect(posts.single.body, {
+      'rounds': [
+        {'orderId': _round, 'version': 2},
+      ],
+      'method': 'cash',
+      'amountVnd': 0,
+      'receivedCashVnd': 0,
+    });
+  });
+
   testWidgets('void waits five seconds and undo or closing prevents any request', (tester) async {
     final posts = <_Post>[];
     await _pump(
