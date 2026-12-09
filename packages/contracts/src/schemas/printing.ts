@@ -79,3 +79,24 @@ export interface PrintJobEvent {
   readonly kind: PrintJobKind;
   readonly copy: number;
 }
+
+export interface PrintJobLogView {
+  readonly id: string;
+  readonly kind: PrintJobKind;
+  readonly copy: number;
+  readonly orderCodes: readonly string[];
+  readonly tableName: string | null;
+  readonly requestedByName: string | null;
+  readonly createdAt: string;
+  readonly claimedAt: string | null;
+  readonly claimedDeviceName: string | null;
+}
+
+export interface PrintActivityView {
+  /** A print hub of the branch is connected right now. */
+  readonly hubOnline: boolean;
+  /** Unclaimed jobs younger than the pending window. */
+  readonly waiting: number;
+  /** The last 24 hours, newest first (at most 100). */
+  readonly jobs: readonly PrintJobLogView[];
+}

@@ -1,13 +1,17 @@
-import { Body, Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
   branchParamsSchema,
   closeShiftRequestSchema,
   collectCashRequestSchema,
   idempotencyKeySchema,
   openShiftRequestSchema,
+  shiftListQuerySchema,
   type CashPaymentView,
+  type ShiftListQuery,
+  type ShiftSummaryView,
   type ShiftView,
 } from '@fnb/contracts';
+import { sql } from 'kysely';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
 import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
@@ -59,6 +63,45 @@ export class ShiftsController {
     private readonly db: Database,
     private readonly audit: AuditService,
   ) {}
+
+  /** Every shift of the branch opened in the range, newest first (managers). */
+  @Get()
+  @RequirePermissions('shift.view_all')
+  list(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: branchParamsSchema }) params: { branchId: string },
+    @Query({ schema: shiftListQuerySchema }) query: ShiftListQuery,
+  ): Promise<ShiftSummaryView[]> {
+    return this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const { rows } = await sql<
+        Omit<ShiftSummaryView, 'openedAt' | 'closedAt'> & { openedAt: Date; closedAt: Date | null }
+      >`
+        SELECT s.id, s.status, opener.display_name AS "openedByName", s.opened_at AS "openedAt",
+               s.opening_cash_vnd AS "openingCashVnd", closer.display_name AS "closedByName",
+               s.closed_at AS "closedAt", s.counted_cash_vnd AS "countedCashVnd",
+               CASE WHEN s.status = 'closed' THEN s.expected_cash_vnd END AS "expectedCashVnd",
+               CASE WHEN s.status = 'closed' THEN s.counted_cash_vnd - s.expected_cash_vnd END
+                 AS "differenceVnd",
+               COALESCE((SELECT sum(p.amount_vnd) FROM payments p
+                  WHERE p.tenant_id = s.tenant_id AND p.shift_id = s.id), 0)::bigint
+                 AS "paymentsVnd"
+        FROM shifts s
+        JOIN branches b ON b.tenant_id = s.tenant_id AND b.id = s.branch_id
+        JOIN users opener ON opener.tenant_id = s.tenant_id AND opener.id = s.opened_by
+        LEFT JOIN users closer ON closer.tenant_id = s.tenant_id AND closer.id = s.closed_by
+        WHERE s.branch_id = ${params.branchId}::uuid
+          AND s.opened_at >= (${query.from}::date::timestamp AT TIME ZONE b.timezone)
+          AND s.opened_at < ((${query.to}::date + 1)::timestamp AT TIME ZONE b.timezone)
+        ORDER BY s.opened_at DESC, s.id DESC
+        LIMIT 500
+      `.execute(trx);
+      return rows.map((row) => ({
+        ...row,
+        openedAt: row.openedAt.toISOString(),
+        closedAt: row.closedAt?.toISOString() ?? null,
+      }));
+    });
+  }
 
   @Get('current')
   @RequirePermissions('shift.open')

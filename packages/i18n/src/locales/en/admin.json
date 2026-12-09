@@ -489,11 +489,13 @@
       "avgTicket": "Average ticket",
       "openTables": "Tables in service"
     },
-    "sampleData": "Sample data — connect the Reports module to see live numbers.",
     "quickActions": "Quick actions",
     "featuresCard": "Features in use",
     "manageFeatures": "Manage features",
-    "customizeTexts": "Customise texts"
+    "customizeTexts": "Customise texts",
+    "updatedAt": "Day {day} · updated {time} ({timezone})",
+    "refresh": "Refresh",
+    "loadFailed": "Could not load today's figures. Try again in a moment."
   },
   "permissions": {
     "insight": {
@@ -1886,5 +1888,106 @@
     "errors": {
       "stale_version": "Someone else just changed this link. Reload the page and try again."
     }
+  },
+  "ordersPage": {
+    "title": "Orders",
+    "hint": "Every order of the selected day at this branch, newest first. Open one to see its items.",
+    "day": "Day",
+    "status": "Status",
+    "source": "Source",
+    "all": "All",
+    "sources": {
+      "pos": "Cashier",
+      "waiter": "Waiter",
+      "qr": "Guest QR"
+    },
+    "columns": {
+      "code": "Order",
+      "time": "Time",
+      "table": "Table",
+      "items": "Items",
+      "total": "Total",
+      "paid": "Paid",
+      "by": "Created by"
+    },
+    "summary": "{count} orders · {total} ordered · {paid} paid",
+    "truncated": "Only the newest {limit} orders are shown. Filter by status or source to see the rest.",
+    "empty": "No orders match this day and filter.",
+    "detail": "Order {code}",
+    "close": "Close",
+    "voided": "Voided: {reason}",
+    "noTable": "Take-away",
+    "loadFailed": "Could not load orders. Try again in a moment."
+  },
+  "shiftsPage": {
+    "title": "Shifts",
+    "hint": "Cash shifts opened in the selected range. The expected cash is shown only after the cashier has counted.",
+    "from": "From",
+    "to": "To",
+    "invalidRange": "Pick a range of at most 31 days, with the start before the end.",
+    "status": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "columns": {
+      "opened": "Opened",
+      "by": "Cashier",
+      "opening": "Opening cash",
+      "receipts": "Receipts",
+      "counted": "Counted",
+      "expected": "Expected",
+      "difference": "Difference",
+      "closed": "Closed"
+    },
+    "blind": "Hidden until counted",
+    "balanced": "Balanced",
+    "short": "Short {amount}",
+    "over": "Over {amount}",
+    "empty": "No shifts in this range.",
+    "openNow": "{count} open now"
+  },
+  "qrOrderingPage": {
+    "title": "QR ordering",
+    "hint": "Guests scan the code on their table, order from their phone and staff confirm the round.",
+    "steps": {
+      "title": "How it works",
+      "print": "Print one QR card per table and place it on the table.",
+      "scan": "The guest scans, picks dishes and sends the order.",
+      "confirm": "Staff confirm the round on the POS or waiter app; the kitchen ticket then prints.",
+      "pay": "The guest asks for the bill or pays by transfer from the same page."
+    },
+    "printCodes": "Print QR codes",
+    "manageTables": "Manage tables",
+    "pending": "Waiting for confirmation",
+    "today": "QR orders today",
+    "empty": "No QR orders today.",
+    "pendingHint": "Confirm these rounds on the POS or waiter app.",
+    "viewOrders": "View all orders",
+    "settings": "QR ordering settings"
+  },
+  "printersPage": {
+    "title": "Printers",
+    "hint": "Printers connect to a print hub device (the POS app). This page shows whether a hub is listening and what was printed in the last 24 hours.",
+    "hubOnline": "Print hub online",
+    "hubOffline": "No print hub online",
+    "hubOfflineHint": "Open the POS app on the device connected to the printers and turn on “Use this device as the print hub” under Printers.",
+    "waiting": "{count} waiting to print",
+    "noneWaiting": "Nothing waiting",
+    "columns": {
+      "time": "Time",
+      "kind": "Document",
+      "orders": "Orders",
+      "table": "Table",
+      "by": "Requested by",
+      "printed": "Printed"
+    },
+    "copy": "Reprint #{n}",
+    "auto": "Automatic",
+    "notPrinted": "Not printed yet",
+    "printedOn": "{device} · {time}",
+    "empty": "Nothing was printed in the last 24 hours.",
+    "stations": "Kitchen and bar stations are set per menu category.",
+    "openMenu": "Open menu",
+    "settings": "Print settings"
   }
 }

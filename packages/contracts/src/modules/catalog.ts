@@ -159,7 +159,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       ...(['pos', 'waiter', 'owner'] as const).map((surface) => ({
         surface,
         route: '/customers',
-        labelKey: 'terms.client',
+        labelKey: 'terms.clients',
         icon: 'users' as const,
         requires: 'customer.view' as const,
         order: 310,
@@ -167,7 +167,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       {
         surface: 'admin',
         route: '/customers',
-        labelKey: 'terms.client',
+        labelKey: 'terms.clients',
         icon: 'users',
         requires: 'customer.view',
         order: 310,
@@ -185,7 +185,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       ...(['pos', 'waiter', 'owner'] as const).map((surface) => ({
         surface,
         route: '/appointments',
-        labelKey: 'terms.appointment',
+        labelKey: 'terms.appointments',
         icon: 'clock' as const,
         requires: 'appointment.view' as const,
         order: 320,
@@ -193,7 +193,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       {
         surface: 'admin',
         route: '/appointments',
-        labelKey: 'terms.appointment',
+        labelKey: 'terms.appointments',
         icon: 'clock',
         requires: 'appointment.view',
         order: 320,
@@ -201,7 +201,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       {
         surface: 'admin',
         route: '/resources',
-        labelKey: 'terms.resource',
+        labelKey: 'terms.resources',
         icon: 'layout-grid',
         requires: 'resource.view',
         order: 330,
@@ -209,7 +209,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       ...(['pos', 'owner'] as const).map((surface) => ({
         surface,
         route: '/resources',
-        labelKey: 'terms.resource',
+        labelKey: 'terms.resources',
         icon: 'layout-grid' as const,
         requires: 'resource.view' as const,
         order: 330,

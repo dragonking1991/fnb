@@ -109,6 +109,84 @@ void main() {
     expect(container.read(pinnedNavigationProvider(scope)), ['/shifts']);
   });
 
+  testWidgets('phone bar keeps pinned screens and moves the rest under More', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final store = _MemoryPreferences()..values[PrefKeys.locale] = 'en';
+    const routes = ['tables', 'orders', 'menu', 'shift', 'memberships', 'quotes', 'recall'];
+    final config = AppConfig(
+      tenantId: 'tenant',
+      userId: 'user',
+      industryKey: 'fnb',
+      tenantName: 'Demo',
+      userDisplayName: 'Cashier',
+      roles: const [],
+      permissions: const {},
+      branches: const [],
+      modules: const {},
+      nav: [
+        for (final (i, route) in routes.indexed)
+          NavItem(
+            moduleKey: route,
+            route: '/$route',
+            labelKey: 'nav.$route',
+            icon: 'layout-grid',
+            order: i,
+          ),
+      ],
+      textOverrides: const {},
+      configVersion: '1',
+    );
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(store),
+        appConfigProvider.overrideWith((_) async => config),
+        sessionProvider.overrideWith(_SignedInSession.new),
+        realtimeProvider.overrideWithValue(null),
+        printHubProvider.overrideWithValue(null),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container
+        .read(pinnedNavigationProvider((tenantId: 'tenant', userId: 'user')).notifier)
+        .toggle('/recall', ['/recall']);
+    await container.read(appConfigProvider.future);
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          theme: buildTheme(Brightness.light),
+          home: AppShell(
+            location: '/quotes',
+            registry: ScreenRegistry({'/quotes': (_) => const SizedBox.expand()}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final bar = find.byType(NavigationBar);
+    final labels = tester
+        .widgetList<NavigationDestination>(
+          find.descendant(of: bar, matching: find.byType(NavigationDestination)),
+        )
+        .map((destination) => destination.label);
+    expect(labels, ['Follow-up', 'Tables', 'Orders', 'Menu', 'More']);
+    expect(
+      tester.widget<NavigationBar>(bar).selectedIndex,
+      4,
+      reason: 'a screen outside the bar marks More as current',
+    );
+
+    await tester.tap(find.descendant(of: bar, matching: find.text('More')));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.byType(ListTile)), findsNWidgets(7));
+    expect(tester.widget<ListTile>(find.widgetWithText(ListTile, 'Quotes')).selected, isTrue);
+  });
+
   testWidgets('one-hand mode lowers phone workspace and large text respects system scaling', (
     tester,
   ) async {

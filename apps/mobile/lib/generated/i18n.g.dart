@@ -471,11 +471,13 @@ const Map<String, Map<String, String>> kMessages = {
     'dashboard.kpi.openTables': 'Bàn đang phục vụ',
     'dashboard.kpi.orders': 'Số đơn',
     'dashboard.kpi.revenue': 'Doanh thu',
+    'dashboard.loadFailed': 'Không tải được số liệu hôm nay. Vui lòng thử lại sau.',
     'dashboard.manageFeatures': 'Quản lý tính năng',
     'dashboard.quickActions': 'Thao tác nhanh',
-    'dashboard.sampleData': 'Dữ liệu mẫu — kết nối module Báo cáo để xem số liệu thực.',
+    'dashboard.refresh': 'Làm mới',
     'dashboard.title': 'Tổng quan',
     'dashboard.today': 'Hôm nay',
+    'dashboard.updatedAt': 'Ngày {day} · cập nhật lúc {time} ({timezone})',
     'device.enroll.action': 'Kích hoạt thiết bị',
     'device.enroll.back': 'Quay lại đăng nhập',
     'device.enroll.code': 'Mã kích hoạt 10 chữ số',
@@ -1350,6 +1352,18 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.itemCount.other': '{count} món',
     'orders.items': 'Món',
     'orders.linesMax': 'Mỗi đơn tối đa {count} món khác nhau.',
+    'orders.list.empty': 'Hôm nay chưa có đơn nào.',
+    'orders.list.emptyFilter': 'Không có đơn nào khớp bộ lọc.',
+    'orders.list.filters.active': 'Đang phục vụ',
+    'orders.list.filters.all': 'Tất cả',
+    'orders.list.filters.cancelled': 'Đã huỷ',
+    'orders.list.filters.paid': 'Đã thanh toán',
+    'orders.list.hint': 'Đơn hôm nay tại chi nhánh này. Chạm vào đơn để xem món.',
+    'orders.list.noTable': 'Không có bàn',
+    'orders.list.paid': 'Đã thu {amount}',
+    'orders.list.summary': '{count} đơn · đã thu {paid}',
+    'orders.list.truncated': 'Đang hiện {limit} đơn mới nhất. Xem đầy đủ trên web quản trị.',
+    'orders.list.voided': 'Đã huỷ món',
     'orders.newOrder': 'Tạo đơn',
     'orders.noResults': 'Không có món nào khớp “{query}”.',
     'orders.noteFor': 'Ghi chú cho {name}',
@@ -1410,6 +1424,30 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.unsupported': 'Thiết bị này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
     'orders.voidItem': 'Huỷ món',
     'orders.voidReason': 'Lý do huỷ',
+    'ordersPage.all': 'Tất cả',
+    'ordersPage.close': 'Đóng',
+    'ordersPage.columns.by': 'Người tạo',
+    'ordersPage.columns.code': 'Đơn',
+    'ordersPage.columns.items': 'Số món',
+    'ordersPage.columns.paid': 'Đã trả',
+    'ordersPage.columns.table': 'Bàn',
+    'ordersPage.columns.time': 'Giờ',
+    'ordersPage.columns.total': 'Tổng',
+    'ordersPage.day': 'Ngày',
+    'ordersPage.detail': 'Đơn {code}',
+    'ordersPage.empty': 'Không có đơn nào khớp ngày và bộ lọc.',
+    'ordersPage.hint': 'Tất cả đơn trong ngày đã chọn tại chi nhánh, mới nhất ở trên. Bấm vào đơn để xem món.',
+    'ordersPage.loadFailed': 'Không tải được danh sách đơn. Vui lòng thử lại sau.',
+    'ordersPage.noTable': 'Mang đi',
+    'ordersPage.source': 'Nguồn',
+    'ordersPage.sources.pos': 'Thu ngân',
+    'ordersPage.sources.qr': 'Khách quét QR',
+    'ordersPage.sources.waiter': 'Phục vụ',
+    'ordersPage.status': 'Trạng thái',
+    'ordersPage.summary': '{count} đơn · {total} tổng · {paid} đã trả',
+    'ordersPage.title': 'Đơn hàng',
+    'ordersPage.truncated': 'Chỉ hiện {limit} đơn mới nhất. Lọc theo trạng thái hoặc nguồn để xem phần còn lại.',
+    'ordersPage.voided': 'Đã huỷ: {reason}',
     'ownerOverview.hint': 'Ngày theo chi nhánh; thực thu là tiền nhận được, không phải doanh thu kế toán. Cập nhật theo sự kiện, nối lại mạng và mỗi 30 giây khi đang xem màn này.',
     'ownerOverview.openTables': 'Bàn đang có khách',
     'ownerOverview.paidOrders': 'Đơn đã thanh toán đủ hôm nay',
@@ -1602,6 +1640,7 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.guestTotal.stopFailed': 'Chưa dừng được giọng đọc trên máy. Hãy tắt âm lượng rồi thử lại.',
     'pos.guestTotal.title': 'Hiện tổng tiền cho khách',
     'pos.guestTotal.unavailable': 'Không đọc được. Hãy kiểm tra máy đã có giọng đọc cho ngôn ngữ này.',
+    'pos.more': 'Thêm',
     'pos.network.offline': 'Không kết nối được máy chủ',
     'pos.network.orderPending': 'Chưa xác định được kết quả. Lần gửi bếp được giữ trên máy đến khi đăng xuất hoặc khởi động lại. Thử lại dùng cùng yêu cầu, không tạo đơn thứ hai. Tạm khoá sửa đơn đến khi biết kết quả.',
     'pos.network.pending': '{count} lần gửi bếp đang chờ thử lại',
@@ -1630,6 +1669,27 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.undo.removed': 'Đã xoá {name} · hoàn tác trong 5 giây',
     'pos.undo.unavailable': 'Không khôi phục được dòng món. Đơn đã đầy hoặc đã thay đổi.',
     'pos.undo.voidPending': 'Yêu cầu huỷ sẽ được gửi sau 5 giây. Hoàn tác hoặc đóng bảng để dừng. Vẫn cần người quản lý duyệt.',
+    'printersPage.auto': 'Tự động',
+    'printersPage.columns.by': 'Người yêu cầu',
+    'printersPage.columns.kind': 'Loại phiếu',
+    'printersPage.columns.orders': 'Đơn',
+    'printersPage.columns.printed': 'Đã in',
+    'printersPage.columns.table': 'Bàn',
+    'printersPage.columns.time': 'Giờ',
+    'printersPage.copy': 'In lại lần {n}',
+    'printersPage.empty': 'Không có gì được in trong 24 giờ qua.',
+    'printersPage.hint': 'Máy in kết nối qua một thiết bị trạm in (app thu ngân). Trang này cho biết trạm in có đang hoạt động và những gì đã in trong 24 giờ qua.',
+    'printersPage.hubOffline': 'Không có trạm in nào hoạt động',
+    'printersPage.hubOfflineHint': 'Mở app thu ngân trên thiết bị nối với máy in và bật “Dùng thiết bị này làm trạm in” trong mục Máy in.',
+    'printersPage.hubOnline': 'Trạm in đang hoạt động',
+    'printersPage.noneWaiting': 'Không có phiếu chờ',
+    'printersPage.notPrinted': 'Chưa in',
+    'printersPage.openMenu': 'Mở thực đơn',
+    'printersPage.printedOn': '{device} · {time}',
+    'printersPage.settings': 'Cài đặt in',
+    'printersPage.stations': 'Bếp/quầy bar được chọn theo từng danh mục thực đơn.',
+    'printersPage.title': 'Máy in',
+    'printersPage.waiting': '{count} phiếu chờ in',
     'printing.add': 'Thêm máy in',
     'printing.billQueued': 'Chưa có trạm in nào hoạt động. Phiếu sẽ in khi trạm in kết nối.',
     'printing.billSent': 'Đã gửi phiếu tạm tính tới máy in',
@@ -1778,6 +1838,21 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.voice.optionsHint': 'Tuỳ chọn được chọn sẵn — bạn có thể đổi khi xem lại món đã chọn.',
     'qr.voice.privacy': 'Trình duyệt chuyển giọng nói thành chữ (có thể qua dịch vụ trực tuyến của trình duyệt). Chỉ phần chữ được gửi đi để tìm món và không được lưu lại.',
     'qr.voice.unsupported': 'Trình duyệt này chưa hỗ trợ nhận giọng nói — bạn có thể gõ món vào ô bên dưới.',
+    'qrOrderingPage.empty': 'Hôm nay chưa có đơn QR.',
+    'qrOrderingPage.hint': 'Khách quét mã trên bàn, gọi món bằng điện thoại và nhân viên xác nhận lượt gọi.',
+    'qrOrderingPage.manageTables': 'Quản lý bàn',
+    'qrOrderingPage.pending': 'Chờ xác nhận',
+    'qrOrderingPage.pendingHint': 'Xác nhận các lượt này trên app thu ngân hoặc phục vụ.',
+    'qrOrderingPage.printCodes': 'In mã QR',
+    'qrOrderingPage.settings': 'Cài đặt gọi món QR',
+    'qrOrderingPage.steps.confirm': 'Nhân viên xác nhận lượt gọi trên app thu ngân hoặc phục vụ; phiếu bếp sẽ được in.',
+    'qrOrderingPage.steps.pay': 'Khách gọi tính tiền hoặc chuyển khoản ngay trên trang đó.',
+    'qrOrderingPage.steps.print': 'In mỗi bàn một thẻ QR và đặt lên bàn.',
+    'qrOrderingPage.steps.scan': 'Khách quét mã, chọn món và gửi đơn.',
+    'qrOrderingPage.steps.title': 'Cách hoạt động',
+    'qrOrderingPage.title': 'Gọi món QR',
+    'qrOrderingPage.today': 'Đơn QR hôm nay',
+    'qrOrderingPage.viewOrders': 'Xem tất cả đơn',
     'qrPrint.back': 'Về sơ đồ bàn',
     'qrPrint.count.one': '{count} mã QR · {branch}',
     'qrPrint.count.other': '{count} mã QR · {branch}',
@@ -2006,6 +2081,27 @@ const Map<String, Map<String, String>> kMessages = {
     'shifts.open': 'Mở ca',
     'shifts.openingCash': 'Tiền đầu ca',
     'shifts.saveFailed': 'Không thể lưu ca. Kiểm tra kết nối, ca đang mở và phiếu thu/chi chờ duyệt rồi thử lại.',
+    'shiftsPage.balanced': 'Khớp',
+    'shiftsPage.blind': 'Ẩn đến khi đếm',
+    'shiftsPage.columns.by': 'Thu ngân',
+    'shiftsPage.columns.closed': 'Đóng lúc',
+    'shiftsPage.columns.counted': 'Đếm được',
+    'shiftsPage.columns.difference': 'Chênh lệch',
+    'shiftsPage.columns.expected': 'Dự kiến',
+    'shiftsPage.columns.opened': 'Mở lúc',
+    'shiftsPage.columns.opening': 'Tiền đầu ca',
+    'shiftsPage.columns.receipts': 'Đã thu',
+    'shiftsPage.empty': 'Không có ca nào trong khoảng này.',
+    'shiftsPage.from': 'Từ ngày',
+    'shiftsPage.hint': 'Các ca thu ngân mở trong khoảng ngày đã chọn. Tiền dự kiến chỉ hiện sau khi thu ngân đã đếm.',
+    'shiftsPage.invalidRange': 'Chọn khoảng tối đa 31 ngày, ngày bắt đầu trước ngày kết thúc.',
+    'shiftsPage.openNow': '{count} ca đang mở',
+    'shiftsPage.over': 'Thừa {amount}',
+    'shiftsPage.short': 'Thiếu {amount}',
+    'shiftsPage.status.closed': 'Đã đóng',
+    'shiftsPage.status.open': 'Đang mở',
+    'shiftsPage.title': 'Ca làm việc',
+    'shiftsPage.to': 'Đến ngày',
     'staff.actions.disable': 'Khoá tài khoản',
     'staff.actions.edit': 'Sửa',
     'staff.actions.enable': 'Mở khoá',
@@ -2100,9 +2196,12 @@ const Map<String, Map<String, String>> kMessages = {
     'tables.status.reserved': 'Đã đặt',
     'tables.transfer': 'Chuyển bàn',
     'terms.appointment': 'Lịch hẹn',
+    'terms.appointments': 'Lịch hẹn',
     'terms.client': 'Khách hàng',
+    'terms.clients': 'Khách hàng',
     'terms.project': 'Dự án',
     'terms.resource': 'Tài nguyên',
+    'terms.resources': 'Tài nguyên',
     'terms.site': 'Cơ sở',
     'terms.staff': 'Nhân viên',
     'treatmentPackages.appointmentId': 'Mã lịch hẹn',
@@ -2616,11 +2715,13 @@ const Map<String, Map<String, String>> kMessages = {
     'dashboard.kpi.openTables': 'Tables in service',
     'dashboard.kpi.orders': 'Orders',
     'dashboard.kpi.revenue': 'Revenue',
+    'dashboard.loadFailed': 'Could not load today\'s figures. Try again in a moment.',
     'dashboard.manageFeatures': 'Manage features',
     'dashboard.quickActions': 'Quick actions',
-    'dashboard.sampleData': 'Sample data — connect the Reports module to see live numbers.',
+    'dashboard.refresh': 'Refresh',
     'dashboard.title': 'Dashboard',
     'dashboard.today': 'Today',
+    'dashboard.updatedAt': 'Day {day} · updated {time} ({timezone})',
     'device.enroll.action': 'Activate this device',
     'device.enroll.back': 'Back to sign in',
     'device.enroll.code': '10-digit activation code',
@@ -3495,6 +3596,18 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.itemCount.other': '{count} items',
     'orders.items': 'Items',
     'orders.linesMax': 'One order holds up to {count} different dishes.',
+    'orders.list.empty': 'No orders yet today.',
+    'orders.list.emptyFilter': 'No orders match this filter.',
+    'orders.list.filters.active': 'In progress',
+    'orders.list.filters.all': 'All',
+    'orders.list.filters.cancelled': 'Cancelled',
+    'orders.list.filters.paid': 'Paid',
+    'orders.list.hint': 'Today\'s orders at this branch. Tap an order to see its items.',
+    'orders.list.noTable': 'No table',
+    'orders.list.paid': 'Paid {amount}',
+    'orders.list.summary': '{count} orders · collected {paid}',
+    'orders.list.truncated': 'Showing the newest {limit} orders. The admin web lists everything.',
+    'orders.list.voided': 'Voided',
     'orders.newOrder': 'New order',
     'orders.noResults': 'No dishes match “{query}”.',
     'orders.noteFor': 'Note for {name}',
@@ -3555,6 +3668,30 @@ const Map<String, Map<String, String>> kMessages = {
     'orders.voice.unsupported': 'This device can\'t take voice input — you can type the order below.',
     'orders.voidItem': 'Void item',
     'orders.voidReason': 'Void reason',
+    'ordersPage.all': 'All',
+    'ordersPage.close': 'Close',
+    'ordersPage.columns.by': 'Created by',
+    'ordersPage.columns.code': 'Order',
+    'ordersPage.columns.items': 'Items',
+    'ordersPage.columns.paid': 'Paid',
+    'ordersPage.columns.table': 'Table',
+    'ordersPage.columns.time': 'Time',
+    'ordersPage.columns.total': 'Total',
+    'ordersPage.day': 'Day',
+    'ordersPage.detail': 'Order {code}',
+    'ordersPage.empty': 'No orders match this day and filter.',
+    'ordersPage.hint': 'Every order of the selected day at this branch, newest first. Open one to see its items.',
+    'ordersPage.loadFailed': 'Could not load orders. Try again in a moment.',
+    'ordersPage.noTable': 'Take-away',
+    'ordersPage.source': 'Source',
+    'ordersPage.sources.pos': 'Cashier',
+    'ordersPage.sources.qr': 'Guest QR',
+    'ordersPage.sources.waiter': 'Waiter',
+    'ordersPage.status': 'Status',
+    'ordersPage.summary': '{count} orders · {total} ordered · {paid} paid',
+    'ordersPage.title': 'Orders',
+    'ordersPage.truncated': 'Only the newest {limit} orders are shown. Filter by status or source to see the rest.',
+    'ordersPage.voided': 'Voided: {reason}',
     'ownerOverview.hint': 'Branch-local day; net receipts are money received, not accounting revenue. Updates on events, reconnect and every 30 seconds while this screen is visible.',
     'ownerOverview.openTables': 'Occupied tables now',
     'ownerOverview.paidOrders': 'Fully paid orders today',
@@ -3747,6 +3884,7 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.guestTotal.stopFailed': 'Could not stop the device voice. Mute the device and try again.',
     'pos.guestTotal.title': 'Show total to guest',
     'pos.guestTotal.unavailable': 'Could not read aloud. Check that the device has a voice for this language.',
+    'pos.more': 'More',
     'pos.network.offline': 'Server unreachable',
     'pos.network.orderPending': 'No confirmed result. This kitchen send is held on this device until sign-out or restart. Retry sends the same request, not a second order. Editing is locked until the result is known.',
     'pos.network.pending': '{count} kitchen sends awaiting retry',
@@ -3775,6 +3913,27 @@ const Map<String, Map<String, String>> kMessages = {
     'pos.undo.removed': 'Removed {name} · undo within 5 seconds',
     'pos.undo.unavailable': 'Could not restore the line. The draft is full or has already changed.',
     'pos.undo.voidPending': 'The void request will be sent in 5 seconds. Undo or close this sheet to cancel. Manager approval is still required.',
+    'printersPage.auto': 'Automatic',
+    'printersPage.columns.by': 'Requested by',
+    'printersPage.columns.kind': 'Document',
+    'printersPage.columns.orders': 'Orders',
+    'printersPage.columns.printed': 'Printed',
+    'printersPage.columns.table': 'Table',
+    'printersPage.columns.time': 'Time',
+    'printersPage.copy': 'Reprint #{n}',
+    'printersPage.empty': 'Nothing was printed in the last 24 hours.',
+    'printersPage.hint': 'Printers connect to a print hub device (the POS app). This page shows whether a hub is listening and what was printed in the last 24 hours.',
+    'printersPage.hubOffline': 'No print hub online',
+    'printersPage.hubOfflineHint': 'Open the POS app on the device connected to the printers and turn on “Use this device as the print hub” under Printers.',
+    'printersPage.hubOnline': 'Print hub online',
+    'printersPage.noneWaiting': 'Nothing waiting',
+    'printersPage.notPrinted': 'Not printed yet',
+    'printersPage.openMenu': 'Open menu',
+    'printersPage.printedOn': '{device} · {time}',
+    'printersPage.settings': 'Print settings',
+    'printersPage.stations': 'Kitchen and bar stations are set per menu category.',
+    'printersPage.title': 'Printers',
+    'printersPage.waiting': '{count} waiting to print',
     'printing.add': 'Add printer',
     'printing.billQueued': 'No print hub is online. The bill prints when one connects.',
     'printing.billSent': 'Bill sent to the printer',
@@ -3923,6 +4082,21 @@ const Map<String, Map<String, String>> kMessages = {
     'qr.voice.optionsHint': 'Options are preselected — you can change them when you review your order.',
     'qr.voice.privacy': 'Your browser turns speech into text (it may use its maker\'s online service). Only the text is sent to find your dishes, and it isn\'t kept.',
     'qr.voice.unsupported': 'This browser can\'t take voice input — you can type your order below.',
+    'qrOrderingPage.empty': 'No QR orders today.',
+    'qrOrderingPage.hint': 'Guests scan the code on their table, order from their phone and staff confirm the round.',
+    'qrOrderingPage.manageTables': 'Manage tables',
+    'qrOrderingPage.pending': 'Waiting for confirmation',
+    'qrOrderingPage.pendingHint': 'Confirm these rounds on the POS or waiter app.',
+    'qrOrderingPage.printCodes': 'Print QR codes',
+    'qrOrderingPage.settings': 'QR ordering settings',
+    'qrOrderingPage.steps.confirm': 'Staff confirm the round on the POS or waiter app; the kitchen ticket then prints.',
+    'qrOrderingPage.steps.pay': 'The guest asks for the bill or pays by transfer from the same page.',
+    'qrOrderingPage.steps.print': 'Print one QR card per table and place it on the table.',
+    'qrOrderingPage.steps.scan': 'The guest scans, picks dishes and sends the order.',
+    'qrOrderingPage.steps.title': 'How it works',
+    'qrOrderingPage.title': 'QR ordering',
+    'qrOrderingPage.today': 'QR orders today',
+    'qrOrderingPage.viewOrders': 'View all orders',
     'qrPrint.back': 'Back to floor plan',
     'qrPrint.count.one': '{count} QR code · {branch}',
     'qrPrint.count.other': '{count} QR codes · {branch}',
@@ -4151,6 +4325,27 @@ const Map<String, Map<String, String>> kMessages = {
     'shifts.open': 'Open shift',
     'shifts.openingCash': 'Opening cash',
     'shifts.saveFailed': 'Could not save the shift. Check the connection, active shift and pending vouchers, then try again.',
+    'shiftsPage.balanced': 'Balanced',
+    'shiftsPage.blind': 'Hidden until counted',
+    'shiftsPage.columns.by': 'Cashier',
+    'shiftsPage.columns.closed': 'Closed',
+    'shiftsPage.columns.counted': 'Counted',
+    'shiftsPage.columns.difference': 'Difference',
+    'shiftsPage.columns.expected': 'Expected',
+    'shiftsPage.columns.opened': 'Opened',
+    'shiftsPage.columns.opening': 'Opening cash',
+    'shiftsPage.columns.receipts': 'Receipts',
+    'shiftsPage.empty': 'No shifts in this range.',
+    'shiftsPage.from': 'From',
+    'shiftsPage.hint': 'Cash shifts opened in the selected range. The expected cash is shown only after the cashier has counted.',
+    'shiftsPage.invalidRange': 'Pick a range of at most 31 days, with the start before the end.',
+    'shiftsPage.openNow': '{count} open now',
+    'shiftsPage.over': 'Over {amount}',
+    'shiftsPage.short': 'Short {amount}',
+    'shiftsPage.status.closed': 'Closed',
+    'shiftsPage.status.open': 'Open',
+    'shiftsPage.title': 'Shifts',
+    'shiftsPage.to': 'To',
     'staff.actions.disable': 'Disable account',
     'staff.actions.edit': 'Edit',
     'staff.actions.enable': 'Enable',
@@ -4245,9 +4440,12 @@ const Map<String, Map<String, String>> kMessages = {
     'tables.status.reserved': 'Reserved',
     'tables.transfer': 'Move table',
     'terms.appointment': 'Appointment',
+    'terms.appointments': 'Appointments',
     'terms.client': 'Customer',
+    'terms.clients': 'Customers',
     'terms.project': 'Project',
     'terms.resource': 'Resource',
+    'terms.resources': 'Resources',
     'terms.site': 'Location',
     'terms.staff': 'Staff',
     'treatmentPackages.appointmentId': 'Appointment ID',
@@ -4322,6 +4520,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Nhân viên',
         'terms.appointment': 'Đặt bàn',
         'terms.project': 'Đơn hàng',
+        'terms.clients': 'Khách',
+        'terms.resources': 'Bàn',
+        'terms.appointments': 'Đặt bàn',
       },
       'en': {
         'terms.client': 'Customer',
@@ -4330,6 +4531,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Staff',
         'terms.appointment': 'Reservation',
         'terms.project': 'Order',
+        'terms.clients': 'Customers',
+        'terms.resources': 'Tables',
+        'terms.appointments': 'Reservations',
       },
   },
   'spa': {
@@ -4340,6 +4544,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Kỹ thuật viên',
         'terms.appointment': 'Lịch hẹn',
         'terms.project': 'Liệu trình',
+        'terms.clients': 'Khách',
+        'terms.resources': 'Giường',
+        'terms.appointments': 'Lịch hẹn',
       },
       'en': {
         'terms.client': 'Customer',
@@ -4348,6 +4555,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Therapist',
         'terms.appointment': 'Appointment',
         'terms.project': 'Treatment package',
+        'terms.clients': 'Customers',
+        'terms.resources': 'Treatment beds',
+        'terms.appointments': 'Appointments',
       },
   },
   'clinic': {
@@ -4358,6 +4568,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Nhân viên y tế',
         'terms.appointment': 'Lịch khám',
         'terms.project': 'Hồ sơ bệnh án',
+        'terms.clients': 'Bệnh nhân',
+        'terms.resources': 'Phòng khám',
+        'terms.appointments': 'Lịch khám',
       },
       'en': {
         'terms.client': 'Patient',
@@ -4366,6 +4579,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Clinical staff',
         'terms.appointment': 'Appointment',
         'terms.project': 'Patient record',
+        'terms.clients': 'Patients',
+        'terms.resources': 'Treatment rooms',
+        'terms.appointments': 'Appointments',
       },
   },
   'fitness': {
@@ -4376,6 +4592,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Huấn luyện viên',
         'terms.appointment': 'Lịch tập',
         'terms.project': 'Gói tập',
+        'terms.clients': 'Hội viên',
+        'terms.resources': 'Phòng tập',
+        'terms.appointments': 'Lịch tập',
       },
       'en': {
         'terms.client': 'Member',
@@ -4384,6 +4603,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Trainer',
         'terms.appointment': 'Training session',
         'terms.project': 'Membership',
+        'terms.clients': 'Members',
+        'terms.resources': 'Studios',
+        'terms.appointments': 'Training sessions',
       },
   },
   'services': {
@@ -4394,6 +4616,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Nhân viên',
         'terms.appointment': 'Cuộc hẹn',
         'terms.project': 'Dự án',
+        'terms.clients': 'Khách hàng',
+        'terms.resources': 'Nhân sự',
+        'terms.appointments': 'Cuộc hẹn',
       },
       'en': {
         'terms.client': 'Client',
@@ -4402,6 +4627,9 @@ const Map<String, Map<String, Map<String, String>>> kIndustryTerms = {
         'terms.staff': 'Staff',
         'terms.appointment': 'Meeting',
         'terms.project': 'Project',
+        'terms.clients': 'Clients',
+        'terms.resources': 'Team members',
+        'terms.appointments': 'Meetings',
       },
   },
 };
@@ -4858,11 +5086,13 @@ abstract final class T {
   static const String dashboardKpiOpenTables = 'dashboard.kpi.openTables';
   static const String dashboardKpiOrders = 'dashboard.kpi.orders';
   static const String dashboardKpiRevenue = 'dashboard.kpi.revenue';
+  static const String dashboardLoadFailed = 'dashboard.loadFailed';
   static const String dashboardManageFeatures = 'dashboard.manageFeatures';
   static const String dashboardQuickActions = 'dashboard.quickActions';
-  static const String dashboardSampleData = 'dashboard.sampleData';
+  static const String dashboardRefresh = 'dashboard.refresh';
   static const String dashboardTitle = 'dashboard.title';
   static const String dashboardToday = 'dashboard.today';
+  static const String dashboardUpdatedAt = 'dashboard.updatedAt';
   static const String deviceEnrollAction = 'device.enroll.action';
   static const String deviceEnrollBack = 'device.enroll.back';
   static const String deviceEnrollCode = 'device.enroll.code';
@@ -5737,6 +5967,18 @@ abstract final class T {
   static const String ordersItemCountOther = 'orders.itemCount.other';
   static const String ordersItems = 'orders.items';
   static const String ordersLinesMax = 'orders.linesMax';
+  static const String ordersListEmpty = 'orders.list.empty';
+  static const String ordersListEmptyFilter = 'orders.list.emptyFilter';
+  static const String ordersListFiltersActive = 'orders.list.filters.active';
+  static const String ordersListFiltersAll = 'orders.list.filters.all';
+  static const String ordersListFiltersCancelled = 'orders.list.filters.cancelled';
+  static const String ordersListFiltersPaid = 'orders.list.filters.paid';
+  static const String ordersListHint = 'orders.list.hint';
+  static const String ordersListNoTable = 'orders.list.noTable';
+  static const String ordersListPaid = 'orders.list.paid';
+  static const String ordersListSummary = 'orders.list.summary';
+  static const String ordersListTruncated = 'orders.list.truncated';
+  static const String ordersListVoided = 'orders.list.voided';
   static const String ordersNewOrder = 'orders.newOrder';
   static const String ordersNoResults = 'orders.noResults';
   static const String ordersNoteFor = 'orders.noteFor';
@@ -5797,6 +6039,30 @@ abstract final class T {
   static const String ordersVoiceUnsupported = 'orders.voice.unsupported';
   static const String ordersVoidItem = 'orders.voidItem';
   static const String ordersVoidReason = 'orders.voidReason';
+  static const String ordersPageAll = 'ordersPage.all';
+  static const String ordersPageClose = 'ordersPage.close';
+  static const String ordersPageColumnsBy = 'ordersPage.columns.by';
+  static const String ordersPageColumnsCode = 'ordersPage.columns.code';
+  static const String ordersPageColumnsItems = 'ordersPage.columns.items';
+  static const String ordersPageColumnsPaid = 'ordersPage.columns.paid';
+  static const String ordersPageColumnsTable = 'ordersPage.columns.table';
+  static const String ordersPageColumnsTime = 'ordersPage.columns.time';
+  static const String ordersPageColumnsTotal = 'ordersPage.columns.total';
+  static const String ordersPageDay = 'ordersPage.day';
+  static const String ordersPageDetail = 'ordersPage.detail';
+  static const String ordersPageEmpty = 'ordersPage.empty';
+  static const String ordersPageHint = 'ordersPage.hint';
+  static const String ordersPageLoadFailed = 'ordersPage.loadFailed';
+  static const String ordersPageNoTable = 'ordersPage.noTable';
+  static const String ordersPageSource = 'ordersPage.source';
+  static const String ordersPageSourcesPos = 'ordersPage.sources.pos';
+  static const String ordersPageSourcesQr = 'ordersPage.sources.qr';
+  static const String ordersPageSourcesWaiter = 'ordersPage.sources.waiter';
+  static const String ordersPageStatus = 'ordersPage.status';
+  static const String ordersPageSummary = 'ordersPage.summary';
+  static const String ordersPageTitle = 'ordersPage.title';
+  static const String ordersPageTruncated = 'ordersPage.truncated';
+  static const String ordersPageVoided = 'ordersPage.voided';
   static const String ownerOverviewHint = 'ownerOverview.hint';
   static const String ownerOverviewOpenTables = 'ownerOverview.openTables';
   static const String ownerOverviewPaidOrders = 'ownerOverview.paidOrders';
@@ -5989,6 +6255,7 @@ abstract final class T {
   static const String posGuestTotalStopFailed = 'pos.guestTotal.stopFailed';
   static const String posGuestTotalTitle = 'pos.guestTotal.title';
   static const String posGuestTotalUnavailable = 'pos.guestTotal.unavailable';
+  static const String posMore = 'pos.more';
   static const String posNetworkOffline = 'pos.network.offline';
   static const String posNetworkOrderPending = 'pos.network.orderPending';
   static const String posNetworkPending = 'pos.network.pending';
@@ -6017,6 +6284,27 @@ abstract final class T {
   static const String posUndoRemoved = 'pos.undo.removed';
   static const String posUndoUnavailable = 'pos.undo.unavailable';
   static const String posUndoVoidPending = 'pos.undo.voidPending';
+  static const String printersPageAuto = 'printersPage.auto';
+  static const String printersPageColumnsBy = 'printersPage.columns.by';
+  static const String printersPageColumnsKind = 'printersPage.columns.kind';
+  static const String printersPageColumnsOrders = 'printersPage.columns.orders';
+  static const String printersPageColumnsPrinted = 'printersPage.columns.printed';
+  static const String printersPageColumnsTable = 'printersPage.columns.table';
+  static const String printersPageColumnsTime = 'printersPage.columns.time';
+  static const String printersPageCopy = 'printersPage.copy';
+  static const String printersPageEmpty = 'printersPage.empty';
+  static const String printersPageHint = 'printersPage.hint';
+  static const String printersPageHubOffline = 'printersPage.hubOffline';
+  static const String printersPageHubOfflineHint = 'printersPage.hubOfflineHint';
+  static const String printersPageHubOnline = 'printersPage.hubOnline';
+  static const String printersPageNoneWaiting = 'printersPage.noneWaiting';
+  static const String printersPageNotPrinted = 'printersPage.notPrinted';
+  static const String printersPageOpenMenu = 'printersPage.openMenu';
+  static const String printersPagePrintedOn = 'printersPage.printedOn';
+  static const String printersPageSettings = 'printersPage.settings';
+  static const String printersPageStations = 'printersPage.stations';
+  static const String printersPageTitle = 'printersPage.title';
+  static const String printersPageWaiting = 'printersPage.waiting';
   static const String printingAdd = 'printing.add';
   static const String printingBillQueued = 'printing.billQueued';
   static const String printingBillSent = 'printing.billSent';
@@ -6165,6 +6453,21 @@ abstract final class T {
   static const String qrVoiceOptionsHint = 'qr.voice.optionsHint';
   static const String qrVoicePrivacy = 'qr.voice.privacy';
   static const String qrVoiceUnsupported = 'qr.voice.unsupported';
+  static const String qrOrderingPageEmpty = 'qrOrderingPage.empty';
+  static const String qrOrderingPageHint = 'qrOrderingPage.hint';
+  static const String qrOrderingPageManageTables = 'qrOrderingPage.manageTables';
+  static const String qrOrderingPagePending = 'qrOrderingPage.pending';
+  static const String qrOrderingPagePendingHint = 'qrOrderingPage.pendingHint';
+  static const String qrOrderingPagePrintCodes = 'qrOrderingPage.printCodes';
+  static const String qrOrderingPageSettings = 'qrOrderingPage.settings';
+  static const String qrOrderingPageStepsConfirm = 'qrOrderingPage.steps.confirm';
+  static const String qrOrderingPageStepsPay = 'qrOrderingPage.steps.pay';
+  static const String qrOrderingPageStepsPrint = 'qrOrderingPage.steps.print';
+  static const String qrOrderingPageStepsScan = 'qrOrderingPage.steps.scan';
+  static const String qrOrderingPageStepsTitle = 'qrOrderingPage.steps.title';
+  static const String qrOrderingPageTitle = 'qrOrderingPage.title';
+  static const String qrOrderingPageToday = 'qrOrderingPage.today';
+  static const String qrOrderingPageViewOrders = 'qrOrderingPage.viewOrders';
   static const String qrPrintBack = 'qrPrint.back';
   static const String qrPrintCountOne = 'qrPrint.count.one';
   static const String qrPrintCountOther = 'qrPrint.count.other';
@@ -6393,6 +6696,27 @@ abstract final class T {
   static const String shiftsOpen = 'shifts.open';
   static const String shiftsOpeningCash = 'shifts.openingCash';
   static const String shiftsSaveFailed = 'shifts.saveFailed';
+  static const String shiftsPageBalanced = 'shiftsPage.balanced';
+  static const String shiftsPageBlind = 'shiftsPage.blind';
+  static const String shiftsPageColumnsBy = 'shiftsPage.columns.by';
+  static const String shiftsPageColumnsClosed = 'shiftsPage.columns.closed';
+  static const String shiftsPageColumnsCounted = 'shiftsPage.columns.counted';
+  static const String shiftsPageColumnsDifference = 'shiftsPage.columns.difference';
+  static const String shiftsPageColumnsExpected = 'shiftsPage.columns.expected';
+  static const String shiftsPageColumnsOpened = 'shiftsPage.columns.opened';
+  static const String shiftsPageColumnsOpening = 'shiftsPage.columns.opening';
+  static const String shiftsPageColumnsReceipts = 'shiftsPage.columns.receipts';
+  static const String shiftsPageEmpty = 'shiftsPage.empty';
+  static const String shiftsPageFrom = 'shiftsPage.from';
+  static const String shiftsPageHint = 'shiftsPage.hint';
+  static const String shiftsPageInvalidRange = 'shiftsPage.invalidRange';
+  static const String shiftsPageOpenNow = 'shiftsPage.openNow';
+  static const String shiftsPageOver = 'shiftsPage.over';
+  static const String shiftsPageShort = 'shiftsPage.short';
+  static const String shiftsPageStatusClosed = 'shiftsPage.status.closed';
+  static const String shiftsPageStatusOpen = 'shiftsPage.status.open';
+  static const String shiftsPageTitle = 'shiftsPage.title';
+  static const String shiftsPageTo = 'shiftsPage.to';
   static const String staffActionsDisable = 'staff.actions.disable';
   static const String staffActionsEdit = 'staff.actions.edit';
   static const String staffActionsEnable = 'staff.actions.enable';
@@ -6487,9 +6811,12 @@ abstract final class T {
   static const String tablesStatusReserved = 'tables.status.reserved';
   static const String tablesTransfer = 'tables.transfer';
   static const String termsAppointment = 'terms.appointment';
+  static const String termsAppointments = 'terms.appointments';
   static const String termsClient = 'terms.client';
+  static const String termsClients = 'terms.clients';
   static const String termsProject = 'terms.project';
   static const String termsResource = 'terms.resource';
+  static const String termsResources = 'terms.resources';
   static const String termsSite = 'terms.site';
   static const String termsStaff = 'terms.staff';
   static const String treatmentPackagesAppointmentId = 'treatmentPackages.appointmentId';

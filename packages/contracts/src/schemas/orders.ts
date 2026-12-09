@@ -65,6 +65,39 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const ORDER_SOURCES = ['pos', 'waiter', 'qr'] as const;
 export type OrderSource = (typeof ORDER_SOURCES)[number];
 
+/** Newest first; the day is the branch's local day (today when omitted). */
+export const orderListQuerySchema = z.strictObject({
+  day: z.iso.date().optional(),
+  status: z.enum(ORDER_STATUSES).optional(),
+  source: z.enum(ORDER_SOURCES).optional(),
+});
+export type OrderListQuery = z.infer<typeof orderListQuerySchema>;
+export const ORDER_LIST_LIMIT = 200;
+
+export interface OrderSummaryView {
+  readonly id: string;
+  readonly code: string;
+  readonly source: OrderSource;
+  readonly status: OrderStatus;
+  readonly tableName: string | null;
+  /** Lines that were not voided. */
+  readonly itemCount: number;
+  readonly totalVnd: number;
+  readonly paidVnd: number;
+  readonly createdByName: string | null;
+  /** ISO 8601. */
+  readonly createdAt: string;
+  readonly closedAt: string | null;
+}
+
+export interface OrderListView {
+  readonly day: string;
+  readonly timezone: string;
+  /** True when more than {@link ORDER_LIST_LIMIT} orders matched; only the newest are listed. */
+  readonly truncated: boolean;
+  readonly orders: readonly OrderSummaryView[];
+}
+
 export const TABLE_STATUSES = ['available', 'occupied', 'awaiting_payment', 'reserved'] as const;
 export type TableStatus = (typeof TABLE_STATUSES)[number];
 

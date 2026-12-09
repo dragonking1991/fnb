@@ -55,8 +55,7 @@ class _RecallScreenState extends ConsumerState<RecallScreen> {
       after: _after,
     );
     final page = ref.watch(industryListProvider(query));
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return IndustryList(
       children: [
         Text(t('industry.recallHint')),
         Text(t('industry.mobileDateHint')),

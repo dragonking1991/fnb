@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../generated/design_tokens.g.dart';
@@ -34,6 +35,9 @@ extension FnbThemeContext on BuildContext {
 ThemeData buildTheme(Brightness brightness) {
   final p = brightness == Brightness.dark ? FnbPalette.dark : FnbPalette.light;
   final radius = BorderRadius.circular(FnbRadii.md);
+  // Same typography ThemeData uses, so button labels keep the platform font family.
+  final typography = Typography.material2021(platform: defaultTargetPlatform);
+  final label = (brightness == Brightness.dark ? typography.white : typography.black).labelLarge;
   final scheme = ColorScheme(
     brightness: brightness,
     primary: p.primary,
@@ -103,7 +107,7 @@ ThemeData buildTheme(Brightness brightness) {
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, FnbTouchTarget.comfortable),
         shape: RoundedRectangleBorder(borderRadius: radius),
-        textStyle: const TextStyle(fontSize: FnbTypeScale.md, fontWeight: FontWeight.w600),
+        textStyle: label?.copyWith(fontSize: FnbTypeScale.md, fontWeight: FontWeight.w600),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(

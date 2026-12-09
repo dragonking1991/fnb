@@ -43,7 +43,8 @@ hard-coded colors in components.
    server-calculated; guest ordering clearly says “Final price is confirmed by the restaurant”.
 8. Responsive layout: web uses sidebar + top bar; app uses **NavigationRail** on tablets
    and **bottom navigation** on phones; guest QR is mobile-first (bottom sheet, fixed
-   bottom button, safe-area padding).
+   bottom button, safe-area padding). The phone bottom bar holds at most 5 items; with more,
+   it keeps 4 (pinned screens first) plus **More**, which opens the full list.
 9. Tenant-provided text (item names, custom text) may be long: never break the layout.
    **Identifying names** (branch, area, table) must **wrap**
    (`wrap-break-word`), never truncate with “…”; two long names sharing a prefix would

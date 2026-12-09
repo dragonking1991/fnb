@@ -130,13 +130,13 @@ export function DevicesManager({
           {devices.map((device) => (
             <li key={device.id}>
               <Card className="h-full">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex min-w-0 items-center gap-3">
+                <div className="flex flex-col items-start gap-3">
+                  <div className="flex w-full min-w-0 items-center gap-3">
                     <span className="rounded-lg bg-primary-soft p-2 text-on-primary-soft">
                       <Smartphone className="size-5" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="truncate font-semibold">{device.name}</h2>
+                      <h2 className="font-semibold break-words">{device.name}</h2>
                       <p className="text-sm text-fg-muted">{device.branchName}</p>
                     </div>
                   </div>

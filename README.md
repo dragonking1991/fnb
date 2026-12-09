@@ -51,6 +51,7 @@ App: `cd apps/mobile && flutter run --dart-define=API_URL=http://10.0.2.2:4000`
 | [docs/vn/ROLES.md](docs/vn/ROLES.md)                                | Vai trò × thiết bị × quyền                                                                |
 | [docs/vn/MODULES.md](docs/vn/MODULES.md)                            | Bật/tắt module, cấu hình, thêm module mới, tuỳ chỉnh văn bản                              |
 | [docs/vn/INSIGHTS_GRAPH.md](docs/vn/INSIGHTS_GRAPH.md)              | Bản đồ kinh doanh `/insights`: dữ liệu, bảo mật, UX, seed demo, thiết kế platform console |
+| [docs/vn/USER_GUIDE.md](docs/vn/USER_GUIDE.md)                      | Hướng dẫn sử dụng web và app kèm hình chụp, xử lý tình huống                              |
 | [docs/vn/SECURITY.md](docs/vn/SECURITY.md)                          | Mô hình mối đe doạ, biện pháp, checklist production                                       |
 | [docs/vn/DATABASE.md](docs/vn/DATABASE.md)                          | Vai trò DB, RLS, bất biến tiền, mẫu bảng mới                                              |
 | [docs/vn/UX.md](docs/vn/UX.md) · [docs/vn/I18N.md](docs/vn/I18N.md) | Hệ thiết kế, sáng/tối, a11y · đa ngôn ngữ                                                 |

@@ -44,6 +44,7 @@ const DEMOS: readonly Demo[] = [
       { key: 'qr_ordering', enabled: true },
       { key: 'customers', enabled: true },
       { key: 'cashbook', enabled: true },
+      { key: 'momo', enabled: true },
     ],
   },
   {

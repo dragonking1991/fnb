@@ -116,8 +116,9 @@ ID cho kết nối có quyền. Xem trước/đổi ngành cần `settings.manag
 không xoá dữ liệu hay bỏ qua quyền module.
 
 Luồng mới: POS/phục vụ xác nhận QR cần `qr_ordering.confirm` và `order.view` để đọc
-chi tiết. Màn ca và API thu tiền chỉ dùng ca riêng; quyền `shift.view_all` chưa có màn
-lịch sử ca. Thu tiền mặt cần `payment.collect` + `shift.open`; báo cáo web cần
+chi tiết. Màn ca và API thu tiền chỉ dùng ca riêng; web **Ca làm việc** (lịch sử
+ca, đếm mù khi ca còn mở) cần `shift.view_all`; web **Máy in** cần `printer.manage`, **Gọi món QR**
+cần `qr_ordering.manage`. Thu tiền mặt cần `payment.collect` + `shift.open`; báo cáo web cần
 `report.view`, xuất CSV cần thêm `report.export`. Phiếu thu/chi có duyệt vẫn chưa có UI.
 
 ⚠ = quyền nhạy cảm: hành động ghi audit; các thao tác tiền/kho cần **người duyệt khác

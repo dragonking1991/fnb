@@ -489,11 +489,13 @@
       "avgTicket": "Giá trị TB/đơn",
       "openTables": "Bàn đang phục vụ"
     },
-    "sampleData": "Dữ liệu mẫu — kết nối module Báo cáo để xem số liệu thực.",
     "quickActions": "Thao tác nhanh",
     "featuresCard": "Tính năng đang dùng",
     "manageFeatures": "Quản lý tính năng",
-    "customizeTexts": "Tuỳ chỉnh văn bản"
+    "customizeTexts": "Tuỳ chỉnh văn bản",
+    "updatedAt": "Ngày {day} · cập nhật lúc {time} ({timezone})",
+    "refresh": "Làm mới",
+    "loadFailed": "Không tải được số liệu hôm nay. Vui lòng thử lại sau."
   },
   "permissions": {
     "insight": {
@@ -1879,5 +1881,106 @@
     "errors": {
       "stale_version": "Liên kết vừa được người khác thay đổi. Tải lại trang rồi thử lại."
     }
+  },
+  "ordersPage": {
+    "title": "Đơn hàng",
+    "hint": "Tất cả đơn trong ngày đã chọn tại chi nhánh, mới nhất ở trên. Bấm vào đơn để xem món.",
+    "day": "Ngày",
+    "status": "Trạng thái",
+    "source": "Nguồn",
+    "all": "Tất cả",
+    "sources": {
+      "pos": "Thu ngân",
+      "waiter": "Phục vụ",
+      "qr": "Khách quét QR"
+    },
+    "columns": {
+      "code": "Đơn",
+      "time": "Giờ",
+      "table": "Bàn",
+      "items": "Số món",
+      "total": "Tổng",
+      "paid": "Đã trả",
+      "by": "Người tạo"
+    },
+    "summary": "{count} đơn · {total} tổng · {paid} đã trả",
+    "truncated": "Chỉ hiện {limit} đơn mới nhất. Lọc theo trạng thái hoặc nguồn để xem phần còn lại.",
+    "empty": "Không có đơn nào khớp ngày và bộ lọc.",
+    "detail": "Đơn {code}",
+    "close": "Đóng",
+    "voided": "Đã huỷ: {reason}",
+    "noTable": "Mang đi",
+    "loadFailed": "Không tải được danh sách đơn. Vui lòng thử lại sau."
+  },
+  "shiftsPage": {
+    "title": "Ca làm việc",
+    "hint": "Các ca thu ngân mở trong khoảng ngày đã chọn. Tiền dự kiến chỉ hiện sau khi thu ngân đã đếm.",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "invalidRange": "Chọn khoảng tối đa 31 ngày, ngày bắt đầu trước ngày kết thúc.",
+    "status": {
+      "open": "Đang mở",
+      "closed": "Đã đóng"
+    },
+    "columns": {
+      "opened": "Mở lúc",
+      "by": "Thu ngân",
+      "opening": "Tiền đầu ca",
+      "receipts": "Đã thu",
+      "counted": "Đếm được",
+      "expected": "Dự kiến",
+      "difference": "Chênh lệch",
+      "closed": "Đóng lúc"
+    },
+    "blind": "Ẩn đến khi đếm",
+    "balanced": "Khớp",
+    "short": "Thiếu {amount}",
+    "over": "Thừa {amount}",
+    "empty": "Không có ca nào trong khoảng này.",
+    "openNow": "{count} ca đang mở"
+  },
+  "qrOrderingPage": {
+    "title": "Gọi món QR",
+    "hint": "Khách quét mã trên bàn, gọi món bằng điện thoại và nhân viên xác nhận lượt gọi.",
+    "steps": {
+      "title": "Cách hoạt động",
+      "print": "In mỗi bàn một thẻ QR và đặt lên bàn.",
+      "scan": "Khách quét mã, chọn món và gửi đơn.",
+      "confirm": "Nhân viên xác nhận lượt gọi trên app thu ngân hoặc phục vụ; phiếu bếp sẽ được in.",
+      "pay": "Khách gọi tính tiền hoặc chuyển khoản ngay trên trang đó."
+    },
+    "printCodes": "In mã QR",
+    "manageTables": "Quản lý bàn",
+    "pending": "Chờ xác nhận",
+    "today": "Đơn QR hôm nay",
+    "empty": "Hôm nay chưa có đơn QR.",
+    "pendingHint": "Xác nhận các lượt này trên app thu ngân hoặc phục vụ.",
+    "viewOrders": "Xem tất cả đơn",
+    "settings": "Cài đặt gọi món QR"
+  },
+  "printersPage": {
+    "title": "Máy in",
+    "hint": "Máy in kết nối qua một thiết bị trạm in (app thu ngân). Trang này cho biết trạm in có đang hoạt động và những gì đã in trong 24 giờ qua.",
+    "hubOnline": "Trạm in đang hoạt động",
+    "hubOffline": "Không có trạm in nào hoạt động",
+    "hubOfflineHint": "Mở app thu ngân trên thiết bị nối với máy in và bật “Dùng thiết bị này làm trạm in” trong mục Máy in.",
+    "waiting": "{count} phiếu chờ in",
+    "noneWaiting": "Không có phiếu chờ",
+    "columns": {
+      "time": "Giờ",
+      "kind": "Loại phiếu",
+      "orders": "Đơn",
+      "table": "Bàn",
+      "by": "Người yêu cầu",
+      "printed": "Đã in"
+    },
+    "copy": "In lại lần {n}",
+    "auto": "Tự động",
+    "notPrinted": "Chưa in",
+    "printedOn": "{device} · {time}",
+    "empty": "Không có gì được in trong 24 giờ qua.",
+    "stations": "Bếp/quầy bar được chọn theo từng danh mục thực đơn.",
+    "openMenu": "Mở thực đơn",
+    "settings": "Cài đặt in"
   }
 }

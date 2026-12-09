@@ -41,7 +41,8 @@ trong component.
    web khách ghi rõ "Giá cuối cùng do quán xác nhận".
 8. Bố cục thích ứng: web có sidebar + topbar; app dùng **NavigationRail** trên tablet và
    **thanh dưới** trên điện thoại; trang khách QR thiết kế cho điện thoại trước (bottom
-   sheet, nút cố định ở đáy, chừa vùng an toàn).
+   sheet, nút cố định ở đáy, chừa vùng an toàn). Thanh dưới tối đa 5 mục; nhiều hơn thì giữ 4
+   mục (màn hình đã ghim trước) + **Thêm** mở danh sách đầy đủ.
 9. Chữ do quán đặt (tên món, văn bản tuỳ chỉnh) có thể dài: không bao giờ vỡ khung. **Tên dùng
    để nhận ra đối tượng** (chi nhánh, khu vực, bàn) luôn **xuống dòng** (`wrap-break-word`),
    không cắt "…", vì hai tên dài trùng phần đầu sẽ trông giống hệt nhau; chỉ chữ phụ (địa chỉ,

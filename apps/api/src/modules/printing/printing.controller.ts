@@ -5,12 +5,14 @@ import {
   printBillRequestSchema,
   printJobParamsSchema,
   tableParamsSchema,
+  type PrintActivityView,
   type PrintBillRequest,
   type PrintDocumentView,
   type PrintJobEvent,
   type PrintJobRef,
   type PrintRequestedView,
 } from '@fnb/contracts';
+import { sql } from 'kysely';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
 import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
@@ -63,6 +65,66 @@ export class PrintingController {
     private readonly audit: AuditService,
     private readonly realtime: RealtimeService,
   ) {}
+
+  /** What the branch printed in the last day and whether a hub is listening (admin view). */
+  @Get('print-jobs')
+  @RequirePermissions('printer.manage')
+  async activity(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: z.strictObject({ branchId: z.uuid() }) }) params: { branchId: string },
+  ): Promise<PrintActivityView> {
+    const since = new Date(Date.now() - PRINT_LIMITS.pendingWindowMinutes * 60_000);
+    const data = await this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const { rows } = await sql<{
+        id: string;
+        kind: PrintActivityView['jobs'][number]['kind'];
+        copy: number;
+        orderCodes: string[];
+        tableName: string | null;
+        requestedByName: string | null;
+        createdAt: Date;
+        claimedAt: Date | null;
+        claimedDeviceName: string | null;
+      }>`
+        SELECT j.id, j.kind, j.copy,
+               ARRAY(SELECT o.code FROM orders o
+                      WHERE o.tenant_id = j.tenant_id AND o.id = ANY (j.order_ids)
+                      ORDER BY o.created_at) AS "orderCodes",
+               (SELECT t.name FROM orders o
+                  JOIN dining_tables t ON t.tenant_id = o.tenant_id AND t.id = o.table_id
+                 WHERE o.tenant_id = j.tenant_id AND o.id = j.order_ids[1]) AS "tableName",
+               u.display_name AS "requestedByName", j.created_at AS "createdAt",
+               j.claimed_at AS "claimedAt", d.name AS "claimedDeviceName"
+        FROM print_jobs j
+        LEFT JOIN users u ON u.tenant_id = j.tenant_id AND u.id = j.requested_by
+        LEFT JOIN devices d ON d.tenant_id = j.tenant_id AND d.id = j.claimed_device_id
+        WHERE j.branch_id = ${params.branchId}::uuid
+          AND j.created_at > now() - interval '24 hours'
+        ORDER BY j.created_at DESC, j.id DESC
+        LIMIT 100
+      `.execute(trx);
+      const waiting = await trx
+        .selectFrom('print_jobs')
+        .select((eb) => eb.fn.countAll<number>().as('n'))
+        .where('branch_id', '=', params.branchId)
+        .where('claimed_at', 'is', null)
+        .where('created_at', '>', since)
+        .executeTakeFirstOrThrow();
+      return { rows, waiting: Number(waiting.n) };
+    });
+    const hubOnline = await this.realtime.hasMembers(
+      rooms.branchPrintHub(principal.tenantId, params.branchId),
+    );
+    return {
+      hubOnline,
+      waiting: data.waiting,
+      jobs: data.rows.map((row) => ({
+        ...row,
+        createdAt: row.createdAt.toISOString(),
+        claimedAt: row.claimedAt?.toISOString() ?? null,
+      })),
+    };
+  }
 
   /** Jobs no hub has taken yet (a hub asks on start and after reconnecting). */
   @Get('print-jobs/pending')

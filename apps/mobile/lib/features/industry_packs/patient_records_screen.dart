@@ -165,8 +165,7 @@ class _PatientRecordsScreenState extends ConsumerState<PatientRecordsScreen>
     final branch = config.branches.any((b) => b.id == _branch)
         ? _branch!
         : config.branches.first.id;
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return IndustryList(
       children: [
         Text(t('industry.clinicHint')),
         DropdownButtonFormField<String>(

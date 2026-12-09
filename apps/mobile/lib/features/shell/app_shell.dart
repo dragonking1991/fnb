@@ -246,16 +246,74 @@ class _Shell extends ConsumerWidget {
     return Scaffold(
       appBar: bar,
       body: body,
-      bottomNavigationBar: nav.length < 2
-          ? null
-          : NavigationBar(
-              selectedIndex: index,
-              onDestinationSelected: (i) => context.go(nav[i].route),
-              destinations: [
+      bottomNavigationBar: nav.length < 2 ? null : _PhoneBar(config: config, current: current),
+    );
+  }
+}
+
+/// A phone bar holds five destinations at most. With more screens, the first
+/// four (pinned ones first) stay in the bar and "More" lists every screen.
+class _PhoneBar extends ConsumerWidget {
+  const _PhoneBar({required this.config, required this.current});
+
+  static const _slots = 5;
+
+  final AppConfig config;
+  final NavItem current;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(translatorProvider);
+    final nav = config.nav;
+    final pins = config.tenantId != null && config.userId != null
+        ? ref.watch(pinnedNavigationProvider((tenantId: config.tenantId!, userId: config.userId!)))
+        : const <String>[];
+    final overflow = nav.length > _slots;
+    final bar = overflow
+        ? [
+            for (final route in pins) ...nav.where((item) => item.route == route),
+            ...nav.where((item) => !pins.contains(item.route)),
+          ].take(_slots - 1).toList()
+        : nav;
+    final selected = bar.indexOf(current);
+    return NavigationBar(
+      selectedIndex: selected < 0 ? bar.length : selected,
+      onDestinationSelected: (i) {
+        if (i < bar.length) {
+          context.go(bar[i].route);
+          return;
+        }
+        unawaited(
+          showModalBottomSheet<void>(
+            context: context,
+            useSafeArea: true,
+            showDragHandle: true,
+            isScrollControlled: true,
+            builder: (sheetContext) => ListView(
+              shrinkWrap: true,
+              children: [
                 for (final item in nav)
-                  NavigationDestination(icon: Icon(navIcon(item.icon)), label: t(item.labelKey)),
+                  ListTile(
+                    leading: Icon(navIcon(item.icon)),
+                    title: Text(t(item.labelKey)),
+                    selected: item == current,
+                    trailing: item == current ? const Icon(LucideIcons.check) : null,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      context.go(item.route);
+                    },
+                  ),
               ],
             ),
+          ),
+        );
+      },
+      destinations: [
+        for (final item in bar)
+          NavigationDestination(icon: Icon(navIcon(item.icon)), label: t(item.labelKey)),
+        if (overflow)
+          NavigationDestination(icon: const Icon(LucideIcons.ellipsis), label: t(T.posMore)),
+      ],
     );
   }
 }

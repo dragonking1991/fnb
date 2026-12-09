@@ -268,7 +268,10 @@
     "site": "Location",
     "staff": "Staff",
     "appointment": "Appointment",
-    "project": "Project"
+    "project": "Project",
+    "clients": "Customers",
+    "resources": "Resources",
+    "appointments": "Appointments"
   },
   "roles": {
     "owner": "Owner",

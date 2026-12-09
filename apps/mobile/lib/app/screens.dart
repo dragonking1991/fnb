@@ -9,6 +9,7 @@ import '../features/industry_packs/resources_screen.dart';
 import '../features/industry_packs/services_screen.dart';
 import '../features/kitchen/kitchen_screen.dart';
 import '../features/menu/sold_out_screen.dart';
+import '../features/orders/orders_screen.dart';
 import '../features/orders/qr_requests_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/payout_accounts_screen.dart';
@@ -39,6 +40,7 @@ final ScreenRegistry kScreenRegistry = ScreenRegistry({
   '/appointments': (_) => const AppointmentsScreen(),
   '/customers': (_) => const CustomersScreen(),
   '/tables': (_) => const TablesScreen(),
+  '/orders': (_) => const OrdersScreen(),
   '/qr-requests': (_) => const QrRequestsScreen(),
   '/shift': (_) => const ShiftScreen(),
   '/kitchen': (_) => const KitchenScreen(),

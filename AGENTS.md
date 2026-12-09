@@ -13,6 +13,7 @@ originals; `docs/en` mirrors them with the same file names — **update both tog
 | Modules, presets, customization         | [docs/vn/MODULES.md](docs/vn/MODULES.md)                     |
 | Roles × permissions                     | [docs/vn/ROLES.md](docs/vn/ROLES.md)                         |
 | Business map `/insights` (graph report) | [docs/vn/INSIGHTS_GRAPH.md](docs/vn/INSIGHTS_GRAPH.md)       |
+| User guide with screenshots             | [docs/vn/USER_GUIDE.md](docs/vn/USER_GUIDE.md)               |
 | Security, database, UX, i18n            | `docs/vn/{SECURITY,DATABASE,UX,I18N}.md`                     |
 | Known limitations (keep current)        | [docs/vn/KNOWN_LIMITATIONS.md](docs/vn/KNOWN_LIMITATIONS.md) |
 | Infrastructure to run the app           | [docs/vn/INFRASTRUCTURE.md](docs/vn/INFRASTRUCTURE.md)       |

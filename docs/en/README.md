@@ -12,6 +12,7 @@ English versions of the project documentation. The Vietnamese originals remain i
 | [Roles](ROLES.md)                         | Roles, app surfaces, permission matrix                                    |
 | [Modules](MODULES.md)                     | Module toggles, settings, adding modules, tenant text                     |
 | [Business map](INSIGHTS_GRAPH.md)         | `/insights` graph: data, security, UX, demo seed, platform console design |
+| [User guide](USER_GUIDE.md)               | Web and app how-to with screenshots, troubleshooting                      |
 | [Security](SECURITY.md)                   | Threat model, mitigations, production checklist, review results           |
 | [Database](DATABASE.md)                   | Roles, RLS, money invariants, adding tables                               |
 | [UX/UI](UX.md)                            | Design system, themes, accessibility, presentation rules                  |

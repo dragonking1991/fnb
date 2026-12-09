@@ -124,8 +124,7 @@ class _ResourcesScreenState extends ConsumerState<ResourcesScreen> {
         ? _branch!
         : config.branches.first.id;
     final page = ref.watch(managedResourcesProvider(branch));
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return IndustryList(
       children: [
         Text(t('industry.recurringHint')),
         Text(t('industry.mobileDateHint')),

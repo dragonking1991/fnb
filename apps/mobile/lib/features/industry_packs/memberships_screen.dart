@@ -119,8 +119,7 @@ class _MembershipsScreenState extends ConsumerState<MembershipsScreen> {
         ? _branch!
         : config.branches.first.id;
     final page = ref.watch(membershipsProvider((branch: branch, after: _after)));
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return IndustryList(
       children: [
         Text(t('industry.membershipHint')),
         DropdownButtonFormField<String>(

@@ -65,7 +65,7 @@ describe('module catalog invariants', () => {
       for (const n of m.nav) {
         expect(n.route.startsWith('/')).toBe(true);
         expect(n.labelKey).toMatch(
-          /^(?:(?:[a-z][A-Za-z0-9]*\.)?nav\.|terms\.(?:client|appointment|resource)$)/,
+          /^(?:(?:[a-z][A-Za-z0-9]*\.)?nav\.|terms\.(?:client|appointment|resource)s$)/,
         );
         const id = `${n.surface}:${n.route}`;
         expect(seen.has(id), `duplicate nav ${id}`).toBe(false);

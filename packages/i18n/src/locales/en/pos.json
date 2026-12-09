@@ -43,6 +43,7 @@
       "pin": "Pin this screen",
       "unpin": "Unpin this screen"
     },
+    "more": "More",
     "printHubActive": "Print hub active",
     "noAccess": "Your account has no access to this mode yet.",
     "chooseSurface": "What will this device be used for?",
@@ -92,6 +93,22 @@
     "voidReason": "Void reason",
     "requiresApproval": "Requires manager approval",
     "empty": "No items yet. Pick something from the menu.",
+    "list": {
+      "filters": {
+        "active": "In progress",
+        "paid": "Paid",
+        "cancelled": "Cancelled",
+        "all": "All"
+      },
+      "hint": "Today's orders at this branch. Tap an order to see its items.",
+      "summary": "{count} orders · collected {paid}",
+      "empty": "No orders yet today.",
+      "emptyFilter": "No orders match this filter.",
+      "truncated": "Showing the newest {limit} orders. The admin web lists everything.",
+      "noTable": "No table",
+      "paid": "Paid {amount}",
+      "voided": "Voided"
+    },
     "status": {
       "open": "Open",
       "pending_confirmation": "Waiting for confirmation",

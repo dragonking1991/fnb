@@ -38,7 +38,9 @@ export default async function QuotePage({ params }: { params: Promise<{ token: s
     );
   return (
     <I18nProvider locale={locale} messages={messages}>
-      <PreferenceBar theme={theme} />
+      <div className="mx-auto flex max-w-2xl justify-end px-5 pt-4">
+        <PreferenceBar theme={theme} />
+      </div>
       <QuoteApp token={token} quote={quote} locale={locale} />
     </I18nProvider>
   );

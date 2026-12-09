@@ -43,6 +43,7 @@
       "pin": "Ghim màn hình này",
       "unpin": "Bỏ ghim màn hình này"
     },
+    "more": "Thêm",
     "printHubActive": "Trạm in đang hoạt động",
     "noAccess": "Tài khoản của bạn chưa được cấp quyền cho chế độ này.",
     "chooseSurface": "Thiết bị này dùng để làm gì?",
@@ -92,6 +93,22 @@
     "voidReason": "Lý do huỷ",
     "requiresApproval": "Cần quản lý duyệt",
     "empty": "Chưa có món nào. Chọn món từ thực đơn.",
+    "list": {
+      "filters": {
+        "active": "Đang phục vụ",
+        "paid": "Đã thanh toán",
+        "cancelled": "Đã huỷ",
+        "all": "Tất cả"
+      },
+      "hint": "Đơn hôm nay tại chi nhánh này. Chạm vào đơn để xem món.",
+      "summary": "{count} đơn · đã thu {paid}",
+      "empty": "Hôm nay chưa có đơn nào.",
+      "emptyFilter": "Không có đơn nào khớp bộ lọc.",
+      "truncated": "Đang hiện {limit} đơn mới nhất. Xem đầy đủ trên web quản trị.",
+      "noTable": "Không có bàn",
+      "paid": "Đã thu {amount}",
+      "voided": "Đã huỷ món"
+    },
     "status": {
       "open": "Đang mở",
       "pending_confirmation": "Chờ xác nhận",

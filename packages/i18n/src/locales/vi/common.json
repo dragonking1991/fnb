@@ -268,7 +268,10 @@
     "site": "Cơ sở",
     "staff": "Nhân viên",
     "appointment": "Lịch hẹn",
-    "project": "Dự án"
+    "project": "Dự án",
+    "clients": "Khách hàng",
+    "resources": "Tài nguyên",
+    "appointments": "Lịch hẹn"
   },
   "roles": {
     "owner": "Chủ quán",

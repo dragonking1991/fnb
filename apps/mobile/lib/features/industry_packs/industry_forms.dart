@@ -6,9 +6,26 @@ import '../../core/auth/session.dart';
 import '../../core/config/app_config.dart';
 import '../../core/network/api_problem.dart';
 import '../../core/text/plain_text.dart';
+import '../../generated/design_tokens.g.dart';
 import '../../generated/i18n.g.dart';
 import '../customers/customers.dart';
 import '../orders/order_cart.dart';
+
+/// The scrolling page of an industry screen: hint, filters, actions and cards
+/// with a steady gap, so a field's floating label never touches the text above.
+class IndustryList extends StatelessWidget {
+  const IndustryList({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => ListView.separated(
+    padding: const EdgeInsets.all(FnbSpacing.s4),
+    itemCount: children.length,
+    itemBuilder: (_, index) => children[index],
+    separatorBuilder: (_, _) => const SizedBox(height: FnbSpacing.s3),
+  );
+}
 
 enum IndustryInputType { text, date, time, weekdays }
 

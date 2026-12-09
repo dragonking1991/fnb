@@ -28,3 +28,28 @@ export interface CashPaymentView {
   readonly amountVnd: number;
   readonly changeVnd: number;
 }
+
+/** Shifts opened between from and to (branch local days, at most 31 days). */
+export const shiftListQuerySchema = z
+  .strictObject({ from: z.iso.date(), to: z.iso.date() })
+  .refine(
+    (q) => q.from <= q.to && Date.parse(q.to) - Date.parse(q.from) <= 30 * 86_400_000,
+    'range',
+  );
+export type ShiftListQuery = z.infer<typeof shiftListQuerySchema>;
+
+export interface ShiftSummaryView {
+  readonly id: string;
+  readonly status: 'open' | 'closed';
+  readonly openedByName: string;
+  readonly openedAt: string;
+  readonly openingCashVnd: number;
+  readonly closedByName: string | null;
+  readonly closedAt: string | null;
+  readonly countedCashVnd: number | null;
+  /** Null while the shift is open (blind count). */
+  readonly expectedCashVnd: number | null;
+  /** counted − expected once closed. */
+  readonly differenceVnd: number | null;
+  readonly paymentsVnd: number;
+}

@@ -430,6 +430,6 @@ class _ServicesScreenState extends ConsumerState<ServicesScreen> {
         ),
       );
     }
-    return ListView(padding: const EdgeInsets.all(16), children: children);
+    return IndustryList(children: children);
   }
 }

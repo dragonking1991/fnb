@@ -130,7 +130,8 @@ and does not delete data or bypass module permissions.
 
 New flows: POS/waiter QR review requires `qr_ordering.confirm` and `order.view` for
 details. Shift screens and cash collection operate on the user's own shift;
-`shift.view_all` does not yet have a shift-history screen. Cash collection requires
+the web **Shifts** history (blind count while a shift is open) needs `shift.view_all`; web
+**Printers** needs `printer.manage` and **QR ordering** needs `qr_ordering.manage`. Cash collection requires
 `payment.collect` + `shift.open`; web reports require `report.view`, and CSV also needs
 `report.export`. Approved cash vouchers do not yet have a UI.
 

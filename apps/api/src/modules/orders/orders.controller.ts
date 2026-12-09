@@ -1,15 +1,21 @@
-import { Body, Controller, Get, Headers, HttpCode, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import {
   branchParamsSchema,
   createOrderRequestSchema,
   confirmQrOrderRequestSchema,
   idempotencyKeySchema,
+  ORDER_LIST_LIMIT,
+  orderListQuerySchema,
   type CreateOrderRequest,
   type KitchenTicketView,
+  type OrderListQuery,
+  type OrderListView,
+  type OrderSummaryView,
   type OrderView,
   type PendingQrOrderView,
   type PrintJobEvent,
 } from '@fnb/contracts';
+import { sql } from 'kysely';
 import { z } from 'zod';
 import { ApiError } from '../../common/http/api-error.js';
 import { Client, CurrentPrincipal } from '../../common/http/request.decorators.js';
@@ -124,6 +130,59 @@ export class OrdersController {
       announcePrintJob(this.realtime, principal.tenantId, print);
     }
     return order;
+  }
+
+  /** The branch's orders of one local day, newest first. */
+  @Get()
+  @RequirePermissions('order.view')
+  list(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: branchParamsSchema }) params: { branchId: string },
+    @Query({ schema: orderListQuerySchema }) query: OrderListQuery,
+  ): Promise<OrderListView> {
+    return this.db.withTenant(contextOf(principal, params.branchId), async (trx) => {
+      const { rows: scope } = await sql<{ day: string; timezone: string }>`
+        SELECT to_char(COALESCE(${query.day ?? null}::date, (now() AT TIME ZONE timezone)::date),
+                       'YYYY-MM-DD') AS day, timezone
+        FROM branches WHERE id = ${params.branchId}::uuid
+      `.execute(trx);
+      const branch = scope[0];
+      if (!branch) throw ApiError.notFound();
+      const { rows } = await sql<
+        Omit<OrderSummaryView, 'createdAt' | 'closedAt'> & {
+          createdAt: Date;
+          closedAt: Date | null;
+        }
+      >`
+        SELECT o.id, o.code, o.source, o.status, t.name AS "tableName",
+               (SELECT count(*)::int FROM order_items i
+                 WHERE i.tenant_id = o.tenant_id AND i.order_id = o.id
+                   AND i.kitchen_status <> 'voided') AS "itemCount",
+               o.total_vnd AS "totalVnd", o.paid_vnd AS "paidVnd",
+               u.display_name AS "createdByName",
+               o.created_at AS "createdAt", o.closed_at AS "closedAt"
+        FROM orders o
+        LEFT JOIN dining_tables t ON t.tenant_id = o.tenant_id AND t.id = o.table_id
+        LEFT JOIN users u ON u.tenant_id = o.tenant_id AND u.id = o.created_by
+        WHERE o.branch_id = ${params.branchId}::uuid
+          AND o.created_at >= (${branch.day}::date::timestamp AT TIME ZONE ${branch.timezone})
+          AND o.created_at < ((${branch.day}::date + 1)::timestamp AT TIME ZONE ${branch.timezone})
+          AND (${query.status ?? null}::text IS NULL OR o.status::text = ${query.status ?? null})
+          AND (${query.source ?? null}::text IS NULL OR o.source = ${query.source ?? null})
+        ORDER BY o.created_at DESC, o.id DESC
+        LIMIT ${ORDER_LIST_LIMIT + 1}
+      `.execute(trx);
+      return {
+        day: branch.day,
+        timezone: branch.timezone,
+        truncated: rows.length > ORDER_LIST_LIMIT,
+        orders: rows.slice(0, ORDER_LIST_LIMIT).map((row) => ({
+          ...row,
+          createdAt: row.createdAt.toISOString(),
+          closedAt: row.closedAt?.toISOString() ?? null,
+        })),
+      };
+    });
   }
 
   @Get('pending-qr')
