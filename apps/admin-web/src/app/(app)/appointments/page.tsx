@@ -10,6 +10,8 @@ import { ApiProblem, apiFetch } from '@/lib/api';
 import { getAppConfig, getI18n } from '@/lib/server-context';
 import { schedulingApiQuery } from '@/lib/shared-scheduling';
 import { AppointmentsManager, type CustomerChoice } from './appointments-manager';
+import { IndustryForm } from '@/components/industry-form';
+import { Card } from '@/components/ui';
 
 export default async function AppointmentsPage({
   searchParams,
@@ -23,6 +25,7 @@ export default async function AppointmentsPage({
   }>;
 }) {
   const config = await getAppConfig();
+  const { t } = await getI18n();
   if (
     !config.modules.some((m) => m.key === 'appointments') ||
     !config.permissions.includes('appointment.view')
@@ -84,23 +87,60 @@ export default async function AppointmentsPage({
     throw error;
   }
   return (
-    <AppointmentsManager
-      key={`${current.id}:${startsAt}:${endsAt}:${params.after ?? ''}:${params.resourceId ?? ''}`}
-      data={data}
-      resources={resources.resources}
-      timezone={query.success ? data.timezone : resources.timezone}
-      branchId={current.id}
-      branches={config.branches}
-      startsAt={startsAt}
-      endsAt={endsAt}
-      resourceFilter={query.success ? (query.data.resourceId ?? '') : ''}
-      invalidRange={!query.success}
-      customers={customers}
-      choices={choices}
-      canEdit={config.permissions.includes('appointment.edit')}
-      canBook={
-        config.permissions.includes('appointment.edit') && canReadCustomers && canReadResources
-      }
-    />
+    <>
+      <AppointmentsManager
+        key={`${current.id}:${startsAt}:${endsAt}:${params.after ?? ''}:${params.resourceId ?? ''}`}
+        data={data}
+        resources={resources.resources}
+        timezone={query.success ? data.timezone : resources.timezone}
+        branchId={current.id}
+        branches={config.branches}
+        startsAt={startsAt}
+        endsAt={endsAt}
+        resourceFilter={query.success ? (query.data.resourceId ?? '') : ''}
+        invalidRange={!query.success}
+        customers={customers}
+        choices={choices}
+        canEdit={config.permissions.includes('appointment.edit')}
+        canUsePackages={config.permissions.includes('treatment_package.view')}
+        canUseMemberships={config.permissions.includes('membership.view')}
+        canBook={
+          config.permissions.includes('appointment.edit') && canReadCustomers && canReadResources
+        }
+      />
+      {config.permissions.includes('appointment.edit') && canReadCustomers && canReadResources ? (
+        <Card>
+          <p>{t('industry.seriesHint')}</p>
+          <IndustryForm
+            operation="appointments"
+            branchId={current.id}
+            customer
+            fields={[
+              {
+                name: 'resourceId',
+                label: 'terms.resource',
+                options: resources.resources
+                  .filter((r) => r.isActive)
+                  .map((r) => ({ value: r.id, label: r.name, literal: true })),
+              },
+              { name: 'from', label: 'industry.from', type: 'date' },
+              { name: 'to', label: 'industry.to', type: 'date' },
+              { name: 'startTime', label: 'industry.startTime', type: 'time' },
+              { name: 'endTime', label: 'industry.endTime', type: 'time' },
+              {
+                name: 'weekdays',
+                label: 'industry.weekdays',
+                multiple: true,
+                options: Array.from({ length: 7 }, (_, day) => ({
+                  value: String(day),
+                  label: `industry.weekday${day}`,
+                })),
+              },
+            ]}
+            button="industry.bookSeries"
+          />
+        </Card>
+      ) : null}
+    </>
   );
 }

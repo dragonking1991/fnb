@@ -15,15 +15,14 @@ describe('industry change preview', () => {
     expect(preview.terminologyChanges).toEqual([]);
   });
 
-  it('shows planned terminology without claiming missing workflows are available', () => {
+  it('previews shipped clinical modules without overwriting custom terminology', () => {
     const enabled = resolveEnabledModules('core', []);
     const preview = industryPreview('fnb', 'clinic', 'core', '1', enabled, {
       en: { 'terms.client': 'My clients' },
     });
-    expect(preview.available).toBe(false);
-    expect(preview.enabledModules).toEqual([...enabled]);
-    expect(preview.modulesToEnable).toEqual([]);
-    expect(preview.modulesToDisable).toEqual([]);
+    expect(preview.available).toBe(true);
+    expect(preview.modulesToEnable).toContain('patient_records');
+    expect(preview.modulesToDisable).toContain('tables');
     expect(preview.terminologyChanges).not.toContainEqual(
       expect.objectContaining({ locale: 'en', key: 'terms.client' }),
     );

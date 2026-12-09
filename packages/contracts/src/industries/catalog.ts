@@ -3,6 +3,7 @@ import { MODULE_CATALOG } from '../modules/catalog.js';
 import type { ModuleKey } from '../modules/keys.js';
 import { LOCALES, type Locale, type Plan } from '../surfaces.js';
 import { resolveEnabledModules } from '../modules/resolve.js';
+import type { NavItem } from '../modules/resolve.js';
 
 export const INDUSTRY_KEYS = ['fnb', 'spa', 'clinic', 'fitness', 'services'] as const;
 export type IndustryKey = (typeof INDUSTRY_KEYS)[number];
@@ -29,12 +30,56 @@ export interface IndustryDefinition {
   /** Feature modules that are planned but not yet part of MODULE_KEYS. */
   readonly plannedModules: readonly string[];
   readonly terminology: Readonly<Record<Locale, IndustryTerms>>;
+  readonly hiddenNavigationModules?: readonly ModuleKey[];
+  readonly hiddenNavigationRoutes?: readonly string[];
 }
 
 const terms = (vi: IndustryTerms, en: IndustryTerms): Readonly<Record<Locale, IndustryTerms>> => ({
   vi,
   en,
 });
+
+const SHARED_DEFAULTS: Partial<Record<ModuleKey, boolean>> = {
+  customers: true,
+  appointments: true,
+  cashbook: true,
+  reminders: true,
+  online_booking: true,
+  tables: false,
+  kitchen: false,
+  printing: false,
+  shifts: false,
+  reports: false,
+  inventory: false,
+  qr_ordering: false,
+  voice_ordering: false,
+  treatment_packages: false,
+  memberships: false,
+  trainer_shifts: false,
+  patient_records: false,
+  recall: false,
+  quotes: false,
+  project_milestones: false,
+  installment_billing: false,
+};
+const NEUTRAL_NAVIGATION = {
+  hiddenNavigationModules: ['menu', 'orders'] as const,
+  hiddenNavigationRoutes: ['/dashboard'],
+};
+
+/** Presets change presentation, never access rules or stored business data. */
+export function industryNavigation(
+  industry: IndustryDefinition,
+  nav: readonly NavItem[],
+  toggles: ReadonlyMap<ModuleKey, boolean>,
+): NavItem[] {
+  return nav.filter(
+    (entry) =>
+      !industry.hiddenNavigationRoutes?.includes(entry.route) &&
+      (!industry.hiddenNavigationModules?.includes(entry.moduleKey) ||
+        toggles.get(entry.moduleKey) === true),
+  );
+}
 
 export const INDUSTRY_CATALOG: readonly IndustryDefinition[] = [
   {
@@ -68,18 +113,12 @@ export const INDUSTRY_CATALOG: readonly IndustryDefinition[] = [
   },
   {
     key: 'spa',
-    availability: 'planned',
+    availability: 'available',
+    ...NEUTRAL_NAVIGATION,
     name: { vi: 'Spa / Thẩm mỹ', en: 'Spa / Beauty' },
     description: { vi: 'Lịch hẹn và liệu trình.', en: 'Appointments and treatment packages.' },
-    moduleDefaults: {},
-    plannedModules: [
-      'customers',
-      'appointments',
-      'cashbook',
-      'reminders',
-      'messaging',
-      'treatment_packages',
-    ],
+    moduleDefaults: { ...SHARED_DEFAULTS, treatment_packages: true },
+    plannedModules: [],
     terminology: terms(
       {
         'terms.client': 'Khách',
@@ -101,22 +140,15 @@ export const INDUSTRY_CATALOG: readonly IndustryDefinition[] = [
   },
   {
     key: 'clinic',
-    availability: 'planned',
+    availability: 'available',
+    ...NEUTRAL_NAVIGATION,
     name: { vi: 'Phòng khám / Nha khoa', en: 'Clinic / Dental' },
     description: {
       vi: 'Lịch khám, hồ sơ bệnh nhân và tái khám.',
       en: 'Appointments, patient records and follow-up.',
     },
-    moduleDefaults: {},
-    plannedModules: [
-      'customers',
-      'appointments',
-      'cashbook',
-      'reminders',
-      'messaging',
-      'patient_records',
-      'recall',
-    ],
+    moduleDefaults: { ...SHARED_DEFAULTS, patient_records: true, recall: true },
+    plannedModules: [],
     terminology: terms(
       {
         'terms.client': 'Bệnh nhân',
@@ -138,22 +170,15 @@ export const INDUSTRY_CATALOG: readonly IndustryDefinition[] = [
   },
   {
     key: 'fitness',
-    availability: 'planned',
+    availability: 'available',
+    ...NEUTRAL_NAVIGATION,
     name: { vi: 'PT / Yoga / Pilates', en: 'PT / Yoga / Pilates' },
     description: {
       vi: 'Lịch tập, ca huấn luyện viên và gói tập.',
       en: 'Sessions, trainer shifts and memberships.',
     },
-    moduleDefaults: {},
-    plannedModules: [
-      'customers',
-      'appointments',
-      'cashbook',
-      'reminders',
-      'messaging',
-      'trainer_shifts',
-      'memberships',
-    ],
+    moduleDefaults: { ...SHARED_DEFAULTS, trainer_shifts: true, memberships: true },
+    plannedModules: [],
     terminology: terms(
       {
         'terms.client': 'Hội viên',
@@ -175,22 +200,20 @@ export const INDUSTRY_CATALOG: readonly IndustryDefinition[] = [
   },
   {
     key: 'services',
-    availability: 'planned',
+    availability: 'available',
+    ...NEUTRAL_NAVIGATION,
     name: { vi: 'Nội thất / Sửa chữa / Agency', en: 'Interior / Repair / Agency' },
     description: {
       vi: 'Báo giá, tiến độ và thu tiền theo đợt.',
       en: 'Quotes, project milestones and installments.',
     },
-    moduleDefaults: {},
-    plannedModules: [
-      'customers',
-      'cashbook',
-      'reminders',
-      'messaging',
-      'quotes',
-      'project_milestones',
-      'installment_billing',
-    ],
+    moduleDefaults: {
+      ...SHARED_DEFAULTS,
+      quotes: true,
+      project_milestones: true,
+      installment_billing: true,
+    },
+    plannedModules: [],
     terminology: terms(
       {
         'terms.client': 'Khách hàng',

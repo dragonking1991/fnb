@@ -70,19 +70,20 @@ const _resources = {
   ],
 };
 
-AppConfig _config({Set<String>? permissions, bool enabled = true}) => AppConfig(
-  industryKey: 'spa',
-  tenantName: 'Demo',
-  userDisplayName: 'Staff',
-  roles: const [],
-  branches: const [Branch(id: _branch, name: 'Main')],
-  nav: const [],
-  permissions:
-      permissions ?? {'appointment.view', 'appointment.edit', 'customer.view', 'resource.view'},
-  modules: {'customers', if (enabled) 'appointments'},
-  textOverrides: const {},
-  configVersion: '1',
-);
+AppConfig _config({Set<String>? permissions, bool enabled = true, bool packages = false}) =>
+    AppConfig(
+      industryKey: 'spa',
+      tenantName: 'Demo',
+      userDisplayName: 'Staff',
+      roles: const [],
+      branches: const [Branch(id: _branch, name: 'Main')],
+      nav: const [],
+      permissions:
+          permissions ?? {'appointment.view', 'appointment.edit', 'customer.view', 'resource.view'},
+      modules: {'customers', if (enabled) 'appointments', if (packages) 'treatment_packages'},
+      textOverrides: const {},
+      configVersion: '1',
+    );
 
 /// Default handler serves one day of appointments, the resource and customer.
 Future<http.Response> _serve(http.Request request, List<Map<String, Object?>> rows) async {
@@ -136,6 +137,62 @@ Future<void> _mount(
 }
 
 void main() {
+  testWidgets('check-in chooses a package and excludes exhausted packages', (tester) async {
+    final writes = <http.Request>[];
+    await _mount(
+      tester,
+      config: _config(
+        packages: true,
+        permissions: {
+          'appointment.view',
+          'appointment.edit',
+          'customer.view',
+          'resource.view',
+          'treatment_package.view',
+        },
+      ),
+      (request) async {
+        if (request.url.path.endsWith('/treatment-packages')) {
+          return _json({
+            'packages': [
+              {
+                'id': _late,
+                'name': 'Facial course',
+                'sessions': 5,
+                'sessionsRemaining': 4,
+                'status': 'active',
+              },
+              {
+                'id': _resource,
+                'name': 'Used course',
+                'sessions': 5,
+                'sessionsRemaining': 0,
+                'status': 'exhausted',
+              },
+            ],
+            'nextCursor': null,
+          });
+        }
+        if (request.method == 'POST') {
+          writes.add(request);
+          return _json(_appointment(_early, 9, status: 'checked_in', v: 2));
+        }
+        return _serve(request, [_appointment(_early, 9)]);
+      },
+    );
+    await tester.tap(find.text('Lan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Checked in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Used course'), findsNothing);
+    await tester.tap(find.text('Facial course'));
+    await tester.pumpAndSettle();
+    expect(jsonDecode(writes.single.body), {
+      'version': 1,
+      'status': 'checked_in',
+      'treatmentPackageId': _late,
+    });
+  });
   testWidgets('lists the local day sorted by start time and moves between days', (tester) async {
     final requests = <http.Request>[];
     await _mount(tester, (request) {

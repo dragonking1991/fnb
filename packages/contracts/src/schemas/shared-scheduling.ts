@@ -102,6 +102,35 @@ export const availabilityRequestSchema = z
     );
   }, 'overlapping_windows');
 export type AvailabilityRequest = z.infer<typeof availabilityRequestSchema>;
+const recurrenceSchema = z
+  .strictObject({
+    version: z.int().positive().optional(),
+    from: z.iso.date(),
+    to: z.iso.date(),
+    weekdays: z
+      .array(z.int().min(0).max(6))
+      .min(1)
+      .max(7)
+      .refine((days) => new Set(days).size === days.length, 'duplicate_weekdays'),
+    startTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+    endTime: z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/),
+  })
+  .refine(
+    (value) =>
+      value.endTime > value.startTime &&
+      Date.parse(value.to) >= Date.parse(value.from) &&
+      Date.parse(value.to) - Date.parse(value.from) <= 90 * 86400_000,
+    'invalid_recurring_range',
+  );
+export const recurringAvailabilitySchema = recurrenceSchema.safeExtend({
+  version: z.int().positive(),
+});
+export type RecurringAvailability = z.infer<typeof recurringAvailabilitySchema>;
+export const recurringAppointmentsSchema = recurrenceSchema.safeExtend({
+  customerId: uuidSchema,
+  resourceId: uuidSchema,
+});
+export type RecurringAppointments = z.infer<typeof recurringAppointmentsSchema>;
 export interface ResourceAvailability {
   readonly resource: ResourceView;
   readonly timezone: string;
@@ -125,10 +154,21 @@ export const appointmentMoveSchema = appointmentRequestSchema.safeExtend({
   version: z.int().positive(),
 });
 export type AppointmentMove = z.infer<typeof appointmentMoveSchema>;
-export const appointmentStatusSchema = z.strictObject({
-  version: z.int().positive(),
-  status: z.enum(['checked_in', 'completed', 'cancelled', 'no_show']),
-});
+export const appointmentStatusSchema = z
+  .strictObject({
+    version: z.int().positive(),
+    status: z.enum(['checked_in', 'completed', 'cancelled', 'no_show']),
+    treatmentPackageId: uuidSchema.optional(),
+    membershipId: uuidSchema.optional(),
+  })
+  .refine(
+    (value) =>
+      (value.treatmentPackageId === undefined && value.membershipId === undefined) ||
+      (value.status === 'checked_in' && !(value.treatmentPackageId && value.membershipId)),
+    {
+      message: 'treatment_package_only_on_checkin',
+    },
+  );
 export type AppointmentStatusRequest = z.infer<typeof appointmentStatusSchema>;
 export type AppointmentStatus = 'booked' | AppointmentStatusRequest['status'];
 export interface AppointmentView extends AppointmentRequest {
@@ -137,6 +177,8 @@ export interface AppointmentView extends AppointmentRequest {
   readonly status: AppointmentStatus;
   /** `online` when the customer booked through the public booking page. */
   readonly source: 'staff' | 'online';
+  readonly treatmentPackageId: string | null;
+  readonly membershipId: string | null;
   readonly version: number;
 }
 export const appointmentListQuerySchema = z

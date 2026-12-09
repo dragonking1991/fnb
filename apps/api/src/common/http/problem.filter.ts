@@ -20,6 +20,7 @@ interface Mapped {
 
 const PG_CODES: Record<string, Mapped> = {
   '23505': { status: 409, code: 'conflict' }, // unique_violation
+  '23P01': { status: 409, code: 'conflict' }, // overlapping freeze/scheduling windows
   '23503': { status: 422, code: 'validation_failed', detail: 'Referenced record does not exist' },
   '23514': { status: 422, code: 'validation_failed' }, // check_violation
   '23502': { status: 422, code: 'validation_failed' }, // not_null_violation

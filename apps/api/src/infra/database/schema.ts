@@ -598,7 +598,45 @@ export interface AppointmentsTable {
   version: Generated<number>;
   created_by: string | null;
   source: Generated<'staff' | 'online'>;
+  treatment_package_id: Generated<string | null>;
+  membership_id: Generated<string | null>;
   created_at: CreatedAt;
+}
+
+export interface TreatmentPackagesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  customer_id: string;
+  name: string;
+  sessions_total: number;
+  sessions_remaining: number;
+  price_vnd: number;
+  expires_on: ColumnType<Date | null, string | null, never>;
+  idempotency_key: string;
+  created_by: string;
+  created_at: CreatedAt;
+}
+
+export interface TreatmentPackageUsesTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  package_id: string;
+  appointment_id: string;
+  consumed_at: CreatedAt;
+}
+
+export interface TreatmentPackageRefundsTable {
+  id: Generated<string>;
+  tenant_id: string;
+  branch_id: string;
+  use_id: string;
+  reason: string;
+  requested_by: string;
+  status: Generated<'pending' | 'approved' | 'rejected'>;
+  decided_by: Generated<string | null>;
+  decided_at: Generated<Date | null>;
 }
 
 export interface BookingLinksTable {
@@ -612,10 +650,137 @@ export interface BookingLinksTable {
 }
 
 export interface DB {
+  quotes: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    customer_id: string;
+    title: string;
+    version: Generated<number>;
+    offered_version: Generated<number | null>;
+    accepted_version: Generated<number | null>;
+    expires_at: Generated<Date | null>;
+    token_hash: Generated<Buffer | null>;
+    created_by: string;
+    created_at: CreatedAt;
+  };
+  quote_revisions: {
+    tenant_id: string;
+    branch_id: string;
+    quote_id: string;
+    version: number;
+    title: string;
+    items: ColumnType<import('@fnb/contracts').QuoteView['items'], string, never>;
+    total_vnd: number;
+    created_by: string;
+    created_at: CreatedAt;
+  };
+  project_milestones: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    quote_id: string;
+    name: string;
+    due_on: ColumnType<Date, string, never>;
+    done: Generated<boolean>;
+    version: Generated<number>;
+    created_by: string;
+    created_at: CreatedAt;
+  };
+  installments: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    quote_id: string;
+    name: string;
+    due_on: ColumnType<Date, string, never>;
+    amount_vnd: number;
+    created_by: string;
+    created_at: CreatedAt;
+  };
+  installment_receipts: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    installment_id: string;
+    bank_transaction_id: string;
+    amount_vnd: number;
+    reason: string;
+    reconciled_by: string;
+    created_at: CreatedAt;
+  };
+  clinical_consents: {
+    tenant_id: string;
+    branch_id: string;
+    customer_id: string;
+    granted: boolean;
+    version: number;
+  };
+  clinical_consent_events: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    customer_id: string;
+    version: number;
+    granted: boolean;
+    method: 'written' | 'verbal';
+    evidence: string;
+    actor_id: string;
+    created_at: CreatedAt;
+  };
+  clinical_notes: {
+    id: string;
+    tenant_id: string;
+    branch_id: string;
+    customer_id: string;
+    ciphertext: Buffer;
+    author_id: string;
+    created_at: CreatedAt;
+  };
+  clinical_recalls: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    customer_id: string;
+    due_on: ColumnType<Date, string, never>;
+    appointment_id: Generated<string | null>;
+    created_by: string;
+    created_at: CreatedAt;
+  };
+  memberships: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    customer_id: string;
+    name: string;
+    kind: 'sessions' | 'time';
+    sessions: number | null;
+    remaining: number | null;
+    starts_on: ColumnType<Date, string, never>;
+    ends_on: ColumnType<Date, string, string>;
+    price_vnd: number;
+    version: Generated<number>;
+    created_by: string;
+    created_at: CreatedAt;
+  };
+  membership_freezes: {
+    id: Generated<string>;
+    tenant_id: string;
+    branch_id: string;
+    membership_id: string;
+    starts_on: ColumnType<Date, string, never>;
+    ends_on: ColumnType<Date, string, never>;
+    reason: string;
+    created_by: string;
+    created_at: CreatedAt;
+  };
   customers: CustomersTable;
   resources: ResourcesTable;
   resource_availability: ResourceAvailabilityTable;
   appointments: AppointmentsTable;
+  treatment_packages: TreatmentPackagesTable;
+  treatment_package_uses: TreatmentPackageUsesTable;
+  treatment_package_refunds: TreatmentPackageRefundsTable;
   tenants: TenantsTable;
   branches: BranchesTable;
   users: UsersTable;

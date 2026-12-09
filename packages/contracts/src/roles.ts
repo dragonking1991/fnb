@@ -12,6 +12,10 @@ const MANAGER_EXCLUDED: readonly PermissionKey[] = [
   'payout_account.manage',
   'momo.manage',
   'einvoice.configure',
+  'patient_record.view',
+  'patient_record.edit',
+  'patient_record.consent',
+  'recall.manage',
 ];
 
 /**

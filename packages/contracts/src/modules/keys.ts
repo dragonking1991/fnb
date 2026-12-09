@@ -20,6 +20,14 @@ export const MODULE_KEYS = [
   'cashbook',
   'reminders',
   'online_booking',
+  'treatment_packages',
+  'memberships',
+  'trainer_shifts',
+  'patient_records',
+  'recall',
+  'quotes',
+  'project_milestones',
+  'installment_billing',
 ] as const;
 export type ModuleKey = (typeof MODULE_KEYS)[number];
 

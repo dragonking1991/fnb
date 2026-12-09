@@ -47,6 +47,8 @@ const PUBLIC_ROUTES = new Set([
   'PublicBookingController.info',
   'PublicBookingController.slots',
   'PublicBookingController.book',
+  'PublicQuotesController.info',
+  'PublicQuotesController.accept',
 ]);
 
 describe('route access rules', () => {

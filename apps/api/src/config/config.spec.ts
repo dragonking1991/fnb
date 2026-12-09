@@ -41,4 +41,22 @@ describe('configuration', () => {
     expect(() => parseTrustProxy('1')).toThrow();
     expect(() => parseTrustProxy('true')).toThrow();
   });
+
+  it('requires a complete validated Twilio configuration without exposing its token', () => {
+    expect(() => loadConfig({ ...valid, MESSAGING_PROVIDER: 'twilio' })).toThrow(/Twilio/);
+    const sms = {
+      ...valid,
+      MESSAGING_PROVIDER: 'twilio',
+      TWILIO_ACCOUNT_SID: `AC${'a'.repeat(32)}`,
+      TWILIO_AUTH_TOKEN: 'test-only-token'.repeat(3),
+      TWILIO_FROM_NUMBER: '+12025550123',
+    };
+    expect(loadConfig(sms).MESSAGING_PROVIDER).toBe('twilio');
+    expect(() => loadConfig({ ...sms, TWILIO_FROM_NUMBER: 'invalid' })).toThrow(
+      /TWILIO_FROM_NUMBER/,
+    );
+    expect(() => loadConfig({ ...sms, TWILIO_AUTH_TOKEN: 'private-short-token' })).toThrow(
+      /^Invalid configuration:\n {2}- TWILIO_AUTH_TOKEN:/,
+    );
+  });
 });

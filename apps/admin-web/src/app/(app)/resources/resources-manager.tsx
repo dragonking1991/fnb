@@ -25,6 +25,7 @@ import {
   SchedulingFooter,
 } from '@/components/shared-scheduling';
 import { Badge, Button, Card, Field, Input, PageHeader, Select } from '@/components/ui';
+import { IndustryForm } from '@/components/industry-form';
 import { branchTime, explicitInstant, type SchedulingFailure } from '@/lib/shared-scheduling';
 
 type Open =
@@ -57,7 +58,7 @@ export function ResourcesManager({
   return (
     <>
       <PageHeader
-        title={t('sharedScheduling.nav.resources')}
+        title={t('terms.resource')}
         description={t('sharedScheduling.resourcesHint')}
         icon={<LayoutGrid className="size-6" />}
         actions={
@@ -118,6 +119,43 @@ export function ResourcesManager({
                     </Button>
                   ) : null}
                 </div>
+                {canManage ? (
+                  <details className="w-full">
+                    <summary className="cursor-pointer text-sm font-medium">
+                      {t('industry.recurring')}
+                    </summary>
+                    <p className="my-3 text-sm text-fg-muted">{t('industry.recurringHint')}</p>
+                    <IndustryForm
+                      key={`${resource.id}-${resource.version}`}
+                      operation="availability"
+                      branchId={branchId}
+                      entityId={resource.id}
+                      fields={[
+                        {
+                          name: 'version',
+                          label: 'industry.version',
+                          type: 'number',
+                          value: resource.version,
+                          min: resource.version,
+                          max: resource.version,
+                        },
+                        { name: 'from', label: 'industry.from', type: 'date' },
+                        { name: 'to', label: 'industry.to', type: 'date' },
+                        { name: 'startTime', label: 'industry.startTime', type: 'time' },
+                        { name: 'endTime', label: 'industry.endTime', type: 'time' },
+                        {
+                          name: 'weekdays',
+                          label: 'industry.weekdays',
+                          multiple: true,
+                          options: Array.from({ length: 7 }, (_, day) => ({
+                            value: String(day),
+                            label: `industry.weekday${day}`,
+                          })),
+                        },
+                      ]}
+                    />
+                  </details>
+                ) : null}
               </li>
             ))}
           </ul>

@@ -12,6 +12,8 @@ import {
   type ResourceRequest,
   type ResourceUpdate,
   type ResourceView,
+  type RecurringAvailability,
+  type RecurringAppointments,
 } from '@fnb/contracts';
 import type { Selectable } from 'kysely';
 import { ApiError } from '../../common/http/api-error.js';
@@ -20,6 +22,12 @@ import { Database, type Tx } from '../../infra/database/database.js';
 import type { AppointmentsTable, ResourcesTable } from '../../infra/database/schema.js';
 import { AuditService } from '../audit/audit.service.js';
 import { RealtimeService, rooms } from '../realtime/realtime.service.js';
+import { expandRecurringAvailability } from './recurring-availability.js';
+import {
+  claimIdempotencyKey,
+  requestHash,
+  storeIdempotentResponse,
+} from '../orders/idempotency.js';
 
 const resourceView = (row: Selectable<ResourcesTable>): ResourceView => ({
   id: row.id,
@@ -38,11 +46,20 @@ const appointmentView = (row: Selectable<AppointmentsTable>): AppointmentView =>
   endsAt: row.ends_at.toISOString(),
   status: row.status,
   source: row.source,
+  treatmentPackageId: row.treatment_package_id,
+  membershipId: row.membership_id,
   version: row.version,
 });
 
 function rethrowConflict(error: unknown): never {
   const code = (error as { code?: string }).code;
+  if (code === 'FN409')
+    throw ApiError.conflict(
+      'conflict',
+      error instanceof Error && error.message.includes('membership')
+        ? 'membership_unavailable'
+        : 'treatment_package_unavailable',
+    );
   if (code === '23P01') throw ApiError.conflict('conflict', 'appointment_overlap');
   if (code === '23505') throw ApiError.conflict('conflict', 'resource_name_taken');
   throw error;
@@ -95,6 +112,29 @@ export class AppointmentsService {
       ).map(resourceView),
       timezone: await timezone(trx, branchId),
     }));
+  }
+
+  async setRecurringAvailability(
+    principal: Principal,
+    branchId: string,
+    resourceId: string,
+    input: RecurringAvailability,
+  ): Promise<ResourceAvailability> {
+    const zone = await this.db.withTenant(contextOf(principal, branchId), (trx) =>
+      timezone(trx, branchId),
+    );
+    let windows;
+    try {
+      windows = expandRecurringAvailability(input, zone);
+    } catch (error) {
+      if (error instanceof Error && error.message === 'ambiguous_or_missing_local_time')
+        throw ApiError.conflict('conflict', 'ambiguous_or_missing_local_time');
+      throw error;
+    }
+    return this.setAvailability(principal, branchId, resourceId, {
+      version: input.version,
+      windows,
+    });
   }
 
   createResource(
@@ -267,25 +307,87 @@ export class AppointmentsService {
     branchId: string,
     input: AppointmentRequest,
   ): Promise<AppointmentView> {
-    return this.change(principal, branchId, async (trx) => {
-      const resource = await lockResource(trx, branchId, input.resourceId);
-      await this.validateBooking(trx, resource, input);
-      const row = await trx
-        .insertInto('appointments')
-        .values({
-          tenant_id: principal.tenantId,
-          branch_id: branchId,
-          customer_id: input.customerId,
-          resource_id: input.resourceId,
-          starts_at: input.startsAt,
-          ends_at: input.endsAt,
-          created_by: principal.userId,
-        })
-        .returningAll()
-        .executeTakeFirstOrThrow();
-      await this.record(trx, principal, branchId, 'appointment.created', 'appointment', row.id);
-      return appointmentView(row);
-    });
+    return this.change(principal, branchId, (trx) =>
+      this.createBooking(trx, principal, branchId, input),
+    );
+  }
+
+  async createRecurring(
+    principal: Principal,
+    branchId: string,
+    input: RecurringAppointments,
+    key: string,
+  ) {
+    const result = await this.db
+      .withTenant(contextOf(principal, branchId), async (trx) => {
+        const scope = `appointments:${requestHash([branchId, principal.userId]).toString('hex')}`;
+        const claim = await claimIdempotencyKey<{ appointments: AppointmentView[] }>(
+          trx,
+          principal.tenantId,
+          scope,
+          key,
+          requestHash(input),
+        );
+        if (claim.replay) return claim.response;
+        const resource = await lockResource(trx, branchId, input.resourceId);
+        if (input.version !== undefined) assertVersion(resource.version, input.version);
+        let windows;
+        try {
+          windows = expandRecurringAvailability(input, await timezone(trx, branchId));
+        } catch (error) {
+          if (error instanceof Error && error.message === 'ambiguous_or_missing_local_time')
+            throw ApiError.conflict('conflict', 'ambiguous_or_missing_local_time');
+          throw error;
+        }
+        if (windows.length === 0 || windows.length > 52)
+          throw ApiError.validation([
+            { path: 'weekdays', message: 'series_requires_1_to_52_occurrences' },
+          ]);
+        const appointments: AppointmentView[] = [];
+        for (const window of windows)
+          appointments.push(
+            await this.createBooking(trx, principal, branchId, {
+              ...window,
+              customerId: input.customerId,
+              resourceId: input.resourceId,
+            }),
+          );
+        const response = { appointments };
+        await storeIdempotentResponse(trx, scope, key, response);
+        return response;
+      })
+      .catch(rethrowConflict);
+    for (const appointment of result.appointments)
+      this.realtime.emit(
+        rooms.branchAppointments(principal.tenantId, branchId),
+        'appointment.changed',
+        { branchId, appointmentId: appointment.id, version: appointment.version },
+      );
+    return result;
+  }
+  private async createBooking(
+    trx: Tx,
+    principal: Principal,
+    branchId: string,
+    input: AppointmentRequest,
+  ) {
+    const resource = await lockResource(trx, branchId, input.resourceId);
+    await this.validateBooking(trx, resource, input);
+    const row = await trx
+      .insertInto('appointments')
+      .values({
+        tenant_id: principal.tenantId,
+        branch_id: branchId,
+        customer_id: input.customerId,
+        resource_id: input.resourceId,
+        starts_at: input.startsAt,
+        ends_at: input.endsAt,
+        created_by: principal.userId,
+      })
+      .returningAll()
+      .executeTakeFirstOrThrow();
+    await this.record(trx, principal, branchId, 'appointment.created', 'appointment', row.id);
+    return appointmentView(row);
   }
 
   move(
@@ -326,6 +428,17 @@ export class AppointmentsService {
     appointmentId: string,
     input: AppointmentStatusRequest,
   ): Promise<AppointmentView> {
+    if (input.treatmentPackageId) {
+      if (!principal.enabledModules.has('treatment_packages'))
+        throw ApiError.forbidden('module_disabled');
+      if (!principal.permissions.has('treatment_package.view')) throw ApiError.forbidden();
+    }
+    if (
+      input.membershipId &&
+      (!principal.enabledModules.has('memberships') ||
+        !principal.permissions.has('membership.view'))
+    )
+      throw ApiError.forbidden();
     return this.change(principal, branchId, async (trx) => {
       const before = await this.lockAppointment(trx, branchId, appointmentId, input.version);
       const allowed =
@@ -342,6 +455,8 @@ export class AppointmentsService {
         .updateTable('appointments')
         .set({
           status: input.status,
+          ...(input.treatmentPackageId ? { treatment_package_id: input.treatmentPackageId } : {}),
+          ...(input.membershipId ? { membership_id: input.membershipId } : {}),
           version: before.version + 1,
         })
         .where('id', '=', appointmentId)

@@ -30,6 +30,23 @@ abstract final class Perm {
   static const String messageView = 'message.view';
   static const String messageManage = 'message.manage';
   static const String bookingManage = 'booking.manage';
+  static const String treatmentPackageView = 'treatment_package.view';
+  static const String treatmentPackageSell = 'treatment_package.sell';
+  static const String treatmentPackageRefundRequest = 'treatment_package.refund_request';
+  static const String treatmentPackageRefundApprove = 'treatment_package.refund_approve';
+  static const String membershipView = 'membership.view';
+  static const String membershipSell = 'membership.sell';
+  static const String membershipFreeze = 'membership.freeze';
+  static const String trainerShiftManage = 'trainer_shift.manage';
+  static const String patientRecordView = 'patient_record.view';
+  static const String patientRecordEdit = 'patient_record.edit';
+  static const String patientRecordConsent = 'patient_record.consent';
+  static const String recallManage = 'recall.manage';
+  static const String quoteView = 'quote.view';
+  static const String quoteManage = 'quote.manage';
+  static const String projectManage = 'project.manage';
+  static const String installmentView = 'installment.view';
+  static const String installmentReconcile = 'installment.reconcile';
   static const String menuView = 'menu.view';
   static const String menuManage = 'menu.manage';
   static const String menuToggleAvailability = 'menu.toggle_availability';
@@ -79,6 +96,18 @@ const Set<String> kSensitivePermissions = {
   'cashbook.create',
   'cashbook.approve',
   'message.view',
+  'treatment_package.sell',
+  'treatment_package.refund_request',
+  'treatment_package.refund_approve',
+  'membership.sell',
+  'membership.freeze',
+  'patient_record.view',
+  'patient_record.edit',
+  'patient_record.consent',
+  'recall.manage',
+  'quote.manage',
+  'installment.view',
+  'installment.reconcile',
   'order.void_item',
   'order.discount',
   'payment.refund',
@@ -118,6 +147,23 @@ const Map<String, String> kPermissionModule = {
   'message.view': 'reminders',
   'message.manage': 'reminders',
   'booking.manage': 'online_booking',
+  'treatment_package.view': 'treatment_packages',
+  'treatment_package.sell': 'treatment_packages',
+  'treatment_package.refund_request': 'treatment_packages',
+  'treatment_package.refund_approve': 'treatment_packages',
+  'membership.view': 'memberships',
+  'membership.sell': 'memberships',
+  'membership.freeze': 'memberships',
+  'trainer_shift.manage': 'trainer_shifts',
+  'patient_record.view': 'patient_records',
+  'patient_record.edit': 'patient_records',
+  'patient_record.consent': 'patient_records',
+  'recall.manage': 'recall',
+  'quote.view': 'quotes',
+  'quote.manage': 'quotes',
+  'project.manage': 'project_milestones',
+  'installment.view': 'installment_billing',
+  'installment.reconcile': 'installment_billing',
   'menu.view': 'menu',
   'menu.manage': 'menu',
   'menu.toggle_availability': 'menu',

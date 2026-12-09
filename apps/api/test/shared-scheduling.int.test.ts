@@ -85,6 +85,77 @@ function booking(resourceId: string, start = 10, end = 11) {
   return { customerId: customer.id, resourceId, startsAt: at(start), endsAt: at(end) };
 }
 
+it('materializes weekly availability and atomically books or rolls back an idempotent series', async () => {
+  const created = await resource();
+  const path = `${base()}/resources/${created.id}/recurring-availability`;
+  const availability = {
+    version: created.version,
+    from: day,
+    to: '2027-06-15',
+    weekdays: [2],
+    startTime: '08:00',
+    endTime: '18:00',
+  };
+  const scheduled = await owner.send('PUT', path, availability);
+  expect(scheduled.statusCode, scheduled.body).toBe(200);
+  const latest = scheduled.json<ResourceAvailability>();
+  expect(latest.windows.map((window) => window.startsAt)).toEqual([
+    '2027-06-01T01:00:00.000Z',
+    '2027-06-08T01:00:00.000Z',
+    '2027-06-15T01:00:00.000Z',
+  ]);
+  expect((await owner.send('PUT', path, availability)).statusCode).toBe(409);
+  const series = {
+    ...availability,
+    version: latest.resource.version,
+    customerId: customer.id,
+    resourceId: created.id,
+    startTime: '10:00',
+    endTime: '11:00',
+  };
+  const key = randomUUID();
+  const results = await Promise.all(
+    [1, 2].map(() =>
+      owner.send('POST', `${base()}/appointments/recurring`, series, { 'idempotency-key': key }),
+    ),
+  );
+  expect(results.map((result) => result.statusCode)).toEqual([201, 201]);
+  expect(results[0]!.json()).toEqual(results[1]!.json());
+  expect(results[0]!.json().appointments).toHaveLength(3);
+  const conflict = await owner.send('POST', `${base()}/appointments`, {
+    ...booking(created.id, 12, 13),
+    startsAt: '2027-06-15T12:00:00+07:00',
+    endsAt: '2027-06-15T13:00:00+07:00',
+  });
+  expect(conflict.statusCode, conflict.body).toBe(201);
+  const failed = await owner.send(
+    'POST',
+    `${base()}/appointments/recurring`,
+    { ...series, startTime: '12:00', endTime: '13:00' },
+    { 'idempotency-key': randomUUID() },
+  );
+  expect(failed.statusCode, failed.body).toBe(409);
+  const rows = await asTenant(
+    runtime,
+    shop.tenantId,
+    'SELECT count(*)::int AS n FROM appointments WHERE resource_id = $1',
+    [created.id],
+  );
+  expect(rows.rows[0]?.n).toBe(4);
+  expect(
+    (
+      await owner.send('PUT', path, {
+        ...availability,
+        version: latest.resource.version,
+        startTime: '14:00',
+      })
+    ).statusCode,
+  ).toBe(409);
+  expect((await owner.get(`${base()}/resources/${created.id}/availability`)).json()).toEqual(
+    latest,
+  );
+});
+
 describe('shared customers', () => {
   it('normalizes and deduplicates phones per tenant, searches without accents and paginates', async () => {
     expect(customer).toMatchObject({ phone: '+84912345678', messagingConsent: false, version: 1 });

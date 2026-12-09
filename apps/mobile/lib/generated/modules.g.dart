@@ -28,7 +28,15 @@ abstract final class ModuleKeys {
   static const String cashbook = 'cashbook';
   static const String reminders = 'reminders';
   static const String onlineBooking = 'online_booking';
-  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering', 'momo', 'customers', 'appointments', 'cashbook', 'reminders', 'online_booking'];
+  static const String treatmentPackages = 'treatment_packages';
+  static const String memberships = 'memberships';
+  static const String trainerShifts = 'trainer_shifts';
+  static const String patientRecords = 'patient_records';
+  static const String recall = 'recall';
+  static const String quotes = 'quotes';
+  static const String projectMilestones = 'project_milestones';
+  static const String installmentBilling = 'installment_billing';
+  static const List<String> all = ['core', 'menu', 'orders', 'tables', 'payments', 'printing', 'kitchen', 'vietqr', 'shifts', 'reports', 'inventory', 'qr_ordering', 'einvoice', 'voice_ordering', 'momo', 'customers', 'appointments', 'cashbook', 'reminders', 'online_booking', 'treatment_packages', 'memberships', 'trainer_shifts', 'patient_records', 'recall', 'quotes', 'project_milestones', 'installment_billing'];
 }
 
 class NavEntryDef {
@@ -79,6 +87,118 @@ class ModuleDef {
 
 const List<ModuleDef> kModuleCatalog = [
   ModuleDef(
+    key: 'memberships',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['appointments'],
+    icon: 'book-open',
+    labelKey: 'modules.memberships.name',
+    descriptionKey: 'modules.memberships.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/memberships', labelKey: 'nav.memberships', icon: 'book-open', requires: 'membership.view', order: 380),
+      NavEntryDef(surface: AppSurface.pos, route: '/memberships', labelKey: 'nav.memberships', icon: 'book-open', requires: 'membership.view', order: 380),
+      NavEntryDef(surface: AppSurface.owner, route: '/memberships', labelKey: 'nav.memberships', icon: 'book-open', requires: 'membership.view', order: 380),
+    ],
+  ),
+  ModuleDef(
+    key: 'trainer_shifts',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['appointments'],
+    icon: 'clock',
+    labelKey: 'modules.trainer_shifts.name',
+    descriptionKey: 'modules.trainer_shifts.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/trainer-shifts', labelKey: 'nav.trainer_shifts', icon: 'clock', requires: 'trainer_shift.manage', order: 381),
+      NavEntryDef(surface: AppSurface.pos, route: '/trainer-shifts', labelKey: 'nav.trainer_shifts', icon: 'clock', requires: 'trainer_shift.manage', order: 381),
+      NavEntryDef(surface: AppSurface.owner, route: '/trainer-shifts', labelKey: 'nav.trainer_shifts', icon: 'clock', requires: 'trainer_shift.manage', order: 381),
+    ],
+  ),
+  ModuleDef(
+    key: 'patient_records',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['customers'],
+    icon: 'shield',
+    labelKey: 'modules.patient_records.name',
+    descriptionKey: 'modules.patient_records.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/patient-records', labelKey: 'nav.patient_records', icon: 'shield', requires: 'patient_record.view', order: 382),
+      NavEntryDef(surface: AppSurface.pos, route: '/patient-records', labelKey: 'nav.patient_records', icon: 'shield', requires: 'patient_record.view', order: 382),
+      NavEntryDef(surface: AppSurface.owner, route: '/patient-records', labelKey: 'nav.patient_records', icon: 'shield', requires: 'patient_record.view', order: 382),
+    ],
+  ),
+  ModuleDef(
+    key: 'recall',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['appointments', 'patient_records'],
+    icon: 'bell',
+    labelKey: 'modules.recall.name',
+    descriptionKey: 'modules.recall.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/recall', labelKey: 'nav.recall', icon: 'bell', requires: 'recall.manage', order: 383),
+      NavEntryDef(surface: AppSurface.pos, route: '/recall', labelKey: 'nav.recall', icon: 'bell', requires: 'recall.manage', order: 383),
+      NavEntryDef(surface: AppSurface.owner, route: '/recall', labelKey: 'nav.recall', icon: 'bell', requires: 'recall.manage', order: 383),
+    ],
+  ),
+  ModuleDef(
+    key: 'quotes',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['customers'],
+    icon: 'file-text',
+    labelKey: 'modules.quotes.name',
+    descriptionKey: 'modules.quotes.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/quotes', labelKey: 'nav.quotes', icon: 'file-text', requires: 'quote.view', order: 384),
+      NavEntryDef(surface: AppSurface.pos, route: '/quotes', labelKey: 'nav.quotes', icon: 'file-text', requires: 'quote.view', order: 384),
+      NavEntryDef(surface: AppSurface.owner, route: '/quotes', labelKey: 'nav.quotes', icon: 'file-text', requires: 'quote.view', order: 384),
+    ],
+  ),
+  ModuleDef(
+    key: 'project_milestones',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['quotes'],
+    icon: 'layout-grid',
+    labelKey: 'modules.project_milestones.name',
+    descriptionKey: 'modules.project_milestones.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/projects', labelKey: 'nav.project_milestones', icon: 'layout-grid', requires: 'project.manage', order: 385),
+      NavEntryDef(surface: AppSurface.pos, route: '/projects', labelKey: 'nav.project_milestones', icon: 'layout-grid', requires: 'project.manage', order: 385),
+      NavEntryDef(surface: AppSurface.owner, route: '/projects', labelKey: 'nav.project_milestones', icon: 'layout-grid', requires: 'project.manage', order: 385),
+    ],
+  ),
+  ModuleDef(
+    key: 'installment_billing',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['project_milestones'],
+    icon: 'wallet',
+    labelKey: 'modules.installment_billing.name',
+    descriptionKey: 'modules.installment_billing.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/installments', labelKey: 'nav.installment_billing', icon: 'wallet', requires: 'installment.view', order: 386),
+      NavEntryDef(surface: AppSurface.pos, route: '/installments', labelKey: 'nav.installment_billing', icon: 'wallet', requires: 'installment.view', order: 386),
+      NavEntryDef(surface: AppSurface.owner, route: '/installments', labelKey: 'nav.installment_billing', icon: 'wallet', requires: 'installment.view', order: 386),
+    ],
+  ),
+  ModuleDef(
     key: 'customers',
     layer: 'shared',
     tier: 'core',
@@ -89,9 +209,10 @@ const List<ModuleDef> kModuleCatalog = [
     labelKey: 'modules.customers.name',
     descriptionKey: 'modules.customers.description',
     nav: [
-      NavEntryDef(surface: AppSurface.pos, route: '/customers', labelKey: 'sharedScheduling.nav.customers', icon: 'users', requires: 'customer.view', order: 310),
-      NavEntryDef(surface: AppSurface.waiter, route: '/customers', labelKey: 'sharedScheduling.nav.customers', icon: 'users', requires: 'customer.view', order: 310),
-      NavEntryDef(surface: AppSurface.admin, route: '/customers', labelKey: 'sharedScheduling.nav.customers', icon: 'users', requires: 'customer.view', order: 310),
+      NavEntryDef(surface: AppSurface.pos, route: '/customers', labelKey: 'terms.client', icon: 'users', requires: 'customer.view', order: 310),
+      NavEntryDef(surface: AppSurface.waiter, route: '/customers', labelKey: 'terms.client', icon: 'users', requires: 'customer.view', order: 310),
+      NavEntryDef(surface: AppSurface.owner, route: '/customers', labelKey: 'terms.client', icon: 'users', requires: 'customer.view', order: 310),
+      NavEntryDef(surface: AppSurface.admin, route: '/customers', labelKey: 'terms.client', icon: 'users', requires: 'customer.view', order: 310),
     ],
   ),
   ModuleDef(
@@ -105,10 +226,13 @@ const List<ModuleDef> kModuleCatalog = [
     labelKey: 'modules.appointments.name',
     descriptionKey: 'modules.appointments.description',
     nav: [
-      NavEntryDef(surface: AppSurface.pos, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
-      NavEntryDef(surface: AppSurface.waiter, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
-      NavEntryDef(surface: AppSurface.admin, route: '/appointments', labelKey: 'sharedScheduling.nav.appointments', icon: 'clock', requires: 'appointment.view', order: 320),
-      NavEntryDef(surface: AppSurface.admin, route: '/resources', labelKey: 'sharedScheduling.nav.resources', icon: 'layout-grid', requires: 'resource.view', order: 330),
+      NavEntryDef(surface: AppSurface.pos, route: '/appointments', labelKey: 'terms.appointment', icon: 'clock', requires: 'appointment.view', order: 320),
+      NavEntryDef(surface: AppSurface.waiter, route: '/appointments', labelKey: 'terms.appointment', icon: 'clock', requires: 'appointment.view', order: 320),
+      NavEntryDef(surface: AppSurface.owner, route: '/appointments', labelKey: 'terms.appointment', icon: 'clock', requires: 'appointment.view', order: 320),
+      NavEntryDef(surface: AppSurface.admin, route: '/appointments', labelKey: 'terms.appointment', icon: 'clock', requires: 'appointment.view', order: 320),
+      NavEntryDef(surface: AppSurface.admin, route: '/resources', labelKey: 'terms.resource', icon: 'layout-grid', requires: 'resource.view', order: 330),
+      NavEntryDef(surface: AppSurface.pos, route: '/resources', labelKey: 'terms.resource', icon: 'layout-grid', requires: 'resource.view', order: 330),
+      NavEntryDef(surface: AppSurface.owner, route: '/resources', labelKey: 'terms.resource', icon: 'layout-grid', requires: 'resource.view', order: 330),
     ],
   ),
   ModuleDef(
@@ -153,6 +277,23 @@ const List<ModuleDef> kModuleCatalog = [
     descriptionKey: 'modules.online_booking.description',
     nav: [
       NavEntryDef(surface: AppSurface.admin, route: '/booking', labelKey: 'nav.booking', icon: 'calendar-check', requires: 'booking.manage', order: 360),
+    ],
+  ),
+  ModuleDef(
+    key: 'treatment_packages',
+    layer: 'vertical',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['customers', 'appointments'],
+    icon: 'book-open',
+    labelKey: 'modules.treatment_packages.name',
+    descriptionKey: 'modules.treatment_packages.description',
+    nav: [
+      NavEntryDef(surface: AppSurface.pos, route: '/treatment-packages', labelKey: 'nav.treatmentPackages', icon: 'book-open', requires: 'treatment_package.view', order: 370),
+      NavEntryDef(surface: AppSurface.owner, route: '/treatment-packages', labelKey: 'nav.treatmentPackages', icon: 'book-open', requires: 'treatment_package.view', order: 370),
+      NavEntryDef(surface: AppSurface.waiter, route: '/treatment-packages', labelKey: 'nav.treatmentPackages', icon: 'book-open', requires: 'treatment_package.view', order: 370),
+      NavEntryDef(surface: AppSurface.admin, route: '/treatment-packages', labelKey: 'nav.treatmentPackages', icon: 'book-open', requires: 'treatment_package.view', order: 370),
     ],
   ),
   ModuleDef(

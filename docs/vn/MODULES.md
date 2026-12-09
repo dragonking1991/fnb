@@ -6,27 +6,28 @@ giao diện chỉ phản ánh lại.
 
 ## 1. Catalog hiện có
 
-| Module           | Gói      | Tắt được         | Phụ thuộc            | Điều hướng (surface:route)                                                                                                                  |
-| ---------------- | -------- | ---------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`           | core     | không (lõi)      | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `customers`      | core     | có, mặc định tắt | —                    | admin, pos, waiter:/customers                                                                                                               |
-| `appointments`   | core     | có, mặc định tắt | customers            | admin:/resources, /appointments; pos, waiter:/appointments                                                                                  |
-| `cashbook`       | core     | có, mặc định tắt | —                    | admin:/cashbook · pos, owner:/cashbook                                                                                                      |
-| `reminders`      | core     | có, mặc định tắt | appointments         | admin:/messages                                                                                                                             |
-| `online_booking` | core     | có, mặc định tắt | appointments         | admin:/booking · trang khách `/b/<token>` trên order-web                                                                                    |
-| `menu`           | core     | không (lõi)      | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
-| `orders`         | core     | không (lõi)      | menu                 | admin, pos, waiter:/orders                                                                                                                  |
-| `tables`         | core     | có               | orders               | admin, pos, waiter:/tables                                                                                                                  |
-| `payments`       | core     | không (lõi)      | orders               | —                                                                                                                                           |
-| `printing`       | core     | có               | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
-| `kitchen`        | standard | có               | orders               | kds:/kitchen                                                                                                                                |
-| `vietqr`         | standard | có               | payments             | admin:/settings/bank-accounts                                                                                                               |
-| `shifts`         | standard | có               | payments             | admin:/shifts · pos:/shift                                                                                                                  |
-| `reports`        | standard | có               | orders               | admin, owner:/reports                                                                                                                       |
-| `inventory`      | pro      | có               | menu                 | admin:/inventory                                                                                                                            |
-| `qr_ordering`    | pro      | có               | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
-| `einvoice`       | pro      | có               | payments             | admin:/einvoices                                                                                                                            |
-| `voice_ordering` | standard | có               | orders, menu         | — (nút micro trong màn gọi món, menu QR của khách; nút "Đọc to" ở màn bếp)                                                                  |
+| Module               | Gói      | Tắt được         | Phụ thuộc               | Điều hướng (surface:route)                                                                                                                  |
+| -------------------- | -------- | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`               | core     | không (lõi)      | —                       | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `customers`          | core     | có, mặc định tắt | —                       | admin, pos, waiter:/customers                                                                                                               |
+| `appointments`       | core     | có, mặc định tắt | customers               | admin:/resources, /appointments; pos, waiter:/appointments                                                                                  |
+| `cashbook`           | core     | có, mặc định tắt | —                       | admin:/cashbook · pos, owner:/cashbook                                                                                                      |
+| `reminders`          | core     | có, mặc định tắt | appointments            | admin:/messages                                                                                                                             |
+| `online_booking`     | core     | có, mặc định tắt | appointments            | admin:/booking · trang khách `/b/<token>` trên order-web                                                                                    |
+| `treatment_packages` | core     | có, mặc định tắt | customers, appointments | admin, pos, owner, waiter:/treatment-packages                                                                                               |
+| `menu`               | core     | không (lõi)      | —                       | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
+| `orders`             | core     | không (lõi)      | menu                    | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`             | core     | có               | orders                  | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`           | core     | không (lõi)      | orders                  | —                                                                                                                                           |
+| `printing`           | core     | có               | orders                  | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`            | standard | có               | orders                  | kds:/kitchen                                                                                                                                |
+| `vietqr`             | standard | có               | payments                | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`             | standard | có               | payments                | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`            | standard | có               | orders                  | admin, owner:/reports                                                                                                                       |
+| `inventory`          | pro      | có               | menu                    | admin:/inventory                                                                                                                            |
+| `qr_ordering`        | pro      | có               | tables, orders, menu    | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`           | pro      | có               | payments                | admin:/einvoices                                                                                                                            |
+| `voice_ordering`     | standard | có               | orders, menu            | — (nút micro trong màn gọi món, menu QR của khách; nút "Đọc to" ở màn bếp)                                                                  |
 
 Quy tắc bật/tắt (`checkModuleToggle`, có test): không bật được module ngoài gói; không
 bật khi thiếu phụ thuộc; không tắt khi còn module khác phụ thuộc; không tắt module lõi.
@@ -51,6 +52,55 @@ nhánh đang dùng, lọc "Đang hết", **Bán lại tất cả** (hỏi lại 
 (`MENU_LIMITS`) do API và DB cùng kiểm.
 
 ## 2. Module được thực thi ở đâu
+
+### Nghiệp vụ theo ngành
+
+Chọn được cả 5 preset khi provisioning hoặc xem trước/đổi trong admin. Gói ngoài FnB
+bật khách, lịch, thu chi, nhắc hẹn, đặt lịch và module đặc thù; tắt mặc định các module
+nhà hàng tuỳ chọn, ẩn menu/đơn và dashboard nhà hàng bằng cơ chế tập trung.
+Menu/orders/payments lõi vẫn bật để giữ dependency/dữ liệu; bật menu/orders rõ ràng
+sẽ hiện điều hướng cho mô hình kết hợp. Đổi ngành giữ chữ/cấu hình/dữ liệu tuỳ chỉnh.
+Điều hướng khách/lịch/tài nguyên dùng lớp `terms.*`.
+
+| Module                | Phụ thuộc                     | Route web/app                            | Nhóm quyền                                     |
+| --------------------- | ----------------------------- | ---------------------------------------- | ---------------------------------------------- |
+| `memberships`         | customers, appointments       | `/memberships`                           | `membership.view/sell/freeze`                  |
+| `trainer_shifts`      | appointments                  | `/trainer-shifts` (khung giờ tài nguyên) | `trainer_shift.manage`, `resource.view/manage` |
+| `patient_records`     | customers                     | `/patient-records`                       | `patient_record.view/edit/consent`             |
+| `recall`              | patient_records, appointments | `/recall`                                | `recall.manage`                                |
+| `quotes`              | customers                     | `/quotes`, công khai `/q/<token>`        | `quote.view/manage`                            |
+| `project_milestones`  | quotes                        | `/projects`                              | `quote.view`, `project.manage`                 |
+| `installment_billing` | quotes                        | `/installments`                          | `installment.view/reconcile`                   |
+
+Đều thuộc gói core, tuỳ chọn và mặc định tắt ngoài preset tương ứng. API/DB vẫn kiểm
+quyền hiệu lực, RLS, FK tenant/chi nhánh/khách, version và idempotency; ẩn điều hướng
+không thay thế kiểm soát truy cập.
+
+- Check-in gói buổi khoá/trừ nguyên tử; gói thời hạn không giới hạn lượt trong hạn.
+  Bảo lưu gia hạn theo số ngày tính cả hai đầu, tối đa 91 ngày/lần và tổng 180 ngày.
+  Gói đang bảo lưu/hết hạn/hết buổi không check-in được.
+- Đồng ý lâm sàng tách riêng đồng ý nhận tin. Ghi chú chỉ thêm, mã hoá AES-256-GCM
+  với AAD ràng buộc tenant/chi nhánh/khách/bản ghi. Audit đọc/ghi không chứa nội dung;
+  rút đồng ý chặn cả replay. Mặc định chỉ owner có quyền lâm sàng; cấp role riêng có
+  chủ đích. Nối tái khám chưa tự gửi thông báo độc lập.
+- Sửa báo giá vô hiệu link cũ. Link chấp nhận mã hoá, hết hạn, xoay được; chấp nhận
+  tuần tự và không tạo tiền. Báo giá đã chấp nhận là dự án; kế hoạch đợt thu bất biến,
+  tổng đúng báo giá. Chỉ đối soát giao dịch ngân hàng nhận tiền xác minh, chưa phân bổ;
+  một giao dịch gán toàn bộ cho một đợt. Chưa có intent VietQR/MoMo riêng cho đợt.
+
+Sổ mới tải lại rõ ràng; khi chưa rõ kết quả, giữ payload/key để thử lại trong đời màn.
+Không lưu bản nháp lâm sàng rõ ở máy; vào nền xoá ghi chú đã tải và che dialog nháp.
+Xem KL-33–KL-36 và [INFRASTRUCTURE.md](INFRASTRUCTURE.md) trước production.
+
+**Gói liệu trình** (`treatment_packages`, lớp `vertical`) dùng chung khách và lịch hẹn:
+`treatment_package.view` xem số dư và chọn gói lúc check-in;
+`treatment_package.sell` ghi nhận gói đã bán (giá và số buổi không sửa sau bán).
+API/DB dùng ngày chi nhánh để kiểm hạn; lịch đã trừ buổi giữ lịch sử ngay cả khi huỷ.
+`treatment_package.refund_request` tạo yêu cầu hoàn **một buổi**, còn
+`treatment_package.refund_approve` duyệt/từ chối trên admin; người duyệt phải khác
+người yêu cầu. Quyết định cuối cùng và chỉ có một yêu cầu cho mỗi lượt sử dụng.
+Huỷ lịch không tự hoàn; hoàn buổi không hoàn tiền và không gia hạn gói.
+Đây là sổ gói đã bán, **chưa phải cổng thu tiền**; xem KL-32.
 
 | Lớp        | Cơ chế                                                                                        |
 | ---------- | --------------------------------------------------------------------------------------------- |

@@ -62,7 +62,7 @@ async function customizeModules() {
 }
 
 describe('industry settings', () => {
-  it('requires owner-level permission, and does not offer planned packs as available', async () => {
+  it('requires owner-level permission and offers code-ready presets without bypassing step-up', async () => {
     const manager = await tokenFor(app, shop.code, 'manager');
     expect((await api(app).get('/v1/settings/industries')).statusCode).toBe(401);
     expect((await api(app, manager).get('/v1/settings/industries')).statusCode).toBe(403);
@@ -78,15 +78,39 @@ describe('industry settings', () => {
       current.industries
         .filter((industry) => industry.availability === 'available')
         .map((industry) => industry.key),
-    ).toEqual(['fnb']);
+    ).toEqual(['fnb', 'spa', 'clinic', 'fitness', 'services']);
     expect((await preview('no-such-industry')).statusCode).toBe(400);
     const planned = (await preview('clinic')).json<IndustryChangePreview>();
-    expect(planned.available).toBe(false);
-    expect(planned.modulesToEnable).toEqual([]);
+    expect(planned.available).toBe(true);
+    expect(planned.modulesToEnable).toContain('patient_records');
     expect(
       (await change({ industryKey: 'clinic', configVersion: current.configVersion })).json(),
-    ).toMatchObject({ code: 'conflict', meta: { reason: 'industry_unavailable' } });
+    ).toMatchObject({ code: 'reauth_required' });
     expect(await settings()).toEqual(current);
+  });
+  it('provisions each non-FnB preset with usable module dependencies and neutral navigation', async () => {
+    for (const industryKey of ['spa', 'clinic', 'fitness', 'services'] as const) {
+      const tenant = await provisionShop(platform, { industryKey, modules: undefined });
+      const owner = api(app, await tokenFor(app, tenant.code, 'owner'));
+      const config = (await owner.get('/v1/app-config?surface=admin')).json<{
+        modules: { key: string }[];
+        nav: { route: string }[];
+      }>();
+      expect(config.modules.some((m) => m.key === 'customers')).toBe(true);
+      expect(
+        config.nav.some(
+          (m) => m.route === '/menu' || m.route === '/orders' || m.route === '/tables',
+        ),
+      ).toBe(false);
+      const vertical = {
+        spa: 'treatment-packages',
+        clinic: 'recalls',
+        fitness: 'memberships',
+        services: 'quotes',
+      }[industryKey];
+      const response = await owner.get(`/v1/branches/${tenant.branchIds[0]}/${vertical}`);
+      expect(response.statusCode, response.body).toBe(200);
+    }
   });
 
   it('does not reset module customizations or bump config on an unchanged selection', async () => {
@@ -112,7 +136,7 @@ describe('industry settings', () => {
 
   it('requires step-up and preserves tenant data, text overrides and module settings', async () => {
     await customizeModules();
-    // Exercise recovery from a stored preset, without advertising unshipped packs as selectable.
+    // Exercise recovery from a stored preset without changing its module customizations.
     const restored = await asTenant(
       platform,
       shop.tenantId,
@@ -219,7 +243,7 @@ describe('industry settings', () => {
     expect(events.rows[0]!.n).toBe(1);
   });
 
-  it('isolates another tenant configuration and rejects planned provisioning before connecting', async () => {
+  it('isolates another tenant configuration during preset preview', async () => {
     const other = await provisionShop(platform);
     const otherToken = await tokenFor(app, other.code, 'owner');
     const current = (await api(app, otherToken).get('/v1/settings/industries')).json();
@@ -230,11 +254,8 @@ describe('industry settings', () => {
           industryKey: 'spa',
         })
       ).json(),
-    ).toMatchObject({ previousIndustryKey: 'fnb', available: false });
+    ).toMatchObject({ previousIndustryKey: 'fnb', available: true });
     expect(await settings()).toEqual(before);
     expect((await api(app, otherToken).get('/v1/settings/industries')).json()).toEqual(current);
-    await expect(provisionShop(platform, { industryKey: 'spa' })).rejects.toThrow(
-      /not available for provisioning/,
-    );
   });
 });

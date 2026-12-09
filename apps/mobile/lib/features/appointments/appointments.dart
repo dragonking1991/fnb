@@ -77,6 +77,44 @@ class Appointment {
   final bool online;
 }
 
+class TreatmentPackageChoice {
+  const TreatmentPackageChoice({
+    required this.id,
+    required this.name,
+    required this.sessions,
+    required this.sessionsRemaining,
+  });
+
+  factory TreatmentPackageChoice.fromJson(Object? value) {
+    if (value
+        case {
+          'id': final String id,
+          'name': final String name,
+          'sessions': final int sessions,
+          'sessionsRemaining': final int remaining,
+          'status': 'active',
+        }
+        when isUuid(id) &&
+            name.isNotEmpty &&
+            sessions > 0 &&
+            remaining > 0 &&
+            remaining <= sessions) {
+      return TreatmentPackageChoice(
+        id: id,
+        name: name,
+        sessions: sessions,
+        sessionsRemaining: remaining,
+      );
+    }
+    throw const FormatException('Invalid treatment package');
+  }
+
+  final String id;
+  final String name;
+  final int sessions;
+  final int sessionsRemaining;
+}
+
 class AppointmentPage {
   const AppointmentPage(this.appointments, this.timezone, this.nextCursor);
 

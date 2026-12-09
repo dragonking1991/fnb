@@ -81,6 +81,17 @@ import { CustomersController } from './modules/customers/customers.controller.js
 import { CustomersService } from './modules/customers/customers.service.js';
 import { AppointmentsController } from './modules/appointments/appointments.controller.js';
 import { AppointmentsService } from './modules/appointments/appointments.service.js';
+import { TreatmentPackagesController } from './modules/treatment-packages/treatment-packages.controller.js';
+import { MembershipsController } from './modules/memberships/memberships.controller.js';
+import {
+  PatientRecordsController,
+  RecallsController,
+} from './modules/patient-records/patient-records.controller.js';
+import {
+  ServicesController,
+  PublicQuotesController,
+  QuoteLinks,
+} from './modules/services/services.controller.js';
 
 /** Infrastructure shared by every feature module. */
 @Global()
@@ -113,6 +124,18 @@ export class CoreModule {
     };
   }
 }
+
+@Module({ controllers: [TreatmentPackagesController] })
+class TreatmentPackagesModule {}
+@Module({ controllers: [MembershipsController] })
+class MembershipsModule {}
+@Module({ controllers: [PatientRecordsController, RecallsController] })
+class PatientRecordsModule {}
+@Module({
+  controllers: [ServicesController, PublicQuotesController],
+  providers: [QuoteLinks, QrProbeLimiter],
+})
+class ServicesModule {}
 
 @Module({ controllers: [HealthController] })
 class HealthModule {}
@@ -264,6 +287,10 @@ export const FEATURE_MODULES = [
   KitchenModule,
   PrintingModule,
   SharedSchedulingModule,
+  TreatmentPackagesModule,
+  MembershipsModule,
+  PatientRecordsModule,
+  ServicesModule,
 ];
 
 @Module({})

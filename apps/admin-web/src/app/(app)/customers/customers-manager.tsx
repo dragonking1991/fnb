@@ -67,7 +67,7 @@ export function CustomersManager({
   return (
     <>
       <PageHeader
-        title={t('sharedScheduling.nav.customers')}
+        title={t('terms.client')}
         description={t('sharedScheduling.customersHint')}
         icon={<Users className="size-6" />}
         actions={

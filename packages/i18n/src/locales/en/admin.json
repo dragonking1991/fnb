@@ -1,4 +1,87 @@
 {
+  "industry": {
+    "hiddenForPrivacy": "This draft is hidden after switching apps. Reveal it only in a private place.",
+    "showDraft": "Reveal draft",
+    "bookSeries": "Book weekly appointment series",
+    "seriesHint": "1–52 weekly occurrences in branch-local time, within 90 days. The entire series succeeds or rolls back. Edit each occurrence separately afterwards.",
+    "mobileDateHint": "Choose dates and times using the pickers. Working hours use the branch timezone.",
+    "copyLink": "Copy link",
+    "save": "Save",
+    "saved": "Saved. The current list has been refreshed.",
+    "retry": "Retry same request",
+    "uncertain": "Result uncertain. Inputs are locked; retry the same request or reload to check before making changes.",
+    "searchCustomer": "Search customers",
+    "empty": "No records yet",
+    "firstPage": "First page",
+    "nextPage": "Next page",
+    "name": "Name",
+    "title": "Title",
+    "kind": "Membership type",
+    "sessions": "Session count",
+    "time": "Time-based (unlimited visits)",
+    "startsOn": "Start date",
+    "endsOn": "End date (inclusive)",
+    "priceVnd": "Price (VND)",
+    "amountVnd": "Amount (VND)",
+    "reason": "Reason / reconciliation reference",
+    "version": "Version",
+    "unlimited": "Unlimited visits",
+    "freeze": "Freeze membership",
+    "active": "Active",
+    "frozen": "Frozen",
+    "expired": "Expired",
+    "exhausted": "No sessions left",
+    "not_started": "Not started",
+    "membershipHint": "Session or time memberships. Check-in consumes a session only for session plans. Freezes extend expiry by the inclusive duration: up to 91 days each and 180 days in total.",
+    "clinicHint": "Sensitive clinical notes: explicit consent, separate permissions, encryption at rest and audited reads. No diagnosis automation, prescriptions or attachments.",
+    "consent": "Clinical data consent",
+    "consentGranted": "Explicit consent granted",
+    "consentRequired": "Explicit clinical consent required",
+    "consentRevoked": "Consent not granted / revoked",
+    "method": "Consent method",
+    "written": "Written",
+    "verbal": "Verbal",
+    "evidence": "Consent reference (do not enter clinical details)",
+    "note": "Clinical note",
+    "notesHint": "Notes are append-only. Add a new note to correct an earlier one. No clinical text is stored in audit logs or retry responses.",
+    "recallHint": "Record a follow-up date, create an appointment, then link its ID. Appointment reminders require separate messaging consent; recall does not send clinical details.",
+    "dueOn": "Due date",
+    "appointmentId": "Appointment ID",
+    "scheduled": "Appointment linked",
+    "bookRecall": "Create follow-up appointment",
+    "quoteHint": "Versioned quotes. Issuing a new link invalidates the previous one; revisions invalidate every old link. Customer acceptance is not payment.",
+    "quantity": "Quantity",
+    "customerId": "Customer ID",
+    "addRow": "Add item",
+    "removeRow": "Remove last item",
+    "accepted": "Accepted",
+    "draft": "Not accepted",
+    "revise": "Create next version",
+    "customerLink": "Customer acceptance link",
+    "validDays": "Link valid for (days)",
+    "issueLink": "Issue / rotate link",
+    "projectHint": "An accepted quote is the project. Milestone completion never records payment.",
+    "completed": "Completed",
+    "complete": "Mark completed",
+    "selectAcceptedQuote": "Select an accepted quote",
+    "installmentHint": "Plan must equal the accepted quote total. Reconcile only verified, unallocated inbound bank transactions. One transfer is assigned in full to one installment; no click creates money.",
+    "received": "Received",
+    "bankTransactionId": "Verified bank transaction ID",
+    "recurring": "Weekly working windows",
+    "recurringHint": "Replaces all working windows over a bounded date range (up to 90 days). Branch-local times are used; missing or repeated DST times are rejected. Existing appointments must remain covered.",
+    "from": "From date",
+    "to": "Through date",
+    "startTime": "Local start time",
+    "endTime": "Local end time",
+    "weekdays": "Weekdays",
+    "weekday0": "Sunday",
+    "weekday1": "Monday",
+    "weekday2": "Tuesday",
+    "weekday3": "Wednesday",
+    "weekday4": "Thursday",
+    "weekday5": "Friday",
+    "weekday6": "Saturday"
+  },
   "industrySettings": {
     "title": "Business type",
     "hint": "Choose a preset, preview the changes, then confirm. Your data and custom text are kept.",
@@ -239,6 +322,35 @@
     "online_booking": {
       "name": "Online booking",
       "description": "A public page where customers pick a free time and book an appointment"
+    },
+    "treatment_packages": {
+      "name": "Treatment packages",
+      "description": "Sell prepaid sessions and track balances at check-in"
+    },
+    "memberships": {
+      "name": "Memberships",
+      "description": "Session and time-based memberships with dated freezes"
+    },
+    "trainer_shifts": {
+      "name": "Trainer shifts",
+      "description": "Trainer resources and branch-local working windows"
+    },
+    "patient_records": {
+      "name": "Clinical records",
+      "description": "Encrypted clinical notes with explicit consent and read/write audit"
+    },
+    "recall": { "name": "Follow-up", "description": "Follow-up dates linked to appointments" },
+    "quotes": {
+      "name": "Quotes",
+      "description": "Versioned quotes accepted through expiring customer links"
+    },
+    "project_milestones": {
+      "name": "Project milestones",
+      "description": "Track milestones of accepted quotes"
+    },
+    "installment_billing": {
+      "name": "Installments",
+      "description": "Reconcile installments against verified bank transactions"
     }
   },
   "settings": {
@@ -394,6 +506,30 @@
     },
     "booking": {
       "manage": "Manage the online booking link and rules"
+    },
+    "treatment_package": {
+      "view": "View treatment packages",
+      "sell": "Sell treatment packages",
+      "refund_request": "Request a session refund",
+      "refund_approve": "Approve session refunds"
+    },
+    "membership": {
+      "view": "View memberships",
+      "sell": "Sell memberships",
+      "freeze": "Freeze memberships"
+    },
+    "trainer_shift": { "manage": "Manage trainer shifts (also requires resource permissions)" },
+    "patient_record": {
+      "view": "Read clinical notes",
+      "edit": "Write clinical notes",
+      "consent": "Record explicit clinical consent"
+    },
+    "recall": { "manage": "Manage clinical follow-up" },
+    "quote": { "view": "View quotes", "manage": "Create, revise and publish quotes" },
+    "project": { "manage": "Manage project milestones" },
+    "installment": {
+      "view": "View installment balances",
+      "reconcile": "Plan and reconcile installments"
     }
   },
   "staff": {
@@ -1464,9 +1600,43 @@
       "appointment_overlap": "The resource is already booked during this period. Choose another period or resource.",
       "appointment_not_booked": "Only booked appointments can be rescheduled. Reload to see its current status.",
       "invalid_appointment_transition": "This status change is not allowed. Reload the latest appointment.",
-      "appointment_not_started": "This appointment has not started yet and cannot be marked no-show."
+      "appointment_not_started": "This appointment has not started yet and cannot be marked no-show.",
+      "treatment_package_unavailable": "This package has expired or has no sessions left. Refresh and choose another package.",
+      "membership_unavailable": "Membership expired, frozen, not started or exhausted. Reload and select an active membership.",
+      "ambiguous_or_missing_local_time": "A local time is missing or repeated at a daylight-saving transition. Choose another time."
     },
     "online": "Booked online"
+  },
+  "treatmentPackages": {
+    "nav": "Treatment packages",
+    "title": "Treatment packages",
+    "hint": "Sell prepaid sessions and choose a package when checking a customer in. The balance is updated atomically.",
+    "sell": "Sell a package",
+    "packages": "Packages sold",
+    "empty": "No packages have been sold at this branch.",
+    "searchCustomer": "Find customer",
+    "name": "Package name",
+    "sessions": "sessions",
+    "price": "Price (VND)",
+    "expiresOn": "Expiry date (optional)",
+    "selectPackage": "Use a package session",
+    "noPackage": "Check in without using a package",
+    "saved": "Package sale recorded.",
+    "unknown": "The result is uncertain. Retry this same sale or refresh the list before starting another.",
+    "customerPermission": "Selling a package also requires permission to view customers.",
+    "refunds": "Session refunds",
+    "refundHint": "Cancelling an appointment never returns a session automatically. Request a refund from the appointment list; another authorized person must approve it.",
+    "appointmentId": "Appointment ID",
+    "refundReason": "Reason for returning the session",
+    "requestRefund": "Request a session refund",
+    "refundSaved": "Request submitted. The session returns only after another person approves it.",
+    "refundConfirm": "Review the reason. Approval returns one session; the decision is final.",
+    "invalid": "Check the customer, name, session count, price and expiry date.",
+    "status": {
+      "active": "Active",
+      "exhausted": "Used up",
+      "expired": "Expired"
+    }
   },
   "cashbook": {
     "add": "Add",

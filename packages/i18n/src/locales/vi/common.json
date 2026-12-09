@@ -1,4 +1,17 @@
 {
+  "quote": {
+    "version": "Phiên bản",
+    "expires": "Link hết hạn",
+    "hint": "Chấp nhận báo giá không phải là thanh toán. Không gửi thông tin ngân hàng hoặc hồ sơ sức khoẻ tại đây.",
+    "accepted": "Đã chấp nhận báo giá",
+    "confirm": "Tôi đã xem các hạng mục và đồng ý với phiên bản báo giá này.",
+    "accept": "Chấp nhận báo giá",
+    "invalid": "Link hết hạn hoặc báo giá đã thay đổi. Xin một link mới.",
+    "uncertain": "Chưa xác định kết quả. Tải lại để kiểm tra trước khi thử lại.",
+    "connection": "Không kết nối được. Tải lại để kiểm tra.",
+    "unavailable": "Báo giá không khả dụng",
+    "busy": "Không kết nối được hoặc quá nhiều yêu cầu. Thử tải lại sau."
+  },
   "common": {
     "appName": "FnB Cloud",
     "tagline": "Quản lý nhà hàng & quán cà phê",
@@ -96,6 +109,13 @@
     }
   },
   "nav": {
+    "memberships": "Gói tập",
+    "trainer_shifts": "Ca HLV",
+    "patient_records": "Hồ sơ y tế",
+    "recall": "Tái khám",
+    "quotes": "Báo giá",
+    "project_milestones": "Hạng mục dự án",
+    "installment_billing": "Đợt thu",
     "dashboard": "Tổng quan",
     "menu": "Thực đơn",
     "soldOut": "Hết món",
@@ -127,6 +147,7 @@
     "roles": "Vai trò & quyền",
     "audit": "Nhật ký hoạt động",
     "cashbook": "Sổ thu chi",
+    "treatmentPackages": "Gói liệu trình",
     "messages": "Tin nhắn khách",
     "booking": "Đặt lịch online"
   },

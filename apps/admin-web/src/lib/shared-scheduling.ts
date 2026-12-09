@@ -13,6 +13,9 @@ export const SCHEDULING_REASONS = [
   'appointment_not_booked',
   'invalid_appointment_transition',
   'appointment_not_started',
+  'treatment_package_unavailable',
+  'membership_unavailable',
+  'ambiguous_or_missing_local_time',
 ] as const;
 export type SchedulingReason = (typeof SCHEDULING_REASONS)[number];
 export interface SchedulingFailure {

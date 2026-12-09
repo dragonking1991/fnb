@@ -167,21 +167,16 @@ export async function provisionTenant(
       }
     }
 
-    for (const m of input.modules ?? []) {
+    for (const m of MODULE_CATALOG) {
+      const custom = input.modules?.find((item) => item.key === m.key)?.enabled;
+      if (!m.canDisable && custom === undefined) continue;
+      if (input.modules && custom === undefined && industry.moduleDefaults[m.key] === undefined)
+        continue;
       await q('INSERT INTO tenant_modules (tenant_id, module_key, enabled) VALUES ($1, $2, $3)', [
         tenantId,
         m.key,
-        m.enabled,
+        custom ?? industry.moduleDefaults[m.key] ?? m.defaultEnabled,
       ]);
-    }
-    if (!input.modules) {
-      for (const m of MODULE_CATALOG.filter((x) => x.canDisable)) {
-        await q('INSERT INTO tenant_modules (tenant_id, module_key, enabled) VALUES ($1, $2, $3)', [
-          tenantId,
-          m.key,
-          industry.moduleDefaults[m.key] ?? m.defaultEnabled,
-        ]);
-      }
     }
 
     const productIds: Record<string, string> = {};

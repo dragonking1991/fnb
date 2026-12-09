@@ -7,6 +7,8 @@ import {
   type AppointmentView,
   type CustomerView,
   type ResourceView,
+  type TreatmentPackageList,
+  type MembershipList,
 } from '@fnb/contracts';
 import { Clock, Globe, Plus } from 'lucide-react';
 import Link from 'next/link';
@@ -18,6 +20,8 @@ import {
   findCustomersAction,
   moveAppointmentAction,
 } from '@/app/actions/shared-scheduling';
+import { listCustomerTreatmentPackagesAction } from '@/app/actions/treatment-packages';
+import { customerMemberships } from '@/app/actions/industry-packs';
 import { Dialog, DialogBody, Notice } from '@/components/dialog';
 import { useI18n } from '@/components/i18n-provider';
 import {
@@ -60,6 +64,8 @@ type Props = {
   customers: Readonly<Record<string, CustomerChoice>>;
   choices: readonly CustomerChoice[];
   canEdit: boolean;
+  canUsePackages: boolean;
+  canUseMemberships: boolean;
   canBook: boolean;
 };
 
@@ -97,7 +103,7 @@ export function AppointmentsManager(props: Props) {
   return (
     <>
       <PageHeader
-        title={t('sharedScheduling.nav.appointments')}
+        title={t('terms.appointment')}
         description={t('sharedScheduling.appointmentsHint')}
         icon={<Clock className="size-6" />}
         actions={
@@ -208,6 +214,14 @@ export function AppointmentsManager(props: Props) {
                       {t('sharedScheduling.online')}
                     </Badge>
                   ) : null}
+                  {props.canUsePackages && appointment.treatmentPackageId ? (
+                    <Link
+                      className={buttonClasses('ghost')}
+                      href={`/treatment-packages?branch=${branchId}&appointmentId=${appointment.id}`}
+                    >
+                      {t('treatmentPackages.requestRefund')}
+                    </Link>
+                  ) : null}
                   {canBook && appointment.status === 'booked' ? (
                     <Button
                       variant="secondary"
@@ -267,6 +281,8 @@ export function AppointmentsManager(props: Props) {
         ) : null}
         {open?.kind === 'status' ? (
           <StatusForm
+            canUsePackages={props.canUsePackages}
+            canUseMemberships={props.canUseMemberships}
             appointment={open.appointment}
             branchId={branchId}
             customer={customers[open.appointment.customerId]?.name ?? open.appointment.customerId}
@@ -419,7 +435,7 @@ function BookingForm({
               target="_blank"
               rel="noopener noreferrer"
             >
-              {t('sharedScheduling.nav.resources')}
+              {t('terms.resource')}
             </Link>
           </p>
           <InstantField
@@ -447,6 +463,8 @@ function BookingForm({
 }
 
 function StatusForm({
+  canUsePackages,
+  canUseMemberships,
   appointment,
   branchId,
   customer,
@@ -455,6 +473,8 @@ function StatusForm({
   onDone,
   onReload,
 }: {
+  canUsePackages: boolean;
+  canUseMemberships: boolean;
   appointment: AppointmentView;
   branchId: string;
   customer: string;
@@ -467,12 +487,35 @@ function StatusForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SchedulingFailure | null>(null);
   const allowed = appointmentTransitions(appointment.status);
+  const [status, setStatus] = useState(allowed[0] ?? '');
+  const [packages, setPackages] = useState<TreatmentPackageList | null>(null);
+  const [packageId, setPackageId] = useState('');
+  const [memberships, setMemberships] = useState<MembershipList | null>(null);
+  const [membershipId, setMembershipId] = useState('');
+  async function changeStatus(value: string) {
+    setStatus(value);
+    setPackages(null);
+    setPackageId('');
+    setMemberships(null);
+    setMembershipId('');
+    if (value === 'checked_in' && canUseMemberships) {
+      const result = await customerMemberships(branchId, appointment.customerId);
+      if (result.ok) setMemberships(result.data);
+      else setError({ ok: false, code: result.code });
+    }
+    if (value !== 'checked_in' || !canUsePackages) return;
+    const result = await listCustomerTreatmentPackagesAction(branchId, appointment.customerId);
+    if (result.ok) setPackages(result.data);
+    else setError({ ok: false, code: result.code });
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     const body = appointmentStatusSchema.safeParse({
       version: appointment.version,
-      status: new FormData(event.currentTarget).get('status'),
+      status,
+      ...(status === 'checked_in' && packageId ? { treatmentPackageId: packageId } : {}),
+      ...(status === 'checked_in' && membershipId ? { membershipId } : {}),
     });
     if (!body.success) {
       setError({ ok: false, code: 'validation_failed' });
@@ -511,7 +554,8 @@ function StatusForm({
             id="appointment-status"
             name="status"
             disabled={busy}
-            defaultValue={allowed[0]}
+            value={status}
+            onChange={(event) => void changeStatus(event.target.value)}
             data-autofocus
           >
             {allowed.map((status) => (
@@ -521,6 +565,66 @@ function StatusForm({
             ))}
           </Select>
         </Field>
+        {status === 'checked_in' && canUsePackages && packages === null ? (
+          <Button type="button" variant="secondary" onClick={() => void changeStatus(status)}>
+            {t('treatmentPackages.selectPackage')}
+          </Button>
+        ) : null}
+        {status === 'checked_in' && packages?.packages.length ? (
+          <Field
+            htmlFor="appointment-treatment-package"
+            label={t('treatmentPackages.selectPackage')}
+          >
+            <Select
+              id="appointment-treatment-package"
+              value={packageId}
+              onChange={(event) => {
+                setPackageId(event.target.value);
+                setMembershipId('');
+              }}
+              disabled={busy}
+            >
+              <option value="">{t('treatmentPackages.noPackage')}</option>
+              {packages.packages
+                .filter((item) => item.status === 'active')
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name} · {item.sessionsRemaining}/{item.sessions}
+                  </option>
+                ))}
+            </Select>
+          </Field>
+        ) : null}
+        {status === 'checked_in' && canUseMemberships ? (
+          <>
+            {memberships === null ? (
+              <Button type="button" variant="secondary" onClick={() => void changeStatus(status)}>
+                {t('nav.memberships')}
+              </Button>
+            ) : (
+              <Field label={t('nav.memberships')} htmlFor="check-in-membership">
+                <Select
+                  id="check-in-membership"
+                  value={membershipId}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setMembershipId(event.target.value);
+                    setPackageId('');
+                  }}
+                >
+                  <option value="">{t('treatmentPackages.noPackage')}</option>
+                  {memberships.memberships
+                    .filter((m) => m.status === 'active')
+                    .map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} · {m.remaining ?? t('industry.unlimited')}
+                      </option>
+                    ))}
+                </Select>
+              </Field>
+            )}
+          </>
+        ) : null}
         <p className="text-xs text-fg-muted">
           {t('sharedScheduling.version', { version: appointment.version })}
         </p>

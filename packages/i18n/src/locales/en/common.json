@@ -1,4 +1,17 @@
 {
+  "quote": {
+    "version": "Version",
+    "expires": "Link expires",
+    "hint": "Accepting this quote is not a payment. Do not send bank details or health records here.",
+    "accepted": "Quote accepted",
+    "confirm": "I have reviewed the items and accept this quote version.",
+    "accept": "Accept quote",
+    "invalid": "This link expired or the quote changed. Request a new link.",
+    "uncertain": "Result uncertain. Reload to check before retrying.",
+    "connection": "Connection failed. Reload to check.",
+    "unavailable": "Quote unavailable",
+    "busy": "Connection failed or too many requests. Reload later."
+  },
   "common": {
     "appName": "FnB Cloud",
     "tagline": "Restaurant & café management",
@@ -96,6 +109,13 @@
     }
   },
   "nav": {
+    "memberships": "Memberships",
+    "trainer_shifts": "Trainer shifts",
+    "patient_records": "Clinical records",
+    "recall": "Follow-up",
+    "quotes": "Quotes",
+    "project_milestones": "Project milestones",
+    "installment_billing": "Installments",
     "dashboard": "Dashboard",
     "menu": "Menu",
     "soldOut": "Sold out",
@@ -127,6 +147,7 @@
     "roles": "Roles & permissions",
     "audit": "Activity log",
     "cashbook": "Cashbook",
+    "treatmentPackages": "Treatment packages",
     "messages": "Customer messages",
     "booking": "Online booking"
   },

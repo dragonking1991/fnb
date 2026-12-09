@@ -6,6 +6,7 @@ import {
   checkModuleToggle,
   getModule,
   getIndustry,
+  industryNavigation,
   isEntitled,
   parseModuleSettings,
   type AppConfig,
@@ -192,11 +193,10 @@ export class TenantConfigService {
               .orderBy('is_system', 'desc')
               .orderBy('name')
               .execute();
-      const nav = buildNavigation(
-        surface,
-        modules.enabled,
-        principal.permissions,
-        modules.sortOrders,
+      const nav = industryNavigation(
+        getIndustry(tenant.industry_key),
+        buildNavigation(surface, modules.enabled, principal.permissions, modules.sortOrders),
+        modules.toggles,
       );
       return {
         tenant: {

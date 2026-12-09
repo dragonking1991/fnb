@@ -14,6 +14,7 @@ import '../../core/text/plain_text.dart';
 import '../../generated/i18n.g.dart';
 import '../common/widgets.dart';
 import '../customers/customers.dart';
+import '../industry_packs/industry_forms.dart';
 import 'appointments.dart';
 
 const _knownErrors = {
@@ -24,6 +25,7 @@ const _knownErrors = {
   'appointment_not_booked',
   'invalid_appointment_transition',
   'appointment_not_started',
+  'treatment_package_unavailable',
 };
 
 String _message(Translator t, Object error) => switch (error) {
@@ -149,7 +151,13 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen>
     }
   }
 
-  Future<void> _changeStatus(String branch, Appointment appointment, String status) async {
+  Future<void> _changeStatus(
+    String branch,
+    Appointment appointment,
+    String status, {
+    String? treatmentPackageId,
+    String? membershipId,
+  }) async {
     final t = ref.read(translatorProvider);
     final messenger = ScaffoldMessenger.of(context);
     if (status == 'cancelled' || status == 'no_show') {
@@ -179,7 +187,12 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen>
             .read(apiClientProvider)
             .post(
               '/v1/branches/$branch/appointments/${appointment.id}/status',
-              body: {'version': appointment.version, 'status': status},
+              body: {
+                'version': appointment.version,
+                'status': status,
+                'treatmentPackageId': ?treatmentPackageId,
+                'membershipId': ?membershipId,
+              },
             ),
       );
       messenger.showSnackBar(SnackBar(content: Text(t('sharedScheduling.saved'))));
@@ -191,6 +204,89 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen>
       messenger.showSnackBar(SnackBar(content: Text(_message(t, error))));
     }
     _refresh();
+  }
+
+  Future<({String? packageId, String? membershipId})?> _chooseTreatmentPackage(
+    String branch,
+    Appointment appointment,
+  ) async {
+    final t = ref.read(translatorProvider);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final config = ref.read(appConfigProvider).value!;
+      var packages = <TreatmentPackageChoice>[];
+      if (config.can('treatment_package.view')) {
+        final response = await ref
+            .read(apiClientProvider)
+            .get(
+              '/v1/branches/$branch/treatment-packages?customerId=${appointment.customerId}&limit=50',
+            );
+        if (response case {'packages': final List<Object?> rows}) {
+          packages = rows
+              .where((row) => row is Map && row['status'] == 'active')
+              .map(TreatmentPackageChoice.fromJson)
+              .toList(growable: false);
+        } else {
+          throw const FormatException('Invalid treatment package list');
+        }
+      }
+      final memberships = config.can('membership.view')
+          ? industryRows(
+              await ref
+                  .read(apiClientProvider)
+                  .get(
+                    '/v1/branches/$branch/memberships?customerId=${appointment.customerId}&limit=50',
+                  ),
+              'memberships',
+            ).where((row) => row['status'] == 'active').toList()
+          : <Map<String, Object?>>[];
+      if (packages.isEmpty && memberships.isEmpty) return (packageId: null, membershipId: null);
+      if (!mounted) return null;
+      return await showModalBottomSheet<({String? packageId, String? membershipId})>(
+        context: context,
+        showDragHandle: true,
+        builder: (sheet) => SafeArea(
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              ListTile(title: Text(t('treatmentPackages.selectPackage'))),
+              ListTile(
+                leading: const Icon(LucideIcons.circleCheck),
+                title: Text(t('treatmentPackages.noPackage')),
+                onTap: () => Navigator.of(sheet).pop((packageId: null, membershipId: null)),
+              ),
+              for (final package in packages)
+                ListTile(
+                  leading: const Icon(LucideIcons.bookOpen),
+                  title: Text(package.name),
+                  subtitle: Text(
+                    '${package.sessionsRemaining}/${package.sessions} ${t('treatmentPackages.sessions')}',
+                  ),
+                  onTap: () => Navigator.of(sheet).pop((packageId: package.id, membershipId: null)),
+                ),
+              for (final row in memberships)
+                ListTile(
+                  leading: const Icon(LucideIcons.bookOpen),
+                  title: Text(industryString(row, 'name')),
+                  subtitle: Text(
+                    '${t('nav.memberships')} · ${row['remaining'] ?? t('industry.unlimited')}',
+                  ),
+                  onTap: () =>
+                      Navigator.of(sheet)
+                          .pop((packageId: null, membershipId: industryString(row, 'id'))),
+                ),
+            ],
+          ),
+        ),
+      );
+    } on ApiProblem catch (error) {
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(_message(t, error))));
+    } on NetworkFailure catch (error) {
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(_message(t, error))));
+    } on FormatException catch (error) {
+      if (mounted) messenger.showSnackBar(SnackBar(content: Text(_message(t, error))));
+    }
+    return null;
   }
 
   Future<void> _actions(AppConfig config, String branch, Appointment appointment) async {
@@ -228,6 +324,19 @@ class _AppointmentsScreenState extends ConsumerState<AppointmentsScreen>
       ),
     );
     if (choice == null || !mounted) return;
+    if (choice == 'checked_in' &&
+        (config.can('treatment_package.view') || config.can('membership.view'))) {
+      final packageId = await _chooseTreatmentPackage(branch, appointment);
+      if (packageId == null || !mounted) return;
+      await _changeStatus(
+        branch,
+        appointment,
+        choice,
+        treatmentPackageId: packageId.packageId,
+        membershipId: packageId.membershipId,
+      );
+      return;
+    }
     if (choice == 'reschedule') {
       await _openEditor(branch, appointment);
     } else {

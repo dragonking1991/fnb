@@ -48,7 +48,16 @@ export const configSchema = z.object({
   LOGIN_MAX_FAILURES: z.coerce.number().int().min(3).max(20).default(5),
   LOGIN_LOCKOUT_SECONDS: z.coerce.number().int().min(60).max(86_400).default(900),
   /** Customer message delivery. `log` only writes masked entries to the API log (development). */
-  MESSAGING_PROVIDER: z.enum(['disabled', 'log']).default('disabled'),
+  MESSAGING_PROVIDER: z.enum(['disabled', 'log', 'twilio']).default('disabled'),
+  TWILIO_ACCOUNT_SID: z
+    .string()
+    .regex(/^AC[0-9a-fA-F]{32}$/)
+    .optional(),
+  TWILIO_AUTH_TOKEN: z.string().min(32).max(128).optional(),
+  TWILIO_FROM_NUMBER: z
+    .string()
+    .regex(/^\+[1-9]\d{7,14}$/)
+    .optional(),
   MESSAGING_POLL_SECONDS: z.coerce.number().int().min(5).max(600).default(30),
 });
 
@@ -66,6 +75,13 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     throw new Error(`Invalid configuration:\n${problems}`);
   }
   const config = result.data;
+  if (
+    config.MESSAGING_PROVIDER === 'twilio' &&
+    (!config.TWILIO_ACCOUNT_SID || !config.TWILIO_AUTH_TOKEN || !config.TWILIO_FROM_NUMBER)
+  )
+    throw new Error(
+      'Invalid configuration: Twilio messaging requires account SID, auth token and sender number',
+    );
   if (config.NODE_ENV === 'production') {
     const insecure = config.CORS_ORIGINS.filter((o) => !o.startsWith('https://'));
     if (insecure.length > 0)

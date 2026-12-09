@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Patch, Post, Put, Query } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, Patch, Post, Put, Query } from '@nestjs/common';
 import {
   appointmentListQuerySchema,
   appointmentMoveSchema,
@@ -10,6 +10,11 @@ import {
   resourceParamsSchema,
   resourceRequestSchema,
   resourceUpdateSchema,
+  recurringAvailabilitySchema,
+  recurringAppointmentsSchema,
+  idempotencyKeySchema,
+  type RecurringAppointments,
+  type RecurringAvailability,
   type AppointmentListQuery,
   type AppointmentMove,
   type AppointmentRequest,
@@ -21,6 +26,7 @@ import {
 import { CurrentPrincipal } from '../../common/http/request.decorators.js';
 import { RequireModule, RequirePermissions } from '../../common/security/access.js';
 import type { Principal } from '../../common/security/principal.js';
+import { ApiError } from '../../common/http/api-error.js';
 import { AppointmentsService } from './appointments.service.js';
 
 @Controller('v1/branches/:branchId')
@@ -84,6 +90,33 @@ export class AppointmentsController {
     @Query({ schema: appointmentListQuerySchema }) query: AppointmentListQuery,
   ) {
     return this.appointments.list(principal, params.branchId, query);
+  }
+
+  @Put('resources/:resourceId/recurring-availability')
+  @RequirePermissions('resource.manage')
+  recurring(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: resourceParamsSchema }) params: { branchId: string; resourceId: string },
+    @Body({ schema: recurringAvailabilitySchema }) body: RecurringAvailability,
+  ) {
+    return this.appointments.setRecurringAvailability(
+      principal,
+      params.branchId,
+      params.resourceId,
+      body,
+    );
+  }
+  @Post('appointments/recurring')
+  @RequirePermissions('appointment.edit')
+  recurringBookings(
+    @CurrentPrincipal() principal: Principal,
+    @Param({ schema: branchParamsSchema }) params: { branchId: string },
+    @Body({ schema: recurringAppointmentsSchema }) body: RecurringAppointments,
+    @Headers('idempotency-key') header: string | undefined,
+  ) {
+    const key = idempotencyKeySchema.safeParse(header);
+    if (!key.success) throw ApiError.validation([{ path: 'Idempotency-Key', message: 'required' }]);
+    return this.appointments.createRecurring(principal, params.branchId, body, key.data);
   }
 
   @Post('appointments')

@@ -1,4 +1,87 @@
 {
+  "industry": {
+    "hiddenForPrivacy": "Đã ẩn bản nháp sau khi chuyển ứng dụng. Chỉ mở lại ở nơi riêng tư.",
+    "showDraft": "Hiện bản nháp",
+    "bookSeries": "Đặt chuỗi lịch hằng tuần",
+    "seriesHint": "1–52 lần theo giờ chi nhánh, trong 90 ngày. Cả chuỗi thành công hoặc hoàn tác. Sau đó chỉnh từng lịch riêng.",
+    "mobileDateHint": "Chọn ngày và giờ bằng bộ chọn. Khung giờ làm việc dùng múi giờ chi nhánh.",
+    "copyLink": "Sao chép link",
+    "save": "Lưu",
+    "saved": "Đã lưu và tải lại danh sách hiện tại.",
+    "retry": "Thử lại cùng yêu cầu",
+    "uncertain": "Chưa xác định kết quả. Đã khoá nội dung; thử lại cùng yêu cầu hoặc tải lại để kiểm tra trước khi sửa.",
+    "searchCustomer": "Tìm khách",
+    "empty": "Chưa có dữ liệu",
+    "firstPage": "Trang đầu",
+    "nextPage": "Trang tiếp",
+    "name": "Tên",
+    "title": "Tiêu đề",
+    "kind": "Loại gói tập",
+    "sessions": "Số buổi",
+    "time": "Theo thời hạn (không giới hạn lượt)",
+    "startsOn": "Ngày bắt đầu",
+    "endsOn": "Ngày kết thúc (tính cả ngày này)",
+    "priceVnd": "Giá (VND)",
+    "amountVnd": "Số tiền (VND)",
+    "reason": "Lý do / mã tham chiếu đối soát",
+    "version": "Phiên bản",
+    "unlimited": "Không giới hạn lượt",
+    "freeze": "Bảo lưu gói tập",
+    "active": "Còn hiệu lực",
+    "frozen": "Đang bảo lưu",
+    "expired": "Hết hạn",
+    "exhausted": "Hết buổi",
+    "not_started": "Chưa bắt đầu",
+    "membershipHint": "Gói theo buổi hoặc thời hạn. Check-in chỉ trừ buổi với gói theo buổi. Bảo lưu gia hạn bằng số ngày tính cả đầu/cuối: tối đa 91 ngày/lần, tổng 180 ngày.",
+    "clinicHint": "Ghi chú y tế nhạy cảm: đồng ý rõ ràng, quyền riêng, mã hoá khi lưu và audit lượt đọc. Không tự chẩn đoán, kê đơn hoặc đính kèm.",
+    "consent": "Đồng ý xử lý dữ liệu y tế",
+    "consentGranted": "Đã đồng ý rõ ràng",
+    "consentRequired": "Cần đồng ý xử lý dữ liệu y tế",
+    "consentRevoked": "Chưa đồng ý / đã rút lại",
+    "method": "Hình thức đồng ý",
+    "written": "Văn bản",
+    "verbal": "Lời nói",
+    "evidence": "Tham chiếu đồng ý (không nhập chi tiết y tế)",
+    "note": "Ghi chú y tế",
+    "notesHint": "Ghi chú chỉ được thêm. Thêm ghi chú mới để đính chính; nội dung y tế không lưu trong audit hoặc phản hồi thử lại.",
+    "recallHint": "Lưu ngày tái khám, tạo lịch rồi liên kết ID lịch. Nhắc lịch cần đồng ý nhận tin riêng; tái khám không gửi chi tiết y tế.",
+    "dueOn": "Ngày đến hạn",
+    "appointmentId": "ID lịch hẹn",
+    "scheduled": "Đã liên kết lịch",
+    "bookRecall": "Tạo lịch tái khám",
+    "quoteHint": "Báo giá có phiên bản. Link mới vô hiệu link cũ; sửa báo giá vô hiệu mọi link cũ. Khách chấp nhận không đồng nghĩa đã trả tiền.",
+    "quantity": "Số lượng",
+    "customerId": "ID khách",
+    "addRow": "Thêm hạng mục",
+    "removeRow": "Bỏ hạng mục cuối",
+    "accepted": "Đã chấp nhận",
+    "draft": "Chưa chấp nhận",
+    "revise": "Tạo phiên bản tiếp",
+    "customerLink": "Link khách chấp nhận",
+    "validDays": "Link có hiệu lực (ngày)",
+    "issueLink": "Tạo / đổi link",
+    "projectHint": "Báo giá đã chấp nhận là dự án. Hoàn thành hạng mục không ghi nhận thanh toán.",
+    "completed": "Hoàn thành",
+    "complete": "Đánh dấu hoàn thành",
+    "selectAcceptedQuote": "Chọn báo giá đã chấp nhận",
+    "installmentHint": "Tổng đợt thu phải bằng báo giá đã chấp nhận. Chỉ đối soát giao dịch ngân hàng nhận tiền đã xác minh, chưa phân bổ. Mỗi giao dịch gán toàn bộ cho một đợt; bấm xác nhận không tạo tiền.",
+    "received": "Đã nhận",
+    "bankTransactionId": "ID giao dịch ngân hàng đã xác minh",
+    "recurring": "Khung giờ làm hằng tuần",
+    "recurringHint": "Thay toàn bộ khung giờ trong khoảng ngày giới hạn (tối đa 90 ngày). Dùng giờ chi nhánh; từ chối giờ thiếu/trùng do DST. Phải giữ đủ khung giờ cho lịch đã đặt.",
+    "from": "Từ ngày",
+    "to": "Đến hết ngày",
+    "startTime": "Giờ bắt đầu tại chi nhánh",
+    "endTime": "Giờ kết thúc tại chi nhánh",
+    "weekdays": "Ngày trong tuần",
+    "weekday0": "Chủ nhật",
+    "weekday1": "Thứ hai",
+    "weekday2": "Thứ ba",
+    "weekday3": "Thứ tư",
+    "weekday4": "Thứ năm",
+    "weekday5": "Thứ sáu",
+    "weekday6": "Thứ bảy"
+  },
   "industrySettings": {
     "title": "Ngành kinh doanh",
     "hint": "Chọn gói ngành, xem trước thay đổi rồi xác nhận. Giữ nguyên dữ liệu và văn bản đã tuỳ chỉnh.",
@@ -239,6 +322,35 @@
     "online_booking": {
       "name": "Đặt lịch online",
       "description": "Trang công khai để khách tự chọn giờ trống và đặt lịch hẹn"
+    },
+    "treatment_packages": {
+      "name": "Gói liệu trình",
+      "description": "Bán trước số buổi và theo dõi buổi còn lại khi khách đến"
+    },
+    "memberships": {
+      "name": "Gói tập",
+      "description": "Gói theo buổi/thời hạn và bảo lưu theo ngày"
+    },
+    "trainer_shifts": {
+      "name": "Ca huấn luyện viên",
+      "description": "Tài nguyên huấn luyện viên và khung giờ theo múi giờ chi nhánh"
+    },
+    "patient_records": {
+      "name": "Hồ sơ y tế",
+      "description": "Ghi chú mã hoá, đồng ý rõ ràng và audit đọc/ghi"
+    },
+    "recall": { "name": "Tái khám", "description": "Ngày tái khám liên kết lịch hẹn" },
+    "quotes": {
+      "name": "Báo giá",
+      "description": "Báo giá có phiên bản, khách chấp nhận qua link hết hạn"
+    },
+    "project_milestones": {
+      "name": "Hạng mục dự án",
+      "description": "Theo dõi hạng mục của báo giá đã chấp nhận"
+    },
+    "installment_billing": {
+      "name": "Đợt thu",
+      "description": "Đối soát đợt thu với giao dịch ngân hàng đã xác minh"
     }
   },
   "settings": {
@@ -394,7 +506,24 @@
     },
     "booking": {
       "manage": "Quản lý liên kết và quy tắc đặt lịch online"
-    }
+    },
+    "treatment_package": {
+      "view": "Xem gói liệu trình",
+      "sell": "Bán gói liệu trình",
+      "refund_request": "Yêu cầu hoàn buổi",
+      "refund_approve": "Duyệt hoàn buổi"
+    },
+    "membership": { "view": "Xem gói tập", "sell": "Bán gói tập", "freeze": "Bảo lưu gói tập" },
+    "trainer_shift": { "manage": "Quản lý ca HLV (cần thêm quyền tài nguyên)" },
+    "patient_record": {
+      "view": "Đọc ghi chú y tế",
+      "edit": "Thêm ghi chú y tế",
+      "consent": "Ghi nhận đồng ý xử lý dữ liệu y tế"
+    },
+    "recall": { "manage": "Quản lý tái khám" },
+    "quote": { "view": "Xem báo giá", "manage": "Tạo, sửa và phát hành báo giá" },
+    "project": { "manage": "Quản lý hạng mục dự án" },
+    "installment": { "view": "Xem số dư đợt thu", "reconcile": "Lập và đối soát đợt thu" }
   },
   "staff": {
     "title": "Nhân viên",
@@ -1464,9 +1593,43 @@
       "appointment_overlap": "Tài nguyên đã có lịch trong khoảng này. Chọn giờ hoặc tài nguyên khác.",
       "appointment_not_booked": "Chỉ dời được lịch ở trạng thái đã đặt. Tải lại để xem trạng thái hiện tại.",
       "invalid_appointment_transition": "Không được chuyển sang trạng thái này. Tải lại lịch hẹn mới nhất.",
-      "appointment_not_started": "Chưa đến giờ bắt đầu nên chưa thể đánh dấu vắng mặt."
+      "appointment_not_started": "Chưa đến giờ bắt đầu nên chưa thể đánh dấu vắng mặt.",
+      "treatment_package_unavailable": "Gói đã hết hạn hoặc hết buổi. Tải lại và chọn gói khác.",
+      "membership_unavailable": "Gói tập hết hạn, bảo lưu, chưa bắt đầu hoặc hết buổi. Tải lại và chọn gói còn hiệu lực.",
+      "ambiguous_or_missing_local_time": "Giờ tại chi nhánh bị thiếu hoặc lặp do chuyển giờ mùa hè. Hãy chọn giờ khác."
     },
     "online": "Khách đặt online"
+  },
+  "treatmentPackages": {
+    "nav": "Gói liệu trình",
+    "title": "Gói liệu trình",
+    "hint": "Bán trước số buổi và chọn gói khi khách đến. Số buổi được cập nhật nguyên tử trong cơ sở dữ liệu.",
+    "sell": "Bán gói",
+    "packages": "Gói đã bán",
+    "empty": "Chi nhánh chưa bán gói nào.",
+    "searchCustomer": "Tìm khách hàng",
+    "name": "Tên gói",
+    "sessions": "buổi",
+    "price": "Giá (VND)",
+    "expiresOn": "Ngày hết hạn (không bắt buộc)",
+    "selectPackage": "Trừ buổi từ gói",
+    "noPackage": "Đánh dấu đã đến, không dùng gói",
+    "saved": "Đã ghi nhận bán gói.",
+    "unknown": "Chưa rõ kết quả. Thử lại đúng phiếu này hoặc tải lại danh sách trước khi bán gói mới.",
+    "customerPermission": "Bán gói còn cần quyền xem khách hàng.",
+    "refunds": "Hoàn buổi",
+    "refundHint": "Huỷ lịch không tự hoàn buổi. Mở yêu cầu từ danh sách lịch hẹn; một người khác có quyền phải duyệt.",
+    "appointmentId": "Mã lịch hẹn",
+    "refundReason": "Lý do hoàn buổi",
+    "requestRefund": "Yêu cầu hoàn buổi",
+    "refundSaved": "Đã gửi yêu cầu. Buổi chỉ được cộng lại khi người khác duyệt.",
+    "refundConfirm": "Kiểm tra lý do. Duyệt sẽ cộng lại một buổi; quyết định không thể đổi.",
+    "invalid": "Kiểm tra khách hàng, tên gói, số buổi, giá và ngày hết hạn.",
+    "status": {
+      "active": "Còn hiệu lực",
+      "exhausted": "Đã dùng hết",
+      "expired": "Hết hạn"
+    }
   },
   "cashbook": {
     "add": "Thêm",

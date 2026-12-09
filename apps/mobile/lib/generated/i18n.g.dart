@@ -693,6 +693,87 @@ const Map<String, Map<String, String>> kMessages = {
     'floor.unprintable.action': 'Tạo mã QR',
     'floor.unprintable.text.one': '{count} bàn chưa có mã QR để in.',
     'floor.unprintable.text.other': '{count} bàn chưa có mã QR để in.',
+    'industry.accepted': 'Đã chấp nhận',
+    'industry.active': 'Còn hiệu lực',
+    'industry.addRow': 'Thêm hạng mục',
+    'industry.amountVnd': 'Số tiền (VND)',
+    'industry.appointmentId': 'ID lịch hẹn',
+    'industry.bankTransactionId': 'ID giao dịch ngân hàng đã xác minh',
+    'industry.bookRecall': 'Tạo lịch tái khám',
+    'industry.bookSeries': 'Đặt chuỗi lịch hằng tuần',
+    'industry.clinicHint': 'Ghi chú y tế nhạy cảm: đồng ý rõ ràng, quyền riêng, mã hoá khi lưu và audit lượt đọc. Không tự chẩn đoán, kê đơn hoặc đính kèm.',
+    'industry.complete': 'Đánh dấu hoàn thành',
+    'industry.completed': 'Hoàn thành',
+    'industry.consent': 'Đồng ý xử lý dữ liệu y tế',
+    'industry.consentGranted': 'Đã đồng ý rõ ràng',
+    'industry.consentRequired': 'Cần đồng ý xử lý dữ liệu y tế',
+    'industry.consentRevoked': 'Chưa đồng ý / đã rút lại',
+    'industry.copyLink': 'Sao chép link',
+    'industry.customerId': 'ID khách',
+    'industry.customerLink': 'Link khách chấp nhận',
+    'industry.draft': 'Chưa chấp nhận',
+    'industry.dueOn': 'Ngày đến hạn',
+    'industry.empty': 'Chưa có dữ liệu',
+    'industry.endTime': 'Giờ kết thúc tại chi nhánh',
+    'industry.endsOn': 'Ngày kết thúc (tính cả ngày này)',
+    'industry.evidence': 'Tham chiếu đồng ý (không nhập chi tiết y tế)',
+    'industry.exhausted': 'Hết buổi',
+    'industry.expired': 'Hết hạn',
+    'industry.firstPage': 'Trang đầu',
+    'industry.freeze': 'Bảo lưu gói tập',
+    'industry.from': 'Từ ngày',
+    'industry.frozen': 'Đang bảo lưu',
+    'industry.hiddenForPrivacy': 'Đã ẩn bản nháp sau khi chuyển ứng dụng. Chỉ mở lại ở nơi riêng tư.',
+    'industry.installmentHint': 'Tổng đợt thu phải bằng báo giá đã chấp nhận. Chỉ đối soát giao dịch ngân hàng nhận tiền đã xác minh, chưa phân bổ. Mỗi giao dịch gán toàn bộ cho một đợt; bấm xác nhận không tạo tiền.',
+    'industry.issueLink': 'Tạo / đổi link',
+    'industry.kind': 'Loại gói tập',
+    'industry.membershipHint': 'Gói theo buổi hoặc thời hạn. Check-in chỉ trừ buổi với gói theo buổi. Bảo lưu gia hạn bằng số ngày tính cả đầu/cuối: tối đa 91 ngày/lần, tổng 180 ngày.',
+    'industry.method': 'Hình thức đồng ý',
+    'industry.mobileDateHint': 'Chọn ngày và giờ bằng bộ chọn. Khung giờ làm việc dùng múi giờ chi nhánh.',
+    'industry.name': 'Tên',
+    'industry.nextPage': 'Trang tiếp',
+    'industry.not_started': 'Chưa bắt đầu',
+    'industry.note': 'Ghi chú y tế',
+    'industry.notesHint': 'Ghi chú chỉ được thêm. Thêm ghi chú mới để đính chính; nội dung y tế không lưu trong audit hoặc phản hồi thử lại.',
+    'industry.priceVnd': 'Giá (VND)',
+    'industry.projectHint': 'Báo giá đã chấp nhận là dự án. Hoàn thành hạng mục không ghi nhận thanh toán.',
+    'industry.quantity': 'Số lượng',
+    'industry.quoteHint': 'Báo giá có phiên bản. Link mới vô hiệu link cũ; sửa báo giá vô hiệu mọi link cũ. Khách chấp nhận không đồng nghĩa đã trả tiền.',
+    'industry.reason': 'Lý do / mã tham chiếu đối soát',
+    'industry.recallHint': 'Lưu ngày tái khám, tạo lịch rồi liên kết ID lịch. Nhắc lịch cần đồng ý nhận tin riêng; tái khám không gửi chi tiết y tế.',
+    'industry.received': 'Đã nhận',
+    'industry.recurring': 'Khung giờ làm hằng tuần',
+    'industry.recurringHint': 'Thay toàn bộ khung giờ trong khoảng ngày giới hạn (tối đa 90 ngày). Dùng giờ chi nhánh; từ chối giờ thiếu/trùng do DST. Phải giữ đủ khung giờ cho lịch đã đặt.',
+    'industry.removeRow': 'Bỏ hạng mục cuối',
+    'industry.retry': 'Thử lại cùng yêu cầu',
+    'industry.revise': 'Tạo phiên bản tiếp',
+    'industry.save': 'Lưu',
+    'industry.saved': 'Đã lưu và tải lại danh sách hiện tại.',
+    'industry.scheduled': 'Đã liên kết lịch',
+    'industry.searchCustomer': 'Tìm khách',
+    'industry.selectAcceptedQuote': 'Chọn báo giá đã chấp nhận',
+    'industry.seriesHint': '1–52 lần theo giờ chi nhánh, trong 90 ngày. Cả chuỗi thành công hoặc hoàn tác. Sau đó chỉnh từng lịch riêng.',
+    'industry.sessions': 'Số buổi',
+    'industry.showDraft': 'Hiện bản nháp',
+    'industry.startTime': 'Giờ bắt đầu tại chi nhánh',
+    'industry.startsOn': 'Ngày bắt đầu',
+    'industry.time': 'Theo thời hạn (không giới hạn lượt)',
+    'industry.title': 'Tiêu đề',
+    'industry.to': 'Đến hết ngày',
+    'industry.uncertain': 'Chưa xác định kết quả. Đã khoá nội dung; thử lại cùng yêu cầu hoặc tải lại để kiểm tra trước khi sửa.',
+    'industry.unlimited': 'Không giới hạn lượt',
+    'industry.validDays': 'Link có hiệu lực (ngày)',
+    'industry.verbal': 'Lời nói',
+    'industry.version': 'Phiên bản',
+    'industry.weekday0': 'Chủ nhật',
+    'industry.weekday1': 'Thứ hai',
+    'industry.weekday2': 'Thứ ba',
+    'industry.weekday3': 'Thứ tư',
+    'industry.weekday4': 'Thứ năm',
+    'industry.weekday5': 'Thứ sáu',
+    'industry.weekday6': 'Thứ bảy',
+    'industry.weekdays': 'Ngày trong tuần',
+    'industry.written': 'Văn bản',
     'industrySettings.apply': 'Xác nhận ngành',
     'industrySettings.disable': 'Module sẽ ẩn',
     'industrySettings.enable': 'Module sẽ bật',
@@ -988,10 +1069,14 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.customers.name': 'Khách hàng',
     'modules.einvoice.description': 'Xuất hoá đơn qua Viettel, VNPT, MISA…',
     'modules.einvoice.name': 'Hoá đơn điện tử',
+    'modules.installment_billing.description': 'Đối soát đợt thu với giao dịch ngân hàng đã xác minh',
+    'modules.installment_billing.name': 'Đợt thu',
     'modules.inventory.description': 'Sổ kho, tự trừ nguyên liệu theo công thức món',
     'modules.inventory.name': 'Kho & định lượng',
     'modules.kitchen.description': 'Phiếu bếp/bar và trạng thái chế biến theo thời gian thực',
     'modules.kitchen.name': 'Màn hình bếp',
+    'modules.memberships.description': 'Gói theo buổi/thời hạn và bảo lưu theo ngày',
+    'modules.memberships.name': 'Gói tập',
     'modules.menu.description': 'Món, danh mục, tuỳ chọn (size, topping) và giá bán',
     'modules.menu.name': 'Thực đơn',
     'modules.momo.description': 'Khách quét QR MoMo đúng số tiền, tự xác nhận khi thanh toán xong',
@@ -1029,6 +1114,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.page.summary': 'Đang bật {enabled}/{total} tính năng',
     'modules.page.title': 'Tính năng',
     'modules.page.usedBy': 'Đang được dùng bởi: {modules}',
+    'modules.patient_records.description': 'Ghi chú mã hoá, đồng ý rõ ràng và audit đọc/ghi',
+    'modules.patient_records.name': 'Hồ sơ y tế',
     'modules.payments.description': 'Tiền mặt và thanh toán nhiều hình thức',
     'modules.payments.name': 'Thanh toán',
     'modules.plans.core': 'Cơ bản',
@@ -1038,10 +1125,16 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.name': 'In ấn',
     'modules.printing.settings.printKitchenTicketOnSend': 'In phiếu bếp khi gửi món',
     'modules.printing.settings.printReceiptOnPayment': 'In hoá đơn khi thanh toán xong',
+    'modules.project_milestones.description': 'Theo dõi hạng mục của báo giá đã chấp nhận',
+    'modules.project_milestones.name': 'Hạng mục dự án',
     'modules.qr_ordering.description': 'Khách tự gọi món bằng điện thoại, nhân viên xác nhận',
     'modules.qr_ordering.name': 'Gọi món QR tại bàn',
     'modules.qr_ordering.settings.autoConfirm': 'Tự xác nhận đơn của khách (gửi thẳng xuống bếp)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Chỉ nhận đơn khi nhân viên đã mở bàn',
+    'modules.quotes.description': 'Báo giá có phiên bản, khách chấp nhận qua link hết hạn',
+    'modules.quotes.name': 'Báo giá',
+    'modules.recall.description': 'Ngày tái khám liên kết lịch hẹn',
+    'modules.recall.name': 'Tái khám',
     'modules.reminders.description': 'Tự gửi xác nhận, nhắc lịch và báo huỷ cho khách đã đồng ý nhận tin',
     'modules.reminders.name': 'Nhắc hẹn & tin nhắn',
     'modules.reports.description': 'Doanh thu, món bán chạy, phương thức thanh toán',
@@ -1050,6 +1143,10 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.shifts.name': 'Ca & thu chi',
     'modules.tables.description': 'Khu vực, sơ đồ bàn, chuyển và gộp bàn',
     'modules.tables.name': 'Sơ đồ bàn',
+    'modules.trainer_shifts.description': 'Tài nguyên huấn luyện viên và khung giờ theo múi giờ chi nhánh',
+    'modules.trainer_shifts.name': 'Ca huấn luyện viên',
+    'modules.treatment_packages.description': 'Bán trước số buổi và theo dõi buổi còn lại khi khách đến',
+    'modules.treatment_packages.name': 'Gói liệu trình',
     'modules.vietqr.description': 'QR động đúng số tiền, tự xác nhận khi khách chuyển khoản',
     'modules.vietqr.name': 'Thanh toán VietQR',
     'modules.voice_ordering.description': 'Đọc tên món để lên đơn nhanh, kiểm tra rồi gửi; bếp nghe máy đọc đơn',
@@ -1120,17 +1217,23 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.deviceSettings': 'Cài đặt',
     'nav.devices': 'Thiết bị',
     'nav.einvoices': 'Hoá đơn điện tử',
+    'nav.installment_billing': 'Đợt thu',
     'nav.inventory': 'Kho',
     'nav.kitchen': 'Bếp & Bar',
+    'nav.memberships': 'Gói tập',
     'nav.menu': 'Thực đơn',
     'nav.messages': 'Tin nhắn khách',
     'nav.modules': 'Tính năng',
     'nav.momo': 'Ví MoMo',
     'nav.orders': 'Đơn hàng',
+    'nav.patient_records': 'Hồ sơ y tế',
     'nav.paymentReview': 'Chuyển khoản cần xử lý',
     'nav.printers': 'Máy in',
+    'nav.project_milestones': 'Hạng mục dự án',
     'nav.qrOrdering': 'Gọi món QR',
     'nav.qrRequests': 'Yêu cầu từ QR',
+    'nav.quotes': 'Báo giá',
+    'nav.recall': 'Tái khám',
     'nav.reports': 'Báo cáo',
     'nav.roles': 'Vai trò & quyền',
     'nav.sections.management': 'Quản lý',
@@ -1141,6 +1244,8 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.staff': 'Nhân viên',
     'nav.tables': 'Sơ đồ bàn',
     'nav.texts': 'Tuỳ chỉnh văn bản',
+    'nav.trainer_shifts': 'Ca HLV',
+    'nav.treatmentPackages': 'Gói liệu trình',
     'orders.addNote': 'Thêm ghi chú',
     'orders.allCategories': 'Tất cả',
     'orders.composer': 'Gọi món · {table}',
@@ -1333,11 +1438,16 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.device.manage': 'Quản lý thiết bị',
     'permissions.einvoice.configure': 'Cấu hình hoá đơn điện tử',
     'permissions.einvoice.issue': 'Xuất hoá đơn điện tử',
+    'permissions.installment.reconcile': 'Lập và đối soát đợt thu',
+    'permissions.installment.view': 'Xem số dư đợt thu',
     'permissions.inventory.adjust': 'Điều chỉnh tồn kho',
     'permissions.inventory.manage': 'Quản lý kho',
     'permissions.inventory.view': 'Xem kho',
     'permissions.kitchen.update_status': 'Cập nhật trạng thái món',
     'permissions.kitchen.view': 'Xem màn hình bếp',
+    'permissions.membership.freeze': 'Bảo lưu gói tập',
+    'permissions.membership.sell': 'Bán gói tập',
+    'permissions.membership.view': 'Xem gói tập',
     'permissions.menu.manage': 'Quản lý thực đơn',
     'permissions.menu.toggle_availability': 'Báo hết/còn món',
     'permissions.menu.view': 'Xem thực đơn',
@@ -1351,13 +1461,20 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.order.update': 'Sửa đơn',
     'permissions.order.view': 'Xem đơn hàng',
     'permissions.order.void_item': 'Huỷ món đã gửi bếp',
+    'permissions.patient_record.consent': 'Ghi nhận đồng ý xử lý dữ liệu y tế',
+    'permissions.patient_record.edit': 'Thêm ghi chú y tế',
+    'permissions.patient_record.view': 'Đọc ghi chú y tế',
     'permissions.payment.collect': 'Thu tiền',
     'permissions.payment.confirm_manual_transfer': 'Xác nhận chuyển khoản thủ công',
     'permissions.payment.refund': 'Hoàn tiền',
     'permissions.payout_account.manage': 'Quản lý tài khoản nhận tiền',
     'permissions.printer.manage': 'Quản lý máy in',
+    'permissions.project.manage': 'Quản lý hạng mục dự án',
     'permissions.qr_ordering.confirm': 'Xác nhận đơn QR',
     'permissions.qr_ordering.manage': 'Quản lý gọi món QR',
+    'permissions.quote.manage': 'Tạo, sửa và phát hành báo giá',
+    'permissions.quote.view': 'Xem báo giá',
+    'permissions.recall.manage': 'Quản lý tái khám',
     'permissions.report.export': 'Xuất báo cáo',
     'permissions.report.view': 'Xem báo cáo',
     'permissions.resource.manage': 'Quản lý tài nguyên và khung giờ làm',
@@ -1372,6 +1489,11 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.table.transfer': 'Chuyển/gộp bàn',
     'permissions.table.view': 'Xem sơ đồ bàn',
     'permissions.text.customize': 'Tuỳ chỉnh văn bản',
+    'permissions.trainer_shift.manage': 'Quản lý ca HLV (cần thêm quyền tài nguyên)',
+    'permissions.treatment_package.refund_approve': 'Duyệt hoàn buổi',
+    'permissions.treatment_package.refund_request': 'Yêu cầu hoàn buổi',
+    'permissions.treatment_package.sell': 'Bán gói liệu trình',
+    'permissions.treatment_package.view': 'Xem gói liệu trình',
     'pinned.customize': 'Chọn màn hình ghim',
     'pinned.failed': 'Trình duyệt không lưu được màn hình ghim. Kiểm tra quyền lưu trữ rồi thử lại.',
     'pinned.hint': 'Lưu trên trình duyệt này cho tài khoản hiện tại. Mục mất quyền sẽ tự ẩn.',
@@ -1580,6 +1702,17 @@ const Map<String, Map<String, String>> kMessages = {
     'qrPrint.qrLabel': 'Mã QR gọi món của bàn {table}',
     'qrPrint.secret': 'Mỗi mã QR là chìa khoá gọi món của đúng bàn đó: chỉ dán tại bàn, không chụp gửi ra ngoài. Nếu mã bị lộ, hãy tạo mã mới trong sơ đồ bàn.',
     'qrPrint.title': 'In mã QR gọi món',
+    'quote.accept': 'Chấp nhận báo giá',
+    'quote.accepted': 'Đã chấp nhận báo giá',
+    'quote.busy': 'Không kết nối được hoặc quá nhiều yêu cầu. Thử tải lại sau.',
+    'quote.confirm': 'Tôi đã xem các hạng mục và đồng ý với phiên bản báo giá này.',
+    'quote.connection': 'Không kết nối được. Tải lại để kiểm tra.',
+    'quote.expires': 'Link hết hạn',
+    'quote.hint': 'Chấp nhận báo giá không phải là thanh toán. Không gửi thông tin ngân hàng hoặc hồ sơ sức khoẻ tại đây.',
+    'quote.invalid': 'Link hết hạn hoặc báo giá đã thay đổi. Xin một link mới.',
+    'quote.unavailable': 'Báo giá không khả dụng',
+    'quote.uncertain': 'Chưa xác định kết quả. Tải lại để kiểm tra trước khi thử lại.',
+    'quote.version': 'Phiên bản',
     'reports.apply': 'Xem báo cáo',
     'reports.collections': 'Tiền thực thu',
     'reports.description': 'Tiền thực thu theo ngày, phương thức và ca. Món bán chạy chỉ tính đơn đã thanh toán đủ. Ngày tính theo múi giờ chi nhánh.',
@@ -1697,6 +1830,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.edit': 'Sửa',
     'sharedScheduling.editResource': 'Sửa tài nguyên',
     'sharedScheduling.endsAt': 'Kết thúc (kèm độ lệch múi giờ)',
+    'sharedScheduling.errors.ambiguous_or_missing_local_time': 'Giờ tại chi nhánh bị thiếu hoặc lặp do chuyển giờ mùa hè. Hãy chọn giờ khác.',
     'sharedScheduling.errors.appointment_not_booked': 'Chỉ dời được lịch ở trạng thái đã đặt. Tải lại để xem trạng thái hiện tại.',
     'sharedScheduling.errors.appointment_not_started': 'Chưa đến giờ bắt đầu nên chưa thể đánh dấu vắng mặt.',
     'sharedScheduling.errors.appointment_overlap': 'Tài nguyên đã có lịch trong khoảng này. Chọn giờ hoặc tài nguyên khác.',
@@ -1704,11 +1838,13 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.errors.customer_phone_taken': 'Đã có khách dùng số điện thoại này. Hãy tìm hồ sơ hiện có.',
     'sharedScheduling.errors.export_limit_exceeded': 'Xuất JSON hỗ trợ tối đa 5.000 khách. Tài khoản hiện vượt giới hạn này.',
     'sharedScheduling.errors.invalid_appointment_transition': 'Không được chuyển sang trạng thái này. Tải lại lịch hẹn mới nhất.',
+    'sharedScheduling.errors.membership_unavailable': 'Gói tập hết hạn, bảo lưu, chưa bắt đầu hoặc hết buổi. Tải lại và chọn gói còn hiệu lực.',
     'sharedScheduling.errors.outside_resource_availability': 'Lịch hẹn phải nằm trọn trong một khung giờ làm.',
     'sharedScheduling.errors.resource_has_appointments': 'Tài nguyên còn lịch đã đặt hoặc đã đến. Huỷ hoặc hoàn thành các lịch đó trước.',
     'sharedScheduling.errors.resource_inactive': 'Tài nguyên đã ngừng hoạt động. Chọn tài nguyên đang hoạt động.',
     'sharedScheduling.errors.resource_name_taken': 'Chi nhánh đã có tài nguyên trùng tên.',
     'sharedScheduling.errors.stale_version': 'Bản ghi đã được người khác sửa. Thay đổi của bạn chưa được lưu. Bỏ biểu mẫu và tải lại phiên bản mới.',
+    'sharedScheduling.errors.treatment_package_unavailable': 'Gói đã hết hạn hoặc hết buổi. Tải lại và chọn gói khác.',
     'sharedScheduling.export': 'Xuất JSON',
     'sharedScheduling.firstPage': 'Trang đầu',
     'sharedScheduling.inactive': 'Ngừng hoạt động',
@@ -1881,6 +2017,33 @@ const Map<String, Map<String, String>> kMessages = {
     'terms.resource': 'Tài nguyên',
     'terms.site': 'Cơ sở',
     'terms.staff': 'Nhân viên',
+    'treatmentPackages.appointmentId': 'Mã lịch hẹn',
+    'treatmentPackages.customerPermission': 'Bán gói còn cần quyền xem khách hàng.',
+    'treatmentPackages.empty': 'Chi nhánh chưa bán gói nào.',
+    'treatmentPackages.expiresOn': 'Ngày hết hạn (không bắt buộc)',
+    'treatmentPackages.hint': 'Bán trước số buổi và chọn gói khi khách đến. Số buổi được cập nhật nguyên tử trong cơ sở dữ liệu.',
+    'treatmentPackages.invalid': 'Kiểm tra khách hàng, tên gói, số buổi, giá và ngày hết hạn.',
+    'treatmentPackages.name': 'Tên gói',
+    'treatmentPackages.nav': 'Gói liệu trình',
+    'treatmentPackages.noPackage': 'Đánh dấu đã đến, không dùng gói',
+    'treatmentPackages.packages': 'Gói đã bán',
+    'treatmentPackages.price': 'Giá (VND)',
+    'treatmentPackages.refundConfirm': 'Kiểm tra lý do. Duyệt sẽ cộng lại một buổi; quyết định không thể đổi.',
+    'treatmentPackages.refundHint': 'Huỷ lịch không tự hoàn buổi. Mở yêu cầu từ danh sách lịch hẹn; một người khác có quyền phải duyệt.',
+    'treatmentPackages.refundReason': 'Lý do hoàn buổi',
+    'treatmentPackages.refundSaved': 'Đã gửi yêu cầu. Buổi chỉ được cộng lại khi người khác duyệt.',
+    'treatmentPackages.refunds': 'Hoàn buổi',
+    'treatmentPackages.requestRefund': 'Yêu cầu hoàn buổi',
+    'treatmentPackages.saved': 'Đã ghi nhận bán gói.',
+    'treatmentPackages.searchCustomer': 'Tìm khách hàng',
+    'treatmentPackages.selectPackage': 'Trừ buổi từ gói',
+    'treatmentPackages.sell': 'Bán gói',
+    'treatmentPackages.sessions': 'buổi',
+    'treatmentPackages.status.active': 'Còn hiệu lực',
+    'treatmentPackages.status.exhausted': 'Đã dùng hết',
+    'treatmentPackages.status.expired': 'Hết hạn',
+    'treatmentPackages.title': 'Gói liệu trình',
+    'treatmentPackages.unknown': 'Chưa rõ kết quả. Thử lại đúng phiếu này hoặc tải lại danh sách trước khi bán gói mới.',
     'vietqr.accountName': 'Chủ tài khoản',
     'vietqr.accountNumber': 'Số tài khoản',
     'vietqr.action': 'VietQR',
@@ -2587,6 +2750,87 @@ const Map<String, Map<String, String>> kMessages = {
     'floor.unprintable.action': 'Create QR codes',
     'floor.unprintable.text.one': '{count} table has no printable QR code yet.',
     'floor.unprintable.text.other': '{count} tables have no printable QR code yet.',
+    'industry.accepted': 'Accepted',
+    'industry.active': 'Active',
+    'industry.addRow': 'Add item',
+    'industry.amountVnd': 'Amount (VND)',
+    'industry.appointmentId': 'Appointment ID',
+    'industry.bankTransactionId': 'Verified bank transaction ID',
+    'industry.bookRecall': 'Create follow-up appointment',
+    'industry.bookSeries': 'Book weekly appointment series',
+    'industry.clinicHint': 'Sensitive clinical notes: explicit consent, separate permissions, encryption at rest and audited reads. No diagnosis automation, prescriptions or attachments.',
+    'industry.complete': 'Mark completed',
+    'industry.completed': 'Completed',
+    'industry.consent': 'Clinical data consent',
+    'industry.consentGranted': 'Explicit consent granted',
+    'industry.consentRequired': 'Explicit clinical consent required',
+    'industry.consentRevoked': 'Consent not granted / revoked',
+    'industry.copyLink': 'Copy link',
+    'industry.customerId': 'Customer ID',
+    'industry.customerLink': 'Customer acceptance link',
+    'industry.draft': 'Not accepted',
+    'industry.dueOn': 'Due date',
+    'industry.empty': 'No records yet',
+    'industry.endTime': 'Local end time',
+    'industry.endsOn': 'End date (inclusive)',
+    'industry.evidence': 'Consent reference (do not enter clinical details)',
+    'industry.exhausted': 'No sessions left',
+    'industry.expired': 'Expired',
+    'industry.firstPage': 'First page',
+    'industry.freeze': 'Freeze membership',
+    'industry.from': 'From date',
+    'industry.frozen': 'Frozen',
+    'industry.hiddenForPrivacy': 'This draft is hidden after switching apps. Reveal it only in a private place.',
+    'industry.installmentHint': 'Plan must equal the accepted quote total. Reconcile only verified, unallocated inbound bank transactions. One transfer is assigned in full to one installment; no click creates money.',
+    'industry.issueLink': 'Issue / rotate link',
+    'industry.kind': 'Membership type',
+    'industry.membershipHint': 'Session or time memberships. Check-in consumes a session only for session plans. Freezes extend expiry by the inclusive duration: up to 91 days each and 180 days in total.',
+    'industry.method': 'Consent method',
+    'industry.mobileDateHint': 'Choose dates and times using the pickers. Working hours use the branch timezone.',
+    'industry.name': 'Name',
+    'industry.nextPage': 'Next page',
+    'industry.not_started': 'Not started',
+    'industry.note': 'Clinical note',
+    'industry.notesHint': 'Notes are append-only. Add a new note to correct an earlier one. No clinical text is stored in audit logs or retry responses.',
+    'industry.priceVnd': 'Price (VND)',
+    'industry.projectHint': 'An accepted quote is the project. Milestone completion never records payment.',
+    'industry.quantity': 'Quantity',
+    'industry.quoteHint': 'Versioned quotes. Issuing a new link invalidates the previous one; revisions invalidate every old link. Customer acceptance is not payment.',
+    'industry.reason': 'Reason / reconciliation reference',
+    'industry.recallHint': 'Record a follow-up date, create an appointment, then link its ID. Appointment reminders require separate messaging consent; recall does not send clinical details.',
+    'industry.received': 'Received',
+    'industry.recurring': 'Weekly working windows',
+    'industry.recurringHint': 'Replaces all working windows over a bounded date range (up to 90 days). Branch-local times are used; missing or repeated DST times are rejected. Existing appointments must remain covered.',
+    'industry.removeRow': 'Remove last item',
+    'industry.retry': 'Retry same request',
+    'industry.revise': 'Create next version',
+    'industry.save': 'Save',
+    'industry.saved': 'Saved. The current list has been refreshed.',
+    'industry.scheduled': 'Appointment linked',
+    'industry.searchCustomer': 'Search customers',
+    'industry.selectAcceptedQuote': 'Select an accepted quote',
+    'industry.seriesHint': '1–52 weekly occurrences in branch-local time, within 90 days. The entire series succeeds or rolls back. Edit each occurrence separately afterwards.',
+    'industry.sessions': 'Session count',
+    'industry.showDraft': 'Reveal draft',
+    'industry.startTime': 'Local start time',
+    'industry.startsOn': 'Start date',
+    'industry.time': 'Time-based (unlimited visits)',
+    'industry.title': 'Title',
+    'industry.to': 'Through date',
+    'industry.uncertain': 'Result uncertain. Inputs are locked; retry the same request or reload to check before making changes.',
+    'industry.unlimited': 'Unlimited visits',
+    'industry.validDays': 'Link valid for (days)',
+    'industry.verbal': 'Verbal',
+    'industry.version': 'Version',
+    'industry.weekday0': 'Sunday',
+    'industry.weekday1': 'Monday',
+    'industry.weekday2': 'Tuesday',
+    'industry.weekday3': 'Wednesday',
+    'industry.weekday4': 'Thursday',
+    'industry.weekday5': 'Friday',
+    'industry.weekday6': 'Saturday',
+    'industry.weekdays': 'Weekdays',
+    'industry.written': 'Written',
     'industrySettings.apply': 'Confirm business type',
     'industrySettings.disable': 'Modules to hide',
     'industrySettings.enable': 'Modules to enable',
@@ -2882,10 +3126,14 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.customers.name': 'Customers',
     'modules.einvoice.description': 'Issue invoices via Viettel, VNPT, MISA…',
     'modules.einvoice.name': 'E-invoices',
+    'modules.installment_billing.description': 'Reconcile installments against verified bank transactions',
+    'modules.installment_billing.name': 'Installments',
     'modules.inventory.description': 'Stock ledger with automatic recipe deduction',
     'modules.inventory.name': 'Inventory & recipes',
     'modules.kitchen.description': 'Kitchen/bar tickets and live preparation status',
     'modules.kitchen.name': 'Kitchen display',
+    'modules.memberships.description': 'Session and time-based memberships with dated freezes',
+    'modules.memberships.name': 'Memberships',
     'modules.menu.description': 'Products, categories, options (size, toppings) and prices',
     'modules.menu.name': 'Menu',
     'modules.momo.description': 'Guests scan a MoMo QR with the exact amount, confirmed automatically once paid',
@@ -2923,6 +3171,8 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.page.summary': '{enabled} of {total} features on',
     'modules.page.title': 'Features',
     'modules.page.usedBy': 'Used by: {modules}',
+    'modules.patient_records.description': 'Encrypted clinical notes with explicit consent and read/write audit',
+    'modules.patient_records.name': 'Clinical records',
     'modules.payments.description': 'Cash and split payments',
     'modules.payments.name': 'Payments',
     'modules.plans.core': 'Basic',
@@ -2932,10 +3182,16 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.printing.name': 'Printing',
     'modules.printing.settings.printKitchenTicketOnSend': 'Print a kitchen ticket when a round is sent',
     'modules.printing.settings.printReceiptOnPayment': 'Print a receipt when a payment settles the bill',
+    'modules.project_milestones.description': 'Track milestones of accepted quotes',
+    'modules.project_milestones.name': 'Project milestones',
     'modules.qr_ordering.description': 'Guests order from their phone, staff confirm',
     'modules.qr_ordering.name': 'QR table ordering',
     'modules.qr_ordering.settings.autoConfirm': 'Confirm guest orders automatically (straight to the kitchen)',
     'modules.qr_ordering.settings.requireStaffOpenedSession': 'Only accept orders once staff have opened the table',
+    'modules.quotes.description': 'Versioned quotes accepted through expiring customer links',
+    'modules.quotes.name': 'Quotes',
+    'modules.recall.description': 'Follow-up dates linked to appointments',
+    'modules.recall.name': 'Follow-up',
     'modules.reminders.description': 'Automatically sends confirmations, reminders and cancellation notices to customers who opted in',
     'modules.reminders.name': 'Reminders & messages',
     'modules.reports.description': 'Revenue, best sellers, payment methods',
@@ -2944,6 +3200,10 @@ const Map<String, Map<String, String>> kMessages = {
     'modules.shifts.name': 'Shifts & cash',
     'modules.tables.description': 'Areas, table map, transfer and merge tables',
     'modules.tables.name': 'Tables',
+    'modules.trainer_shifts.description': 'Trainer resources and branch-local working windows',
+    'modules.trainer_shifts.name': 'Trainer shifts',
+    'modules.treatment_packages.description': 'Sell prepaid sessions and track balances at check-in',
+    'modules.treatment_packages.name': 'Treatment packages',
     'modules.vietqr.description': 'Dynamic QR with the exact amount, auto-confirmed on transfer',
     'modules.vietqr.name': 'VietQR payments',
     'modules.voice_ordering.description': 'Say the items to build an order fast, review, then send; the kitchen can have orders read aloud',
@@ -3014,17 +3274,23 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.deviceSettings': 'Settings',
     'nav.devices': 'Devices',
     'nav.einvoices': 'E-invoices',
+    'nav.installment_billing': 'Installments',
     'nav.inventory': 'Inventory',
     'nav.kitchen': 'Kitchen & bar',
+    'nav.memberships': 'Memberships',
     'nav.menu': 'Menu',
     'nav.messages': 'Customer messages',
     'nav.modules': 'Features',
     'nav.momo': 'MoMo wallet',
     'nav.orders': 'Orders',
+    'nav.patient_records': 'Clinical records',
     'nav.paymentReview': 'Transfers to review',
     'nav.printers': 'Printers',
+    'nav.project_milestones': 'Project milestones',
     'nav.qrOrdering': 'QR ordering',
     'nav.qrRequests': 'QR requests',
+    'nav.quotes': 'Quotes',
+    'nav.recall': 'Follow-up',
     'nav.reports': 'Reports',
     'nav.roles': 'Roles & permissions',
     'nav.sections.management': 'Management',
@@ -3035,6 +3301,8 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.staff': 'Staff',
     'nav.tables': 'Tables',
     'nav.texts': 'Custom texts',
+    'nav.trainer_shifts': 'Trainer shifts',
+    'nav.treatmentPackages': 'Treatment packages',
     'orders.addNote': 'Add note',
     'orders.allCategories': 'All',
     'orders.composer': 'Order · {table}',
@@ -3227,11 +3495,16 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.device.manage': 'Manage devices',
     'permissions.einvoice.configure': 'Configure e-invoices',
     'permissions.einvoice.issue': 'Issue e-invoices',
+    'permissions.installment.reconcile': 'Plan and reconcile installments',
+    'permissions.installment.view': 'View installment balances',
     'permissions.inventory.adjust': 'Adjust stock',
     'permissions.inventory.manage': 'Manage inventory',
     'permissions.inventory.view': 'View inventory',
     'permissions.kitchen.update_status': 'Update item status',
     'permissions.kitchen.view': 'View kitchen display',
+    'permissions.membership.freeze': 'Freeze memberships',
+    'permissions.membership.sell': 'Sell memberships',
+    'permissions.membership.view': 'View memberships',
     'permissions.menu.manage': 'Manage menu',
     'permissions.menu.toggle_availability': 'Mark items sold out/available',
     'permissions.menu.view': 'View menu',
@@ -3245,13 +3518,20 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.order.update': 'Edit orders',
     'permissions.order.view': 'View orders',
     'permissions.order.void_item': 'Void sent items',
+    'permissions.patient_record.consent': 'Record explicit clinical consent',
+    'permissions.patient_record.edit': 'Write clinical notes',
+    'permissions.patient_record.view': 'Read clinical notes',
     'permissions.payment.collect': 'Collect payments',
     'permissions.payment.confirm_manual_transfer': 'Confirm bank transfers manually',
     'permissions.payment.refund': 'Refund payments',
     'permissions.payout_account.manage': 'Manage payout accounts',
     'permissions.printer.manage': 'Manage printers',
+    'permissions.project.manage': 'Manage project milestones',
     'permissions.qr_ordering.confirm': 'Confirm QR orders',
     'permissions.qr_ordering.manage': 'Manage QR ordering',
+    'permissions.quote.manage': 'Create, revise and publish quotes',
+    'permissions.quote.view': 'View quotes',
+    'permissions.recall.manage': 'Manage clinical follow-up',
     'permissions.report.export': 'Export reports',
     'permissions.report.view': 'View reports',
     'permissions.resource.manage': 'Manage resources and working windows',
@@ -3266,6 +3546,11 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.table.transfer': 'Transfer/merge tables',
     'permissions.table.view': 'View tables',
     'permissions.text.customize': 'Customise texts',
+    'permissions.trainer_shift.manage': 'Manage trainer shifts (also requires resource permissions)',
+    'permissions.treatment_package.refund_approve': 'Approve session refunds',
+    'permissions.treatment_package.refund_request': 'Request a session refund',
+    'permissions.treatment_package.sell': 'Sell treatment packages',
+    'permissions.treatment_package.view': 'View treatment packages',
     'pinned.customize': 'Choose pinned screens',
     'pinned.failed': 'This browser could not save pinned screens. Check browser storage permissions and try again.',
     'pinned.hint': 'Saved in this browser for this account. Screens without access are hidden.',
@@ -3474,6 +3759,17 @@ const Map<String, Map<String, String>> kMessages = {
     'qrPrint.qrLabel': 'QR ordering code for table {table}',
     'qrPrint.secret': 'Each QR code is the ordering key of its table: place it only on that table and don\'t share photos of it. If a code leaks, create a new one from the floor plan.',
     'qrPrint.title': 'Print QR ordering codes',
+    'quote.accept': 'Accept quote',
+    'quote.accepted': 'Quote accepted',
+    'quote.busy': 'Connection failed or too many requests. Reload later.',
+    'quote.confirm': 'I have reviewed the items and accept this quote version.',
+    'quote.connection': 'Connection failed. Reload to check.',
+    'quote.expires': 'Link expires',
+    'quote.hint': 'Accepting this quote is not a payment. Do not send bank details or health records here.',
+    'quote.invalid': 'This link expired or the quote changed. Request a new link.',
+    'quote.unavailable': 'Quote unavailable',
+    'quote.uncertain': 'Result uncertain. Reload to check before retrying.',
+    'quote.version': 'Version',
     'reports.apply': 'View report',
     'reports.collections': 'Net receipts',
     'reports.description': 'Net receipts by day, payment method and shift. Top dishes count only fully paid orders. Dates use the branch\'s time zone.',
@@ -3591,6 +3887,7 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.edit': 'Edit',
     'sharedScheduling.editResource': 'Edit resource',
     'sharedScheduling.endsAt': 'Ends at (with offset)',
+    'sharedScheduling.errors.ambiguous_or_missing_local_time': 'A local time is missing or repeated at a daylight-saving transition. Choose another time.',
     'sharedScheduling.errors.appointment_not_booked': 'Only booked appointments can be rescheduled. Reload to see its current status.',
     'sharedScheduling.errors.appointment_not_started': 'This appointment has not started yet and cannot be marked no-show.',
     'sharedScheduling.errors.appointment_overlap': 'The resource is already booked during this period. Choose another period or resource.',
@@ -3598,11 +3895,13 @@ const Map<String, Map<String, String>> kMessages = {
     'sharedScheduling.errors.customer_phone_taken': 'A customer already uses this phone number. Search for the existing record.',
     'sharedScheduling.errors.export_limit_exceeded': 'JSON export supports at most 5,000 customers. This account exceeds that limit.',
     'sharedScheduling.errors.invalid_appointment_transition': 'This status change is not allowed. Reload the latest appointment.',
+    'sharedScheduling.errors.membership_unavailable': 'Membership expired, frozen, not started or exhausted. Reload and select an active membership.',
     'sharedScheduling.errors.outside_resource_availability': 'The appointment must fit entirely inside one working window.',
     'sharedScheduling.errors.resource_has_appointments': 'This resource still has booked or checked-in appointments. Cancel or finish them first.',
     'sharedScheduling.errors.resource_inactive': 'This resource is inactive. Choose an active resource.',
     'sharedScheduling.errors.resource_name_taken': 'Another resource in this branch has this name.',
     'sharedScheduling.errors.stale_version': 'Someone changed this record. Your changes were not saved. Discard this form and reload the latest version.',
+    'sharedScheduling.errors.treatment_package_unavailable': 'This package has expired or has no sessions left. Refresh and choose another package.',
     'sharedScheduling.export': 'Export JSON',
     'sharedScheduling.firstPage': 'First page',
     'sharedScheduling.inactive': 'Inactive',
@@ -3775,6 +4074,33 @@ const Map<String, Map<String, String>> kMessages = {
     'terms.resource': 'Resource',
     'terms.site': 'Location',
     'terms.staff': 'Staff',
+    'treatmentPackages.appointmentId': 'Appointment ID',
+    'treatmentPackages.customerPermission': 'Selling a package also requires permission to view customers.',
+    'treatmentPackages.empty': 'No packages have been sold at this branch.',
+    'treatmentPackages.expiresOn': 'Expiry date (optional)',
+    'treatmentPackages.hint': 'Sell prepaid sessions and choose a package when checking a customer in. The balance is updated atomically.',
+    'treatmentPackages.invalid': 'Check the customer, name, session count, price and expiry date.',
+    'treatmentPackages.name': 'Package name',
+    'treatmentPackages.nav': 'Treatment packages',
+    'treatmentPackages.noPackage': 'Check in without using a package',
+    'treatmentPackages.packages': 'Packages sold',
+    'treatmentPackages.price': 'Price (VND)',
+    'treatmentPackages.refundConfirm': 'Review the reason. Approval returns one session; the decision is final.',
+    'treatmentPackages.refundHint': 'Cancelling an appointment never returns a session automatically. Request a refund from the appointment list; another authorized person must approve it.',
+    'treatmentPackages.refundReason': 'Reason for returning the session',
+    'treatmentPackages.refundSaved': 'Request submitted. The session returns only after another person approves it.',
+    'treatmentPackages.refunds': 'Session refunds',
+    'treatmentPackages.requestRefund': 'Request a session refund',
+    'treatmentPackages.saved': 'Package sale recorded.',
+    'treatmentPackages.searchCustomer': 'Find customer',
+    'treatmentPackages.selectPackage': 'Use a package session',
+    'treatmentPackages.sell': 'Sell a package',
+    'treatmentPackages.sessions': 'sessions',
+    'treatmentPackages.status.active': 'Active',
+    'treatmentPackages.status.exhausted': 'Used up',
+    'treatmentPackages.status.expired': 'Expired',
+    'treatmentPackages.title': 'Treatment packages',
+    'treatmentPackages.unknown': 'The result is uncertain. Retry this same sale or refresh the list before starting another.',
     'vietqr.accountName': 'Account holder',
     'vietqr.accountNumber': 'Account number',
     'vietqr.action': 'VietQR',
@@ -4578,6 +4904,87 @@ abstract final class T {
   static const String floorUnprintableAction = 'floor.unprintable.action';
   static const String floorUnprintableTextOne = 'floor.unprintable.text.one';
   static const String floorUnprintableTextOther = 'floor.unprintable.text.other';
+  static const String industryAccepted = 'industry.accepted';
+  static const String industryActive = 'industry.active';
+  static const String industryAddRow = 'industry.addRow';
+  static const String industryAmountVnd = 'industry.amountVnd';
+  static const String industryAppointmentId = 'industry.appointmentId';
+  static const String industryBankTransactionId = 'industry.bankTransactionId';
+  static const String industryBookRecall = 'industry.bookRecall';
+  static const String industryBookSeries = 'industry.bookSeries';
+  static const String industryClinicHint = 'industry.clinicHint';
+  static const String industryComplete = 'industry.complete';
+  static const String industryCompleted = 'industry.completed';
+  static const String industryConsent = 'industry.consent';
+  static const String industryConsentGranted = 'industry.consentGranted';
+  static const String industryConsentRequired = 'industry.consentRequired';
+  static const String industryConsentRevoked = 'industry.consentRevoked';
+  static const String industryCopyLink = 'industry.copyLink';
+  static const String industryCustomerId = 'industry.customerId';
+  static const String industryCustomerLink = 'industry.customerLink';
+  static const String industryDraft = 'industry.draft';
+  static const String industryDueOn = 'industry.dueOn';
+  static const String industryEmpty = 'industry.empty';
+  static const String industryEndTime = 'industry.endTime';
+  static const String industryEndsOn = 'industry.endsOn';
+  static const String industryEvidence = 'industry.evidence';
+  static const String industryExhausted = 'industry.exhausted';
+  static const String industryExpired = 'industry.expired';
+  static const String industryFirstPage = 'industry.firstPage';
+  static const String industryFreeze = 'industry.freeze';
+  static const String industryFrom = 'industry.from';
+  static const String industryFrozen = 'industry.frozen';
+  static const String industryHiddenForPrivacy = 'industry.hiddenForPrivacy';
+  static const String industryInstallmentHint = 'industry.installmentHint';
+  static const String industryIssueLink = 'industry.issueLink';
+  static const String industryKind = 'industry.kind';
+  static const String industryMembershipHint = 'industry.membershipHint';
+  static const String industryMethod = 'industry.method';
+  static const String industryMobileDateHint = 'industry.mobileDateHint';
+  static const String industryName = 'industry.name';
+  static const String industryNextPage = 'industry.nextPage';
+  static const String industryNotStarted = 'industry.not_started';
+  static const String industryNote = 'industry.note';
+  static const String industryNotesHint = 'industry.notesHint';
+  static const String industryPriceVnd = 'industry.priceVnd';
+  static const String industryProjectHint = 'industry.projectHint';
+  static const String industryQuantity = 'industry.quantity';
+  static const String industryQuoteHint = 'industry.quoteHint';
+  static const String industryReason = 'industry.reason';
+  static const String industryRecallHint = 'industry.recallHint';
+  static const String industryReceived = 'industry.received';
+  static const String industryRecurring = 'industry.recurring';
+  static const String industryRecurringHint = 'industry.recurringHint';
+  static const String industryRemoveRow = 'industry.removeRow';
+  static const String industryRetry = 'industry.retry';
+  static const String industryRevise = 'industry.revise';
+  static const String industrySave = 'industry.save';
+  static const String industrySaved = 'industry.saved';
+  static const String industryScheduled = 'industry.scheduled';
+  static const String industrySearchCustomer = 'industry.searchCustomer';
+  static const String industrySelectAcceptedQuote = 'industry.selectAcceptedQuote';
+  static const String industrySeriesHint = 'industry.seriesHint';
+  static const String industrySessions = 'industry.sessions';
+  static const String industryShowDraft = 'industry.showDraft';
+  static const String industryStartTime = 'industry.startTime';
+  static const String industryStartsOn = 'industry.startsOn';
+  static const String industryTime = 'industry.time';
+  static const String industryTitle = 'industry.title';
+  static const String industryTo = 'industry.to';
+  static const String industryUncertain = 'industry.uncertain';
+  static const String industryUnlimited = 'industry.unlimited';
+  static const String industryValidDays = 'industry.validDays';
+  static const String industryVerbal = 'industry.verbal';
+  static const String industryVersion = 'industry.version';
+  static const String industryWeekday0 = 'industry.weekday0';
+  static const String industryWeekday1 = 'industry.weekday1';
+  static const String industryWeekday2 = 'industry.weekday2';
+  static const String industryWeekday3 = 'industry.weekday3';
+  static const String industryWeekday4 = 'industry.weekday4';
+  static const String industryWeekday5 = 'industry.weekday5';
+  static const String industryWeekday6 = 'industry.weekday6';
+  static const String industryWeekdays = 'industry.weekdays';
+  static const String industryWritten = 'industry.written';
   static const String industrySettingsApply = 'industrySettings.apply';
   static const String industrySettingsDisable = 'industrySettings.disable';
   static const String industrySettingsEnable = 'industrySettings.enable';
@@ -4873,10 +5280,14 @@ abstract final class T {
   static const String modulesCustomersName = 'modules.customers.name';
   static const String modulesEinvoiceDescription = 'modules.einvoice.description';
   static const String modulesEinvoiceName = 'modules.einvoice.name';
+  static const String modulesInstallmentBillingDescription = 'modules.installment_billing.description';
+  static const String modulesInstallmentBillingName = 'modules.installment_billing.name';
   static const String modulesInventoryDescription = 'modules.inventory.description';
   static const String modulesInventoryName = 'modules.inventory.name';
   static const String modulesKitchenDescription = 'modules.kitchen.description';
   static const String modulesKitchenName = 'modules.kitchen.name';
+  static const String modulesMembershipsDescription = 'modules.memberships.description';
+  static const String modulesMembershipsName = 'modules.memberships.name';
   static const String modulesMenuDescription = 'modules.menu.description';
   static const String modulesMenuName = 'modules.menu.name';
   static const String modulesMomoDescription = 'modules.momo.description';
@@ -4914,6 +5325,8 @@ abstract final class T {
   static const String modulesPageSummary = 'modules.page.summary';
   static const String modulesPageTitle = 'modules.page.title';
   static const String modulesPageUsedBy = 'modules.page.usedBy';
+  static const String modulesPatientRecordsDescription = 'modules.patient_records.description';
+  static const String modulesPatientRecordsName = 'modules.patient_records.name';
   static const String modulesPaymentsDescription = 'modules.payments.description';
   static const String modulesPaymentsName = 'modules.payments.name';
   static const String modulesPlansCore = 'modules.plans.core';
@@ -4923,10 +5336,16 @@ abstract final class T {
   static const String modulesPrintingName = 'modules.printing.name';
   static const String modulesPrintingSettingsPrintKitchenTicketOnSend = 'modules.printing.settings.printKitchenTicketOnSend';
   static const String modulesPrintingSettingsPrintReceiptOnPayment = 'modules.printing.settings.printReceiptOnPayment';
+  static const String modulesProjectMilestonesDescription = 'modules.project_milestones.description';
+  static const String modulesProjectMilestonesName = 'modules.project_milestones.name';
   static const String modulesQrOrderingDescription = 'modules.qr_ordering.description';
   static const String modulesQrOrderingName = 'modules.qr_ordering.name';
   static const String modulesQrOrderingSettingsAutoConfirm = 'modules.qr_ordering.settings.autoConfirm';
   static const String modulesQrOrderingSettingsRequireStaffOpenedSession = 'modules.qr_ordering.settings.requireStaffOpenedSession';
+  static const String modulesQuotesDescription = 'modules.quotes.description';
+  static const String modulesQuotesName = 'modules.quotes.name';
+  static const String modulesRecallDescription = 'modules.recall.description';
+  static const String modulesRecallName = 'modules.recall.name';
   static const String modulesRemindersDescription = 'modules.reminders.description';
   static const String modulesRemindersName = 'modules.reminders.name';
   static const String modulesReportsDescription = 'modules.reports.description';
@@ -4935,6 +5354,10 @@ abstract final class T {
   static const String modulesShiftsName = 'modules.shifts.name';
   static const String modulesTablesDescription = 'modules.tables.description';
   static const String modulesTablesName = 'modules.tables.name';
+  static const String modulesTrainerShiftsDescription = 'modules.trainer_shifts.description';
+  static const String modulesTrainerShiftsName = 'modules.trainer_shifts.name';
+  static const String modulesTreatmentPackagesDescription = 'modules.treatment_packages.description';
+  static const String modulesTreatmentPackagesName = 'modules.treatment_packages.name';
   static const String modulesVietqrDescription = 'modules.vietqr.description';
   static const String modulesVietqrName = 'modules.vietqr.name';
   static const String modulesVoiceOrderingDescription = 'modules.voice_ordering.description';
@@ -5005,17 +5428,23 @@ abstract final class T {
   static const String navDeviceSettings = 'nav.deviceSettings';
   static const String navDevices = 'nav.devices';
   static const String navEinvoices = 'nav.einvoices';
+  static const String navInstallmentBilling = 'nav.installment_billing';
   static const String navInventory = 'nav.inventory';
   static const String navKitchen = 'nav.kitchen';
+  static const String navMemberships = 'nav.memberships';
   static const String navMenu = 'nav.menu';
   static const String navMessages = 'nav.messages';
   static const String navModules = 'nav.modules';
   static const String navMomo = 'nav.momo';
   static const String navOrders = 'nav.orders';
+  static const String navPatientRecords = 'nav.patient_records';
   static const String navPaymentReview = 'nav.paymentReview';
   static const String navPrinters = 'nav.printers';
+  static const String navProjectMilestones = 'nav.project_milestones';
   static const String navQrOrdering = 'nav.qrOrdering';
   static const String navQrRequests = 'nav.qrRequests';
+  static const String navQuotes = 'nav.quotes';
+  static const String navRecall = 'nav.recall';
   static const String navReports = 'nav.reports';
   static const String navRoles = 'nav.roles';
   static const String navSectionsManagement = 'nav.sections.management';
@@ -5026,6 +5455,8 @@ abstract final class T {
   static const String navStaff = 'nav.staff';
   static const String navTables = 'nav.tables';
   static const String navTexts = 'nav.texts';
+  static const String navTrainerShifts = 'nav.trainer_shifts';
+  static const String navTreatmentPackages = 'nav.treatmentPackages';
   static const String ordersAddNote = 'orders.addNote';
   static const String ordersAllCategories = 'orders.allCategories';
   static const String ordersComposer = 'orders.composer';
@@ -5218,11 +5649,16 @@ abstract final class T {
   static const String permissionsDeviceManage = 'permissions.device.manage';
   static const String permissionsEinvoiceConfigure = 'permissions.einvoice.configure';
   static const String permissionsEinvoiceIssue = 'permissions.einvoice.issue';
+  static const String permissionsInstallmentReconcile = 'permissions.installment.reconcile';
+  static const String permissionsInstallmentView = 'permissions.installment.view';
   static const String permissionsInventoryAdjust = 'permissions.inventory.adjust';
   static const String permissionsInventoryManage = 'permissions.inventory.manage';
   static const String permissionsInventoryView = 'permissions.inventory.view';
   static const String permissionsKitchenUpdateStatus = 'permissions.kitchen.update_status';
   static const String permissionsKitchenView = 'permissions.kitchen.view';
+  static const String permissionsMembershipFreeze = 'permissions.membership.freeze';
+  static const String permissionsMembershipSell = 'permissions.membership.sell';
+  static const String permissionsMembershipView = 'permissions.membership.view';
   static const String permissionsMenuManage = 'permissions.menu.manage';
   static const String permissionsMenuToggleAvailability = 'permissions.menu.toggle_availability';
   static const String permissionsMenuView = 'permissions.menu.view';
@@ -5236,13 +5672,20 @@ abstract final class T {
   static const String permissionsOrderUpdate = 'permissions.order.update';
   static const String permissionsOrderView = 'permissions.order.view';
   static const String permissionsOrderVoidItem = 'permissions.order.void_item';
+  static const String permissionsPatientRecordConsent = 'permissions.patient_record.consent';
+  static const String permissionsPatientRecordEdit = 'permissions.patient_record.edit';
+  static const String permissionsPatientRecordView = 'permissions.patient_record.view';
   static const String permissionsPaymentCollect = 'permissions.payment.collect';
   static const String permissionsPaymentConfirmManualTransfer = 'permissions.payment.confirm_manual_transfer';
   static const String permissionsPaymentRefund = 'permissions.payment.refund';
   static const String permissionsPayoutAccountManage = 'permissions.payout_account.manage';
   static const String permissionsPrinterManage = 'permissions.printer.manage';
+  static const String permissionsProjectManage = 'permissions.project.manage';
   static const String permissionsQrOrderingConfirm = 'permissions.qr_ordering.confirm';
   static const String permissionsQrOrderingManage = 'permissions.qr_ordering.manage';
+  static const String permissionsQuoteManage = 'permissions.quote.manage';
+  static const String permissionsQuoteView = 'permissions.quote.view';
+  static const String permissionsRecallManage = 'permissions.recall.manage';
   static const String permissionsReportExport = 'permissions.report.export';
   static const String permissionsReportView = 'permissions.report.view';
   static const String permissionsResourceManage = 'permissions.resource.manage';
@@ -5257,6 +5700,11 @@ abstract final class T {
   static const String permissionsTableTransfer = 'permissions.table.transfer';
   static const String permissionsTableView = 'permissions.table.view';
   static const String permissionsTextCustomize = 'permissions.text.customize';
+  static const String permissionsTrainerShiftManage = 'permissions.trainer_shift.manage';
+  static const String permissionsTreatmentPackageRefundApprove = 'permissions.treatment_package.refund_approve';
+  static const String permissionsTreatmentPackageRefundRequest = 'permissions.treatment_package.refund_request';
+  static const String permissionsTreatmentPackageSell = 'permissions.treatment_package.sell';
+  static const String permissionsTreatmentPackageView = 'permissions.treatment_package.view';
   static const String pinnedCustomize = 'pinned.customize';
   static const String pinnedFailed = 'pinned.failed';
   static const String pinnedHint = 'pinned.hint';
@@ -5465,6 +5913,17 @@ abstract final class T {
   static const String qrPrintQrLabel = 'qrPrint.qrLabel';
   static const String qrPrintSecret = 'qrPrint.secret';
   static const String qrPrintTitle = 'qrPrint.title';
+  static const String quoteAccept = 'quote.accept';
+  static const String quoteAccepted = 'quote.accepted';
+  static const String quoteBusy = 'quote.busy';
+  static const String quoteConfirm = 'quote.confirm';
+  static const String quoteConnection = 'quote.connection';
+  static const String quoteExpires = 'quote.expires';
+  static const String quoteHint = 'quote.hint';
+  static const String quoteInvalid = 'quote.invalid';
+  static const String quoteUnavailable = 'quote.unavailable';
+  static const String quoteUncertain = 'quote.uncertain';
+  static const String quoteVersion = 'quote.version';
   static const String reportsApply = 'reports.apply';
   static const String reportsCollections = 'reports.collections';
   static const String reportsDescription = 'reports.description';
@@ -5582,6 +6041,7 @@ abstract final class T {
   static const String sharedSchedulingEdit = 'sharedScheduling.edit';
   static const String sharedSchedulingEditResource = 'sharedScheduling.editResource';
   static const String sharedSchedulingEndsAt = 'sharedScheduling.endsAt';
+  static const String sharedSchedulingErrorsAmbiguousOrMissingLocalTime = 'sharedScheduling.errors.ambiguous_or_missing_local_time';
   static const String sharedSchedulingErrorsAppointmentNotBooked = 'sharedScheduling.errors.appointment_not_booked';
   static const String sharedSchedulingErrorsAppointmentNotStarted = 'sharedScheduling.errors.appointment_not_started';
   static const String sharedSchedulingErrorsAppointmentOverlap = 'sharedScheduling.errors.appointment_overlap';
@@ -5589,11 +6049,13 @@ abstract final class T {
   static const String sharedSchedulingErrorsCustomerPhoneTaken = 'sharedScheduling.errors.customer_phone_taken';
   static const String sharedSchedulingErrorsExportLimitExceeded = 'sharedScheduling.errors.export_limit_exceeded';
   static const String sharedSchedulingErrorsInvalidAppointmentTransition = 'sharedScheduling.errors.invalid_appointment_transition';
+  static const String sharedSchedulingErrorsMembershipUnavailable = 'sharedScheduling.errors.membership_unavailable';
   static const String sharedSchedulingErrorsOutsideResourceAvailability = 'sharedScheduling.errors.outside_resource_availability';
   static const String sharedSchedulingErrorsResourceHasAppointments = 'sharedScheduling.errors.resource_has_appointments';
   static const String sharedSchedulingErrorsResourceInactive = 'sharedScheduling.errors.resource_inactive';
   static const String sharedSchedulingErrorsResourceNameTaken = 'sharedScheduling.errors.resource_name_taken';
   static const String sharedSchedulingErrorsStaleVersion = 'sharedScheduling.errors.stale_version';
+  static const String sharedSchedulingErrorsTreatmentPackageUnavailable = 'sharedScheduling.errors.treatment_package_unavailable';
   static const String sharedSchedulingExport = 'sharedScheduling.export';
   static const String sharedSchedulingFirstPage = 'sharedScheduling.firstPage';
   static const String sharedSchedulingInactive = 'sharedScheduling.inactive';
@@ -5766,6 +6228,33 @@ abstract final class T {
   static const String termsResource = 'terms.resource';
   static const String termsSite = 'terms.site';
   static const String termsStaff = 'terms.staff';
+  static const String treatmentPackagesAppointmentId = 'treatmentPackages.appointmentId';
+  static const String treatmentPackagesCustomerPermission = 'treatmentPackages.customerPermission';
+  static const String treatmentPackagesEmpty = 'treatmentPackages.empty';
+  static const String treatmentPackagesExpiresOn = 'treatmentPackages.expiresOn';
+  static const String treatmentPackagesHint = 'treatmentPackages.hint';
+  static const String treatmentPackagesInvalid = 'treatmentPackages.invalid';
+  static const String treatmentPackagesName = 'treatmentPackages.name';
+  static const String treatmentPackagesNav = 'treatmentPackages.nav';
+  static const String treatmentPackagesNoPackage = 'treatmentPackages.noPackage';
+  static const String treatmentPackagesPackages = 'treatmentPackages.packages';
+  static const String treatmentPackagesPrice = 'treatmentPackages.price';
+  static const String treatmentPackagesRefundConfirm = 'treatmentPackages.refundConfirm';
+  static const String treatmentPackagesRefundHint = 'treatmentPackages.refundHint';
+  static const String treatmentPackagesRefundReason = 'treatmentPackages.refundReason';
+  static const String treatmentPackagesRefundSaved = 'treatmentPackages.refundSaved';
+  static const String treatmentPackagesRefunds = 'treatmentPackages.refunds';
+  static const String treatmentPackagesRequestRefund = 'treatmentPackages.requestRefund';
+  static const String treatmentPackagesSaved = 'treatmentPackages.saved';
+  static const String treatmentPackagesSearchCustomer = 'treatmentPackages.searchCustomer';
+  static const String treatmentPackagesSelectPackage = 'treatmentPackages.selectPackage';
+  static const String treatmentPackagesSell = 'treatmentPackages.sell';
+  static const String treatmentPackagesSessions = 'treatmentPackages.sessions';
+  static const String treatmentPackagesStatusActive = 'treatmentPackages.status.active';
+  static const String treatmentPackagesStatusExhausted = 'treatmentPackages.status.exhausted';
+  static const String treatmentPackagesStatusExpired = 'treatmentPackages.status.expired';
+  static const String treatmentPackagesTitle = 'treatmentPackages.title';
+  static const String treatmentPackagesUnknown = 'treatmentPackages.unknown';
   static const String vietqrAccountName = 'vietqr.accountName';
   static const String vietqrAccountNumber = 'vietqr.accountNumber';
   static const String vietqrAction = 'vietqr.action';

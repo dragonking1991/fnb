@@ -6,27 +6,28 @@ the **API**; the UI only reflects the result.
 
 ## 1. Current catalog
 
-| Module           | Tier     | Can disable         | Dependencies         | Navigation (surface:route)                                                                                                                  |
-| ---------------- | -------- | ------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`           | core     | no (foundation)     | —                    | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
-| `customers`      | core     | yes, off by default | —                    | admin, pos, waiter:/customers                                                                                                               |
-| `appointments`   | core     | yes, off by default | customers            | admin:/resources, /appointments; pos, waiter:/appointments                                                                                  |
-| `cashbook`       | core     | yes, off by default | —                    | admin:/cashbook · pos, owner:/cashbook                                                                                                      |
-| `reminders`      | core     | yes, off by default | appointments         | admin:/messages                                                                                                                             |
-| `online_booking` | core     | yes, off by default | appointments         | admin:/booking · guest page `/b/<token>` on order-web                                                                                       |
-| `menu`           | core     | no (foundation)     | —                    | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
-| `orders`         | core     | no (foundation)     | menu                 | admin, pos, waiter:/orders                                                                                                                  |
-| `tables`         | core     | yes                 | orders               | admin, pos, waiter:/tables                                                                                                                  |
-| `payments`       | core     | no (foundation)     | orders               | —                                                                                                                                           |
-| `printing`       | core     | yes                 | orders               | admin:/settings/printers · pos:/printers                                                                                                    |
-| `kitchen`        | standard | yes                 | orders               | kds:/kitchen                                                                                                                                |
-| `vietqr`         | standard | yes                 | payments             | admin:/settings/bank-accounts                                                                                                               |
-| `shifts`         | standard | yes                 | payments             | admin:/shifts · pos:/shift                                                                                                                  |
-| `reports`        | standard | yes                 | orders               | admin, owner:/reports                                                                                                                       |
-| `inventory`      | pro      | yes                 | menu                 | admin:/inventory                                                                                                                            |
-| `qr_ordering`    | pro      | yes                 | tables, orders, menu | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
-| `einvoice`       | pro      | yes                 | payments             | admin:/einvoices                                                                                                                            |
-| `voice_ordering` | standard | yes                 | orders, menu         | — (mic button on the app order screen and the guest QR menu; "Read aloud" button on the kitchen screen)                                     |
+| Module               | Tier     | Can disable         | Dependencies            | Navigation (surface:route)                                                                                                                  |
+| -------------------- | -------- | ------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`               | core     | no (foundation)     | —                       | admin:/dashboard, /staff, /roles, /branches, /settings/modules, /settings/texts, /audit · owner:/dashboard · pos/waiter/kds/owner:/settings |
+| `customers`          | core     | yes, off by default | —                       | admin, pos, waiter:/customers                                                                                                               |
+| `appointments`       | core     | yes, off by default | customers               | admin:/resources, /appointments; pos, waiter:/appointments                                                                                  |
+| `cashbook`           | core     | yes, off by default | —                       | admin:/cashbook · pos, owner:/cashbook                                                                                                      |
+| `reminders`          | core     | yes, off by default | appointments            | admin:/messages                                                                                                                             |
+| `online_booking`     | core     | yes, off by default | appointments            | admin:/booking · guest page `/b/<token>` on order-web                                                                                       |
+| `treatment_packages` | core     | yes, off by default | customers, appointments | admin, pos, owner, waiter:/treatment-packages                                                                                               |
+| `menu`               | core     | no (foundation)     | —                       | admin:/menu · pos, waiter, kds:/sold-out                                                                                                    |
+| `orders`             | core     | no (foundation)     | menu                    | admin, pos, waiter:/orders                                                                                                                  |
+| `tables`             | core     | yes                 | orders                  | admin, pos, waiter:/tables                                                                                                                  |
+| `payments`           | core     | no (foundation)     | orders                  | —                                                                                                                                           |
+| `printing`           | core     | yes                 | orders                  | admin:/settings/printers · pos:/printers                                                                                                    |
+| `kitchen`            | standard | yes                 | orders                  | kds:/kitchen                                                                                                                                |
+| `vietqr`             | standard | yes                 | payments                | admin:/settings/bank-accounts                                                                                                               |
+| `shifts`             | standard | yes                 | payments                | admin:/shifts · pos:/shift                                                                                                                  |
+| `reports`            | standard | yes                 | orders                  | admin, owner:/reports                                                                                                                       |
+| `inventory`          | pro      | yes                 | menu                    | admin:/inventory                                                                                                                            |
+| `qr_ordering`        | pro      | yes                 | tables, orders, menu    | admin:/qr-ordering · pos, waiter:/qr-requests                                                                                               |
+| `einvoice`           | pro      | yes                 | payments                | admin:/einvoices                                                                                                                            |
+| `voice_ordering`     | standard | yes                 | orders, menu            | — (mic button on the app order screen and the guest QR menu; "Read aloud" button on the kitchen screen)                                     |
 
 Toggle rules (`checkModuleToggle`, tested): cannot enable modules outside the plan; cannot
 enable without dependencies; cannot disable a module while another enabled module
@@ -54,6 +55,60 @@ on or off, filter to "Sold out", and **Put all back on sale** (asks first). Menu
 (`MENU_LIMITS`) are checked by both the API and the DB.
 
 ## 2. Where modules are enforced
+
+### Industry workflows
+
+All five presets are selectable through provisioning and admin preview/change. Non-FnB
+presets enable customers, appointments, cashbook, reminders and booking plus their
+vertical modules. They disable restaurant-specific optional defaults and hide menu/order
+navigation and the restaurant dashboard centrally. Core menu/orders/payments remain
+enabled to preserve existing dependencies/data; explicitly enabling menu/orders restores
+their navigation for hybrid businesses. Custom text/settings/data survive industry changes.
+Customer/appointment/resource navigation uses the layered `terms.*` keys.
+
+| Module                | Dependencies                  | Web/App routes                               | Permission families                            |
+| --------------------- | ----------------------------- | -------------------------------------------- | ---------------------------------------------- |
+| `memberships`         | customers, appointments       | `/memberships`                               | `membership.view/sell/freeze`                  |
+| `trainer_shifts`      | appointments                  | `/trainer-shifts` (resource working windows) | `trainer_shift.manage`, `resource.view/manage` |
+| `patient_records`     | customers                     | `/patient-records`                           | `patient_record.view/edit/consent`             |
+| `recall`              | patient_records, appointments | `/recall`                                    | `recall.manage`                                |
+| `quotes`              | customers                     | `/quotes`, public `/q/<token>`               | `quote.view/manage`                            |
+| `project_milestones`  | quotes                        | `/projects`                                  | `quote.view`, `project.manage`                 |
+| `installment_billing` | quotes                        | `/installments`                              | `installment.view/reconcile`                   |
+
+These are core-tier, optional, off by default outside their presets. Effective permissions,
+RLS, composite tenant/branch/customer FKs and version/idempotency checks remain enforced
+by API/DB; hidden navigation is not an access-control substitute.
+
+- Membership session check-in locks and deducts atomically; time plans allow unlimited
+  visits during validity. A dated freeze extends expiry by inclusive days, at most 91
+  days per freeze and 180 cumulatively. Frozen/expired/exhausted plans cannot check in.
+- Clinical consent is separate from messaging consent. Notes are append-only,
+  AES-256-GCM encrypted with tenant/branch/customer/record-bound AAD. Reads/writes
+  are audited without text; revocation blocks access including idempotent replays.
+  Only owner receives clinical permissions by default; grant custom clinical roles
+  deliberately. Recall linkage does not independently send a notification.
+- Quote revisions invalidate old links. Expiring encrypted acceptance links can be
+  rotated; acceptance is serialized and never creates payment. An accepted quote is
+  the project; its immutable installment plan must total the accepted amount.
+  Reconciliation uses verified unallocated inbound bank receipts, one whole transfer
+  per installment. Installment-specific VietQR/MoMo intents are not implemented.
+
+New ledgers refresh explicitly; uncertain form retries retain the original payload/key
+while the screen lives. No plaintext clinical drafts are persisted locally; backgrounding
+clears loaded notes and masks draft dialogs. See KL-33–KL-36 and
+[INFRASTRUCTURE.md](INFRASTRUCTURE.md) before production use.
+
+**Treatment packages** (`treatment_packages`, `vertical` layer) reuse customers and
+appointments. `treatment_package.view` reads balances and selects a package at
+check-in; `treatment_package.sell` records a sold package (price/session count cannot
+be edited afterwards). API/DB expiry uses the branch date. Cancelled appointments
+retain consumed-session history.
+`treatment_package.refund_request` requests **one session** back;
+`treatment_package.refund_approve` approves/rejects on admin with a different approver.
+Decisions are final, with one request per use. Cancellation never auto-refunds.
+Returning a session neither refunds money nor extends expiry.
+This is a sold-package ledger, **not a payment checkout**; see KL-32.
 
 | Layer         | Mechanism                                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------------------- |

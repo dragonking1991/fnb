@@ -93,6 +93,14 @@ const MODULE_LAYERS: Record<ModuleKey, ModuleLayer> = {
   cashbook: 'shared',
   reminders: 'shared',
   online_booking: 'shared',
+  treatment_packages: 'vertical',
+  memberships: 'vertical',
+  trainer_shifts: 'vertical',
+  patient_records: 'vertical',
+  recall: 'vertical',
+  quotes: 'vertical',
+  project_milestones: 'vertical',
+  installment_billing: 'vertical',
 };
 
 const def = (
@@ -105,6 +113,40 @@ const def = (
 });
 
 export const MODULE_CATALOG: readonly ModuleDefinition[] = [
+  ...(
+    [
+      ['memberships', ['appointments'], '/memberships', 'membership.view', 'book-open'],
+      ['trainer_shifts', ['appointments'], '/trainer-shifts', 'trainer_shift.manage', 'clock'],
+      ['patient_records', ['customers'], '/patient-records', 'patient_record.view', 'shield'],
+      ['recall', ['appointments', 'patient_records'], '/recall', 'recall.manage', 'bell'],
+      ['quotes', ['customers'], '/quotes', 'quote.view', 'file-text'],
+      ['project_milestones', ['quotes'], '/projects', 'project.manage', 'layout-grid'],
+      [
+        'installment_billing',
+        ['project_milestones'],
+        '/installments',
+        'installment.view',
+        'wallet',
+      ],
+    ] as const
+  ).map(([key, dependsOn, route, requires, icon], index) =>
+    def({
+      key,
+      dependsOn,
+      tier: 'core',
+      canDisable: true,
+      defaultEnabled: false,
+      icon,
+      nav: (['admin', 'pos', 'owner'] as const).map((surface) => ({
+        surface,
+        route,
+        requires,
+        icon,
+        labelKey: `nav.${key}`,
+        order: 380 + index,
+      })),
+    }),
+  ),
   def({
     key: 'customers',
     tier: 'core',
@@ -113,10 +155,10 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     dependsOn: [],
     icon: 'users',
     nav: [
-      ...(['pos', 'waiter'] as const).map((surface) => ({
+      ...(['pos', 'waiter', 'owner'] as const).map((surface) => ({
         surface,
         route: '/customers',
-        labelKey: 'sharedScheduling.nav.customers',
+        labelKey: 'terms.client',
         icon: 'users' as const,
         requires: 'customer.view' as const,
         order: 310,
@@ -124,7 +166,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       {
         surface: 'admin',
         route: '/customers',
-        labelKey: 'sharedScheduling.nav.customers',
+        labelKey: 'terms.client',
         icon: 'users',
         requires: 'customer.view',
         order: 310,
@@ -139,10 +181,10 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     dependsOn: ['customers'],
     icon: 'clock',
     nav: [
-      ...(['pos', 'waiter'] as const).map((surface) => ({
+      ...(['pos', 'waiter', 'owner'] as const).map((surface) => ({
         surface,
         route: '/appointments',
-        labelKey: 'sharedScheduling.nav.appointments',
+        labelKey: 'terms.appointment',
         icon: 'clock' as const,
         requires: 'appointment.view' as const,
         order: 320,
@@ -150,7 +192,7 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       {
         surface: 'admin',
         route: '/appointments',
-        labelKey: 'sharedScheduling.nav.appointments',
+        labelKey: 'terms.appointment',
         icon: 'clock',
         requires: 'appointment.view',
         order: 320,
@@ -158,11 +200,19 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       {
         surface: 'admin',
         route: '/resources',
-        labelKey: 'sharedScheduling.nav.resources',
+        labelKey: 'terms.resource',
         icon: 'layout-grid',
         requires: 'resource.view',
         order: 330,
       },
+      ...(['pos', 'owner'] as const).map((surface) => ({
+        surface,
+        route: '/resources',
+        labelKey: 'terms.resource',
+        icon: 'layout-grid' as const,
+        requires: 'resource.view' as const,
+        order: 330,
+      })),
     ],
   }),
   def({
@@ -229,6 +279,32 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
       },
     ],
     settings: onlineBookingSettingsSchema,
+  }),
+  def({
+    key: 'treatment_packages',
+    tier: 'core',
+    canDisable: true,
+    defaultEnabled: false,
+    dependsOn: ['customers', 'appointments'],
+    icon: 'book-open',
+    nav: [
+      ...(['pos', 'owner', 'waiter'] as const).map((surface) => ({
+        surface,
+        route: '/treatment-packages',
+        labelKey: 'nav.treatmentPackages',
+        icon: 'book-open' as const,
+        requires: 'treatment_package.view' as const,
+        order: 370,
+      })),
+      {
+        surface: 'admin',
+        route: '/treatment-packages',
+        labelKey: 'nav.treatmentPackages',
+        icon: 'book-open',
+        requires: 'treatment_package.view',
+        order: 370,
+      },
+    ],
   }),
   def({
     key: 'core',
