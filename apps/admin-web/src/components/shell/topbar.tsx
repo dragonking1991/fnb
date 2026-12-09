@@ -2,9 +2,9 @@ import type { AppConfig } from '@fnb/contracts';
 import type { ThemePreference, Translate } from '@fnb/web-kit';
 import { CircleUserRound, LogOut } from 'lucide-react';
 import Link from 'next/link';
-import { logoutAction } from '@/app/actions/session';
 import { roleLabel } from '@/lib/roles';
 import { CommandPalette } from './command-palette';
+import { LogoutForm } from './logout-form';
 import { PreferenceControls } from './preference-controls';
 
 export function Topbar({
@@ -40,7 +40,7 @@ export function Topbar({
           <span className="block truncate text-xs text-fg-muted">{roleNames}</span>
         </span>
       </Link>
-      <form action={logoutAction} className="shrink-0">
+      <LogoutForm>
         <button
           type="submit"
           aria-label={t('common.actions.signOut')}
@@ -50,7 +50,7 @@ export function Topbar({
           <LogOut className="size-4 shrink-0" aria-hidden="true" />
           <span className="hidden max-w-28 truncate xl:block">{t('common.actions.signOut')}</span>
         </button>
-      </form>
+      </LogoutForm>
     </header>
   );
 }

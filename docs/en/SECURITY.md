@@ -250,6 +250,16 @@ Observations:
 - `vietqr.*`, `paymentReview.*` and `payoutAccounts.*` text is now locked: tenants cannot reword
   money-routing screens (anti-phishing, H2).
 
+### Web selling `/pos`, `/kitchen` (KL-39)
+
+- Every action goes through a server action → the API with the httpOnly session; permissions,
+  approvals (discount, void) and RLS are checked in the API as for the app. The web has no
+  shortcut of its own.
+- The queue holds only order/shift/voucher content; never tokens, approver passwords or payments.
+  Every write has an Idempotency-Key, so resending never creates duplicates.
+- Queue and cache are separated per user; sign-out clears the cache. Unencrypted `localStorage`
+  is an accepted risk (anyone with access to the device can read saved orders) — see KL-39.
+
 ### MoMo (3.6, `0016`)
 
 - Only the owner has `momo.manage`; saving needs a password re-entry (`reauth_required`).

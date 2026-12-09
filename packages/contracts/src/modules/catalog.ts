@@ -477,6 +477,14 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     nav: [
       {
         surface: 'admin',
+        route: '/pos',
+        labelKey: 'nav.pos',
+        icon: 'store',
+        requires: 'order.create',
+        order: 190,
+      },
+      {
+        surface: 'admin',
         route: '/orders',
         labelKey: 'nav.orders',
         icon: 'receipt',
@@ -594,6 +602,14 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
     dependsOn: ['orders'],
     icon: 'chef-hat',
     nav: [
+      {
+        surface: 'admin',
+        route: '/kitchen',
+        labelKey: 'nav.kitchen',
+        icon: 'chef-hat',
+        requires: 'kitchen.view',
+        order: 210,
+      },
       {
         surface: 'kds',
         route: '/kitchen',

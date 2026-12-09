@@ -1319,6 +1319,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.orders': 'Đơn hàng',
     'nav.patient_records': 'Hồ sơ y tế',
     'nav.paymentReview': 'Chuyển khoản cần xử lý',
+    'nav.pos': 'Bán hàng',
     'nav.printers': 'Máy in',
     'nav.project_milestones': 'Hạng mục dự án',
     'nav.qrOrdering': 'Gọi món QR',
@@ -2265,6 +2266,59 @@ const Map<String, Map<String, String>> kMessages = {
     'vietqr.roundDue': 'Lượt {code} · {amount}',
     'vietqr.title': 'VietQR · {table}',
     'vietqr.waiting': 'Đang chờ tiền về…',
+    'webPos.freeClose': 'Đóng đơn (0 đồng)',
+    'webPos.hint': 'Gọi món, gửi bếp, thu tiền và in phiếu ngay trên trình duyệt — không cần máy POS hay ứng dụng điện thoại.',
+    'webPos.kitchenHint': 'Phiếu bếp tự cập nhật vài giây một lần. Mất mạng vẫn bấm được trạng thái; máy tự gửi khi có mạng lại.',
+    'webPos.kitchenTitle': 'Màn hình bếp',
+    'webPos.needsNetwork': 'Thao tác này cần mạng (thu tiền, huỷ món, giảm giá, chuyển/gộp/tách bàn, xác nhận đơn QR). Hãy thử lại khi có kết nối.',
+    'webPos.newTakeaway': 'Đơn mang về mới',
+    'webPos.noBranch': 'Tài khoản chưa được gán chi nhánh nào.',
+    'webPos.noShift': 'Chưa mở ca — cần mở ca để thu tiền.',
+    'webPos.pickTable': 'Chọn bàn hoặc đơn mang về để bắt đầu.',
+    'webPos.printBill': 'In tạm tính',
+    'webPos.printKitchen': 'In phiếu bếp',
+    'webPos.printKitchenAfterSend': 'In phiếu bếp sau khi gửi',
+    'webPos.printReceipt': 'In hoá đơn',
+    'webPos.qrConfirmed': 'Đã xác nhận đơn {code} và gửi bếp',
+    'webPos.qrNew': 'Đơn QR mới',
+    'webPos.queueFull': 'Hàng chờ trên máy đã đầy. Kết nối mạng để gửi bớt trước khi thao tác tiếp.',
+    'webPos.queued': 'Mất mạng: thao tác đã lưu trên máy này và sẽ tự gửi khi có mạng lại.',
+    'webPos.queuedOrder': 'Mất mạng: đơn đã lưu trên máy này và sẽ tự gửi bếp khi có mạng lại.',
+    'webPos.refresh': 'Tải lại',
+    'webPos.shiftClosed': 'Đã đóng ca · chênh lệch {amount}',
+    'webPos.shiftOpenSince': 'Ca mở lúc {time} · đầu ca {amount}',
+    'webPos.shiftPending': 'Lệnh mở/đóng ca đang chờ gửi.',
+    'webPos.staleData': 'Đang dùng dữ liệu lưu lúc {time}. Trạng thái có thể đã thay đổi.',
+    'webPos.sync.attempts': 'Đã thử {count} lần',
+    'webPos.sync.discard': 'Bỏ thao tác này',
+    'webPos.sync.empty': 'Không có thao tác nào đang chờ.',
+    'webPos.sync.failed': '{count} bị từ chối',
+    'webPos.sync.hint': 'Đơn gọi món, trạng thái bếp, mở/đóng ca và phiếu thu/chi được giữ trên trình duyệt khi mất mạng và gửi lần lượt khi có mạng lại. Mỗi thao tác có mã chống trùng nên gửi lại không tạo bản sao. Thu tiền, huỷ món, giảm giá, chuyển/gộp/tách bàn và xác nhận đơn QR luôn cần mạng.',
+    'webPos.sync.kind.kitchen_update': 'Trạng thái bếp',
+    'webPos.sync.kind.order_create': 'Gửi bếp',
+    'webPos.sync.kind.shift_close': 'Đóng ca',
+    'webPos.sync.kind.shift_open': 'Mở ca',
+    'webPos.sync.kind.voucher_create': 'Phiếu thu/chi',
+    'webPos.sync.offline': 'Mất kết nối',
+    'webPos.sync.online': 'Đã kết nối',
+    'webPos.sync.pending': '{count} chờ gửi',
+    'webPos.sync.refused': 'Máy chủ từ chối: {reason}',
+    'webPos.sync.sendNow': 'Gửi ngay',
+    'webPos.sync.syncing': 'Đang đồng bộ…',
+    'webPos.sync.title': 'Hàng chờ đồng bộ trên máy này',
+    'webPos.tabBill': 'Hoá đơn',
+    'webPos.tabOrder': 'Gọi món',
+    'webPos.takeawayList': 'Mang về chưa thu',
+    'webPos.takeawayPayHint': 'Đơn mang về thu bằng tiền mặt hoặc VietQR.',
+    'webPos.title': 'Bán hàng tại quầy',
+    'webPos.voucher': 'Phiếu thu/chi',
+    'webPos.voucherAmount': 'Số tiền (đ)',
+    'webPos.voucherCategory': 'Hạng mục (không bắt buộc)',
+    'webPos.voucherIn': 'Phiếu thu',
+    'webPos.voucherNeedsShift': 'Cần ca đã mở (đã đồng bộ) để lập phiếu.',
+    'webPos.voucherOut': 'Phiếu chi',
+    'webPos.voucherReason': 'Lý do',
+    'webPos.voucherSent': 'Đã gửi phiếu, chờ quản lý duyệt.',
   },
   'en': {
     'account.description': 'Your sign-in details and security.',
@@ -3565,6 +3619,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.orders': 'Orders',
     'nav.patient_records': 'Clinical records',
     'nav.paymentReview': 'Transfers to review',
+    'nav.pos': 'Point of sale',
     'nav.printers': 'Printers',
     'nav.project_milestones': 'Project milestones',
     'nav.qrOrdering': 'QR ordering',
@@ -4511,6 +4566,59 @@ const Map<String, Map<String, String>> kMessages = {
     'vietqr.roundDue': 'Round {code} · {amount}',
     'vietqr.title': 'VietQR · {table}',
     'vietqr.waiting': 'Waiting for the transfer…',
+    'webPos.freeClose': 'Close order (0 VND)',
+    'webPos.hint': 'Take orders, send them to the kitchen, collect payment and print slips in the browser — no POS device or phone app needed.',
+    'webPos.kitchenHint': 'Tickets refresh every few seconds. Without a connection you can still tap statuses; they are sent when the network returns.',
+    'webPos.kitchenTitle': 'Kitchen display',
+    'webPos.needsNetwork': 'This needs a connection (payment, void, discount, table transfer/merge/split, QR confirmation). Try again when you are back online.',
+    'webPos.newTakeaway': 'New takeaway order',
+    'webPos.noBranch': 'Your account is not assigned to a branch yet.',
+    'webPos.noShift': 'No shift open — open a shift to collect payment.',
+    'webPos.pickTable': 'Pick a table or a takeaway order to start.',
+    'webPos.printBill': 'Print pre-bill',
+    'webPos.printKitchen': 'Print kitchen ticket',
+    'webPos.printKitchenAfterSend': 'Print kitchen ticket after sending',
+    'webPos.printReceipt': 'Print receipt',
+    'webPos.qrConfirmed': 'Order {code} confirmed and sent to the kitchen',
+    'webPos.qrNew': 'New QR order',
+    'webPos.queueFull': 'The queue on this device is full. Connect to the network to send it before continuing.',
+    'webPos.queued': 'Offline: saved on this device and sent automatically when the connection returns.',
+    'webPos.queuedOrder': 'Offline: the order is saved on this device and goes to the kitchen when the connection returns.',
+    'webPos.refresh': 'Reload',
+    'webPos.shiftClosed': 'Shift closed · difference {amount}',
+    'webPos.shiftOpenSince': 'Shift opened at {time} · opening cash {amount}',
+    'webPos.shiftPending': 'A shift open/close is waiting to be sent.',
+    'webPos.staleData': 'Showing data saved at {time}. Statuses may have changed.',
+    'webPos.sync.attempts': 'Tried {count} times',
+    'webPos.sync.discard': 'Discard this action',
+    'webPos.sync.empty': 'Nothing is waiting.',
+    'webPos.sync.failed': '{count} refused',
+    'webPos.sync.hint': 'Orders, kitchen statuses, shift open/close and cash vouchers are kept in the browser while offline and sent in order when the connection returns. Each action carries a duplicate-proof key, so resending never creates a copy. Payments, voids, discounts, table transfer/merge/split and QR confirmation always need a connection.',
+    'webPos.sync.kind.kitchen_update': 'Kitchen status',
+    'webPos.sync.kind.order_create': 'Send to kitchen',
+    'webPos.sync.kind.shift_close': 'Close shift',
+    'webPos.sync.kind.shift_open': 'Open shift',
+    'webPos.sync.kind.voucher_create': 'Cash voucher',
+    'webPos.sync.offline': 'Offline',
+    'webPos.sync.online': 'Connected',
+    'webPos.sync.pending': '{count} waiting',
+    'webPos.sync.refused': 'Refused by the server: {reason}',
+    'webPos.sync.sendNow': 'Send now',
+    'webPos.sync.syncing': 'Syncing…',
+    'webPos.sync.title': 'Sync queue on this device',
+    'webPos.tabBill': 'Bill',
+    'webPos.tabOrder': 'Order',
+    'webPos.takeawayList': 'Unpaid takeaway',
+    'webPos.takeawayPayHint': 'Takeaway orders are paid in cash or by VietQR.',
+    'webPos.title': 'Counter sales',
+    'webPos.voucher': 'Cash voucher',
+    'webPos.voucherAmount': 'Amount (VND)',
+    'webPos.voucherCategory': 'Category (optional)',
+    'webPos.voucherIn': 'Cash in',
+    'webPos.voucherNeedsShift': 'A synced open shift is needed to write a voucher.',
+    'webPos.voucherOut': 'Cash out',
+    'webPos.voucherReason': 'Reason',
+    'webPos.voucherSent': 'Voucher sent, waiting for manager approval.',
   },
 };
 
@@ -5938,6 +6046,7 @@ abstract final class T {
   static const String navOrders = 'nav.orders';
   static const String navPatientRecords = 'nav.patient_records';
   static const String navPaymentReview = 'nav.paymentReview';
+  static const String navPos = 'nav.pos';
   static const String navPrinters = 'nav.printers';
   static const String navProjectMilestones = 'nav.project_milestones';
   static const String navQrOrdering = 'nav.qrOrdering';
@@ -6884,4 +6993,57 @@ abstract final class T {
   static const String vietqrRoundDue = 'vietqr.roundDue';
   static const String vietqrTitle = 'vietqr.title';
   static const String vietqrWaiting = 'vietqr.waiting';
+  static const String webPosFreeClose = 'webPos.freeClose';
+  static const String webPosHint = 'webPos.hint';
+  static const String webPosKitchenHint = 'webPos.kitchenHint';
+  static const String webPosKitchenTitle = 'webPos.kitchenTitle';
+  static const String webPosNeedsNetwork = 'webPos.needsNetwork';
+  static const String webPosNewTakeaway = 'webPos.newTakeaway';
+  static const String webPosNoBranch = 'webPos.noBranch';
+  static const String webPosNoShift = 'webPos.noShift';
+  static const String webPosPickTable = 'webPos.pickTable';
+  static const String webPosPrintBill = 'webPos.printBill';
+  static const String webPosPrintKitchen = 'webPos.printKitchen';
+  static const String webPosPrintKitchenAfterSend = 'webPos.printKitchenAfterSend';
+  static const String webPosPrintReceipt = 'webPos.printReceipt';
+  static const String webPosQrConfirmed = 'webPos.qrConfirmed';
+  static const String webPosQrNew = 'webPos.qrNew';
+  static const String webPosQueueFull = 'webPos.queueFull';
+  static const String webPosQueued = 'webPos.queued';
+  static const String webPosQueuedOrder = 'webPos.queuedOrder';
+  static const String webPosRefresh = 'webPos.refresh';
+  static const String webPosShiftClosed = 'webPos.shiftClosed';
+  static const String webPosShiftOpenSince = 'webPos.shiftOpenSince';
+  static const String webPosShiftPending = 'webPos.shiftPending';
+  static const String webPosStaleData = 'webPos.staleData';
+  static const String webPosSyncAttempts = 'webPos.sync.attempts';
+  static const String webPosSyncDiscard = 'webPos.sync.discard';
+  static const String webPosSyncEmpty = 'webPos.sync.empty';
+  static const String webPosSyncFailed = 'webPos.sync.failed';
+  static const String webPosSyncHint = 'webPos.sync.hint';
+  static const String webPosSyncKindKitchenUpdate = 'webPos.sync.kind.kitchen_update';
+  static const String webPosSyncKindOrderCreate = 'webPos.sync.kind.order_create';
+  static const String webPosSyncKindShiftClose = 'webPos.sync.kind.shift_close';
+  static const String webPosSyncKindShiftOpen = 'webPos.sync.kind.shift_open';
+  static const String webPosSyncKindVoucherCreate = 'webPos.sync.kind.voucher_create';
+  static const String webPosSyncOffline = 'webPos.sync.offline';
+  static const String webPosSyncOnline = 'webPos.sync.online';
+  static const String webPosSyncPending = 'webPos.sync.pending';
+  static const String webPosSyncRefused = 'webPos.sync.refused';
+  static const String webPosSyncSendNow = 'webPos.sync.sendNow';
+  static const String webPosSyncSyncing = 'webPos.sync.syncing';
+  static const String webPosSyncTitle = 'webPos.sync.title';
+  static const String webPosTabBill = 'webPos.tabBill';
+  static const String webPosTabOrder = 'webPos.tabOrder';
+  static const String webPosTakeawayList = 'webPos.takeawayList';
+  static const String webPosTakeawayPayHint = 'webPos.takeawayPayHint';
+  static const String webPosTitle = 'webPos.title';
+  static const String webPosVoucher = 'webPos.voucher';
+  static const String webPosVoucherAmount = 'webPos.voucherAmount';
+  static const String webPosVoucherCategory = 'webPos.voucherCategory';
+  static const String webPosVoucherIn = 'webPos.voucherIn';
+  static const String webPosVoucherNeedsShift = 'webPos.voucherNeedsShift';
+  static const String webPosVoucherOut = 'webPos.voucherOut';
+  static const String webPosVoucherReason = 'webPos.voucherReason';
+  static const String webPosVoucherSent = 'webPos.voucherSent';
 }

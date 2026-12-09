@@ -443,7 +443,10 @@
       "name": "Hồ sơ y tế",
       "description": "Ghi chú mã hoá, đồng ý rõ ràng và audit đọc/ghi"
     },
-    "recall": { "name": "Tái khám", "description": "Ngày tái khám liên kết lịch hẹn" },
+    "recall": {
+      "name": "Tái khám",
+      "description": "Ngày tái khám liên kết lịch hẹn"
+    },
     "quotes": {
       "name": "Báo giá",
       "description": "Báo giá có phiên bản, khách chấp nhận qua link hết hạn"
@@ -622,17 +625,33 @@
       "refund_request": "Yêu cầu hoàn buổi",
       "refund_approve": "Duyệt hoàn buổi"
     },
-    "membership": { "view": "Xem gói tập", "sell": "Bán gói tập", "freeze": "Bảo lưu gói tập" },
-    "trainer_shift": { "manage": "Quản lý ca HLV (cần thêm quyền tài nguyên)" },
+    "membership": {
+      "view": "Xem gói tập",
+      "sell": "Bán gói tập",
+      "freeze": "Bảo lưu gói tập"
+    },
+    "trainer_shift": {
+      "manage": "Quản lý ca HLV (cần thêm quyền tài nguyên)"
+    },
     "patient_record": {
       "view": "Đọc ghi chú y tế",
       "edit": "Thêm ghi chú y tế",
       "consent": "Ghi nhận đồng ý xử lý dữ liệu y tế"
     },
-    "recall": { "manage": "Quản lý tái khám" },
-    "quote": { "view": "Xem báo giá", "manage": "Tạo, sửa và phát hành báo giá" },
-    "project": { "manage": "Quản lý hạng mục dự án" },
-    "installment": { "view": "Xem số dư đợt thu", "reconcile": "Lập và đối soát đợt thu" }
+    "recall": {
+      "manage": "Quản lý tái khám"
+    },
+    "quote": {
+      "view": "Xem báo giá",
+      "manage": "Tạo, sửa và phát hành báo giá"
+    },
+    "project": {
+      "manage": "Quản lý hạng mục dự án"
+    },
+    "installment": {
+      "view": "Xem số dư đợt thu",
+      "reconcile": "Lập và đối soát đợt thu"
+    }
   },
   "staff": {
     "title": "Nhân viên",
@@ -1982,5 +2001,64 @@
     "stations": "Bếp/quầy bar được chọn theo từng danh mục thực đơn.",
     "openMenu": "Mở thực đơn",
     "settings": "Cài đặt in"
+  },
+  "webPos": {
+    "title": "Bán hàng tại quầy",
+    "hint": "Gọi món, gửi bếp, thu tiền và in phiếu ngay trên trình duyệt — không cần máy POS hay ứng dụng điện thoại.",
+    "kitchenTitle": "Màn hình bếp",
+    "kitchenHint": "Phiếu bếp tự cập nhật vài giây một lần. Mất mạng vẫn bấm được trạng thái; máy tự gửi khi có mạng lại.",
+    "noBranch": "Tài khoản chưa được gán chi nhánh nào.",
+    "pickTable": "Chọn bàn hoặc đơn mang về để bắt đầu.",
+    "newTakeaway": "Đơn mang về mới",
+    "takeawayList": "Mang về chưa thu",
+    "tabOrder": "Gọi món",
+    "tabBill": "Hoá đơn",
+    "refresh": "Tải lại",
+    "printKitchenAfterSend": "In phiếu bếp sau khi gửi",
+    "printKitchen": "In phiếu bếp",
+    "printBill": "In tạm tính",
+    "printReceipt": "In hoá đơn",
+    "queuedOrder": "Mất mạng: đơn đã lưu trên máy này và sẽ tự gửi bếp khi có mạng lại.",
+    "queued": "Mất mạng: thao tác đã lưu trên máy này và sẽ tự gửi khi có mạng lại.",
+    "qrConfirmed": "Đã xác nhận đơn {code} và gửi bếp",
+    "qrNew": "Đơn QR mới",
+    "queueFull": "Hàng chờ trên máy đã đầy. Kết nối mạng để gửi bớt trước khi thao tác tiếp.",
+    "needsNetwork": "Thao tác này cần mạng (thu tiền, huỷ món, giảm giá, chuyển/gộp/tách bàn, xác nhận đơn QR). Hãy thử lại khi có kết nối.",
+    "staleData": "Đang dùng dữ liệu lưu lúc {time}. Trạng thái có thể đã thay đổi.",
+    "noShift": "Chưa mở ca — cần mở ca để thu tiền.",
+    "shiftOpenSince": "Ca mở lúc {time} · đầu ca {amount}",
+    "shiftPending": "Lệnh mở/đóng ca đang chờ gửi.",
+    "shiftClosed": "Đã đóng ca · chênh lệch {amount}",
+    "voucher": "Phiếu thu/chi",
+    "voucherIn": "Phiếu thu",
+    "voucherOut": "Phiếu chi",
+    "voucherAmount": "Số tiền (đ)",
+    "voucherCategory": "Hạng mục (không bắt buộc)",
+    "voucherReason": "Lý do",
+    "voucherSent": "Đã gửi phiếu, chờ quản lý duyệt.",
+    "voucherNeedsShift": "Cần ca đã mở (đã đồng bộ) để lập phiếu.",
+    "takeawayPayHint": "Đơn mang về thu bằng tiền mặt hoặc VietQR.",
+    "freeClose": "Đóng đơn (0 đồng)",
+    "sync": {
+      "online": "Đã kết nối",
+      "offline": "Mất kết nối",
+      "syncing": "Đang đồng bộ…",
+      "pending": "{count} chờ gửi",
+      "failed": "{count} bị từ chối",
+      "title": "Hàng chờ đồng bộ trên máy này",
+      "hint": "Đơn gọi món, trạng thái bếp, mở/đóng ca và phiếu thu/chi được giữ trên trình duyệt khi mất mạng và gửi lần lượt khi có mạng lại. Mỗi thao tác có mã chống trùng nên gửi lại không tạo bản sao. Thu tiền, huỷ món, giảm giá, chuyển/gộp/tách bàn và xác nhận đơn QR luôn cần mạng.",
+      "empty": "Không có thao tác nào đang chờ.",
+      "sendNow": "Gửi ngay",
+      "discard": "Bỏ thao tác này",
+      "refused": "Máy chủ từ chối: {reason}",
+      "attempts": "Đã thử {count} lần",
+      "kind": {
+        "order_create": "Gửi bếp",
+        "kitchen_update": "Trạng thái bếp",
+        "shift_open": "Mở ca",
+        "shift_close": "Đóng ca",
+        "voucher_create": "Phiếu thu/chi"
+      }
+    }
   }
 }

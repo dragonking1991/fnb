@@ -351,6 +351,7 @@ const List<ModuleDef> kModuleCatalog = [
     labelKey: 'modules.orders.name',
     descriptionKey: 'modules.orders.description',
     nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/pos', labelKey: 'nav.pos', icon: 'store', requires: 'order.create', order: 190),
       NavEntryDef(surface: AppSurface.admin, route: '/orders', labelKey: 'nav.orders', icon: 'receipt', requires: 'order.view', order: 200),
       NavEntryDef(surface: AppSurface.pos, route: '/orders', labelKey: 'nav.orders', icon: 'receipt', requires: 'order.view', order: 20),
       NavEntryDef(surface: AppSurface.waiter, route: '/orders', labelKey: 'nav.orders', icon: 'receipt', requires: 'order.view', order: 20),
@@ -410,6 +411,7 @@ const List<ModuleDef> kModuleCatalog = [
     labelKey: 'modules.kitchen.name',
     descriptionKey: 'modules.kitchen.description',
     nav: [
+      NavEntryDef(surface: AppSurface.admin, route: '/kitchen', labelKey: 'nav.kitchen', icon: 'chef-hat', requires: 'kitchen.view', order: 210),
       NavEntryDef(surface: AppSurface.kds, route: '/kitchen', labelKey: 'nav.kitchen', icon: 'chef-hat', requires: 'kitchen.view', order: 10),
     ],
   ),

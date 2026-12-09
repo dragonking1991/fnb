@@ -10,16 +10,17 @@ manager.
 
 ## 1. Running components
 
-| Component     | Technology                                  | Role                                                         | Dev port |
-| ------------- | ------------------------------------------- | ------------------------------------------------------------ | -------- |
-| `apps/api`    | Node 24 · NestJS/Fastify · Socket.io        | REST `/v1`, realtime (WebSocket only), webhooks              | 4000     |
-| Migrate job   | `pnpm db:migrate` with the `fnb_owner` role | Runs checksummed SQL migrations before each API release      | —        |
-| `admin-web`   | Next.js 16 (`next start`), cookie BFF       | Owners and managers; prints table QR codes                   | 3000     |
-| `order-web`   | Next.js 16 (`next start`)                   | Guests ordering by table QR                                  | 3001     |
-| PostgreSQL 18 | RLS, 4 roles (see §3.2)                     | Primary data, money invariants, audit                        | 55432    |
-| Valkey 8      | Redis-compatible, password/ACL              | Rate limits, login lockout, Socket.io pub/sub                | 56379    |
-| Flutter app   | Android/iOS (POS, waiter, kitchen, owner)   | Ordering, kitchen, LAN printing, voice, QR scanning          | —        |
-| Printers      | ESC/POS over LAN (TCP 9100)                 | Kitchen/receipt printing through one POS acting as Print Hub | —        |
+| Component      | Technology                                  | Role                                                                                 | Dev port |
+| -------------- | ------------------------------------------- | ------------------------------------------------------------------------------------ | -------- |
+| `apps/api`     | Node 24 · NestJS/Fastify · Socket.io        | REST `/v1`, realtime (WebSocket only), webhooks                                      | 4000     |
+| Migrate job    | `pnpm db:migrate` with the `fnb_owner` role | Runs checksummed SQL migrations before each API release                              | —        |
+| `admin-web`    | Next.js 16 (`next start`), cookie BFF       | Back office; counter sales `/pos`, kitchen display `/kitchen`; prints table QR codes | 3000     |
+| `order-web`    | Next.js 16 (`next start`)                   | Guests ordering by table QR                                                          | 3001     |
+| PostgreSQL 18  | RLS, 4 roles (see §3.2)                     | Primary data, money invariants, audit                                                | 55432    |
+| Valkey 8       | Redis-compatible, password/ACL              | Rate limits, login lockout, Socket.io pub/sub                                        | 56379    |
+| Flutter app    | Android/iOS (POS, waiter, kitchen, owner)   | Ordering, kitchen, LAN printing, voice, QR scanning                                  | —        |
+| Printers       | ESC/POS over LAN (TCP 9100)                 | Kitchen/receipt printing through one POS acting as Print Hub                         | —        |
+| Printers (web) | The browser print dialog                    | USB/network/office printers installed on the web computer                            | —        |
 
 ## 2. Dev machine ✅
 
@@ -159,6 +160,31 @@ repo. The API validates its configuration with zod at startup
 | Print station | One POS device with Print Hub on, app open and on power                                      |
 | Devices       | Android tablets/phones or iPads with a camera (QR scanning) and microphone (voice ordering)  |
 | Table QR      | Print from admin-web once the order domain is final                                          |
+
+### 6.1 Choosing a device setup
+
+Each setup below runs the full sales flow; a shop can start on the web and add the app later
+without moving data (same accounts, same API).
+
+| Setup                                | Devices needed                                                                                                   | Works                                                                                                                       | Missing / notes                                                                                                                                                   |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Web only** (no POS, no app yet) | One computer/laptop/tablet with a recent Chrome, Edge or Safari; optional second one in the kitchen; USB printer | Ordering, kitchen, QR confirmation, move/merge/split, cash/VietQR payment, shifts, cash vouchers, kitchen display, printing | Prints through the browser print dialog (no silent printing, no per-station ticket routing); no QR scanning or voice; offline only while the page is open (KL-39) |
+| **B. Web + app**                     | As A, plus phones/tablets with the app for waiters or the kitchen                                                | As A; waiters order at the table in the app, scan QR to open tables, voice                                                  | App distributed internally (KL-26)                                                                                                                                |
+| **C. Full**                          | A POS device running the app with Print Hub on, ESC/POS LAN printers, kitchen tablet                             | Automatic kitchen/receipt printing by station, plus everything in B                                                         | LAN printers need a static IP; the Print Hub device keeps the app open                                                                                            |
+
+Common requirements for setup A:
+
+- Browser: a recent Chrome/Edge (Windows, macOS, ChromeOS, Android tablet) or Safari (iPad, macOS),
+  landscape from 1024 px wide; allow site data (no private/incognito mode).
+- One account per person; on a shared computer, **Sign out** when switching people (unsent actions are
+  kept per account and only sent when that person signs in again — send everything before switching).
+- Printer: an 80 mm USB thermal printer (or a network printer) with its driver installed on the
+  computer; the first time, pick the printer, paper size and turn off margins/headers in the print
+  dialog.
+- Network: ordinary Wi-Fi/4G is enough; payments, voids/discounts, move/merge/split and QR
+  confirmation need the connection at that moment. During short outages ordering, kitchen, shifts
+  and cash vouchers keep working and sync on their own (see
+  [USER_GUIDE.md §4](USER_GUIDE.md#counter-sales-on-the-web-no-pos-device-or-app-needed)).
 
 ## 7. CI/CD
 

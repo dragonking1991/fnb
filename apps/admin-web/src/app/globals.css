@@ -57,6 +57,24 @@
       color: #000;
       color-scheme: light;
     }
+
+    /* Web POS slip (kitchen ticket, pre-bill, receipt): only the slip goes to paper. */
+    body:has(> .fnb-print) > :not(.fnb-print) {
+      display: none !important;
+    }
+    .fnb-print {
+      display: block !important;
+    }
+  }
+
+  /* Hidden on screen; 72 mm fits 80 mm thermal rolls and still reads on A4. */
+  .fnb-print {
+    display: none;
+    width: 72mm;
+    font-family: ui-monospace, 'Courier New', monospace;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #000;
   }
 }
 

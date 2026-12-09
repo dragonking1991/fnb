@@ -274,6 +274,13 @@ track [KL-12/KL-20](KNOWN_LIMITATIONS.md).
   unknown-outcome send to retry its unchanged payload/Idempotency-Key. Editing stays
   locked; no automatic retries or payment queue. The queue is session-only
   ([KL-19](KNOWN_LIMITATIONS.md)), not complete offline-first support.
+- **Browser-only web (`/pos`, `/kitchen`):** a **Connected / Offline / Syncing** badge with
+  **waiting** and **refused** counts opens the queue (**Send now**, **Discard this action**).
+  Orders, kitchen statuses, shift open/close and cash vouchers are kept durably in the browser and
+  sent in order when back online (every 15 seconds, stopping at a network error so order is kept).
+  Money actions, move/merge/split and QR confirmation are disabled offline with the reason shown.
+  Old data shows its saved time; queued orders appear in the bill with a waiting label. Limits:
+  [KL-39](KNOWN_LIMITATIONS.md).
 - **One-hand/large text:** per-device controls; one-hand mode lowers content when the
   keyboard is closed; large text is at least 130% without shrinking system text. Haptics
   follow successful kitchen sends/payments only.

@@ -167,6 +167,24 @@ The API files print jobs in the same transaction: kitchen tickets on send, a rec
   (migration 0029). An hourly job deletes jobs older than 90 days tenant by tenant under RLS; the
   database refuses to delete younger ones.
 
+### 3.6 Web selling & offline sync
+
+For shops with no POS device or app: `/pos` (floor, ordering, bill, payment, shift) and
+`/kitchen` (kitchen screen) run in the admin web.
+
+- The browser calls Next.js server actions; they relay to the API with the httpOnly session (BFF),
+  so permissions and RLS are checked exactly as for the app. The browser holds no token.
+- The outbox lives in `localStorage` per user (`fnb.pos.v1.outbox.<userId>`), at most 200
+  actions, each with a fixed Idempotency-Key. It sends every 15 seconds in order; network/server errors, rate limits, a key still in progress or an expired session keep the entry and block later ones, other errors mark it **refused** so the user can read
+  the reason and discard it.
+- Queued: ordering, kitchen status, shift open/close, cash vouchers. Always online: payments,
+  void, discount, move/merge/split, QR confirmation.
+- Cached floor/bill/kitchen copies are viewable offline with their saved time. Floor and bill
+  refresh every 10 seconds, kitchen every 5. Sign-out clears the cache; the queue stays with its
+  owner.
+- Printing: 72 mm slips through `window.print` (CSS class `.fnb-print`); LAN printing still uses
+  the print hub in §3.5. Limits: KL-38, KL-39.
+
 ## 4. Deployment (proposed)
 
 | Component            | Production                                                            | Notes                                                                       |

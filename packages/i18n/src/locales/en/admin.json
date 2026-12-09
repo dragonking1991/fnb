@@ -443,7 +443,10 @@
       "name": "Clinical records",
       "description": "Encrypted clinical notes with explicit consent and read/write audit"
     },
-    "recall": { "name": "Follow-up", "description": "Follow-up dates linked to appointments" },
+    "recall": {
+      "name": "Follow-up",
+      "description": "Follow-up dates linked to appointments"
+    },
     "quotes": {
       "name": "Quotes",
       "description": "Versioned quotes accepted through expiring customer links"
@@ -627,15 +630,24 @@
       "sell": "Sell memberships",
       "freeze": "Freeze memberships"
     },
-    "trainer_shift": { "manage": "Manage trainer shifts (also requires resource permissions)" },
+    "trainer_shift": {
+      "manage": "Manage trainer shifts (also requires resource permissions)"
+    },
     "patient_record": {
       "view": "Read clinical notes",
       "edit": "Write clinical notes",
       "consent": "Record explicit clinical consent"
     },
-    "recall": { "manage": "Manage clinical follow-up" },
-    "quote": { "view": "View quotes", "manage": "Create, revise and publish quotes" },
-    "project": { "manage": "Manage project milestones" },
+    "recall": {
+      "manage": "Manage clinical follow-up"
+    },
+    "quote": {
+      "view": "View quotes",
+      "manage": "Create, revise and publish quotes"
+    },
+    "project": {
+      "manage": "Manage project milestones"
+    },
     "installment": {
       "view": "View installment balances",
       "reconcile": "Plan and reconcile installments"
@@ -1989,5 +2001,64 @@
     "stations": "Kitchen and bar stations are set per menu category.",
     "openMenu": "Open menu",
     "settings": "Print settings"
+  },
+  "webPos": {
+    "title": "Counter sales",
+    "hint": "Take orders, send them to the kitchen, collect payment and print slips in the browser — no POS device or phone app needed.",
+    "kitchenTitle": "Kitchen display",
+    "kitchenHint": "Tickets refresh every few seconds. Without a connection you can still tap statuses; they are sent when the network returns.",
+    "noBranch": "Your account is not assigned to a branch yet.",
+    "pickTable": "Pick a table or a takeaway order to start.",
+    "newTakeaway": "New takeaway order",
+    "takeawayList": "Unpaid takeaway",
+    "tabOrder": "Order",
+    "tabBill": "Bill",
+    "refresh": "Reload",
+    "printKitchenAfterSend": "Print kitchen ticket after sending",
+    "printKitchen": "Print kitchen ticket",
+    "printBill": "Print pre-bill",
+    "printReceipt": "Print receipt",
+    "queuedOrder": "Offline: the order is saved on this device and goes to the kitchen when the connection returns.",
+    "queued": "Offline: saved on this device and sent automatically when the connection returns.",
+    "qrConfirmed": "Order {code} confirmed and sent to the kitchen",
+    "qrNew": "New QR order",
+    "queueFull": "The queue on this device is full. Connect to the network to send it before continuing.",
+    "needsNetwork": "This needs a connection (payment, void, discount, table transfer/merge/split, QR confirmation). Try again when you are back online.",
+    "staleData": "Showing data saved at {time}. Statuses may have changed.",
+    "noShift": "No shift open — open a shift to collect payment.",
+    "shiftOpenSince": "Shift opened at {time} · opening cash {amount}",
+    "shiftPending": "A shift open/close is waiting to be sent.",
+    "shiftClosed": "Shift closed · difference {amount}",
+    "voucher": "Cash voucher",
+    "voucherIn": "Cash in",
+    "voucherOut": "Cash out",
+    "voucherAmount": "Amount (VND)",
+    "voucherCategory": "Category (optional)",
+    "voucherReason": "Reason",
+    "voucherSent": "Voucher sent, waiting for manager approval.",
+    "voucherNeedsShift": "A synced open shift is needed to write a voucher.",
+    "takeawayPayHint": "Takeaway orders are paid in cash or by VietQR.",
+    "freeClose": "Close order (0 VND)",
+    "sync": {
+      "online": "Connected",
+      "offline": "Offline",
+      "syncing": "Syncing…",
+      "pending": "{count} waiting",
+      "failed": "{count} refused",
+      "title": "Sync queue on this device",
+      "hint": "Orders, kitchen statuses, shift open/close and cash vouchers are kept in the browser while offline and sent in order when the connection returns. Each action carries a duplicate-proof key, so resending never creates a copy. Payments, voids, discounts, table transfer/merge/split and QR confirmation always need a connection.",
+      "empty": "Nothing is waiting.",
+      "sendNow": "Send now",
+      "discard": "Discard this action",
+      "refused": "Refused by the server: {reason}",
+      "attempts": "Tried {count} times",
+      "kind": {
+        "order_create": "Send to kitchen",
+        "kitchen_update": "Kitchen status",
+        "shift_open": "Open shift",
+        "shift_close": "Close shift",
+        "voucher_create": "Cash voucher"
+      }
+    }
   }
 }

@@ -248,6 +248,12 @@ Benchmark frame/jank, iOS và bundle web vẫn chưa có; theo dõi [KL-12/KL-20
   để thử lại đúng payload/Idempotency-Key. Không cho sửa trong khi chưa rõ kết quả,
   không tự gửi lại và không đưa thanh toán vào hàng chờ. Hàng chờ chỉ giữ trong phiên
   ([KL-19](KNOWN_LIMITATIONS.md)), không phải offline-first đầy đủ.
+- **Web chỉ dùng trình duyệt (`/pos`, `/kitchen`):** huy hiệu **Đã kết nối / Mất kết nối / Đang
+  đồng bộ** kèm số **chờ gửi** và **bị từ chối**, bấm để xem hàng chờ (**Gửi ngay**, **Bỏ thao tác
+  này**). Gọi món, trạng thái bếp, mở/đóng ca, phiếu thu/chi được giữ bền trên trình duyệt và gửi
+  lần lượt khi có mạng (mỗi 15 giây, theo đúng thứ tự, dừng ở lỗi mạng để không vượt thứ tự). Thao
+  tác về tiền, chuyển/gộp/tách và xác nhận QR bị khoá khi mất mạng, kèm lý do. Dữ liệu cũ hiện kèm
+  giờ lưu; đơn chờ gửi hiện ngay trong hoá đơn với nhãn chờ. Giới hạn: [KL-39](KNOWN_LIMITATIONS.md).
 - **Một tay/chữ lớn:** cài đặt từng máy; một tay đưa vùng nội dung xuống thấp khi bàn phím
   đóng; chữ lớn tối thiểu 130% và không thu nhỏ cỡ chữ hệ thống. Gửi bếp/thu tiền thành công
   mới rung phản hồi.

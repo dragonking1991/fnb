@@ -129,6 +129,73 @@ Thiết kế đầy đủ: [INSIGHTS_GRAPH.md](INSIGHTS_GRAPH.md).
 | -------------------------------------------- | ----------------------------------------------- | ------------------------------------------- |
 | ![Thực đơn](../assets/guide/vi/web-menu.png) | ![Sơ đồ bàn](../assets/guide/vi/web-tables.png) | ![QR](../assets/guide/vi/web-tables-qr.png) |
 
+### Bán hàng tại quầy trên web (không cần máy POS hay app)
+
+Quán chưa có máy POS, chưa cài app điện thoại vẫn bán được trọn ngày chỉ bằng trình duyệt
+(máy tính, laptop, tablet). Chọn cách bố trí thiết bị ở
+[INFRASTRUCTURE.md §6](INFRASTRUCTURE.md#6-tại-quán).
+
+| Trang                    | Ai dùng           | Việc làm được                                                                                      |
+| ------------------------ | ----------------- | -------------------------------------------------------------------------------------------------- |
+| **Bán hàng** `/pos`      | Thu ngân, phục vụ | Gọi món theo bàn hoặc mang về, gửi bếp, xác nhận đơn QR, chuyển/gộp/tách, thu tiền, mở/đóng ca, in |
+| **Bếp & Bar** `/kitchen` | Bếp, bar          | Xem phiếu bếp, bấm **Bắt đầu làm** / **Báo xong** cho từng món                                     |
+
+![Bán hàng tại quầy](../assets/guide/vi/web-pos.png)
+
+1. **Mở ca**: thanh trên cùng cho biết ca đang mở hay chưa. Chưa mở ca thì vẫn gọi món được nhưng
+   nút **Thanh toán** bị khoá.
+2. **Chọn bàn** (hoặc **Đơn mang về mới**) → tab **Gọi món** → bấm món, đổi số lượng, thêm ghi chú
+   → **Gửi bếp**. Bật **In phiếu bếp sau khi gửi** nếu bếp dùng phiếu giấy.
+3. Tab **Hoá đơn**: các lượt gọi của bàn, huỷ món, **Giảm giá** (cần người duyệt), **In tạm tính**,
+   **VietQR**, **Thanh toán**. Tiền mặt có nút mệnh giá nhanh; nút xác nhận chỉ bật khi tiền khách
+   đưa đủ. Thu xong có **In hoá đơn**.
+
+| Hoá đơn của bàn                                 | Thanh toán                                        |
+| ----------------------------------------------- | ------------------------------------------------- |
+| ![Hoá đơn](../assets/guide/vi/web-pos-bill.png) | ![Thanh toán](../assets/guide/vi/web-pos-pay.png) |
+
+**Đơn QR, chuyển bàn, gộp bàn, tách hoá đơn**
+
+![Yêu cầu từ QR](../assets/guide/vi/web-pos-qr.png)
+
+- Khách gọi bằng QR: thẻ **Yêu cầu từ QR** hiện ở đầu cột trái, bàn có nhãn **Đơn QR mới**. Bấm
+  yêu cầu → xem món, tuỳ chọn, ghi chú (lượt chờ luôn nằm trên cùng) → **Xác nhận và gửi bếp**.
+  Nếu khách vừa sửa đơn, trang báo và tải lại để bạn xem bản mới trước khi xác nhận. Đơn QR chỉ
+  nhận khi bàn đã mở (đang phục vụ).
+- **Chuyển bàn**: chuyển toàn bộ hoá đơn sang một bàn **trống**. **Gộp bàn**: gộp vào bàn **đang
+  phục vụ**. Hộp thoại chỉ liệt kê bàn hợp lệ và nút xác nhận ghi rõ “→ tên bàn”.
+- **Tách hoá đơn** (trên từng lượt): chọn món chuyển sang hoá đơn riêng trên cùng bàn; phải giữ lại
+  ít nhất một món. Chỉ tách được lượt chưa thu tiền và chưa giảm giá.
+- Bàn còn đơn QR chờ xác nhận thì không chuyển/gộp được — xác nhận trước.
+
+**Khi mất mạng**
+
+![Mất mạng trên web](../assets/guide/vi/web-pos-offline.png)
+
+- Góc trên hiện **Đã kết nối** / **Mất kết nối** / **Đang đồng bộ…** và số thao tác **chờ gửi**.
+  Bấm vào để xem **Hàng chờ đồng bộ trên máy này**, **Gửi ngay** hoặc **Bỏ thao tác này**.
+- Vẫn làm được khi mất mạng: gọi món và gửi bếp, trạng thái bếp, mở/đóng ca, phiếu thu/chi, in
+  phiếu. Các thao tác được lưu trên trình duyệt và tự gửi lần lượt khi có mạng lại (thử lại mỗi 15
+  giây); mỗi thao tác có mã chống trùng nên gửi lại không tạo đơn đôi.
+- Cần mạng: thu tiền, huỷ món, giảm giá, chuyển/gộp/tách bàn, xác nhận đơn QR — nút bị khoá khi
+  mất mạng. Hoá đơn và sơ đồ bàn hiện bản lưu gần nhất kèm giờ lưu.
+- Máy chủ từ chối một thao tác (ví dụ món vừa hết): thao tác nằm ở **bị từ chối** kèm lý do; các
+  thao tác sau vẫn gửi tiếp. Xem lại rồi làm lại hoặc bỏ.
+- Phải **mở sẵn trang** trước khi mất mạng; tải lại trang khi đang mất mạng sẽ không mở được. Hàng
+  chờ lưu theo tài khoản trên trình duyệt đó: **Đăng xuất** xoá bản lưu sơ đồ/hoá đơn nhưng giữ thao
+  tác **chờ gửi**, gửi tiếp khi chính người đó đăng nhập lại trên trình duyệt này.
+
+**Màn hình bếp trên web**
+
+![Màn hình bếp](../assets/guide/vi/web-kitchen.png)
+
+Mở **Bếp & Bar** trên máy tính hoặc tablet đặt ở bếp. Phiếu tự cập nhật mỗi 5 giây; bấm **Bắt đầu làm**
+→ **Báo xong** (hoặc **Báo xong cả phiếu**). Mất mạng vẫn bấm được, trạng thái gửi khi có mạng lại.
+
+**In không cần Print Hub**: các nút **In** mở hộp thoại in của trình duyệt — dùng máy in nhiệt USB,
+máy in mạng hay máy in văn phòng đã cài trên máy tính. Phiếu rộng 72 mm (vừa giấy 80 mm, đọc được
+trên A4). Chọn đúng máy in và tắt lề/đầu trang trong hộp thoại in lần đầu.
+
 ### Khách hàng, tin nhắn, đặt lịch
 
 | Khách hàng                                          | Tin nhắn khách                                   | Đặt lịch online                                 |
@@ -168,12 +235,12 @@ Thiết kế đầy đủ: [INSIGHTS_GRAPH.md](INSIGHTS_GRAPH.md).
 
 - **Đơn hàng**: đơn trong một ngày của chi nhánh, mới nhất trước; lọc theo ngày, trạng thái, nguồn
   (POS, QR, đặt trước). Bấm mã đơn để xem món, món đã huỷ, giảm giá, tổng và số đã thu. Trang chỉ xem;
-  thao tác trên đơn làm ở app. Ngày quá nhiều đơn chỉ hiện 200 đơn mới nhất (có ghi chú).
+  thao tác trên đơn làm ở **Bán hàng** (web) hoặc app. Ngày quá nhiều đơn chỉ hiện 200 đơn mới nhất (có ghi chú).
 - **Ca làm việc**: các ca trong khoảng ngày (tối đa 31 ngày): ai mở/đóng, tiền đầu ca, tiền đếm, tiền
   dự kiến và chênh lệch (**Khớp** / **Thiếu** / **Thừa**). Ca đang mở ẩn tiền dự kiến (“đếm mù”) để thu
   ngân không đếm theo số máy.
 - **Gọi món QR**: các bước chạy QR tại bàn, nút **In mã QR** / **Quản lý bàn**, và đơn QR hôm nay; đơn
-  **Chờ xác nhận** cần xác nhận trên app POS hoặc app phục vụ.
+  **Chờ xác nhận** được xác nhận ở **Bán hàng** trên web, app POS hoặc app phục vụ.
 - **Máy in**: cho biết có **trạm in** (máy POS bật “Dùng thiết bị này làm trạm in”) đang trực tuyến
   không, số lệnh đang chờ, và các lệnh in trong 24 giờ qua (loại phiếu, đơn, bàn, người yêu cầu, máy đã
   in). Máy in và trạm bếp/bar cài trên app; trạm cho từng danh mục chọn ở **Thực đơn**.
@@ -368,32 +435,37 @@ Trên điện thoại, thanh dưới hiện tối đa 5 mục. Khi có nhiều m
 
 ![Mất kết nối](../assets/guide/vi/app-offline.png)
 
-| Tình huống / thông báo                                                         | Nguyên nhân                                         | Cách xử lý                                                                                                       |
-| ------------------------------------------------------------------------------ | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| “Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.”                         | Sai một trong ba thông tin                          | Kiểm tra mã cửa hàng (chữ thường, có gạch nối). Quên mật khẩu: nhờ quản lý đặt lại ở **Nhân viên**.              |
-| “Thao tác quá nhanh. Vui lòng thử lại sau.”                                    | Thử sai/gửi quá nhiều lần                           | Đợi vài phút rồi thử lại.                                                                                        |
-| “Phiên đăng nhập đã hết hạn” / “Bạn đã bị đăng xuất khỏi thiết bị này.”        | Hết hạn, hoặc tài khoản/thiết bị bị khoá, thu hồi   | Đăng nhập lại. Nếu vẫn bị đăng xuất, hỏi quản lý xem tài khoản hoặc thiết bị có bị khoá/thu hồi không.           |
-| “Mã không hợp lệ, đã hết hạn hoặc đã được sử dụng.” (kích hoạt máy)            | Mã quá 10 phút hoặc đã dùng                         | Tạo mã mới ở web **Thiết bị**.                                                                                   |
-| “Thiết bị này được đăng ký cho vai trò khác.”                                  | Chọn chế độ không hợp với loại thiết bị             | Chọn đúng chế độ, hoặc thu hồi và kích hoạt lại máy với loại khác.                                               |
-| App báo mất kết nối, có **Thử lại** / **Đăng xuất**                            | Mất mạng hoặc máy chủ không phản hồi                | Kiểm tra Wi-Fi, bấm **Thử lại**. Lần gửi bếp bị lỗi hiện “… lần gửi bếp đang chờ thử lại” — thử lại khi có mạng. |
-| In lỗi                                                                         | Máy in tắt, hết giấy, sai địa chỉ                   | Bấm **Thử lại** trên thông báo; kiểm tra ở **Máy in**. Chỉ một máy hub in mỗi phiếu.                             |
-| “Hãy mở ca trước khi thu tiền.”                                                | Chưa mở ca                                          | Vào **Ca của tôi** → mở ca.                                                                                      |
-| “Hoá đơn của bàn vừa thay đổi…” / “Dữ liệu vừa được người khác thay đổi.”      | Máy khác vừa sửa cùng đơn                           | Xem lại hoá đơn rồi làm lại thao tác.                                                                            |
-| “Bàn còn đơn QR chờ xác nhận.”                                                 | Khách vừa gửi đơn QR                                | Xác nhận hoặc từ chối ở **Yêu cầu từ QR** trước.                                                                 |
-| Khách chuyển khoản nhưng hoá đơn chưa tự đóng                                  | Sai số tiền hoặc thiếu nội dung                     | Xử lý ở web **Chuyển khoản cần xử lý**.                                                                          |
-| Mã QR bàn bị lộ, khách lạ gọi món                                              | Mã bị chụp lại                                      | **Sơ đồ bàn** → **Đổi mã QR**, in lại mã mới.                                                                    |
-| Khách thấy “Mã QR không hợp lệ”                                                | Mã cũ đã đổi, bàn bị ẩn hoặc link sai               | In lại mã hiện tại của bàn.                                                                                      |
-| Không thấy một màn hình/nút                                                    | Tính năng đang tắt hoặc vai trò thiếu quyền         | Chủ quán bật ở **Tính năng** hoặc thêm quyền ở **Vai trò & quyền**.                                              |
-| Mở địa chỉ thì ra trang “không tìm thấy”                                       | Không có quyền xem màn hình đó                      | Như trên.                                                                                                        |
-| “Tính năng này đang tắt.”                                                      | Module bị tắt (có thể vừa đổi trên web)             | Bật lại ở **Tính năng**; thiết bị nhận thay đổi trong 1 phút.                                                    |
-| Không thấy **Ví MoMo**                                                         | Module MoMo chưa bật hoặc thiếu quyền `momo.manage` | Bật module và cấp quyền.                                                                                         |
-| Số trên thẻ “Hôm nay” khác số đang nghĩ                                        | Khác chi nhánh, hoặc số lấy trước khi có đơn mới    | Chọn đúng chi nhánh, bấm **Làm mới**; ngày tính theo múi giờ chi nhánh.                                          |
-| **Máy in** báo “Không có trạm in nào hoạt động”, lệnh in nằm chờ               | Không máy POS nào đang bật trạm in                  | Mở app POS trên máy nối máy in, vào **Máy in** và bật “Dùng thiết bị này làm trạm in”.                           |
-| “Người duyệt phải là một người khác…” / “Hãy duyệt trên một thiết bị đã ghép…” | Thao tác cần người hoặc máy thứ hai duyệt           | Nhờ quản lý/chủ quán duyệt trên máy của họ.                                                                      |
-| “Văn bản này đã bị khoá…” / “Trang của khách không được chứa số tài khoản…”    | Quy tắc an toàn cho văn bản                         | Giữ nguyên biến `{...}`, bỏ số tài khoản/số điện thoại khỏi văn bản cho khách.                                   |
-| “Quán phải luôn còn ít nhất một chủ quán đang hoạt động.”                      | Đang khoá/đổi vai trò chủ quán cuối cùng            | Giao vai trò chủ quán cho người khác trước.                                                                      |
-| Nhân viên nghỉ việc                                                            | —                                                   | **Nhân viên** → khoá tài khoản; **Thiết bị** → thu hồi máy họ giữ.                                               |
-| Cần biết ai đã sửa gì                                                          | —                                                   | Xem **Nhật ký hoạt động**.                                                                                       |
+| Tình huống / thông báo                                                         | Nguyên nhân                                                              | Cách xử lý                                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| “Mã cửa hàng, tên đăng nhập hoặc mật khẩu không đúng.”                         | Sai một trong ba thông tin                                               | Kiểm tra mã cửa hàng (chữ thường, có gạch nối). Quên mật khẩu: nhờ quản lý đặt lại ở **Nhân viên**.              |
+| “Thao tác quá nhanh. Vui lòng thử lại sau.”                                    | Thử sai/gửi quá nhiều lần                                                | Đợi vài phút rồi thử lại.                                                                                        |
+| “Phiên đăng nhập đã hết hạn” / “Bạn đã bị đăng xuất khỏi thiết bị này.”        | Hết hạn, hoặc tài khoản/thiết bị bị khoá, thu hồi                        | Đăng nhập lại. Nếu vẫn bị đăng xuất, hỏi quản lý xem tài khoản hoặc thiết bị có bị khoá/thu hồi không.           |
+| “Mã không hợp lệ, đã hết hạn hoặc đã được sử dụng.” (kích hoạt máy)            | Mã quá 10 phút hoặc đã dùng                                              | Tạo mã mới ở web **Thiết bị**.                                                                                   |
+| “Thiết bị này được đăng ký cho vai trò khác.”                                  | Chọn chế độ không hợp với loại thiết bị                                  | Chọn đúng chế độ, hoặc thu hồi và kích hoạt lại máy với loại khác.                                               |
+| App báo mất kết nối, có **Thử lại** / **Đăng xuất**                            | Mất mạng hoặc máy chủ không phản hồi                                     | Kiểm tra Wi-Fi, bấm **Thử lại**. Lần gửi bếp bị lỗi hiện “… lần gửi bếp đang chờ thử lại” — thử lại khi có mạng. |
+| Web **Bán hàng**/**Bếp & Bar** báo **Mất kết nối**, có “… chờ gửi”             | Mất mạng; thao tác đang được giữ trên trình duyệt                        | Cứ làm tiếp; máy tự gửi khi có mạng. Không tải lại trang khi đang mất mạng; đổi người thì đợi hết “chờ gửi”.     |
+| “Thao tác này cần mạng (thu tiền, huỷ món, …)”                                 | Thu tiền, huỷ/giảm giá, chuyển/gộp/tách, xác nhận QR không xếp hàng được | Đợi có mạng; tạm in **tạm tính** cho khách nếu cần.                                                              |
+| Hàng chờ có thao tác **bị từ chối**                                            | Máy chủ không nhận (món hết, ca đã đóng, hết quyền…)                     | Mở hàng chờ xem lý do, làm lại đúng thao tác hoặc **Bỏ thao tác này**.                                           |
+| “Hàng chờ trên máy đã đầy.”                                                    | Quá 200 thao tác chờ gửi                                                 | Kết nối mạng để gửi bớt; dùng thêm máy khác nếu mất mạng lâu.                                                    |
+| Bấm **In** trên web nhưng không ra phiếu                                       | Chọn sai máy in hoặc khổ giấy trong hộp thoại in                         | Chọn máy in nhiệt/USB, tắt lề và đầu trang; thử in một phiếu tạm tính.                                           |
+| In lỗi                                                                         | Máy in tắt, hết giấy, sai địa chỉ                                        | Bấm **Thử lại** trên thông báo; kiểm tra ở **Máy in**. Chỉ một máy hub in mỗi phiếu.                             |
+| “Hãy mở ca trước khi thu tiền.”                                                | Chưa mở ca                                                               | App: **Ca của tôi** → mở ca; web: **Mở ca** ở đầu trang **Bán hàng**.                                            |
+| “Hoá đơn của bàn vừa thay đổi…” / “Dữ liệu vừa được người khác thay đổi.”      | Máy khác vừa sửa cùng đơn                                                | Xem lại hoá đơn rồi làm lại thao tác.                                                                            |
+| “Bàn còn đơn QR chờ xác nhận.”                                                 | Khách vừa gửi đơn QR                                                     | Xác nhận hoặc từ chối ở **Yêu cầu từ QR** trước.                                                                 |
+| Khách chuyển khoản nhưng hoá đơn chưa tự đóng                                  | Sai số tiền hoặc thiếu nội dung                                          | Xử lý ở web **Chuyển khoản cần xử lý**.                                                                          |
+| Mã QR bàn bị lộ, khách lạ gọi món                                              | Mã bị chụp lại                                                           | **Sơ đồ bàn** → **Đổi mã QR**, in lại mã mới.                                                                    |
+| Khách thấy “Mã QR không hợp lệ”                                                | Mã cũ đã đổi, bàn bị ẩn hoặc link sai                                    | In lại mã hiện tại của bàn.                                                                                      |
+| Không thấy một màn hình/nút                                                    | Tính năng đang tắt hoặc vai trò thiếu quyền                              | Chủ quán bật ở **Tính năng** hoặc thêm quyền ở **Vai trò & quyền**.                                              |
+| Mở địa chỉ thì ra trang “không tìm thấy”                                       | Không có quyền xem màn hình đó                                           | Như trên.                                                                                                        |
+| “Tính năng này đang tắt.”                                                      | Module bị tắt (có thể vừa đổi trên web)                                  | Bật lại ở **Tính năng**; thiết bị nhận thay đổi trong 1 phút.                                                    |
+| Không thấy **Ví MoMo**                                                         | Module MoMo chưa bật hoặc thiếu quyền `momo.manage`                      | Bật module và cấp quyền.                                                                                         |
+| Số trên thẻ “Hôm nay” khác số đang nghĩ                                        | Khác chi nhánh, hoặc số lấy trước khi có đơn mới                         | Chọn đúng chi nhánh, bấm **Làm mới**; ngày tính theo múi giờ chi nhánh.                                          |
+| **Máy in** báo “Không có trạm in nào hoạt động”, lệnh in nằm chờ               | Không máy POS nào đang bật trạm in                                       | Mở app POS trên máy nối máy in, vào **Máy in** và bật “Dùng thiết bị này làm trạm in”.                           |
+| “Người duyệt phải là một người khác…” / “Hãy duyệt trên một thiết bị đã ghép…” | Thao tác cần người hoặc máy thứ hai duyệt                                | Nhờ quản lý/chủ quán duyệt trên máy của họ.                                                                      |
+| “Văn bản này đã bị khoá…” / “Trang của khách không được chứa số tài khoản…”    | Quy tắc an toàn cho văn bản                                              | Giữ nguyên biến `{...}`, bỏ số tài khoản/số điện thoại khỏi văn bản cho khách.                                   |
+| “Quán phải luôn còn ít nhất một chủ quán đang hoạt động.”                      | Đang khoá/đổi vai trò chủ quán cuối cùng                                 | Giao vai trò chủ quán cho người khác trước.                                                                      |
+| Nhân viên nghỉ việc                                                            | —                                                                        | **Nhân viên** → khoá tài khoản; **Thiết bị** → thu hồi máy họ giữ.                                               |
+| Cần biết ai đã sửa gì                                                          | —                                                                        | Xem **Nhật ký hoạt động**.                                                                                       |
 
 Các giới hạn đã biết khác: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 

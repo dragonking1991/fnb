@@ -225,6 +225,15 @@ Ghi nhận:
 - Khoá thêm văn bản `vietqr.*`, `paymentReview.*`, `payoutAccounts.*`: tenant không sửa được
   chữ trên các màn chuyển tiền (chống lừa đảo, H2).
 
+### Bán hàng trên web `/pos`, `/kitchen` (KL-39)
+
+- Mọi thao tác đi qua server action → API bằng phiên httpOnly; quyền, phê duyệt (giảm giá, huỷ)
+  và RLS kiểm ở API như app. Web không có đường tắt riêng.
+- Hàng chờ chỉ chứa nội dung đơn/ca/phiếu thu chi; không bao giờ chứa token, mật khẩu người duyệt
+  hay thanh toán. Mỗi lần ghi có Idempotency-Key nên gửi lại không tạo bản trùng.
+- Hàng chờ và bản lưu tách theo người dùng; đăng xuất xoá bản lưu. `localStorage` không mã hoá là
+  rủi ro đã chấp nhận (người có quyền vào máy đọc được đơn đã lưu) — xem KL-39.
+
 ### MoMo (3.6, `0016`)
 
 - Chỉ chủ quán có `momo.manage`; lưu cần nhập lại mật khẩu (`reauth_required`). `secretKey`

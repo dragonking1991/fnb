@@ -157,6 +157,24 @@ API tạo lệnh in trong cùng giao dịch: phiếu bếp khi gửi bếp, biê
   xác nhận quay lại hàng chờ, tối đa 3 lần nhận (migration 0029). Lệnh in quá 90 ngày được job nền
   xoá theo từng tenant dưới RLS; DB từ chối xoá lệnh trẻ hơn.
 
+### 3.6 Bán hàng trên web & đồng bộ offline
+
+Cho tiệm chưa có máy POS hay app: `/pos` (sơ đồ bàn, gọi món, hoá đơn, thu tiền, ca) và `/kitchen`
+(màn bếp) chạy trong admin web.
+
+- Trình duyệt gọi server action của Next.js; server action chuyển tới API bằng phiên httpOnly
+  (BFF), nên quyền và RLS kiểm y như app. Trình duyệt không giữ token.
+- Hàng chờ (outbox) lưu trong `localStorage` theo từng người dùng (`fnb.pos.v1.outbox.<userId>`),
+  tối đa 200 thao tác, mỗi thao tác có Idempotency-Key cố định. Tự gửi mỗi 15 giây theo đúng thứ
+  tự; lỗi mạng/máy chủ, quá tải, cùng khoá đang xử lý hoặc phiên hết hạn giữ lại và chặn các thao tác sau, lỗi khác đánh dấu **bị từ chối** để người
+  dùng xem lý do rồi bỏ.
+- Được xếp hàng: gọi món, trạng thái bếp, mở/đóng ca, phiếu thu/chi. Luôn cần mạng: thanh toán,
+  huỷ, giảm giá, chuyển/gộp/tách, xác nhận QR.
+- Bản lưu sơ đồ/hoá đơn/bếp (cache) cho phép xem khi mất mạng, kèm giờ lưu. Sơ đồ và hoá đơn tải
+  lại mỗi 10 giây, bếp mỗi 5 giây. Đăng xuất xoá cache; hàng chờ giữ cho đúng người đó.
+- In: phiếu khổ 72 mm qua `window.print` (lớp CSS `.fnb-print`); in qua mạng LAN vẫn dùng trạm in
+  ở §3.5. Giới hạn: KL-38, KL-39.
+
 ## 4. Triển khai (đề xuất)
 
 | Thành phần           | Production                                                      | Ghi chú                                                                |

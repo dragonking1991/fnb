@@ -132,6 +132,77 @@ Full design: [INSIGHTS_GRAPH.md](INSIGHTS_GRAPH.md).
 | ---------------------------------------- | -------------------------------------------- | ------------------------------------------- |
 | ![Menu](../assets/guide/en/web-menu.png) | ![Tables](../assets/guide/en/web-tables.png) | ![QR](../assets/guide/en/web-tables-qr.png) |
 
+### Counter sales on the web (no POS device or app needed)
+
+A shop with no POS device and no phone app can still run a full day in a browser (desktop,
+laptop, tablet). Pick a device setup in [INFRASTRUCTURE.md §6](INFRASTRUCTURE.md#6-in-the-shop).
+
+| Page                         | Used by         | What it does                                                                                                  |
+| ---------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------- |
+| **Point of sale** `/pos`     | Cashier, waiter | Order by table or takeaway, send to kitchen, confirm QR orders, move/merge/split, take payment, shifts, print |
+| **Kitchen & bar** `/kitchen` | Kitchen, bar    | See kitchen tickets, tap **Start** / **Mark ready** per item                                                  |
+
+![Counter sales](../assets/guide/en/web-pos.png)
+
+1. **Open a shift**: the bar at the top shows whether a shift is open. Without one you can still
+   take orders, but **Take payment** is disabled.
+2. **Pick a table** (or **New takeaway order**) → **Order** tab → tap items, change quantities, add
+   notes → **Send to kitchen**. Turn on **Print kitchen ticket after sending** if the kitchen uses
+   paper tickets.
+3. **Bill** tab: the table's rounds, void items, **Discount** (needs an approver), **Print
+   pre-bill**, **VietQR**, **Take payment**. Cash has quick note buttons; confirm is enabled only once
+   the cash received covers the amount. After payment, use **Print receipt**.
+
+| Table bill                                   | Payment                                        |
+| -------------------------------------------- | ---------------------------------------------- |
+| ![Bill](../assets/guide/en/web-pos-bill.png) | ![Payment](../assets/guide/en/web-pos-pay.png) |
+
+**QR orders, moving, merging, splitting**
+
+![QR requests](../assets/guide/en/web-pos-qr.png)
+
+- A guest orders by QR: the **QR requests** card appears at the top of the left column and the
+  table shows **New QR order**. Click the request → check items, options and notes (the waiting
+  round is always first) → **Confirm & send to kitchen**. If the guest has just changed the order,
+  the page says so and reloads so you confirm the latest version. QR orders are only accepted while
+  the table is open (in service).
+- **Move table**: moves the whole bill to an **available** table. **Merge tables**: merges into a
+  table **in service**. The dialog lists only valid tables and the confirm button reads “→ table”.
+- **Split bill** (on a round): pick the lines to move to a separate bill on the same table; at least
+  one line must stay. Only rounds with no payment and no discount can be split.
+- A table with a QR order waiting for confirmation cannot be moved or merged — confirm it first.
+
+**When the connection drops**
+
+![Offline on the web](../assets/guide/en/web-pos-offline.png)
+
+- The top shows **Connected** / **Offline** / **Syncing…** and how many actions are **waiting**.
+  Click it to open **Sync queue on this device**, **Send now** or **Discard this action**.
+- Still works offline: ordering and sending to the kitchen, kitchen statuses, shift open/close,
+  cash vouchers, printing. Actions are saved in the browser and sent in order when the connection
+  returns (retry every 15 seconds); each carries a duplicate-proof key, so a resend never creates a
+  second order.
+- Needs a connection: payment, void, discount, move/merge/split, QR confirmation — those buttons
+  are disabled offline. Bills and the floor show the last saved copy with its time.
+- If the server refuses an action (for example an item just sold out), it moves to **refused** with
+  the reason; later actions keep going. Review it, then redo or discard it.
+- The page must **already be open** before the connection drops; reloading while offline will not
+  open it. The queue is kept per account in that browser: **Sign out** clears the saved floor/bill copies
+  but keeps **waiting** actions, which are sent once the same person signs in again in this browser.
+
+**Kitchen display on the web**
+
+![Kitchen display](../assets/guide/en/web-kitchen.png)
+
+Open **Kitchen & bar** on a computer or tablet in the kitchen. Tickets refresh every 5 seconds; tap
+**Start** → **Mark ready** (or **Mark all ready**). Offline taps still work and are sent when the
+connection returns.
+
+**Printing without a print hub**: the **Print** buttons open the browser's print dialog — use a USB
+thermal printer, a network printer or an office printer installed on the computer. Slips are 72 mm
+wide (fit 80 mm rolls, still readable on A4). The first time, pick the right printer and turn off
+margins/headers in the print dialog.
+
 ### Customers, messages, booking
 
 | Customers                                          | Customer messages                                | Online booking                                 |
@@ -174,13 +245,13 @@ Full design: [INSIGHTS_GRAPH.md](INSIGHTS_GRAPH.md).
 
 - **Orders**: one day’s orders for a branch, newest first; filter by day, status and source (POS, QR,
   booking). Click an order code to see its items, voided lines, discount, total and amount paid. The
-  page is read-only; work on orders in the app. A very busy day shows the newest 200 orders (with a
+  page is read-only; work on orders in **Point of sale** (web) or the app. A very busy day shows the newest 200 orders (with a
   note).
 - **Shifts**: shifts in a date range (up to 31 days): who opened/closed, opening float, counted cash,
   expected cash and the difference (**Balanced** / **Short** / **Over**). Open shifts hide the expected
   cash (“blind count”) so cashiers count the drawer, not the screen.
 - **QR ordering**: how table QR works, **Print QR codes** / **Manage tables**, and today’s QR orders;
-  orders **Waiting for confirmation** are confirmed in the POS or waiter app.
+  orders **Waiting for confirmation** are confirmed in **Point of sale** on the web, the POS app or the waiter app.
 - **Printers**: shows whether a **print hub** (a POS device with “Use this device as the print hub” on)
   is online, how many jobs are waiting, and the print jobs of the last 24 hours (document, orders,
   table, requester, device that printed). Printers and kitchen/bar stations are set up in the app; the
@@ -379,32 +450,37 @@ screen** / **Unpin this screen**).
 
 ![Offline](../assets/guide/en/app-offline.png)
 
-| Situation / message                                                      | Cause                                                         | What to do                                                                                                               |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| “Store code, username or password is incorrect.”                         | One of the three is wrong                                     | Check the store code (lower case, with hyphens). Forgot the password: ask a manager to reset it in **Staff**.            |
-| “Too many requests. Please slow down.”                                   | Too many attempts or requests                                 | Wait a few minutes and try again.                                                                                        |
-| “Your session has expired” / “You were signed out of this device.”       | Expired, or the account/device was disabled or revoked        | Sign in again. If it keeps happening, ask a manager whether the account or device was disabled/revoked.                  |
-| “That code is invalid, expired or already used.” (activation)            | Code older than 10 minutes or already used                    | Make a new code on the web **Devices** page.                                                                             |
-| “This device is registered for a different role.”                        | The chosen mode does not fit the device kind                  | Choose the right mode, or revoke and re-activate the device with another kind.                                           |
-| The app shows it is offline, with **Try again** / **Sign out**           | No network or the server is not responding                    | Check Wi-Fi and tap **Try again**. Failed kitchen sends show “… kitchen sends awaiting retry” — retry once online.       |
-| A print fails                                                            | Printer off, out of paper, wrong address                      | Tap **Retry** on the notice; check **Printers**. Only one hub prints each ticket.                                        |
-| “Open a shift before taking payment.”                                    | No open shift                                                 | Go to **My shift** → open a shift.                                                                                       |
-| “The table’s bill just changed…” / “Someone else just changed this.”     | Another device just edited the same order                     | Review the bill and repeat the action.                                                                                   |
-| “The table has a QR order waiting for confirmation.”                     | A guest just sent a QR order                                  | Confirm or reject it in **QR requests** first.                                                                           |
-| A customer paid by transfer but the bill did not close                   | Wrong amount or missing reference                             | Handle it on the web **Transfers to review** page.                                                                       |
-| A table QR leaked and strangers order                                    | The code was photographed                                     | **Tables** → **New code**, then print the new code.                                                                      |
-| Guests see “This QR code is not valid”                                   | Old code replaced, table hidden or wrong link                 | Print the table’s current code.                                                                                          |
-| A screen or button is missing                                            | The feature is off or the role lacks the permission           | The owner turns it on in **Features** or adds the permission in **Roles & permissions**.                                 |
-| An address opens the “not found” page                                    | No permission to view that screen                             | As above.                                                                                                                |
-| “This feature is turned off.”                                            | The module is off (maybe just changed on the web)             | Turn it on in **Features**; devices pick up the change within a minute.                                                  |
-| **MoMo wallet** is missing                                               | The MoMo module is off or `momo.manage` is not granted        | Turn the module on and grant the permission.                                                                             |
-| “Today” card figures look wrong                                          | Another branch is selected, or the figures predate new orders | Pick the right branch and click **Refresh**; the day follows the branch’s time zone.                                     |
-| **Printers** says “No print hub online” and jobs wait                    | No POS device is acting as the print hub                      | Open the POS app on the device wired to the printers, go to **Printers** and turn on “Use this device as the print hub”. |
-| “The approver must be someone other…” / “Approve on an enrolled device…” | The action needs a second person or device to approve         | Ask a manager/owner to approve on their device.                                                                          |
-| “This text is locked for safety.” / “Guest pages can't show account…”    | Safety rules for custom texts                                 | Keep the `{...}` placeholders; remove account/phone numbers from guest-facing text.                                      |
-| “The business must always keep at least one active owner.”               | Disabling or changing the role of the last owner              | Give the owner role to someone else first.                                                                               |
-| A staff member leaves                                                    | —                                                             | **Staff** → disable the account; **Devices** → revoke the devices they hold.                                             |
-| You need to know who changed what                                        | —                                                             | Check the **Activity log**.                                                                                              |
+| Situation / message                                                        | Cause                                                                            | What to do                                                                                                                    |
+| -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| “Store code, username or password is incorrect.”                           | One of the three is wrong                                                        | Check the store code (lower case, with hyphens). Forgot the password: ask a manager to reset it in **Staff**.                 |
+| “Too many requests. Please slow down.”                                     | Too many attempts or requests                                                    | Wait a few minutes and try again.                                                                                             |
+| “Your session has expired” / “You were signed out of this device.”         | Expired, or the account/device was disabled or revoked                           | Sign in again. If it keeps happening, ask a manager whether the account or device was disabled/revoked.                       |
+| “That code is invalid, expired or already used.” (activation)              | Code older than 10 minutes or already used                                       | Make a new code on the web **Devices** page.                                                                                  |
+| “This device is registered for a different role.”                          | The chosen mode does not fit the device kind                                     | Choose the right mode, or revoke and re-activate the device with another kind.                                                |
+| The app shows it is offline, with **Try again** / **Sign out**             | No network or the server is not responding                                       | Check Wi-Fi and tap **Try again**. Failed kitchen sends show “… kitchen sends awaiting retry” — retry once online.            |
+| Web **Point of sale**/**Kitchen & bar** shows **Offline** with “… waiting” | No network; actions are kept in the browser                                      | Keep working; it sends when back online. Do not reload while offline; before switching people, wait until nothing is waiting. |
+| “This needs a connection (payment, void, …)”                               | Payments, voids/discounts, move/merge/split and QR confirmation are never queued | Wait for the connection; print a **pre-bill** for the guest if needed.                                                        |
+| The queue has **refused** actions                                          | The server said no (sold out, shift closed, lost permission…)                    | Open the queue to see why, redo the action or **Discard this action**.                                                        |
+| “The queue on this device is full.”                                        | More than 200 actions waiting                                                    | Connect to send them; use another device during a long outage.                                                                |
+| **Print** on the web prints nothing                                        | Wrong printer or paper size in the print dialog                                  | Pick the thermal/USB printer, turn off margins and headers; test with a pre-bill.                                             |
+| A print fails                                                              | Printer off, out of paper, wrong address                                         | Tap **Retry** on the notice; check **Printers**. Only one hub prints each ticket.                                             |
+| “Open a shift before taking payment.”                                      | No open shift                                                                    | App: **My shift** → open a shift; web: **Open shift** at the top of **Point of sale**.                                        |
+| “The table’s bill just changed…” / “Someone else just changed this.”       | Another device just edited the same order                                        | Review the bill and repeat the action.                                                                                        |
+| “The table has a QR order waiting for confirmation.”                       | A guest just sent a QR order                                                     | Confirm or reject it in **QR requests** first.                                                                                |
+| A customer paid by transfer but the bill did not close                     | Wrong amount or missing reference                                                | Handle it on the web **Transfers to review** page.                                                                            |
+| A table QR leaked and strangers order                                      | The code was photographed                                                        | **Tables** → **New code**, then print the new code.                                                                           |
+| Guests see “This QR code is not valid”                                     | Old code replaced, table hidden or wrong link                                    | Print the table’s current code.                                                                                               |
+| A screen or button is missing                                              | The feature is off or the role lacks the permission                              | The owner turns it on in **Features** or adds the permission in **Roles & permissions**.                                      |
+| An address opens the “not found” page                                      | No permission to view that screen                                                | As above.                                                                                                                     |
+| “This feature is turned off.”                                              | The module is off (maybe just changed on the web)                                | Turn it on in **Features**; devices pick up the change within a minute.                                                       |
+| **MoMo wallet** is missing                                                 | The MoMo module is off or `momo.manage` is not granted                           | Turn the module on and grant the permission.                                                                                  |
+| “Today” card figures look wrong                                            | Another branch is selected, or the figures predate new orders                    | Pick the right branch and click **Refresh**; the day follows the branch’s time zone.                                          |
+| **Printers** says “No print hub online” and jobs wait                      | No POS device is acting as the print hub                                         | Open the POS app on the device wired to the printers, go to **Printers** and turn on “Use this device as the print hub”.      |
+| “The approver must be someone other…” / “Approve on an enrolled device…”   | The action needs a second person or device to approve                            | Ask a manager/owner to approve on their device.                                                                               |
+| “This text is locked for safety.” / “Guest pages can't show account…”      | Safety rules for custom texts                                                    | Keep the `{...}` placeholders; remove account/phone numbers from guest-facing text.                                           |
+| “The business must always keep at least one active owner.”                 | Disabling or changing the role of the last owner                                 | Give the owner role to someone else first.                                                                                    |
+| A staff member leaves                                                      | —                                                                                | **Staff** → disable the account; **Devices** → revoke the devices they hold.                                                  |
+| You need to know who changed what                                          | —                                                                                | Check the **Activity log**.                                                                                                   |
 
 Other known limitations: [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 

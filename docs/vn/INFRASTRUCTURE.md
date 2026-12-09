@@ -10,16 +10,17 @@ secret manager.
 
 ## 1. Thành phần chạy
 
-| Thành phần    | Công nghệ                                 | Vai trò                                                | Cổng dev |
-| ------------- | ----------------------------------------- | ------------------------------------------------------ | -------- |
-| `apps/api`    | Node 24 · NestJS/Fastify · Socket.io      | REST `/v1`, realtime (chỉ WebSocket), webhook          | 4000     |
-| Migrate job   | `pnpm db:migrate` bằng role `fnb_owner`   | Chạy migration SQL có checksum, trước mỗi bản API      | —        |
-| `admin-web`   | Next.js 16 (`next start`), BFF cookie     | Chủ quán, quản lý; in QR bàn                           | 3000     |
-| `order-web`   | Next.js 16 (`next start`)                 | Khách gọi món QR tại bàn                               | 3001     |
-| PostgreSQL 18 | RLS, 4 role (xem §3.2)                    | Dữ liệu chính, bất biến tiền, audit                    | 55432    |
-| Valkey 8      | Tương thích Redis, có mật khẩu/ACL        | Rate-limit, khoá đăng nhập, pub/sub Socket.io          | 56379    |
-| App Flutter   | Android/iOS (POS, phục vụ, bếp, chủ quán) | Gọi món, bếp, in qua LAN, giọng nói, quét QR           | —        |
-| Máy in        | ESC/POS qua LAN (TCP 9100)                | In bếp/hoá đơn qua một máy POS làm trạm in (Print Hub) | —        |
+| Thành phần    | Công nghệ                                 | Vai trò                                                           | Cổng dev |
+| ------------- | ----------------------------------------- | ----------------------------------------------------------------- | -------- |
+| `apps/api`    | Node 24 · NestJS/Fastify · Socket.io      | REST `/v1`, realtime (chỉ WebSocket), webhook                     | 4000     |
+| Migrate job   | `pnpm db:migrate` bằng role `fnb_owner`   | Chạy migration SQL có checksum, trước mỗi bản API                 | —        |
+| `admin-web`   | Next.js 16 (`next start`), BFF cookie     | Quản trị; bán hàng tại quầy `/pos`, màn bếp `/kitchen`; in QR bàn | 3000     |
+| `order-web`   | Next.js 16 (`next start`)                 | Khách gọi món QR tại bàn                                          | 3001     |
+| PostgreSQL 18 | RLS, 4 role (xem §3.2)                    | Dữ liệu chính, bất biến tiền, audit                               | 55432    |
+| Valkey 8      | Tương thích Redis, có mật khẩu/ACL        | Rate-limit, khoá đăng nhập, pub/sub Socket.io                     | 56379    |
+| App Flutter   | Android/iOS (POS, phục vụ, bếp, chủ quán) | Gọi món, bếp, in qua LAN, giọng nói, quét QR                      | —        |
+| Máy in        | ESC/POS qua LAN (TCP 9100)                | In bếp/hoá đơn qua một máy POS làm trạm in (Print Hub)            | —        |
+| Máy in (web)  | Hộp thoại in của trình duyệt              | Máy in USB/mạng/văn phòng cài trên máy tính dùng web              | —        |
 
 ## 2. Máy dev ✅
 
@@ -152,6 +153,29 @@ thiếu hoặc sai thì không chạy.
 | Trạm in    | Một máy POS bật Print Hub, luôn mở app và cắm sạc                                         |
 | Thiết bị   | Tablet/điện thoại Android hoặc iPad có camera (quét QR) và micro (gọi món bằng giọng nói) |
 | Tem QR bàn | In từ admin-web sau khi đã có tên miền order cố định                                      |
+
+### 6.1 Chọn cách bố trí thiết bị
+
+Mỗi cách dưới đây chạy đủ quy trình bán hàng; có thể bắt đầu bằng web rồi thêm app sau mà
+không phải chuyển dữ liệu (cùng một tài khoản, cùng API).
+
+| Cách bố trí                       | Thiết bị cần                                                                                       | Chạy được                                                                                                     | Chưa có / lưu ý                                                                                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A. Chỉ web** (chưa có POS, app) | Một máy tính/laptop/tablet có Chrome, Edge hoặc Safari mới; tuỳ chọn máy thứ hai ở bếp; máy in USB | Gọi món, gửi bếp, xác nhận đơn QR, chuyển/gộp/tách, thu tiền mặt/VietQR, ca, phiếu thu/chi, màn bếp, in phiếu | In qua hộp thoại in của trình duyệt (không in thầm, không tách phiếu theo trạm bếp/bar); không quét QR, không giọng nói; offline chỉ khi trang đang mở (KL-39) |
+| **B. Web + app**                  | Như A, thêm điện thoại/tablet cài app cho phục vụ hoặc bếp                                         | Như A; phục vụ gọi món tại bàn bằng app, quét QR mở bàn, giọng nói                                            | App phát hành nội bộ (KL-26)                                                                                                                                   |
+| **C. Đầy đủ**                     | Máy POS chạy app bật Print Hub, máy in LAN ESC/POS, tablet bếp                                     | Tự in phiếu bếp/hoá đơn theo trạm, mọi thứ ở B                                                                | Máy in LAN cần IP tĩnh; máy Print Hub luôn mở app                                                                                                              |
+
+Yêu cầu chung cho cách A:
+
+- Trình duyệt: bản mới của Chrome/Edge (Windows, macOS, ChromeOS, Android tablet) hoặc Safari (iPad,
+  macOS), màn ngang từ 1024 px; cho phép lưu dữ liệu trang (không dùng chế độ ẩn danh).
+- Mỗi người một tài khoản; một máy dùng chung thì **Đăng xuất** khi đổi người (thao tác chưa gửi được giữ
+  theo tài khoản và chỉ gửi khi chính người đó đăng nhập lại — nên gửi hết trước khi đổi người).
+- Máy in: máy in nhiệt 80 mm cắm USB (hoặc máy in mạng) đã cài driver trên máy tính; lần đầu chọn
+  máy in, khổ giấy và tắt lề/đầu trang trong hộp thoại in.
+- Mạng: Wi-Fi/4G thường là đủ; thu tiền, huỷ/giảm giá, chuyển/gộp/tách và xác nhận QR cần mạng tại
+  lúc làm. Mất mạng ngắn: gọi món, bếp, ca, phiếu thu/chi vẫn làm được và tự đồng bộ (xem
+  [USER_GUIDE.md §4](USER_GUIDE.md#bán-hàng-tại-quầy-trên-web-không-cần-máy-pos-hay-app)).
 
 ## 7. CI/CD
 
