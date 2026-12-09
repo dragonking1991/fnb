@@ -38,3 +38,74 @@
     }
   }
 }
+
+/* Insight graph (app/(app)/insights): entrance, alert halo and focused-edge flow. */
+@keyframes insight-pop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes insight-pulse {
+  from {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes insight-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes insight-slide {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.insight-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: insight-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+
+.insight-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: insight-pulse 1.8s ease-out infinite;
+}
+
+.insight-flow {
+  stroke-dasharray: 6 6;
+  animation: insight-flow 0.9s linear infinite;
+}
+
+.insight-panel {
+  animation: insight-slide 0.25s ease-out both;
+}
+
+svg[data-paused] .insight-pulse,
+svg[data-paused] .insight-flow {
+  animation-play-state: paused;
+}
+
+svg[data-zoom='far'] .insight-minor-label,
+svg:not([data-zoom='close']) .insight-quiet-label {
+  opacity: 0;
+}

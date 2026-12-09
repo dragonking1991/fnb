@@ -24,6 +24,8 @@ export const PERMISSIONS = {
   'module.configure': { module: 'core', sensitive: true },
   'text.customize': { module: 'core', sensitive: false },
   'audit.view': { module: 'core', sensitive: false },
+  /** Read-only configuration/status graph; each metric still needs its own view permission. */
+  'insight.view': { module: 'core', sensitive: false },
   'customer.view': { module: 'customers', sensitive: false },
   'customer.edit': { module: 'customers', sensitive: false },
   'customer.export': { module: 'customers', sensitive: true },

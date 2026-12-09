@@ -148,6 +148,7 @@ different approver from the person performing the action (four-eyes, enforced by
 | `module.configure`                | core         | ⚠   | ✓     |         |         |        |         |
 | `text.customize`                  | core         |     | ✓     | ✓       |         |        |         |
 | `audit.view`                      | core         |     | ✓     | ✓       |         |        |         |
+| `insight.view`                    | core         |     | ✓     | ✓       |         |        |         |
 | `customer.view`                   | customers    |     | ✓     | ✓       |         |        |         |
 | `customer.edit`                   | customers    |     | ✓     | ✓       |         |        |         |
 | `customer.export`                 | customers    | ⚠   | ✓     | ✓       |         |        |         |

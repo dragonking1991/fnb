@@ -134,6 +134,7 @@ người thực hiện** (four-eyes, được ràng buộc ở DB).
 | `module.configure`                | core         | ⚠   | ✓     |         |         |        |         |
 | `text.customize`                  | core         |     | ✓     | ✓       |         |        |         |
 | `audit.view`                      | core         |     | ✓     | ✓       |         |        |         |
+| `insight.view`                    | core         |     | ✓     | ✓       |         |        |         |
 | `customer.view`                   | customers    |     | ✓     | ✓       |         |        |         |
 | `customer.edit`                   | customers    |     | ✓     | ✓       |         |        |         |
 | `customer.export`                 | customers    | ⚠   | ✓     | ✓       |         |        |         |

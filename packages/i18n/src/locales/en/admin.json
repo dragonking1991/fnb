@@ -1,4 +1,108 @@
 {
+  "insights": {
+    "title": "Business map",
+    "description": "Live map of your industry preset, features, branches and roles. Click a node to see details; colours mark the object type, icons mark its status.",
+    "search": "Find a node",
+    "filter": "Show object types",
+    "showInactive": "Show inactive",
+    "graphLabel": "Interactive business map",
+    "help": "Drag the background to move, scroll or use +/− to zoom, 0 to fit. Drag a node to pin it; double-click to release it. Tab to a node and press Enter for details.",
+    "legend": "Legend",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fit": "Fit to screen",
+    "pause": "Pause motion and auto-refresh",
+    "resume": "Resume motion and auto-refresh",
+    "refresh": "Refresh now",
+    "close": "Close details",
+    "open": "Open this page",
+    "pickNode": "Select a node to see its details.",
+    "noMetrics": "No figures for this object, or you do not have permission to view them.",
+    "tableView": "List view (all objects)",
+    "connections": "Connected ({count})",
+    "summary": {
+      "branches": "Branches you manage",
+      "modules": "Features on / total",
+      "issues": "Needs attention",
+      "updated": "Updated (auto every minute)"
+    },
+    "kinds": {
+      "tenant": "Business",
+      "industry": "Industry preset",
+      "branch": "Branch",
+      "module": "Feature",
+      "role": "Role"
+    },
+    "layers": {
+      "core": "Core feature",
+      "shared": "Shared feature",
+      "vertical": "Industry feature"
+    },
+    "status": {
+      "ok": "Running",
+      "attention": "Needs attention",
+      "critical": "Urgent",
+      "off": "Off / not used",
+      "locked": "Not in your plan"
+    },
+    "metrics": {
+      "receiptsTodayVnd": "Received today",
+      "paidOrdersToday": "Paid orders today",
+      "openTables": "Tables in use",
+      "appointmentsToday": "Appointments today",
+      "checkedInToday": "Checked in today",
+      "noShowToday": "No-shows today",
+      "pendingCashbook": "Vouchers to approve",
+      "queuedMessages": "Messages waiting",
+      "failedMessages": "Messages failed",
+      "activeMemberships": "Active memberships",
+      "activePackages": "Active packages",
+      "overdueRecalls": "Overdue follow-ups",
+      "openQuotes": "Quotes awaiting reply",
+      "acceptedQuotes": "Accepted quotes",
+      "outstandingInstallmentsVnd": "Installments outstanding",
+      "staff": "Active staff",
+      "activeDevices": "Active devices",
+      "customers": "Customers",
+      "transfersToReview": "Transfers to review",
+      "users": "Active users",
+      "permissions": "Permissions"
+    },
+    "facts": {
+      "timezone": "Time zone",
+      "localDay": "Branch date",
+      "active": "Open",
+      "tier": "Plan",
+      "layer": "Layer",
+      "canDisable": "Can be turned off",
+      "dependsOn": "Requires",
+      "missingDependency": "Switched on but a required feature is off",
+      "availability": "Availability",
+      "current": "Current preset",
+      "presetModules": "Industry features in preset",
+      "system": "System role",
+      "plan": "Plan",
+      "industry": "Industry",
+      "branches": "Branches",
+      "modulesOn": "Features on"
+    },
+    "plans": {
+      "core": "Core",
+      "standard": "Standard",
+      "pro": "Pro"
+    },
+    "values": {
+      "true": "Yes",
+      "false": "No",
+      "core": "Core",
+      "shared": "Shared",
+      "vertical": "Industry",
+      "standard": "Standard",
+      "pro": "Pro",
+      "available": "Available",
+      "planned": "Planned"
+    }
+  },
   "industry": {
     "hiddenForPrivacy": "This draft is hidden after switching apps. Reveal it only in a private place.",
     "showDraft": "Reveal draft",
@@ -392,6 +496,9 @@
     "customizeTexts": "Customise texts"
   },
   "permissions": {
+    "insight": {
+      "view": "View business map"
+    },
     "dashboard": {
       "view": "View dashboard"
     },

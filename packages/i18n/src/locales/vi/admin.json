@@ -1,4 +1,108 @@
 {
+  "insights": {
+    "title": "Bản đồ kinh doanh",
+    "description": "Sơ đồ trực tiếp gói ngành, tính năng, chi nhánh và vai trò. Bấm vào nút để xem chi tiết; màu cho biết loại đối tượng, biểu tượng cho biết trạng thái.",
+    "search": "Tìm nút",
+    "filter": "Hiện loại đối tượng",
+    "showInactive": "Hiện mục đang tắt",
+    "graphLabel": "Bản đồ kinh doanh tương tác",
+    "help": "Kéo nền để di chuyển, cuộn chuột hoặc +/− để phóng to, 0 để vừa màn hình. Kéo một nút để ghim; bấm đúp để thả. Dùng Tab tới nút rồi Enter để xem chi tiết.",
+    "legend": "Chú giải",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "fit": "Vừa màn hình",
+    "pause": "Dừng chuyển động và tự làm mới",
+    "resume": "Tiếp tục chuyển động và tự làm mới",
+    "refresh": "Làm mới ngay",
+    "close": "Đóng chi tiết",
+    "open": "Mở trang này",
+    "pickNode": "Chọn một nút để xem chi tiết.",
+    "noMetrics": "Không có số liệu cho đối tượng này, hoặc bạn không có quyền xem.",
+    "tableView": "Dạng danh sách (mọi đối tượng)",
+    "connections": "Liên kết ({count})",
+    "summary": {
+      "branches": "Chi nhánh bạn quản lý",
+      "modules": "Tính năng bật / tổng",
+      "issues": "Cần chú ý",
+      "updated": "Cập nhật (tự động mỗi phút)"
+    },
+    "kinds": {
+      "tenant": "Doanh nghiệp",
+      "industry": "Gói ngành",
+      "branch": "Chi nhánh",
+      "module": "Tính năng",
+      "role": "Vai trò"
+    },
+    "layers": {
+      "core": "Tính năng lõi",
+      "shared": "Tính năng dùng chung",
+      "vertical": "Tính năng theo ngành"
+    },
+    "status": {
+      "ok": "Đang chạy",
+      "attention": "Cần chú ý",
+      "critical": "Khẩn cấp",
+      "off": "Tắt / không dùng",
+      "locked": "Ngoài gói cước"
+    },
+    "metrics": {
+      "receiptsTodayVnd": "Đã thu hôm nay",
+      "paidOrdersToday": "Đơn đã thanh toán hôm nay",
+      "openTables": "Bàn đang dùng",
+      "appointmentsToday": "Lịch hẹn hôm nay",
+      "checkedInToday": "Đã check-in hôm nay",
+      "noShowToday": "Vắng mặt hôm nay",
+      "pendingCashbook": "Phiếu chờ duyệt",
+      "queuedMessages": "Tin chờ gửi",
+      "failedMessages": "Tin gửi lỗi",
+      "activeMemberships": "Gói tập còn hiệu lực",
+      "activePackages": "Gói liệu trình còn buổi",
+      "overdueRecalls": "Tái khám quá hạn",
+      "openQuotes": "Báo giá chờ phản hồi",
+      "acceptedQuotes": "Báo giá đã chấp nhận",
+      "outstandingInstallmentsVnd": "Đợt thu còn lại",
+      "staff": "Nhân viên đang hoạt động",
+      "activeDevices": "Thiết bị hoạt động",
+      "customers": "Khách hàng",
+      "transfersToReview": "Chuyển khoản chờ đối soát",
+      "users": "Người dùng hoạt động",
+      "permissions": "Số quyền"
+    },
+    "facts": {
+      "timezone": "Múi giờ",
+      "localDay": "Ngày tại chi nhánh",
+      "active": "Đang mở",
+      "tier": "Gói cước",
+      "layer": "Lớp",
+      "canDisable": "Có thể tắt",
+      "dependsOn": "Cần có",
+      "missingDependency": "Đang bật nhưng thiếu tính năng bắt buộc",
+      "availability": "Tình trạng",
+      "current": "Gói đang dùng",
+      "presetModules": "Số tính năng ngành trong gói",
+      "system": "Vai trò hệ thống",
+      "plan": "Gói cước",
+      "industry": "Ngành",
+      "branches": "Chi nhánh",
+      "modulesOn": "Tính năng đang bật"
+    },
+    "plans": {
+      "core": "Core",
+      "standard": "Standard",
+      "pro": "Pro"
+    },
+    "values": {
+      "true": "Có",
+      "false": "Không",
+      "core": "Lõi",
+      "shared": "Dùng chung",
+      "vertical": "Theo ngành",
+      "standard": "Standard",
+      "pro": "Pro",
+      "available": "Sẵn sàng",
+      "planned": "Dự kiến"
+    }
+  },
   "industry": {
     "hiddenForPrivacy": "Đã ẩn bản nháp sau khi chuyển ứng dụng. Chỉ mở lại ở nơi riêng tư.",
     "showDraft": "Hiện bản nháp",
@@ -392,6 +496,9 @@
     "customizeTexts": "Tuỳ chỉnh văn bản"
   },
   "permissions": {
+    "insight": {
+      "view": "Xem bản đồ kinh doanh"
+    },
     "dashboard": {
       "view": "Xem tổng quan"
     },

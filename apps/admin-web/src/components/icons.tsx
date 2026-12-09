@@ -15,6 +15,7 @@ import {
   LayoutGrid,
   type LucideIcon,
   Mic,
+  Network,
   Package,
   Printer,
   Puzzle,
@@ -57,6 +58,7 @@ export const ICONS: Record<IconName, LucideIcon> = {
   inbox: Inbox,
   'book-open': BookOpen,
   'calendar-check': CalendarCheck,
+  network: Network,
 };
 
 export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {

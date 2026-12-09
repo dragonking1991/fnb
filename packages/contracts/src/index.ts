@@ -20,6 +20,7 @@ export * from './schemas/treatment-packages.js';
 export * from './schemas/memberships.js';
 export * from './schemas/patient-records.js';
 export * from './schemas/services.js';
+export * from './schemas/insights.js';
 export * from './schemas/booking.js';
 export * from './schemas/messaging.js';
 export * from './schemas/reports.js';

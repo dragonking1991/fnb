@@ -30,6 +30,7 @@ const Map<String, IconData> kNavIcons = {
   'inbox': LucideIcons.inbox,
   'book-open': LucideIcons.bookOpen,
   'calendar-check': LucideIcons.calendarCheck,
+  'network': LucideIcons.network,
 };
 
 IconData navIcon(String name) => kNavIcons[name] ?? LucideIcons.puzzle;

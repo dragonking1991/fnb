@@ -109,6 +109,7 @@
     }
   },
   "nav": {
+    "insights": "Business map",
     "memberships": "Memberships",
     "trainer_shifts": "Trainer shifts",
     "patient_records": "Clinical records",

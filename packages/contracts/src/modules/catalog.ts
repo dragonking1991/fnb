@@ -36,7 +36,8 @@ export type IconName =
   | 'ban'
   | 'inbox'
   | 'book-open'
-  | 'calendar-check';
+  | 'calendar-check'
+  | 'network';
 
 export interface NavEntry {
   readonly surface: Surface;
@@ -377,6 +378,14 @@ export const MODULE_CATALOG: readonly ModuleDefinition[] = [
         icon: 'scroll-text',
         requires: 'audit.view',
         order: 920,
+      },
+      {
+        surface: 'admin',
+        route: '/insights',
+        labelKey: 'nav.insights',
+        icon: 'network',
+        requires: 'insight.view',
+        order: 5,
       },
       {
         surface: 'owner',

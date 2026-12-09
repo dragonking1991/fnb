@@ -67,6 +67,7 @@ import { DevicesService } from './modules/devices/devices.service.js';
 import { CashPaymentsController, ShiftsController } from './modules/shifts/shifts.controller.js';
 import { ReportsController } from './modules/reports/reports.controller.js';
 import { DashboardController } from './modules/reports/dashboard.controller.js';
+import { InsightsController } from './modules/reports/insights.controller.js';
 import { CashVouchersController } from './modules/shifts/cash-vouchers.controller.js';
 import { CashbookController } from './modules/cashbook/cashbook.controller.js';
 import { MessageDispatcher } from './modules/messaging/message-dispatcher.js';
@@ -153,7 +154,7 @@ class DevicesModule {}
 @Module({ controllers: [ShiftsController, CashPaymentsController, CashVouchersController] })
 class ShiftsModule {}
 
-@Module({ controllers: [ReportsController, DashboardController] })
+@Module({ controllers: [ReportsController, DashboardController, InsightsController] })
 class ReportsModule {}
 
 @Module({ controllers: [AuditController] })

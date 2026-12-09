@@ -788,6 +788,92 @@ const Map<String, Map<String, String>> kMessages = {
     'industrySettings.staleHint': 'Nếu cài đặt đổi trên máy khác, đóng và tải lại bản xem trước trước khi áp dụng.',
     'industrySettings.terms': 'Thay đổi thuật ngữ',
     'industrySettings.title': 'Ngành kinh doanh',
+    'insights.close': 'Đóng chi tiết',
+    'insights.connections': 'Liên kết ({count})',
+    'insights.description': 'Sơ đồ trực tiếp gói ngành, tính năng, chi nhánh và vai trò. Bấm vào nút để xem chi tiết; màu cho biết loại đối tượng, biểu tượng cho biết trạng thái.',
+    'insights.facts.active': 'Đang mở',
+    'insights.facts.availability': 'Tình trạng',
+    'insights.facts.branches': 'Chi nhánh',
+    'insights.facts.canDisable': 'Có thể tắt',
+    'insights.facts.current': 'Gói đang dùng',
+    'insights.facts.dependsOn': 'Cần có',
+    'insights.facts.industry': 'Ngành',
+    'insights.facts.layer': 'Lớp',
+    'insights.facts.localDay': 'Ngày tại chi nhánh',
+    'insights.facts.missingDependency': 'Đang bật nhưng thiếu tính năng bắt buộc',
+    'insights.facts.modulesOn': 'Tính năng đang bật',
+    'insights.facts.plan': 'Gói cước',
+    'insights.facts.presetModules': 'Số tính năng ngành trong gói',
+    'insights.facts.system': 'Vai trò hệ thống',
+    'insights.facts.tier': 'Gói cước',
+    'insights.facts.timezone': 'Múi giờ',
+    'insights.filter': 'Hiện loại đối tượng',
+    'insights.fit': 'Vừa màn hình',
+    'insights.graphLabel': 'Bản đồ kinh doanh tương tác',
+    'insights.help': 'Kéo nền để di chuyển, cuộn chuột hoặc +/− để phóng to, 0 để vừa màn hình. Kéo một nút để ghim; bấm đúp để thả. Dùng Tab tới nút rồi Enter để xem chi tiết.',
+    'insights.kinds.branch': 'Chi nhánh',
+    'insights.kinds.industry': 'Gói ngành',
+    'insights.kinds.module': 'Tính năng',
+    'insights.kinds.role': 'Vai trò',
+    'insights.kinds.tenant': 'Doanh nghiệp',
+    'insights.layers.core': 'Tính năng lõi',
+    'insights.layers.shared': 'Tính năng dùng chung',
+    'insights.layers.vertical': 'Tính năng theo ngành',
+    'insights.legend': 'Chú giải',
+    'insights.metrics.acceptedQuotes': 'Báo giá đã chấp nhận',
+    'insights.metrics.activeDevices': 'Thiết bị hoạt động',
+    'insights.metrics.activeMemberships': 'Gói tập còn hiệu lực',
+    'insights.metrics.activePackages': 'Gói liệu trình còn buổi',
+    'insights.metrics.appointmentsToday': 'Lịch hẹn hôm nay',
+    'insights.metrics.checkedInToday': 'Đã check-in hôm nay',
+    'insights.metrics.customers': 'Khách hàng',
+    'insights.metrics.failedMessages': 'Tin gửi lỗi',
+    'insights.metrics.noShowToday': 'Vắng mặt hôm nay',
+    'insights.metrics.openQuotes': 'Báo giá chờ phản hồi',
+    'insights.metrics.openTables': 'Bàn đang dùng',
+    'insights.metrics.outstandingInstallmentsVnd': 'Đợt thu còn lại',
+    'insights.metrics.overdueRecalls': 'Tái khám quá hạn',
+    'insights.metrics.paidOrdersToday': 'Đơn đã thanh toán hôm nay',
+    'insights.metrics.pendingCashbook': 'Phiếu chờ duyệt',
+    'insights.metrics.permissions': 'Số quyền',
+    'insights.metrics.queuedMessages': 'Tin chờ gửi',
+    'insights.metrics.receiptsTodayVnd': 'Đã thu hôm nay',
+    'insights.metrics.staff': 'Nhân viên đang hoạt động',
+    'insights.metrics.transfersToReview': 'Chuyển khoản chờ đối soát',
+    'insights.metrics.users': 'Người dùng hoạt động',
+    'insights.noMetrics': 'Không có số liệu cho đối tượng này, hoặc bạn không có quyền xem.',
+    'insights.open': 'Mở trang này',
+    'insights.pause': 'Dừng chuyển động và tự làm mới',
+    'insights.pickNode': 'Chọn một nút để xem chi tiết.',
+    'insights.plans.core': 'Core',
+    'insights.plans.pro': 'Pro',
+    'insights.plans.standard': 'Standard',
+    'insights.refresh': 'Làm mới ngay',
+    'insights.resume': 'Tiếp tục chuyển động và tự làm mới',
+    'insights.search': 'Tìm nút',
+    'insights.showInactive': 'Hiện mục đang tắt',
+    'insights.status.attention': 'Cần chú ý',
+    'insights.status.critical': 'Khẩn cấp',
+    'insights.status.locked': 'Ngoài gói cước',
+    'insights.status.off': 'Tắt / không dùng',
+    'insights.status.ok': 'Đang chạy',
+    'insights.summary.branches': 'Chi nhánh bạn quản lý',
+    'insights.summary.issues': 'Cần chú ý',
+    'insights.summary.modules': 'Tính năng bật / tổng',
+    'insights.summary.updated': 'Cập nhật (tự động mỗi phút)',
+    'insights.tableView': 'Dạng danh sách (mọi đối tượng)',
+    'insights.title': 'Bản đồ kinh doanh',
+    'insights.values.available': 'Sẵn sàng',
+    'insights.values.core': 'Lõi',
+    'insights.values.false': 'Không',
+    'insights.values.planned': 'Dự kiến',
+    'insights.values.pro': 'Pro',
+    'insights.values.shared': 'Dùng chung',
+    'insights.values.standard': 'Standard',
+    'insights.values.true': 'Có',
+    'insights.values.vertical': 'Theo ngành',
+    'insights.zoomIn': 'Phóng to',
+    'insights.zoomOut': 'Thu nhỏ',
     'kitchen.allReady': 'Báo xong cả phiếu',
     'kitchen.autoRead': 'Tự đọc phiếu mới',
     'kitchen.autoReadHint': 'Chỉ áp dụng cho thiết bị này.',
@@ -1217,6 +1303,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.deviceSettings': 'Cài đặt',
     'nav.devices': 'Thiết bị',
     'nav.einvoices': 'Hoá đơn điện tử',
+    'nav.insights': 'Bản đồ kinh doanh',
     'nav.installment_billing': 'Đợt thu',
     'nav.inventory': 'Kho',
     'nav.kitchen': 'Bếp & Bar',
@@ -1438,6 +1525,7 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.device.manage': 'Quản lý thiết bị',
     'permissions.einvoice.configure': 'Cấu hình hoá đơn điện tử',
     'permissions.einvoice.issue': 'Xuất hoá đơn điện tử',
+    'permissions.insight.view': 'Xem bản đồ kinh doanh',
     'permissions.installment.reconcile': 'Lập và đối soát đợt thu',
     'permissions.installment.view': 'Xem số dư đợt thu',
     'permissions.inventory.adjust': 'Điều chỉnh tồn kho',
@@ -2845,6 +2933,92 @@ const Map<String, Map<String, String>> kMessages = {
     'industrySettings.staleHint': 'If settings change elsewhere, close this preview and load a fresh one before applying.',
     'industrySettings.terms': 'Terminology changes',
     'industrySettings.title': 'Business type',
+    'insights.close': 'Close details',
+    'insights.connections': 'Connected ({count})',
+    'insights.description': 'Live map of your industry preset, features, branches and roles. Click a node to see details; colours mark the object type, icons mark its status.',
+    'insights.facts.active': 'Open',
+    'insights.facts.availability': 'Availability',
+    'insights.facts.branches': 'Branches',
+    'insights.facts.canDisable': 'Can be turned off',
+    'insights.facts.current': 'Current preset',
+    'insights.facts.dependsOn': 'Requires',
+    'insights.facts.industry': 'Industry',
+    'insights.facts.layer': 'Layer',
+    'insights.facts.localDay': 'Branch date',
+    'insights.facts.missingDependency': 'Switched on but a required feature is off',
+    'insights.facts.modulesOn': 'Features on',
+    'insights.facts.plan': 'Plan',
+    'insights.facts.presetModules': 'Industry features in preset',
+    'insights.facts.system': 'System role',
+    'insights.facts.tier': 'Plan',
+    'insights.facts.timezone': 'Time zone',
+    'insights.filter': 'Show object types',
+    'insights.fit': 'Fit to screen',
+    'insights.graphLabel': 'Interactive business map',
+    'insights.help': 'Drag the background to move, scroll or use +/− to zoom, 0 to fit. Drag a node to pin it; double-click to release it. Tab to a node and press Enter for details.',
+    'insights.kinds.branch': 'Branch',
+    'insights.kinds.industry': 'Industry preset',
+    'insights.kinds.module': 'Feature',
+    'insights.kinds.role': 'Role',
+    'insights.kinds.tenant': 'Business',
+    'insights.layers.core': 'Core feature',
+    'insights.layers.shared': 'Shared feature',
+    'insights.layers.vertical': 'Industry feature',
+    'insights.legend': 'Legend',
+    'insights.metrics.acceptedQuotes': 'Accepted quotes',
+    'insights.metrics.activeDevices': 'Active devices',
+    'insights.metrics.activeMemberships': 'Active memberships',
+    'insights.metrics.activePackages': 'Active packages',
+    'insights.metrics.appointmentsToday': 'Appointments today',
+    'insights.metrics.checkedInToday': 'Checked in today',
+    'insights.metrics.customers': 'Customers',
+    'insights.metrics.failedMessages': 'Messages failed',
+    'insights.metrics.noShowToday': 'No-shows today',
+    'insights.metrics.openQuotes': 'Quotes awaiting reply',
+    'insights.metrics.openTables': 'Tables in use',
+    'insights.metrics.outstandingInstallmentsVnd': 'Installments outstanding',
+    'insights.metrics.overdueRecalls': 'Overdue follow-ups',
+    'insights.metrics.paidOrdersToday': 'Paid orders today',
+    'insights.metrics.pendingCashbook': 'Vouchers to approve',
+    'insights.metrics.permissions': 'Permissions',
+    'insights.metrics.queuedMessages': 'Messages waiting',
+    'insights.metrics.receiptsTodayVnd': 'Received today',
+    'insights.metrics.staff': 'Active staff',
+    'insights.metrics.transfersToReview': 'Transfers to review',
+    'insights.metrics.users': 'Active users',
+    'insights.noMetrics': 'No figures for this object, or you do not have permission to view them.',
+    'insights.open': 'Open this page',
+    'insights.pause': 'Pause motion and auto-refresh',
+    'insights.pickNode': 'Select a node to see its details.',
+    'insights.plans.core': 'Core',
+    'insights.plans.pro': 'Pro',
+    'insights.plans.standard': 'Standard',
+    'insights.refresh': 'Refresh now',
+    'insights.resume': 'Resume motion and auto-refresh',
+    'insights.search': 'Find a node',
+    'insights.showInactive': 'Show inactive',
+    'insights.status.attention': 'Needs attention',
+    'insights.status.critical': 'Urgent',
+    'insights.status.locked': 'Not in your plan',
+    'insights.status.off': 'Off / not used',
+    'insights.status.ok': 'Running',
+    'insights.summary.branches': 'Branches you manage',
+    'insights.summary.issues': 'Needs attention',
+    'insights.summary.modules': 'Features on / total',
+    'insights.summary.updated': 'Updated (auto every minute)',
+    'insights.tableView': 'List view (all objects)',
+    'insights.title': 'Business map',
+    'insights.values.available': 'Available',
+    'insights.values.core': 'Core',
+    'insights.values.false': 'No',
+    'insights.values.planned': 'Planned',
+    'insights.values.pro': 'Pro',
+    'insights.values.shared': 'Shared',
+    'insights.values.standard': 'Standard',
+    'insights.values.true': 'Yes',
+    'insights.values.vertical': 'Industry',
+    'insights.zoomIn': 'Zoom in',
+    'insights.zoomOut': 'Zoom out',
     'kitchen.allReady': 'Mark all ready',
     'kitchen.autoRead': 'Read new tickets aloud',
     'kitchen.autoReadHint': 'This device only.',
@@ -3274,6 +3448,7 @@ const Map<String, Map<String, String>> kMessages = {
     'nav.deviceSettings': 'Settings',
     'nav.devices': 'Devices',
     'nav.einvoices': 'E-invoices',
+    'nav.insights': 'Business map',
     'nav.installment_billing': 'Installments',
     'nav.inventory': 'Inventory',
     'nav.kitchen': 'Kitchen & bar',
@@ -3495,6 +3670,7 @@ const Map<String, Map<String, String>> kMessages = {
     'permissions.device.manage': 'Manage devices',
     'permissions.einvoice.configure': 'Configure e-invoices',
     'permissions.einvoice.issue': 'Issue e-invoices',
+    'permissions.insight.view': 'View business map',
     'permissions.installment.reconcile': 'Plan and reconcile installments',
     'permissions.installment.view': 'View installment balances',
     'permissions.inventory.adjust': 'Adjust stock',
@@ -4999,6 +5175,92 @@ abstract final class T {
   static const String industrySettingsStaleHint = 'industrySettings.staleHint';
   static const String industrySettingsTerms = 'industrySettings.terms';
   static const String industrySettingsTitle = 'industrySettings.title';
+  static const String insightsClose = 'insights.close';
+  static const String insightsConnections = 'insights.connections';
+  static const String insightsDescription = 'insights.description';
+  static const String insightsFactsActive = 'insights.facts.active';
+  static const String insightsFactsAvailability = 'insights.facts.availability';
+  static const String insightsFactsBranches = 'insights.facts.branches';
+  static const String insightsFactsCanDisable = 'insights.facts.canDisable';
+  static const String insightsFactsCurrent = 'insights.facts.current';
+  static const String insightsFactsDependsOn = 'insights.facts.dependsOn';
+  static const String insightsFactsIndustry = 'insights.facts.industry';
+  static const String insightsFactsLayer = 'insights.facts.layer';
+  static const String insightsFactsLocalDay = 'insights.facts.localDay';
+  static const String insightsFactsMissingDependency = 'insights.facts.missingDependency';
+  static const String insightsFactsModulesOn = 'insights.facts.modulesOn';
+  static const String insightsFactsPlan = 'insights.facts.plan';
+  static const String insightsFactsPresetModules = 'insights.facts.presetModules';
+  static const String insightsFactsSystem = 'insights.facts.system';
+  static const String insightsFactsTier = 'insights.facts.tier';
+  static const String insightsFactsTimezone = 'insights.facts.timezone';
+  static const String insightsFilter = 'insights.filter';
+  static const String insightsFit = 'insights.fit';
+  static const String insightsGraphLabel = 'insights.graphLabel';
+  static const String insightsHelp = 'insights.help';
+  static const String insightsKindsBranch = 'insights.kinds.branch';
+  static const String insightsKindsIndustry = 'insights.kinds.industry';
+  static const String insightsKindsModule = 'insights.kinds.module';
+  static const String insightsKindsRole = 'insights.kinds.role';
+  static const String insightsKindsTenant = 'insights.kinds.tenant';
+  static const String insightsLayersCore = 'insights.layers.core';
+  static const String insightsLayersShared = 'insights.layers.shared';
+  static const String insightsLayersVertical = 'insights.layers.vertical';
+  static const String insightsLegend = 'insights.legend';
+  static const String insightsMetricsAcceptedQuotes = 'insights.metrics.acceptedQuotes';
+  static const String insightsMetricsActiveDevices = 'insights.metrics.activeDevices';
+  static const String insightsMetricsActiveMemberships = 'insights.metrics.activeMemberships';
+  static const String insightsMetricsActivePackages = 'insights.metrics.activePackages';
+  static const String insightsMetricsAppointmentsToday = 'insights.metrics.appointmentsToday';
+  static const String insightsMetricsCheckedInToday = 'insights.metrics.checkedInToday';
+  static const String insightsMetricsCustomers = 'insights.metrics.customers';
+  static const String insightsMetricsFailedMessages = 'insights.metrics.failedMessages';
+  static const String insightsMetricsNoShowToday = 'insights.metrics.noShowToday';
+  static const String insightsMetricsOpenQuotes = 'insights.metrics.openQuotes';
+  static const String insightsMetricsOpenTables = 'insights.metrics.openTables';
+  static const String insightsMetricsOutstandingInstallmentsVnd = 'insights.metrics.outstandingInstallmentsVnd';
+  static const String insightsMetricsOverdueRecalls = 'insights.metrics.overdueRecalls';
+  static const String insightsMetricsPaidOrdersToday = 'insights.metrics.paidOrdersToday';
+  static const String insightsMetricsPendingCashbook = 'insights.metrics.pendingCashbook';
+  static const String insightsMetricsPermissions = 'insights.metrics.permissions';
+  static const String insightsMetricsQueuedMessages = 'insights.metrics.queuedMessages';
+  static const String insightsMetricsReceiptsTodayVnd = 'insights.metrics.receiptsTodayVnd';
+  static const String insightsMetricsStaff = 'insights.metrics.staff';
+  static const String insightsMetricsTransfersToReview = 'insights.metrics.transfersToReview';
+  static const String insightsMetricsUsers = 'insights.metrics.users';
+  static const String insightsNoMetrics = 'insights.noMetrics';
+  static const String insightsOpen = 'insights.open';
+  static const String insightsPause = 'insights.pause';
+  static const String insightsPickNode = 'insights.pickNode';
+  static const String insightsPlansCore = 'insights.plans.core';
+  static const String insightsPlansPro = 'insights.plans.pro';
+  static const String insightsPlansStandard = 'insights.plans.standard';
+  static const String insightsRefresh = 'insights.refresh';
+  static const String insightsResume = 'insights.resume';
+  static const String insightsSearch = 'insights.search';
+  static const String insightsShowInactive = 'insights.showInactive';
+  static const String insightsStatusAttention = 'insights.status.attention';
+  static const String insightsStatusCritical = 'insights.status.critical';
+  static const String insightsStatusLocked = 'insights.status.locked';
+  static const String insightsStatusOff = 'insights.status.off';
+  static const String insightsStatusOk = 'insights.status.ok';
+  static const String insightsSummaryBranches = 'insights.summary.branches';
+  static const String insightsSummaryIssues = 'insights.summary.issues';
+  static const String insightsSummaryModules = 'insights.summary.modules';
+  static const String insightsSummaryUpdated = 'insights.summary.updated';
+  static const String insightsTableView = 'insights.tableView';
+  static const String insightsTitle = 'insights.title';
+  static const String insightsValuesAvailable = 'insights.values.available';
+  static const String insightsValuesCore = 'insights.values.core';
+  static const String insightsValuesFalse = 'insights.values.false';
+  static const String insightsValuesPlanned = 'insights.values.planned';
+  static const String insightsValuesPro = 'insights.values.pro';
+  static const String insightsValuesShared = 'insights.values.shared';
+  static const String insightsValuesStandard = 'insights.values.standard';
+  static const String insightsValuesTrue = 'insights.values.true';
+  static const String insightsValuesVertical = 'insights.values.vertical';
+  static const String insightsZoomIn = 'insights.zoomIn';
+  static const String insightsZoomOut = 'insights.zoomOut';
   static const String kitchenAllReady = 'kitchen.allReady';
   static const String kitchenAutoRead = 'kitchen.autoRead';
   static const String kitchenAutoReadHint = 'kitchen.autoReadHint';
@@ -5428,6 +5690,7 @@ abstract final class T {
   static const String navDeviceSettings = 'nav.deviceSettings';
   static const String navDevices = 'nav.devices';
   static const String navEinvoices = 'nav.einvoices';
+  static const String navInsights = 'nav.insights';
   static const String navInstallmentBilling = 'nav.installment_billing';
   static const String navInventory = 'nav.inventory';
   static const String navKitchen = 'nav.kitchen';
@@ -5649,6 +5912,7 @@ abstract final class T {
   static const String permissionsDeviceManage = 'permissions.device.manage';
   static const String permissionsEinvoiceConfigure = 'permissions.einvoice.configure';
   static const String permissionsEinvoiceIssue = 'permissions.einvoice.issue';
+  static const String permissionsInsightView = 'permissions.insight.view';
   static const String permissionsInstallmentReconcile = 'permissions.installment.reconcile';
   static const String permissionsInstallmentView = 'permissions.installment.view';
   static const String permissionsInventoryAdjust = 'permissions.inventory.adjust';

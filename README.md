@@ -24,6 +24,7 @@ pnpm infra:up         # Postgres 18 + Valkey, chỉ bind 127.0.0.1
 pnpm build            # build packages + apps (CLI migrate/seed của API)
 pnpm db:migrate
 SEED_PASSWORD='mật-khẩu-dev' pnpm db:seed   # tạo quán "demo" (owner, manager, cashier, waiter, kitchen)
+SEED_PASSWORD='mật-khẩu-dev' pnpm db:seed:demo   # 5 doanh nghiệp mẫu đủ 5 ngành, có hoạt động giả (xem docs/vn/INSIGHTS_GRAPH.md §6)
 pnpm dev              # API :4000 · admin :3000 · QR :3001
 ```
 
@@ -43,20 +44,21 @@ App: `cd apps/mobile && flutter run --dart-define=API_URL=http://10.0.2.2:4000`
 
 ## Tài liệu
 
-| Tài liệu                                                            | Nội dung                                                                 |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [docs/vn/ROADMAP.md](docs/vn/ROADMAP.md)                            | **Kế hoạch chi tiết**: giai đoạn, sprint, nghiệm thu, Definition of Done |
-| [docs/vn/ARCHITECTURE.md](docs/vn/ARCHITECTURE.md)                  | Kiến trúc, cấu trúc monorepo, luồng chính, triển khai                    |
-| [docs/vn/ROLES.md](docs/vn/ROLES.md)                                | Vai trò × thiết bị × quyền                                               |
-| [docs/vn/MODULES.md](docs/vn/MODULES.md)                            | Bật/tắt module, cấu hình, thêm module mới, tuỳ chỉnh văn bản             |
-| [docs/vn/SECURITY.md](docs/vn/SECURITY.md)                          | Mô hình mối đe doạ, biện pháp, checklist production                      |
-| [docs/vn/DATABASE.md](docs/vn/DATABASE.md)                          | Vai trò DB, RLS, bất biến tiền, mẫu bảng mới                             |
-| [docs/vn/UX.md](docs/vn/UX.md) · [docs/vn/I18N.md](docs/vn/I18N.md) | Hệ thiết kế, sáng/tối, a11y · đa ngôn ngữ                                |
-| [docs/vn/CONVENTIONS.md](docs/vn/CONVENTIONS.md)                    | Quy ước code TS/Dart/SQL, git                                            |
-| [docs/vn/EXTENSIONS.md](docs/vn/EXTENSIONS.md)                      | Hướng mở rộng đáng làm, xếp ưu tiên                                      |
-| [docs/vn/KNOWN_LIMITATIONS.md](docs/vn/KNOWN_LIMITATIONS.md)        | Giới hạn đã biết, rủi ro còn lại — kiểm tra và cập nhật dần              |
-| [docs/vn/INFRASTRUCTURE.md](docs/vn/INFRASTRUCTURE.md)              | Hạ tầng, tài khoản, thiết bị cần để chạy app                             |
-| [docs/vn/adr/](docs/vn/adr)                                         | Các quyết định kiến trúc                                                 |
-| [English documentation](docs/en/README.md)                          | English versions of the documentation and ADRs                           |
+| Tài liệu                                                            | Nội dung                                                                                  |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [docs/vn/ROADMAP.md](docs/vn/ROADMAP.md)                            | **Kế hoạch chi tiết**: giai đoạn, sprint, nghiệm thu, Definition of Done                  |
+| [docs/vn/ARCHITECTURE.md](docs/vn/ARCHITECTURE.md)                  | Kiến trúc, cấu trúc monorepo, luồng chính, triển khai                                     |
+| [docs/vn/ROLES.md](docs/vn/ROLES.md)                                | Vai trò × thiết bị × quyền                                                                |
+| [docs/vn/MODULES.md](docs/vn/MODULES.md)                            | Bật/tắt module, cấu hình, thêm module mới, tuỳ chỉnh văn bản                              |
+| [docs/vn/INSIGHTS_GRAPH.md](docs/vn/INSIGHTS_GRAPH.md)              | Bản đồ kinh doanh `/insights`: dữ liệu, bảo mật, UX, seed demo, thiết kế platform console |
+| [docs/vn/SECURITY.md](docs/vn/SECURITY.md)                          | Mô hình mối đe doạ, biện pháp, checklist production                                       |
+| [docs/vn/DATABASE.md](docs/vn/DATABASE.md)                          | Vai trò DB, RLS, bất biến tiền, mẫu bảng mới                                              |
+| [docs/vn/UX.md](docs/vn/UX.md) · [docs/vn/I18N.md](docs/vn/I18N.md) | Hệ thiết kế, sáng/tối, a11y · đa ngôn ngữ                                                 |
+| [docs/vn/CONVENTIONS.md](docs/vn/CONVENTIONS.md)                    | Quy ước code TS/Dart/SQL, git                                                             |
+| [docs/vn/EXTENSIONS.md](docs/vn/EXTENSIONS.md)                      | Hướng mở rộng đáng làm, xếp ưu tiên                                                       |
+| [docs/vn/KNOWN_LIMITATIONS.md](docs/vn/KNOWN_LIMITATIONS.md)        | Giới hạn đã biết, rủi ro còn lại — kiểm tra và cập nhật dần                               |
+| [docs/vn/INFRASTRUCTURE.md](docs/vn/INFRASTRUCTURE.md)              | Hạ tầng, tài khoản, thiết bị cần để chạy app                                              |
+| [docs/vn/adr/](docs/vn/adr)                                         | Các quyết định kiến trúc                                                                  |
+| [English documentation](docs/en/README.md)                          | English versions of the documentation and ADRs                                            |
 
 Ý tưởng ban đầu: [note.md](note.md).

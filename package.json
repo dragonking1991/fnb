@@ -14,6 +14,7 @@
     "infra:down": "docker compose -f infra/docker/docker-compose.yml --env-file infra/docker/.env down",
     "db:migrate": "pnpm --filter @fnb/api run db:migrate",
     "db:seed": "pnpm --filter @fnb/api run db:seed",
+    "db:seed:demo": "pnpm --filter @fnb/api run db:seed:demo",
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "turbo run lint",

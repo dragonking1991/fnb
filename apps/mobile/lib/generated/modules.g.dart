@@ -315,6 +315,7 @@ const List<ModuleDef> kModuleCatalog = [
       NavEntryDef(surface: AppSurface.admin, route: '/settings/modules', labelKey: 'nav.modules', icon: 'puzzle', requires: 'module.configure', order: 900),
       NavEntryDef(surface: AppSurface.admin, route: '/settings/texts', labelKey: 'nav.texts', icon: 'languages', requires: 'text.customize', order: 910),
       NavEntryDef(surface: AppSurface.admin, route: '/audit', labelKey: 'nav.audit', icon: 'scroll-text', requires: 'audit.view', order: 920),
+      NavEntryDef(surface: AppSurface.admin, route: '/insights', labelKey: 'nav.insights', icon: 'network', requires: 'insight.view', order: 5),
       NavEntryDef(surface: AppSurface.owner, route: '/dashboard', labelKey: 'nav.dashboard', icon: 'layout-dashboard', requires: 'dashboard.view', order: 0),
       NavEntryDef(surface: AppSurface.pos, route: '/settings', labelKey: 'nav.deviceSettings', icon: 'settings', requires: null, order: 999),
       NavEntryDef(surface: AppSurface.waiter, route: '/settings', labelKey: 'nav.deviceSettings', icon: 'settings', requires: null, order: 999),

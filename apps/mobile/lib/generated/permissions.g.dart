@@ -16,6 +16,7 @@ abstract final class Perm {
   static const String moduleConfigure = 'module.configure';
   static const String textCustomize = 'text.customize';
   static const String auditView = 'audit.view';
+  static const String insightView = 'insight.view';
   static const String customerView = 'customer.view';
   static const String customerEdit = 'customer.edit';
   static const String customerExport = 'customer.export';
@@ -133,6 +134,7 @@ const Map<String, String> kPermissionModule = {
   'module.configure': 'core',
   'text.customize': 'core',
   'audit.view': 'core',
+  'insight.view': 'core',
   'customer.view': 'customers',
   'customer.edit': 'customers',
   'customer.export': 'customers',
