@@ -17,7 +17,7 @@
   "devDependencies": {
     "@fnb/eslint-config": "workspace:*",
     "@types/node": "^24.0.0",
-    "eslint": "^10.0.0",
+    "eslint": "^10.16.0",
     "typescript": "~6.0.2"
   }
 }
