@@ -6,6 +6,14 @@ import tseslint from 'typescript-eslint';
 
 /** Rules shared by every TypeScript workspace (Node + browser). */
 export const sharedRules = {
+  'max-lines': [
+    'error',
+    {
+      max: 300,
+      skipBlankLines: false,
+      skipComments: false,
+    },
+  ],
   eqeqeq: ['error', 'smart'],
   'no-eval': 'error',
   'no-implied-eval': 'error',

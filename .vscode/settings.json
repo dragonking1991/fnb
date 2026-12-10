@@ -1,0 +1,21 @@
+{
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "chat.agentFilesLocations": {
+    ".github/agents": true
+  },
+  "chat.promptFilesLocations": {
+    ".github/prompts": true
+  },
+  "search.exclude": {
+    "**/docs/vn/**": true,
+    "**/docs/assets/**": true,
+    "**/apps/mobile/lib/generated/**": true,
+    "**/docs/en/ROADMAP.md": true,
+    "**/docs/en/USER_GUIDE.md": true,
+    "**/docs/en/INSIGHTS_GRAPH.md": true
+  },
+  "files.watcherExclude": {
+    "**/docs/vn/**": true,
+    "**/apps/mobile/lib/generated/**": true
+  }
+}

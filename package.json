@@ -27,9 +27,11 @@
     "codegen": "turbo run codegen",
     "codegen:check": "turbo run codegen:check",
     "mobile:analyze": "cd apps/mobile && flutter analyze",
+    "mobile:check-lines": "node tools/scripts/check-dart-file-lengths.mjs",
     "mobile:test": "cd apps/mobile && flutter test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "ai:check": "pnpm --parallel codegen:check lint typecheck",
     "audit:prod": "pnpm audit --prod --audit-level high"
   },
   "devDependencies": {

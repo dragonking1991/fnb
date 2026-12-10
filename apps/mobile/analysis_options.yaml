@@ -32,3 +32,13 @@ linter:
     - sort_child_properties_last
     - unawaited_futures
     - use_build_context_synchronously
+
+# DCM configuration only; without the plugin, CI enforces this via pnpm mobile:check-lines.
+dart_code_metrics:
+  metrics:
+    source-lines-of-code: 300
+  rules:
+    - avoid-long-files:
+        max-length: 300
+        exclude:
+          - lib/generated/**

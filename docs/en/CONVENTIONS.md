@@ -13,6 +13,8 @@ violations.
 - Use English identifiers in code; user-visible strings must go through i18n.
 - Comments explain **why**, not what the code already says.
 - Formatting: Prettier (TS/JSON/MD/YAML, width 100, single quotes), `dart format` (width 100).
+- Limit files to **300 lines**, including blank lines and comments. Split long files by
+  responsibility; do not compress code onto one line to bypass the check.
 
 ## TypeScript (API, web, packages)
 
@@ -22,6 +24,8 @@ violations.
   stable `code`.
 - Lint forbids `eval`, `sql.raw`, `dangerouslySetInnerHTML`, `innerHTML`, and `console`
   (except in CLI tools).
+- Shared ESLint enables `max-lines` at `error`, with `max: 300` and no skipping of blank
+  lines/comments, for the API, web, packages, codegen and tests covered by ESLint.
 - Filenames: `kebab-case.ts`; classes: `PascalCase`; constants: `UPPER_SNAKE`; tests live
   beside code (`*.spec.ts`, `*.test.ts`), integration tests in
   `apps/api/test/*.int.test.ts`.
@@ -52,6 +56,13 @@ violations.
   `strict-inference`, and `strict-raw-types` are enabled.
 - Tenant-provided strings are rendered only with `Text` (no HTML/Markdown widgets).
 - Never edit `lib/generated/**` by hand — run `pnpm codegen`.
+- `pnpm mobile:check-lines` checks all tracked and untracked Dart files (excluding Git-ignored
+  files) in `apps/mobile`, except `lib/generated/**`; CI runs this command.
+  The `dart_code_metrics` configuration records the 300-line threshold, but no DCM plugin is
+  installed, so `flutter analyze` does not enforce it. The script enforces the limit, counting
+  blank lines/comments like ESLint.
+- Existing files over 300 lines will fail lint/length checks; split them before CI can pass.
+  There is no baseline or temporary exception for existing files.
 
 ## SQL
 
