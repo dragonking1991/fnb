@@ -39,7 +39,7 @@
   "devDependencies": {
     "@fnb/eslint-config": "workspace:*",
     "@nestjs/testing": "^12.5.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.0",
     "eslint": "^10.0.0",
     "socket.io-client": "^4.8.0",
