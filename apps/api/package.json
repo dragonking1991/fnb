@@ -38,12 +38,12 @@
   },
   "devDependencies": {
     "@fnb/eslint-config": "workspace:*",
-    "@nestjs/testing": "^12.5.0",
+    "@nestjs/testing": "^12.6.3",
     "@types/node": "^24.0.0",
     "@types/pg": "^8.23.0",
-    "eslint": "^10.0.0",
+    "eslint": "^10.16.0",
     "socket.io-client": "^4.8.0",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   }
 }

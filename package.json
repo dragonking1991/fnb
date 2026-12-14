@@ -35,8 +35,8 @@
     "audit:prod": "pnpm audit --prod --audit-level high"
   },
   "devDependencies": {
-    "prettier": "^3.10.0",
-    "turbo": "^2.11.0",
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.14",
     "typescript": "~6.0.2"
   }
 }
